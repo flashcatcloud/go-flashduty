@@ -1599,6 +1599,16 @@ type AuditSearchResponse struct {
 	Total int64 `json:"total" toon:"total"`
 }
 
+// AutomationIncidentFilterCondition is generated from the Flashduty OpenAPI schema.
+type AutomationIncidentFilterCondition struct {
+	// Incident field to match: `title`, `description`, `severity`, or `labels.<name>` (for example `labels.service`). `severity` values are `Critical` (most severe), `Warning` and `Info` (least severe). When the incident has no value for the key, `IN` does not match and `NOTIN` matches.
+	Key string `json:"key" toon:"key"`
+	// Match operator, case-sensitive. `IN`: matches when the field value matches any entry in `vals`. `NOTIN`: matches when it matches none of them.
+	Oper string `json:"oper" toon:"oper"`
+	// Values to compare, at least one. Each entry is matched as: an exact string; a wildcard pattern when it contains `*` or `?` (must match the whole value); a regular expression when wrapped in slashes, such as `/^db-/` (may match anywhere in the value); an IP range written `cidr:<network>`, such as `cidr:203.0.113.0/24`; or a numeric comparison `num:<op>:<number>` with `lt`, `le`, `gt` or `ge`, such as `num:gt:90`.
+	Vals []string `json:"vals" toon:"vals"`
+}
+
 // AutomationRuleCreateRequest is generated from the Flashduty OpenAPI schema.
 type AutomationRuleCreateRequest struct {
 	// Schedule in local time of `timezone`. Accepts 4 fields (`hour day month weekday`, minute defaults to 0) or 5 fields (`minute hour day month weekday`). The minute must be one fixed integer; seconds (6 fields) are not supported; setting both day-of-month and day-of-week is rejected. Required even for rules that use only other triggers: send a valid expression with `schedule_trigger_enabled=false`.
@@ -1615,11 +1625,11 @@ type AutomationRuleCreateRequest struct {
 	Name string `json:"name" toon:"name"`
 	// Channel IDs to watch; incidents in these channels can start a run. Each ID must be positive.
 	OncallIncidentChannelIDs []int64 `json:"oncall_incident_channel_ids,omitempty" toon:"oncall_incident_channel_ids,omitempty"`
+	// Incident conditions for the On-call incident trigger. Each inner array is a group whose conditions must all match; an incident in `oncall_incident_channel_ids` starts a run when any group matches. Empty or omitted matches every incident in those channels. A group with no condition returns `InvalidParameter`.
+	OncallIncidentFilters [][]AutomationIncidentFilterCondition `json:"oncall_incident_filters,omitempty" toon:"oncall_incident_filters,omitempty"`
 	// Whether to merge similar incidents into one analysis. When `true` (default), an incident that closely resembles one already being analyzed by this rule (a run in progress or finished within the last 10 minutes) joins that run's session instead of starting a new one; its own run is recorded as `skipped` with `joined_session_id` set. When `false`, every matching incident starts its own run.
 	OncallIncidentMergeSimilar *bool `json:"oncall_incident_merge_similar,omitempty" toon:"oncall_incident_merge_similar,omitempty"`
-	// Incident severities to watch: `Critical` (most severe), `Warning`, or `Info` (least severe) — the On-call incident severity levels.
-	OncallIncidentSeverities []string `json:"oncall_incident_severities,omitempty" toon:"oncall_incident_severities,omitempty"`
-	// Whether the On-call incident trigger is enabled. When the trigger is created (this is `true`, or channel IDs or severities are sent), both `oncall_incident_channel_ids` and `oncall_incident_severities` must be non-empty.
+	// Whether the On-call incident trigger is enabled. The trigger is created when this is `true` or `oncall_incident_channel_ids` is sent; `oncall_incident_channel_ids` must then be non-empty.
 	OncallIncidentTriggerEnabled bool `json:"oncall_incident_trigger_enabled,omitempty" toon:"oncall_incident_trigger_enabled,omitempty"`
 	// Task instruction sent to the AI SRE agent on every run. Must not be empty after trimming spaces.
 	Prompt string `json:"prompt" toon:"prompt"`
@@ -1633,9 +1643,9 @@ type AutomationRuleCreateRequest struct {
 	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
 	// Channel IDs whose war rooms start a run. Each ID must be positive.
 	WarRoomChannelIDs []int64 `json:"war_room_channel_ids,omitempty" toon:"war_room_channel_ids,omitempty"`
-	// Incident severities that start a run when their war room is created: `Critical` (most severe), `Warning`, or `Info` (least severe) — the On-call incident severity levels.
-	WarRoomSeverities []string `json:"war_room_severities,omitempty" toon:"war_room_severities,omitempty"`
-	// Whether the war room trigger is enabled. It fires when a war room (IM group chat) is created for an incident in one of `war_room_channel_ids` with a severity in `war_room_severities`; the agent then runs inside that group chat. When the trigger is created (this is `true`, or `war_room_channel_ids` is sent), both lists must be non-empty.
+	// Incident conditions for the war room trigger, in the same form as `oncall_incident_filters`. Empty or omitted matches every incident in `war_room_channel_ids`.
+	WarRoomFilters [][]AutomationIncidentFilterCondition `json:"war_room_filters,omitempty" toon:"war_room_filters,omitempty"`
+	// Whether the war room trigger is enabled. It fires when a war room (IM group chat) is created for an incident in one of `war_room_channel_ids` that matches `war_room_filters`; the agent then runs inside that group chat. The trigger is created when this is `true` or `war_room_channel_ids` is sent; `war_room_channel_ids` must then be non-empty.
 	WarRoomTriggerEnabled bool `json:"war_room_trigger_enabled,omitempty" toon:"war_room_trigger_enabled,omitempty"`
 }
 
@@ -1679,10 +1689,10 @@ type AutomationRuleItem struct {
 	Name string `json:"name" toon:"name"`
 	// Channel IDs the On-call incident trigger watches. Omitted when the rule has no such trigger.
 	OncallIncidentChannelIDs []int64 `json:"oncall_incident_channel_ids" toon:"oncall_incident_channel_ids"`
+	// Incident conditions of the On-call incident trigger: a run starts when any group matches, and every condition in a group must match. Omitted when the trigger matches every incident in its channels, or the rule has no such trigger.
+	OncallIncidentFilters [][]AutomationIncidentFilterCondition `json:"oncall_incident_filters" toon:"oncall_incident_filters"`
 	// Whether similar incidents are merged into one analysis (see the create request). `true` when the rule has no On-call incident trigger.
 	OncallIncidentMergeSimilar bool `json:"oncall_incident_merge_similar" toon:"oncall_incident_merge_similar"`
-	// Incident severities the On-call incident trigger watches: `Critical` (most severe), `Warning`, or `Info` (least severe) — the On-call incident severity levels. Omitted when the rule has no such trigger.
-	OncallIncidentSeverities []string `json:"oncall_incident_severities" toon:"oncall_incident_severities"`
 	// Whether the On-call incident trigger is enabled.
 	OncallIncidentTriggerEnabled bool `json:"oncall_incident_trigger_enabled" toon:"oncall_incident_trigger_enabled"`
 	// On-call incident trigger ID. Omitted when the rule has no On-call incident trigger.
@@ -1709,8 +1719,8 @@ type AutomationRuleItem struct {
 	UpdatedAt TimestampMilli `json:"updated_at" toon:"updated_at"`
 	// Channel IDs whose war rooms start a run. Omitted when the rule has no war room trigger.
 	WarRoomChannelIDs []int64 `json:"war_room_channel_ids" toon:"war_room_channel_ids"`
-	// Incident severities whose war rooms start a run: `Critical` (most severe), `Warning`, or `Info` (least severe) — the On-call incident severity levels. Omitted when the rule has no war room trigger.
-	WarRoomSeverities []string `json:"war_room_severities" toon:"war_room_severities"`
+	// Incident conditions of the war room trigger: a run starts when any group matches, and every condition in a group must match. Omitted when the trigger matches every incident in its channels, or the rule has no war room trigger.
+	WarRoomFilters [][]AutomationIncidentFilterCondition `json:"war_room_filters" toon:"war_room_filters"`
 	// Whether the war room trigger is enabled.
 	WarRoomTriggerEnabled bool `json:"war_room_trigger_enabled" toon:"war_room_trigger_enabled"`
 	// War room trigger ID. Omitted when the rule has no war room trigger.
@@ -1856,16 +1866,16 @@ type AutomationTemplateItem struct {
 	Key string `json:"key" toon:"key"`
 	// Localized template name; use it as the rule `name`.
 	Name string `json:"name" toon:"name"`
-	// Prefill for `oncall_incident_severities` (`Critical` (most severe), `Warning`, or `Info` (least severe) — the On-call incident severity levels). Omitted when the template does not use the On-call incident trigger.
-	OncallIncidentSeverities []string `json:"oncall_incident_severities" toon:"oncall_incident_severities"`
+	// Prefill for `oncall_incident_filters`. Omitted when the template does not use the On-call incident trigger or has no conditions.
+	OncallIncidentFilters [][]AutomationIncidentFilterCondition `json:"oncall_incident_filters" toon:"oncall_incident_filters"`
 	// Prefill for `oncall_incident_trigger_enabled`; when `true`, add `oncall_incident_channel_ids` before creating.
 	OncallIncidentTriggerEnabled bool `json:"oncall_incident_trigger_enabled" toon:"oncall_incident_trigger_enabled"`
 	// Prefill for the create request's `prompt`.
 	Prompt string `json:"prompt" toon:"prompt"`
 	// Prefill for `schedule_trigger_enabled`; `true` exactly when `cron_expr` is present.
 	ScheduleTriggerEnabled bool `json:"schedule_trigger_enabled" toon:"schedule_trigger_enabled"`
-	// Prefill for `war_room_severities` (`Critical` (most severe), `Warning`, or `Info` (least severe) — the On-call incident severity levels). Omitted when the template does not use the war room trigger.
-	WarRoomSeverities []string `json:"war_room_severities" toon:"war_room_severities"`
+	// Prefill for `war_room_filters`. Omitted when the template does not use the war room trigger or has no conditions.
+	WarRoomFilters [][]AutomationIncidentFilterCondition `json:"war_room_filters" toon:"war_room_filters"`
 	// Prefill for `war_room_trigger_enabled`; when `true`, add `war_room_channel_ids` before creating.
 	WarRoomTriggerEnabled bool `json:"war_room_trigger_enabled" toon:"war_room_trigger_enabled"`
 }

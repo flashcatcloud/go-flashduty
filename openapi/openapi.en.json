@@ -3372,7 +3372,7 @@
           },
           "oncall_incident_trigger_enabled": {
             "type": "boolean",
-            "description": "Whether the On-call incident trigger is enabled. When the trigger is created (this is `true`, or channel IDs or severities are sent), both `oncall_incident_channel_ids` and `oncall_incident_severities` must be non-empty."
+            "description": "Whether the On-call incident trigger is enabled. The trigger is created when this is `true` or `oncall_incident_channel_ids` is sent; `oncall_incident_channel_ids` must then be non-empty."
           },
           "oncall_incident_channel_ids": {
             "type": "array",
@@ -3383,17 +3383,16 @@
             },
             "description": "Channel IDs to watch; incidents in these channels can start a run. Each ID must be positive."
           },
-          "oncall_incident_severities": {
+          "oncall_incident_filters": {
             "type": "array",
             "items": {
-              "type": "string",
-              "enum": [
-                "Critical",
-                "Warning",
-                "Info"
-              ]
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/components/schemas/AutomationIncidentFilterCondition"
+              }
             },
-            "description": "Incident severities to watch: `Critical` (most severe), `Warning`, or `Info` (least severe) — the On-call incident severity levels."
+            "description": "Incident conditions for the On-call incident trigger. Each inner array is a group whose conditions must all match; an incident in `oncall_incident_channel_ids` starts a run when any group matches. Empty or omitted matches every incident in those channels. A group with no condition returns `InvalidParameter`."
           },
           "oncall_incident_merge_similar": {
             "type": [
@@ -3404,7 +3403,7 @@
           },
           "war_room_trigger_enabled": {
             "type": "boolean",
-            "description": "Whether the war room trigger is enabled. It fires when a war room (IM group chat) is created for an incident in one of `war_room_channel_ids` with a severity in `war_room_severities`; the agent then runs inside that group chat. When the trigger is created (this is `true`, or `war_room_channel_ids` is sent), both lists must be non-empty."
+            "description": "Whether the war room trigger is enabled. It fires when a war room (IM group chat) is created for an incident in one of `war_room_channel_ids` that matches `war_room_filters`; the agent then runs inside that group chat. The trigger is created when this is `true` or `war_room_channel_ids` is sent; `war_room_channel_ids` must then be non-empty."
           },
           "war_room_channel_ids": {
             "type": "array",
@@ -3415,17 +3414,16 @@
             },
             "description": "Channel IDs whose war rooms start a run. Each ID must be positive."
           },
-          "war_room_severities": {
+          "war_room_filters": {
             "type": "array",
             "items": {
-              "type": "string",
-              "enum": [
-                "Critical",
-                "Warning",
-                "Info"
-              ]
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/components/schemas/AutomationIncidentFilterCondition"
+              }
             },
-            "description": "Incident severities that start a run when their war room is created: `Critical` (most severe), `Warning`, or `Info` (least severe) — the On-call incident severity levels."
+            "description": "Incident conditions for the war room trigger, in the same form as `oncall_incident_filters`. Empty or omitted matches every incident in `war_room_channel_ids`."
           }
         },
         "required": [
@@ -3547,17 +3545,16 @@
             },
             "description": "Channel IDs the On-call incident trigger watches. Omitted when the rule has no such trigger."
           },
-          "oncall_incident_severities": {
+          "oncall_incident_filters": {
             "type": "array",
             "items": {
-              "type": "string",
-              "enum": [
-                "Critical",
-                "Warning",
-                "Info"
-              ]
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/components/schemas/AutomationIncidentFilterCondition"
+              }
             },
-            "description": "Incident severities the On-call incident trigger watches: `Critical` (most severe), `Warning`, or `Info` (least severe) — the On-call incident severity levels. Omitted when the rule has no such trigger."
+            "description": "Incident conditions of the On-call incident trigger: a run starts when any group matches, and every condition in a group must match. Omitted when the trigger matches every incident in its channels, or the rule has no such trigger."
           },
           "oncall_incident_merge_similar": {
             "type": "boolean",
@@ -3580,17 +3577,16 @@
             },
             "description": "Channel IDs whose war rooms start a run. Omitted when the rule has no war room trigger."
           },
-          "war_room_severities": {
+          "war_room_filters": {
             "type": "array",
             "items": {
-              "type": "string",
-              "enum": [
-                "Critical",
-                "Warning",
-                "Info"
-              ]
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/components/schemas/AutomationIncidentFilterCondition"
+              }
             },
-            "description": "Incident severities whose war rooms start a run: `Critical` (most severe), `Warning`, or `Info` (least severe) — the On-call incident severity levels. Omitted when the rule has no war room trigger."
+            "description": "Incident conditions of the war room trigger: a run starts when any group matches, and every condition in a group must match. Omitted when the trigger matches every incident in its channels, or the rule has no war room trigger."
           },
           "execution_place": {
             "type": "string",
@@ -3912,7 +3908,7 @@
               "boolean",
               "null"
             ],
-            "description": "Enable or disable the On-call incident trigger. Creating it on a rule that has none also needs `oncall_incident_channel_ids` and `oncall_incident_severities`."
+            "description": "Enable or disable the On-call incident trigger. Creating it on a rule that has none also needs `oncall_incident_channel_ids`."
           },
           "oncall_incident_channel_ids": {
             "type": "array",
@@ -3923,17 +3919,19 @@
             },
             "description": "Replaces the watched channel IDs when non-empty; an empty or omitted list keeps the stored IDs."
           },
-          "oncall_incident_severities": {
-            "type": "array",
+          "oncall_incident_filters": {
+            "type": [
+              "array",
+              "null"
+            ],
             "items": {
-              "type": "string",
-              "enum": [
-                "Critical",
-                "Warning",
-                "Info"
-              ]
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/components/schemas/AutomationIncidentFilterCondition"
+              }
             },
-            "description": "Replaces the watched severities when non-empty (`Critical` (most severe), `Warning`, or `Info` (least severe) — the On-call incident severity levels); an empty or omitted list keeps the stored values."
+            "description": "Replaces the On-call incident trigger's conditions, in the same form as on create. Omit or send `null` to keep them; send `[]` to match every incident in the trigger's channels."
           },
           "oncall_incident_merge_similar": {
             "type": [
@@ -3947,7 +3945,7 @@
               "boolean",
               "null"
             ],
-            "description": "Enable or disable the war room trigger. Creating it on a rule that has none also needs `war_room_channel_ids` and `war_room_severities`. Omit to keep the current value."
+            "description": "Enable or disable the war room trigger. Creating it on a rule that has none also needs `war_room_channel_ids`. Omit to keep the current value."
           },
           "war_room_channel_ids": {
             "type": "array",
@@ -3958,17 +3956,19 @@
             },
             "description": "Replaces the channel IDs whose war rooms start a run when non-empty; an empty or omitted list keeps the stored IDs."
           },
-          "war_room_severities": {
-            "type": "array",
+          "war_room_filters": {
+            "type": [
+              "array",
+              "null"
+            ],
             "items": {
-              "type": "string",
-              "enum": [
-                "Critical",
-                "Warning",
-                "Info"
-              ]
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/components/schemas/AutomationIncidentFilterCondition"
+              }
             },
-            "description": "Replaces the war room severities when non-empty (`Critical` (most severe), `Warning`, or `Info` (least severe) — the On-call incident severity levels); an empty or omitted list keeps the stored values."
+            "description": "Replaces the war room trigger's conditions, in the same form as on create. Omit or send `null` to keep them; send `[]` to match every incident in the trigger's channels."
           },
           "rotate_http_post_trigger_token": {
             "type": "boolean",
@@ -4278,33 +4278,31 @@
             "type": "boolean",
             "description": "Prefill for `oncall_incident_trigger_enabled`; when `true`, add `oncall_incident_channel_ids` before creating."
           },
-          "oncall_incident_severities": {
+          "oncall_incident_filters": {
             "type": "array",
             "items": {
-              "type": "string",
-              "enum": [
-                "Critical",
-                "Warning",
-                "Info"
-              ]
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/components/schemas/AutomationIncidentFilterCondition"
+              }
             },
-            "description": "Prefill for `oncall_incident_severities` (`Critical` (most severe), `Warning`, or `Info` (least severe) — the On-call incident severity levels). Omitted when the template does not use the On-call incident trigger."
+            "description": "Prefill for `oncall_incident_filters`. Omitted when the template does not use the On-call incident trigger or has no conditions."
           },
           "war_room_trigger_enabled": {
             "type": "boolean",
             "description": "Prefill for `war_room_trigger_enabled`; when `true`, add `war_room_channel_ids` before creating."
           },
-          "war_room_severities": {
+          "war_room_filters": {
             "type": "array",
             "items": {
-              "type": "string",
-              "enum": [
-                "Critical",
-                "Warning",
-                "Info"
-              ]
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/components/schemas/AutomationIncidentFilterCondition"
+              }
             },
-            "description": "Prefill for `war_room_severities` (`Critical` (most severe), `Warning`, or `Info` (least severe) — the On-call incident severity levels). Omitted when the template does not use the war room trigger."
+            "description": "Prefill for `war_room_filters`. Omitted when the template does not use the war room trigger or has no conditions."
           }
         },
         "required": [
@@ -38466,6 +38464,38 @@
             "description": "`true` when GitHub/GitLab tokens are not injected into commands on this Runner; omitted otherwise."
           }
         }
+      },
+      "AutomationIncidentFilterCondition": {
+        "type": "object",
+        "description": "One incident condition of an Automation trigger.",
+        "required": [
+          "key",
+          "oper",
+          "vals"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Incident field to match: `title`, `description`, `severity`, or `labels.<name>` (for example `labels.service`). `severity` values are `Critical` (most severe), `Warning` and `Info` (least severe). When the incident has no value for the key, `IN` does not match and `NOTIN` matches."
+          },
+          "oper": {
+            "type": "string",
+            "enum": [
+              "IN",
+              "NOTIN"
+            ],
+            "description": "Match operator, case-sensitive. `IN`: matches when the field value matches any entry in `vals`. `NOTIN`: matches when it matches none of them."
+          },
+          "vals": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Values to compare, at least one. Each entry is matched as: an exact string; a wildcard pattern when it contains `*` or `?` (must match the whole value); a regular expression when wrapped in slashes, such as `/^db-/` (may match anywhere in the value); an IP range written `cidr:<network>`, such as `cidr:203.0.113.0/24`; or a numeric comparison `num:<op>:<number>` with `lt`, `le`, `gt` or `ge`, such as `num:gt:90`.",
+            "minItems": 1
+          }
+        }
       }
     },
     "securitySchemes": {
@@ -64579,7 +64609,7 @@
           }
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | **Automation Manage** (`ai-sre`) |\n\n## Usage\n\n- Send `0` for a personal rule. An app key that omits `team_id` also gets a personal rule. A team rule requires the caller to be a member of that team; account owners and admins get no exemption.\n- A rule's scope is fixed at creation: Update Automation rule rejects any `team_id` that differs from the stored value. Create a new rule to run the same task under another scope.\n- `cron_expr` is required even when only other triggers are used; send a valid expression with `schedule_trigger_enabled=false`.\n- `cron_expr` is evaluated in `timezone` if provided, else the caller's member timezone, else the account timezone, else `Asia/Shanghai`.\n- `http_post_trigger_enabled=true` creates an enabled HTTP POST trigger. `http_post_token` is returned only in this response; save it. Fire the trigger with `POST` to `http_post_trigger_url` and the header `Authorization: Bearer <http_post_token>`; the optional JSON body `{\"text\": \"...\"}` is limited to 256 KB.\n- If any `oncall_incident_*` field is sent, both `oncall_incident_channel_ids` and `oncall_incident_severities` must be non-empty. Matching incidents start runs with `trigger_kind=oncall_incident`.\n- If `war_room_trigger_enabled=true` or `war_room_channel_ids` is sent, both `war_room_channel_ids` and `war_room_severities` must be non-empty. When a war room (IM group chat) is created for a matching incident, the agent runs inside that group chat and the run has `trigger_kind=war_room_created`.\n- Runs started through the API execute in the web console (`execution_place=web_console`); `run_in=current-chat` is accepted only from a live IM conversation with the AI SRE agent and is rejected here.\n- The response is the created rule; `can_edit` is always `true` for the creator.\n- Every call is recorded in the account audit log.\n",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | **Automation Manage** (`ai-sre`) |\n\n## Usage\n\n- Send `0` for a personal rule. An app key that omits `team_id` also gets a personal rule. A team rule requires the caller to be a member of that team; account owners and admins get no exemption.\n- A rule's scope is fixed at creation: Update Automation rule rejects any `team_id` that differs from the stored value. Create a new rule to run the same task under another scope.\n- `cron_expr` is required even when only other triggers are used; send a valid expression with `schedule_trigger_enabled=false`.\n- `cron_expr` is evaluated in `timezone` if provided, else the caller's member timezone, else the account timezone, else `Asia/Shanghai`.\n- `http_post_trigger_enabled=true` creates an enabled HTTP POST trigger. `http_post_token` is returned only in this response; save it. Fire the trigger with `POST` to `http_post_trigger_url` and the header `Authorization: Bearer <http_post_token>`; the optional JSON body `{\"text\": \"...\"}` is limited to 256 KB.\n- The On-call incident trigger is created when `oncall_incident_trigger_enabled=true` or `oncall_incident_channel_ids` is sent; `oncall_incident_channel_ids` must then be non-empty. Incidents in those channels that match `oncall_incident_filters` start runs with `trigger_kind=oncall_incident`.\n- The war room trigger is created when `war_room_trigger_enabled=true` or `war_room_channel_ids` is sent; `war_room_channel_ids` must then be non-empty. When a war room (IM group chat) is created for an incident that matches `war_room_filters`, the agent runs inside that group chat and the run has `trigger_kind=war_room_created`.\n- `oncall_incident_severities` and `war_room_severities` are no longer accepted and return `400`. Express severities as a condition instead, for example `[[{\"key\":\"severity\",\"oper\":\"IN\",\"vals\":[\"Critical\"]}]]`.\n- Runs started through the API execute in the web console (`execution_place=web_console`); `run_in=current-chat` is accepted only from a live IM conversation with the AI SRE agent and is rejected here.\n- The response is the created rule; `can_edit` is always `true` for the creator.\n- Every call is recorded in the account audit log.\n",
           "href": "/en/api-reference/ai-sre/automations/automation-rule-write-create",
           "metadata": {
             "sidebarTitle": "Create Automation rule"
@@ -64635,9 +64665,17 @@
                     "oncall_incident_channel_ids": [
                       456
                     ],
-                    "oncall_incident_severities": [
-                      "Critical",
-                      "Warning"
+                    "oncall_incident_filters": [
+                      [
+                        {
+                          "key": "severity",
+                          "oper": "IN",
+                          "vals": [
+                            "Critical",
+                            "Warning"
+                          ]
+                        }
+                      ]
                     ],
                     "oncall_incident_merge_similar": true,
                     "war_room_trigger_enabled": false,
@@ -64689,9 +64727,17 @@
                 "oncall_incident_channel_ids": [
                   456
                 ],
-                "oncall_incident_severities": [
-                  "Critical",
-                  "Warning"
+                "oncall_incident_filters": [
+                  [
+                    {
+                      "key": "severity",
+                      "oper": "IN",
+                      "vals": [
+                        "Critical",
+                        "Warning"
+                      ]
+                    }
+                  ]
                 ]
               }
             }
@@ -64846,9 +64892,17 @@
                     "oncall_incident_channel_ids": [
                       456
                     ],
-                    "oncall_incident_severities": [
-                      "Critical",
-                      "Warning"
+                    "oncall_incident_filters": [
+                      [
+                        {
+                          "key": "severity",
+                          "oper": "IN",
+                          "vals": [
+                            "Critical",
+                            "Warning"
+                          ]
+                        }
+                      ]
                     ],
                     "oncall_incident_merge_similar": true,
                     "war_room_trigger_enabled": false,
@@ -64967,9 +65021,17 @@
                         "oncall_incident_channel_ids": [
                           456
                         ],
-                        "oncall_incident_severities": [
-                          "Critical",
-                          "Warning"
+                        "oncall_incident_filters": [
+                          [
+                            {
+                              "key": "severity",
+                              "oper": "IN",
+                              "vals": [
+                                "Critical",
+                                "Warning"
+                              ]
+                            }
+                          ]
                         ],
                         "oncall_incident_merge_similar": true,
                         "war_room_trigger_enabled": false,
@@ -65137,7 +65199,7 @@
           }
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | **Automation Manage** (`ai-sre`) |\n\n## Usage\n\n- Omitted or `null` fields are left unchanged. Empty arrays for `*_channel_ids` / `*_severities` also keep the stored lists.\n- `team_id` cannot change: sending a value different from the stored one returns `400`. Resending the current value is accepted.\n- `cron_expr` and `timezone` can be sent independently; the other keeps its stored value. Sending `timezone: \"\"` stores `UTC`.\n- Sending `environment_kind` without `environment_id` clears the stored `environment_id`.\n- `http_post_trigger_enabled=true` creates the HTTP POST trigger when the rule has none and returns its token. `rotate_http_post_trigger_token=true` issues a new token (the old one stops working) and requires the trigger to be enabled. A new token is returned only in this response.\n- Creating an On-call incident or war room trigger through update needs both its channel IDs and severities.\n- Manage rights: a personal rule (`team_id=0`) can be managed only by its owner; a team rule only by members of that team. Account owners and admins get no exemption and must join the team.\n- While another update, delete, or manual run of the same rule is in progress, the call fails with HTTP `423` and `code: \"RequestLocked\"`; retry later.\n- Every call is recorded in the account audit log.\n",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | **Automation Manage** (`ai-sre`) |\n\n## Usage\n\n- Omitted or `null` fields are left unchanged. Empty arrays for `*_channel_ids` / `rum_issue_severities` also keep the stored lists. An empty `oncall_incident_filters` or `war_room_filters` clears the conditions, so the trigger matches every incident in its channels.\n- `team_id` cannot change: sending a value different from the stored one returns `400`. Resending the current value is accepted.\n- `cron_expr` and `timezone` can be sent independently; the other keeps its stored value. Sending `timezone: \"\"` stores `UTC`.\n- Sending `environment_kind` without `environment_id` clears the stored `environment_id`.\n- `http_post_trigger_enabled=true` creates the HTTP POST trigger when the rule has none and returns its token. `rotate_http_post_trigger_token=true` issues a new token (the old one stops working) and requires the trigger to be enabled. A new token is returned only in this response.\n- Creating an On-call incident or war room trigger through update needs its channel IDs; creating a RUM issue trigger needs both `rum_issue_application_ids` and `rum_issue_severities`.\n- `oncall_incident_severities` and `war_room_severities` are no longer accepted and return `400`. Express severities as a condition instead, for example `[[{\"key\":\"severity\",\"oper\":\"IN\",\"vals\":[\"Critical\"]}]]`.\n- Manage rights: a personal rule (`team_id=0`) can be managed only by its owner; a team rule only by members of that team. Account owners and admins get no exemption and must join the team.\n- While another update, delete, or manual run of the same rule is in progress, the call fails with HTTP `423` and `code: \"RequestLocked\"`; retry later.\n- Every call is recorded in the account audit log.\n",
           "href": "/en/api-reference/ai-sre/automations/automation-rule-write-update",
           "metadata": {
             "sidebarTitle": "Update Automation rule"
@@ -65193,9 +65255,17 @@
                     "oncall_incident_channel_ids": [
                       456
                     ],
-                    "oncall_incident_severities": [
-                      "Critical",
-                      "Warning"
+                    "oncall_incident_filters": [
+                      [
+                        {
+                          "key": "severity",
+                          "oper": "IN",
+                          "vals": [
+                            "Critical",
+                            "Warning"
+                          ]
+                        }
+                      ]
                     ],
                     "oncall_incident_merge_similar": true,
                     "war_room_trigger_enabled": false,
@@ -65240,9 +65310,17 @@
                 "cron_expr": "15 9 * * 1",
                 "rotate_http_post_trigger_token": true,
                 "oncall_incident_trigger_enabled": true,
-                "oncall_incident_severities": [
-                  "Critical",
-                  "Warning"
+                "oncall_incident_filters": [
+                  [
+                    {
+                      "key": "severity",
+                      "oper": "IN",
+                      "vals": [
+                        "Critical",
+                        "Warning"
+                      ]
+                    }
+                  ]
                 ],
                 "oncall_incident_channel_ids": [
                   456

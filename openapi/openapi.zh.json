@@ -3372,7 +3372,7 @@
           },
           "oncall_incident_trigger_enabled": {
             "type": "boolean",
-            "description": "是否启用 On-call 故障触发器。创建该触发器时（本字段为 `true`，或传了协作空间 ID 或严重程度），`oncall_incident_channel_ids` 和 `oncall_incident_severities` 都必须非空。"
+            "description": "是否启用 On-call 故障触发器。本字段为 `true` 或传了 `oncall_incident_channel_ids` 时会创建该触发器，此时 `oncall_incident_channel_ids` 必须非空。"
           },
           "oncall_incident_channel_ids": {
             "type": "array",
@@ -3383,17 +3383,16 @@
             },
             "description": "要监听的协作空间 ID；这些协作空间中的故障可以发起运行。每个 ID 必须为正数。"
           },
-          "oncall_incident_severities": {
+          "oncall_incident_filters": {
             "type": "array",
             "items": {
-              "type": "string",
-              "enum": [
-                "Critical",
-                "Warning",
-                "Info"
-              ]
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/components/schemas/AutomationIncidentFilterCondition"
+              }
             },
-            "description": "要监听的故障严重程度：`Critical`（最严重）、`Warning` 或 `Info`（最轻）——即 On-call 故障的严重程度。"
+            "description": "On-call 故障触发器的故障条件。每个内层数组是一组条件，组内条件需全部满足；`oncall_incident_channel_ids` 中的故障满足任一组时发起运行。为空或省略时匹配这些协作空间的全部故障。条件组为空时返回 `InvalidParameter`。"
           },
           "oncall_incident_merge_similar": {
             "type": [
@@ -3404,7 +3403,7 @@
           },
           "war_room_trigger_enabled": {
             "type": "boolean",
-            "description": "是否启用作战室触发器。当 `war_room_channel_ids` 中某个协作空间的故障（严重程度在 `war_room_severities` 中）创建作战室（IM 群聊）时触发，Agent 会直接在该群聊中运行。创建该触发器时（本字段为 `true`，或传了 `war_room_channel_ids`），两个列表都必须非空。"
+            "description": "是否启用作战室触发器。`war_room_channel_ids` 中满足 `war_room_filters` 的故障创建作战室（IM 群聊）时触发，Agent 会直接在该群聊中运行。本字段为 `true` 或传了 `war_room_channel_ids` 时会创建该触发器，此时 `war_room_channel_ids` 必须非空。"
           },
           "war_room_channel_ids": {
             "type": "array",
@@ -3415,17 +3414,16 @@
             },
             "description": "创建作战室时会发起运行的协作空间 ID。每个 ID 必须为正数。"
           },
-          "war_room_severities": {
+          "war_room_filters": {
             "type": "array",
             "items": {
-              "type": "string",
-              "enum": [
-                "Critical",
-                "Warning",
-                "Info"
-              ]
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/components/schemas/AutomationIncidentFilterCondition"
+              }
             },
-            "description": "故障创建作战室时会发起运行的严重程度：`Critical`（最严重）、`Warning` 或 `Info`（最轻）——即 On-call 故障的严重程度。"
+            "description": "作战室触发器的故障条件，格式与 `oncall_incident_filters` 相同。为空或省略时匹配 `war_room_channel_ids` 中的全部故障。"
           }
         },
         "required": [
@@ -3547,17 +3545,16 @@
             },
             "description": "On-call 故障触发器监听的协作空间 ID。规则没有该触发器时省略。"
           },
-          "oncall_incident_severities": {
+          "oncall_incident_filters": {
             "type": "array",
             "items": {
-              "type": "string",
-              "enum": [
-                "Critical",
-                "Warning",
-                "Info"
-              ]
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/components/schemas/AutomationIncidentFilterCondition"
+              }
             },
-            "description": "On-call 故障触发器监听的严重程度：`Critical`（最严重）、`Warning` 或 `Info`（最轻）——即 On-call 故障的严重程度。规则没有该触发器时省略。"
+            "description": "On-call 故障触发器的故障条件：满足任一组即发起运行，组内条件需全部满足。触发器匹配所选协作空间的全部故障，或规则没有该触发器时省略。"
           },
           "oncall_incident_merge_similar": {
             "type": "boolean",
@@ -3580,17 +3577,16 @@
             },
             "description": "创建作战室时会发起运行的协作空间 ID。规则没有作战室触发器时省略。"
           },
-          "war_room_severities": {
+          "war_room_filters": {
             "type": "array",
             "items": {
-              "type": "string",
-              "enum": [
-                "Critical",
-                "Warning",
-                "Info"
-              ]
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/components/schemas/AutomationIncidentFilterCondition"
+              }
             },
-            "description": "创建作战室时会发起运行的严重程度：`Critical`（最严重）、`Warning` 或 `Info`（最轻）——即 On-call 故障的严重程度。规则没有作战室触发器时省略。"
+            "description": "作战室触发器的故障条件：满足任一组即发起运行，组内条件需全部满足。触发器匹配所选协作空间的全部故障，或规则没有作战室触发器时省略。"
           },
           "execution_place": {
             "type": "string",
@@ -3912,7 +3908,7 @@
               "boolean",
               "null"
             ],
-            "description": "启用或停用 On-call 故障触发器。规则还没有该触发器时，创建它还需同时提供 `oncall_incident_channel_ids` 和 `oncall_incident_severities`。"
+            "description": "启用或停用 On-call 故障触发器。规则还没有该触发器时，创建它还需同时提供 `oncall_incident_channel_ids`。"
           },
           "oncall_incident_channel_ids": {
             "type": "array",
@@ -3923,17 +3919,19 @@
             },
             "description": "非空时替换监听的协作空间 ID；空数组或省略则保留已存的 ID。"
           },
-          "oncall_incident_severities": {
-            "type": "array",
+          "oncall_incident_filters": {
+            "type": [
+              "array",
+              "null"
+            ],
             "items": {
-              "type": "string",
-              "enum": [
-                "Critical",
-                "Warning",
-                "Info"
-              ]
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/components/schemas/AutomationIncidentFilterCondition"
+              }
             },
-            "description": "非空时替换监听的严重程度（`Critical`（最严重）、`Warning` 或 `Info`（最轻）——即 On-call 故障的严重程度）；空数组或省略则保留已存的值。"
+            "description": "替换 On-call 故障触发器的故障条件，格式同创建接口。省略或传 `null` 则保持不变；传 `[]` 表示匹配所选协作空间的全部故障。"
           },
           "oncall_incident_merge_similar": {
             "type": [
@@ -3947,7 +3945,7 @@
               "boolean",
               "null"
             ],
-            "description": "启用或停用作战室触发器。规则还没有该触发器时，创建它还需同时提供 `war_room_channel_ids` 和 `war_room_severities`。省略则保持不变。"
+            "description": "启用或停用作战室触发器。规则还没有该触发器时，创建它还需同时提供 `war_room_channel_ids`。省略则保持不变。"
           },
           "war_room_channel_ids": {
             "type": "array",
@@ -3958,17 +3956,19 @@
             },
             "description": "非空时替换会触发运行的作战室协作空间 ID；空数组或省略则保留已存的 ID。"
           },
-          "war_room_severities": {
-            "type": "array",
+          "war_room_filters": {
+            "type": [
+              "array",
+              "null"
+            ],
             "items": {
-              "type": "string",
-              "enum": [
-                "Critical",
-                "Warning",
-                "Info"
-              ]
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/components/schemas/AutomationIncidentFilterCondition"
+              }
             },
-            "description": "非空时替换作战室触发的严重程度（`Critical`（最严重）、`Warning` 或 `Info`（最轻）——即 On-call 故障的严重程度）；空数组或省略则保留已存的值。"
+            "description": "替换作战室触发器的故障条件，格式同创建接口。省略或传 `null` 则保持不变；传 `[]` 表示匹配所选协作空间的全部故障。"
           },
           "rotate_http_post_trigger_token": {
             "type": "boolean",
@@ -4278,33 +4278,31 @@
             "type": "boolean",
             "description": "`oncall_incident_trigger_enabled` 的预填值；为 `true` 时，创建前需补充 `oncall_incident_channel_ids`。"
           },
-          "oncall_incident_severities": {
+          "oncall_incident_filters": {
             "type": "array",
             "items": {
-              "type": "string",
-              "enum": [
-                "Critical",
-                "Warning",
-                "Info"
-              ]
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/components/schemas/AutomationIncidentFilterCondition"
+              }
             },
-            "description": "`oncall_incident_severities` 的预填值（`Critical`（最严重）、`Warning` 或 `Info`（最轻）——即 On-call 故障的严重程度）。模板不使用 On-call 故障触发器时省略。"
+            "description": "`oncall_incident_filters` 的预填值。模板不使用 On-call 故障触发器或没有条件时省略。"
           },
           "war_room_trigger_enabled": {
             "type": "boolean",
             "description": "`war_room_trigger_enabled` 的预填值；为 `true` 时，创建前需补充 `war_room_channel_ids`。"
           },
-          "war_room_severities": {
+          "war_room_filters": {
             "type": "array",
             "items": {
-              "type": "string",
-              "enum": [
-                "Critical",
-                "Warning",
-                "Info"
-              ]
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/components/schemas/AutomationIncidentFilterCondition"
+              }
             },
-            "description": "`war_room_severities` 的预填值（`Critical`（最严重）、`Warning` 或 `Info`（最轻）——即 On-call 故障的严重程度）。模板不使用作战室触发器时省略。"
+            "description": "`war_room_filters` 的预填值。模板不使用作战室触发器或没有条件时省略。"
           }
         },
         "required": [
@@ -38466,6 +38464,38 @@
             "description": "不向该 Runner 上的命令注入 GitHub/GitLab token 时为 `true`；否则不返回。"
           }
         }
+      },
+      "AutomationIncidentFilterCondition": {
+        "type": "object",
+        "description": "Automation 触发器的一条故障条件。",
+        "required": [
+          "key",
+          "oper",
+          "vals"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "要匹配的故障字段：`title`、`description`、`severity` 或 `labels.<name>`（如 `labels.service`）。`severity` 的取值为 `Critical`（最严重）、`Warning`、`Info`（最轻）。故障缺少该字段时，`IN` 不匹配，`NOTIN` 匹配。"
+          },
+          "oper": {
+            "type": "string",
+            "enum": [
+              "IN",
+              "NOTIN"
+            ],
+            "description": "匹配操作符，区分大小写。`IN`：字段值匹配 `vals` 中任意一项即命中；`NOTIN`：与 `vals` 中所有项都不匹配才命中。"
+          },
+          "vals": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "要比较的值，至少一项。每项的匹配方式：普通字符串精确匹配；含 `*` 或 `?` 时按通配符匹配整个值；用斜杠包裹时按正则表达式匹配，如 `/^db-/`（可匹配值的任意位置）；`cidr:<网段>` 匹配 IP 范围，如 `cidr:203.0.113.0/24`；`num:<op>:<数字>` 做数值比较，`op` 为 `lt`、`le`、`gt`、`ge`，如 `num:gt:90`。",
+            "minItems": 1
+          }
+        }
       }
     },
     "securitySchemes": {
@@ -64579,7 +64609,7 @@
           }
         ],
         "x-mint": {
-          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **300 次/分钟**；**20 次/秒** |\n| 权限要求 | **Automation 管理**（`ai-sre`） |\n\n## 使用说明\n\n- 传 `0` 创建个人规则。使用 App Key 且省略 `team_id` 时同样创建个人规则。创建团队规则要求调用者是该团队成员，账户所有者和管理员也不例外。\n- 规则的作用域在创建时确定：更新自动化规则时，`team_id` 与已存值不同会被拒绝。如需在其他作用域运行同一任务，请新建规则。\n- 即使只使用其他触发器，`cron_expr` 也必填；请传一个合法表达式并将 `schedule_trigger_enabled` 设为 `false`。\n- `cron_expr` 按 `timezone` 计算；未提供时依次使用调用者的成员时区、账户时区，最后为 `Asia/Shanghai`。\n- `http_post_trigger_enabled=true` 会创建并启用 HTTP POST 触发器。`http_post_token` 只在本次响应中返回，请妥善保存。触发方式：向 `http_post_trigger_url` 发送 `POST`，并带请求头 `Authorization: Bearer <http_post_token>`；可选的 JSON 请求体 `{\"text\": \"...\"}` 不超过 256 KB。\n- 只要传了任一 `oncall_incident_*` 字段，`oncall_incident_channel_ids` 与 `oncall_incident_severities` 都必须非空。命中条件的故障会以 `trigger_kind=oncall_incident` 发起运行。\n- 当 `war_room_trigger_enabled=true` 或传了 `war_room_channel_ids` 时，`war_room_channel_ids` 与 `war_room_severities` 都必须非空。命中条件的故障创建作战室（IM 群聊）后，Agent 会直接在该群聊中运行，运行记录的 `trigger_kind` 为 `war_room_created`。\n- 通过 API 创建的规则在 Web 控制台中运行（`execution_place=web_console`）；`run_in=current-chat` 仅在与 AI SRE Agent 的实时 IM 会话中可用，通过 API 传入会被拒绝。\n- 响应为新建的规则；对创建者而言 `can_edit` 恒为 `true`。\n- 每次调用都会记录到账户审计日志。\n",
+          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **300 次/分钟**；**20 次/秒** |\n| 权限要求 | **Automation 管理**（`ai-sre`） |\n\n## 使用说明\n\n- 传 `0` 创建个人规则。使用 App Key 且省略 `team_id` 时同样创建个人规则。创建团队规则要求调用者是该团队成员，账户所有者和管理员也不例外。\n- 规则的作用域在创建时确定：更新自动化规则时，`team_id` 与已存值不同会被拒绝。如需在其他作用域运行同一任务，请新建规则。\n- 即使只使用其他触发器，`cron_expr` 也必填；请传一个合法表达式并将 `schedule_trigger_enabled` 设为 `false`。\n- `cron_expr` 按 `timezone` 计算；未提供时依次使用调用者的成员时区、账户时区，最后为 `Asia/Shanghai`。\n- `http_post_trigger_enabled=true` 会创建并启用 HTTP POST 触发器。`http_post_token` 只在本次响应中返回，请妥善保存。触发方式：向 `http_post_trigger_url` 发送 `POST`，并带请求头 `Authorization: Bearer <http_post_token>`；可选的 JSON 请求体 `{\"text\": \"...\"}` 不超过 256 KB。\n- 当 `oncall_incident_trigger_enabled=true` 或传了 `oncall_incident_channel_ids` 时会创建 On-call 故障触发器，此时 `oncall_incident_channel_ids` 必须非空。这些协作空间中满足 `oncall_incident_filters` 的故障会以 `trigger_kind=oncall_incident` 发起运行。\n- 当 `war_room_trigger_enabled=true` 或传了 `war_room_channel_ids` 时会创建作战室触发器，此时 `war_room_channel_ids` 必须非空。满足 `war_room_filters` 的故障创建作战室（IM 群聊）后，Agent 会直接在该群聊中运行，运行记录的 `trigger_kind` 为 `war_room_created`。\n- 不再接受 `oncall_incident_severities` 和 `war_room_severities`，传入会返回 `400`。请改用条件表达严重程度，例如 `[[{\"key\":\"severity\",\"oper\":\"IN\",\"vals\":[\"Critical\"]}]]`。\n- 通过 API 创建的规则在 Web 控制台中运行（`execution_place=web_console`）；`run_in=current-chat` 仅在与 AI SRE Agent 的实时 IM 会话中可用，通过 API 传入会被拒绝。\n- 响应为新建的规则；对创建者而言 `can_edit` 恒为 `true`。\n- 每次调用都会记录到账户审计日志。\n",
           "href": "/zh/api-reference/ai-sre/automations/automation-rule-write-create",
           "metadata": {
             "sidebarTitle": "创建自动化规则"
@@ -64635,9 +64665,17 @@
                     "oncall_incident_channel_ids": [
                       456
                     ],
-                    "oncall_incident_severities": [
-                      "Critical",
-                      "Warning"
+                    "oncall_incident_filters": [
+                      [
+                        {
+                          "key": "severity",
+                          "oper": "IN",
+                          "vals": [
+                            "Critical",
+                            "Warning"
+                          ]
+                        }
+                      ]
                     ],
                     "oncall_incident_merge_similar": true,
                     "war_room_trigger_enabled": false,
@@ -64689,9 +64727,17 @@
                 "oncall_incident_channel_ids": [
                   456
                 ],
-                "oncall_incident_severities": [
-                  "Critical",
-                  "Warning"
+                "oncall_incident_filters": [
+                  [
+                    {
+                      "key": "severity",
+                      "oper": "IN",
+                      "vals": [
+                        "Critical",
+                        "Warning"
+                      ]
+                    }
+                  ]
                 ]
               }
             }
@@ -64846,9 +64892,17 @@
                     "oncall_incident_channel_ids": [
                       456
                     ],
-                    "oncall_incident_severities": [
-                      "Critical",
-                      "Warning"
+                    "oncall_incident_filters": [
+                      [
+                        {
+                          "key": "severity",
+                          "oper": "IN",
+                          "vals": [
+                            "Critical",
+                            "Warning"
+                          ]
+                        }
+                      ]
                     ],
                     "oncall_incident_merge_similar": true,
                     "war_room_trigger_enabled": false,
@@ -64967,9 +65021,17 @@
                         "oncall_incident_channel_ids": [
                           456
                         ],
-                        "oncall_incident_severities": [
-                          "Critical",
-                          "Warning"
+                        "oncall_incident_filters": [
+                          [
+                            {
+                              "key": "severity",
+                              "oper": "IN",
+                              "vals": [
+                                "Critical",
+                                "Warning"
+                              ]
+                            }
+                          ]
                         ],
                         "oncall_incident_merge_similar": true,
                         "war_room_trigger_enabled": false,
@@ -65137,7 +65199,7 @@
           }
         ],
         "x-mint": {
-          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **300 次/分钟**；**20 次/秒** |\n| 权限要求 | **Automation 管理**（`ai-sre`） |\n\n## 使用说明\n\n- 省略或传 `null` 的字段保持不变。`*_channel_ids` / `*_severities` 传空数组时也保留已存的列表。\n- `team_id` 不可修改：传入与已存值不同的值会返回 `400`；重复传入当前值是允许的。\n- `cron_expr` 与 `timezone` 可以单独传，另一个保持已存值。传 `timezone: \"\"` 会存为 `UTC`。\n- 只传 `environment_kind` 不传 `environment_id` 时，会清空已存的 `environment_id`。\n- 规则没有 HTTP POST 触发器时，`http_post_trigger_enabled=true` 会创建一个并返回其 token。`rotate_http_post_trigger_token=true` 会签发新 token（旧 token 立即失效），要求该触发器处于启用状态。新 token 只在本次响应中返回。\n- 通过更新新建 On-call 故障或作战室触发器时，必须同时提供对应的协作空间 ID 和严重程度。\n- 管理权限：个人规则（`team_id=0`）仅创建者可管理；团队规则仅该团队成员可管理。账户所有者和管理员没有例外，需加入该团队。\n- 同一规则正在执行另一次更新、删除或手动运行时，本调用返回 HTTP `423`，`code` 为 `\"RequestLocked\"`，请稍后重试。\n- 每次调用都会记录到账户审计日志。\n",
+          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **300 次/分钟**；**20 次/秒** |\n| 权限要求 | **Automation 管理**（`ai-sre`） |\n\n## 使用说明\n\n- 省略或传 `null` 的字段保持不变。`*_channel_ids` / `rum_issue_severities` 传空数组时也保留已存的列表。`oncall_incident_filters` 或 `war_room_filters` 传空数组则清空条件，触发器将匹配所选协作空间的全部故障。\n- `team_id` 不可修改：传入与已存值不同的值会返回 `400`；重复传入当前值是允许的。\n- `cron_expr` 与 `timezone` 可以单独传，另一个保持已存值。传 `timezone: \"\"` 会存为 `UTC`。\n- 只传 `environment_kind` 不传 `environment_id` 时，会清空已存的 `environment_id`。\n- 规则没有 HTTP POST 触发器时，`http_post_trigger_enabled=true` 会创建一个并返回其 token。`rotate_http_post_trigger_token=true` 会签发新 token（旧 token 立即失效），要求该触发器处于启用状态。新 token 只在本次响应中返回。\n- 通过更新新建 On-call 故障或作战室触发器时，必须提供对应的协作空间 ID；新建 RUM Issue 触发器时必须同时提供 `rum_issue_application_ids` 与 `rum_issue_severities`。\n- 不再接受 `oncall_incident_severities` 和 `war_room_severities`，传入会返回 `400`。请改用条件表达严重程度，例如 `[[{\"key\":\"severity\",\"oper\":\"IN\",\"vals\":[\"Critical\"]}]]`。\n- 管理权限：个人规则（`team_id=0`）仅创建者可管理；团队规则仅该团队成员可管理。账户所有者和管理员没有例外，需加入该团队。\n- 同一规则正在执行另一次更新、删除或手动运行时，本调用返回 HTTP `423`，`code` 为 `\"RequestLocked\"`，请稍后重试。\n- 每次调用都会记录到账户审计日志。\n",
           "href": "/zh/api-reference/ai-sre/automations/automation-rule-write-update",
           "metadata": {
             "sidebarTitle": "更新自动化规则"
@@ -65193,9 +65255,17 @@
                     "oncall_incident_channel_ids": [
                       456
                     ],
-                    "oncall_incident_severities": [
-                      "Critical",
-                      "Warning"
+                    "oncall_incident_filters": [
+                      [
+                        {
+                          "key": "severity",
+                          "oper": "IN",
+                          "vals": [
+                            "Critical",
+                            "Warning"
+                          ]
+                        }
+                      ]
                     ],
                     "oncall_incident_merge_similar": true,
                     "war_room_trigger_enabled": false,
@@ -65240,9 +65310,17 @@
                 "cron_expr": "15 9 * * 1",
                 "rotate_http_post_trigger_token": true,
                 "oncall_incident_trigger_enabled": true,
-                "oncall_incident_severities": [
-                  "Critical",
-                  "Warning"
+                "oncall_incident_filters": [
+                  [
+                    {
+                      "key": "severity",
+                      "oper": "IN",
+                      "vals": [
+                        "Critical",
+                        "Warning"
+                      ]
+                    }
+                  ]
                 ],
                 "oncall_incident_channel_ids": [
                   456
