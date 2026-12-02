@@ -77,6 +77,9 @@ func (e FeedSeverity) String() string { return string(e) }
 // FilterGroup is an alias for OrFilterGroup.
 type FilterGroup = OrFilterGroup
 
+// IncidentCardFooters is a map response payload.
+type IncidentCardFooters map[string]IncidentCardFooterConfig
+
 // IncidentCardHiddenFields is a map response payload.
 type IncidentCardHiddenFields map[string][]string
 
@@ -6044,6 +6047,21 @@ type IncidentActionImage struct {
 	Src string `json:"src" toon:"src"`
 }
 
+// IncidentCardFooterConfig is generated from the Flashduty OpenAPI schema.
+type IncidentCardFooterConfig struct {
+	// When `mode` is `pinned_comment`, whether to show one latest activity line below a divider beneath the pinned comment (deduplicated when the latest activity is the pinned comment itself). Defaults to `false`.
+	KeepLatestActivity *bool `json:"keep_latest_activity,omitempty" toon:"keep_latest_activity,omitempty"`
+	// How the incident card footer is displayed.
+	// - `latest`: show the latest visible incident activity (default).
+	// - `pinned_comment`: pin the latest matching comment from the configured sources (`pin_ai_sre` and `pin_comment_type_ids`), falling back to the latest visible activity until a matching comment arrives.
+	// - `hidden`: hide the activity line in the card footer while keeping system risk banners, action buttons, and chat replies.
+	Mode string `json:"mode" toon:"mode"`
+	// When `mode` is `pinned_comment`, whether AI SRE comments can be pinned. Send `false` explicitly to exclude AI SRE comments.
+	PinAISre *bool `json:"pin_ai_sre,omitempty" toon:"pin_ai_sre,omitempty"`
+	// When `mode` is `pinned_comment`, up to 10 custom comment type IDs (24-character hex ObjectIDs belonging to the account) whose comments can be pinned.
+	PinCommentTypeIDs []string `json:"pin_comment_type_ids,omitempty" toon:"pin_comment_type_ids,omitempty"`
+}
+
 // IncidentCommentTypeDisplay is generated from the Flashduty OpenAPI schema.
 type IncidentCommentTypeDisplay struct {
 	// Badge color in #RRGGBB format.
@@ -8741,16 +8759,20 @@ type PreviewTemplateRequest struct {
 	FeishuAppCardV2PreserveBlankLines bool `json:"feishu_app_card_v2_preserve_blank_lines,omitempty" toon:"feishu_app_card_v2_preserve_blank_lines,omitempty"`
 	// Render Markdown tables in `feishu_app` content as native Feishu card tables, as the template setting of the same name does.
 	FeishuAppCardV2TableEnabled bool `json:"feishu_app_card_v2_table_enabled,omitempty" toon:"feishu_app_card_v2_table_enabled,omitempty"`
+	// Incident card footer configuration per IM app type (`feishu_app`, `dingtalk_app`, `slack_app`, `teams_app`, `zoom_app`; `wecom_app` is not supported) when previewing.
+	IncidentCardFooters IncidentCardFooters `json:"incident_card_footers,omitzero" toon:"incident_card_footers,omitempty"`
 	// Incident card fields to hide per IM app when previewing.
 	IncidentCardHiddenFields IncidentCardHiddenFields `json:"incident_card_hidden_fields,omitempty" toon:"incident_card_hidden_fields,omitempty"`
 	// Incident whose data is rendered (24-character hex ID from `/incident/list`); must exist in the account, otherwise `InvalidParameter`. When omitted a mock incident is used.
 	IncidentID string `json:"incident_id,omitempty" toon:"incident_id,omitempty"`
+	// Lifecycle stage used for the built-in mock incident preview; ignored when `incident_id` is provided. Supported mock stages include `triggered`, `acked`, `ai_comment`, `normal_comment`, `typed_comment`, and `closed`.
+	PreviewStage string `json:"preview_stage,omitempty" toon:"preview_stage,omitempty"`
 	// Channel to preview; other values return `InvalidParameter`.
 	// - `email`: email body (HTML template).
 	// - `sms`, `voice`: SMS text and voice call script.
 	// - `push`: mobile app push (fixed content; `content` is ignored).
 	// - `dingtalk`, `wecom`, `feishu`, `zoom`, `telegram`, `slack`: robot (webhook) messages.
-	// - `feishu_app`, `dingtalk_app`, `wecom_app`, `slack_app`, `teams_app`: IM app cards.
+	// - `feishu_app`, `dingtalk_app`, `wecom_app`, `slack_app`, `teams_app`, `zoom_app`: IM app cards.
 	Type string `json:"type" toon:"type"`
 	// Preview `wecom` content as a `markdown_v2` message, as the template setting of the same name does (size limit 4,096 bytes).
 	WecomMarkdownV2Enabled bool `json:"wecom_markdown_v2_enabled,omitempty" toon:"wecom_markdown_v2_enabled,omitempty"`
@@ -8760,7 +8782,7 @@ type PreviewTemplateRequest struct {
 type PreviewTemplateResponse struct {
 	// How the recipient's client shows `content`, split into blocks. Omitted for channels that show the text as is.
 	Blocks []PreviewTemplateResponseBlocksItem `json:"blocks" toon:"blocks"`
-	// Message frame around the rendered template, in the account language. Returned for `email`, `feishu_app`, `dingtalk_app`, `wecom_app`, `slack_app` and `teams_app`; omitted otherwise.
+	// Message frame around the rendered template, in the account language. Returned for `email`, `feishu_app`, `dingtalk_app`, `wecom_app`, `slack_app`, `teams_app`, and `zoom_app`; omitted otherwise.
 	Card PreviewTemplateResponseCard `json:"card" toon:"card"`
 	// Rendered template output; an empty string when `success` is `false`.
 	Content string `json:"content" toon:"content"`
@@ -13155,6 +13177,8 @@ type TemplateCreateRequest struct {
 	FeishuAppWarRoomEnabled bool `json:"feishu_app_war_room_enabled,omitempty" toon:"feishu_app_war_room_enabled,omitempty"`
 	// IM apps whose closed-incident cards keep the custom action buttons. Supported values: `feishu_app`, `dingtalk_app`, `wecom_app`, `slack_app`, `teams_app`. An empty list hides the buttons on every app.
 	IncidentCardClosedActionApps []string `json:"incident_card_closed_action_apps,omitempty" toon:"incident_card_closed_action_apps,omitempty"`
+	// Incident card footer configuration per IM app type (`feishu_app`, `dingtalk_app`, `slack_app`, `teams_app`, `zoom_app`; `wecom_app` is not supported).
+	IncidentCardFooters IncidentCardFooters `json:"incident_card_footers,omitzero" toon:"incident_card_footers,omitempty"`
 	// Incident card fields to hide per IM app type.
 	IncidentCardHiddenFields IncidentCardHiddenFields `json:"incident_card_hidden_fields,omitempty" toon:"incident_card_hidden_fields,omitempty"`
 	// Slack robot message template source.
@@ -13169,6 +13193,8 @@ type TemplateCreateRequest struct {
 	TeamID int64 `json:"team_id,omitempty" toon:"team_id,omitempty"`
 	// Microsoft Teams app message template source.
 	TeamsApp string `json:"teams_app,omitempty" toon:"teams_app,omitempty"`
+	// Whether Microsoft Teams app cards sent with this template carry the Create War Room button. Defaults to `false`.
+	TeamsAppWarRoomEnabled bool `json:"teams_app_war_room_enabled,omitempty" toon:"teams_app_war_room_enabled,omitempty"`
 	// Telegram bot message template source.
 	Telegram string `json:"telegram,omitempty" toon:"telegram,omitempty"`
 	// Template name, 1–39 characters, unique among the account's non-deleted templates and different from the built-in preset template's name in every supported language.
@@ -13183,6 +13209,10 @@ type TemplateCreateRequest struct {
 	WecomMarkdownV2Enabled bool `json:"wecom_markdown_v2_enabled,omitempty" toon:"wecom_markdown_v2_enabled,omitempty"`
 	// Zoom bot message template source.
 	Zoom string `json:"zoom,omitempty" toon:"zoom,omitempty"`
+	// Zoom app message template source.
+	ZoomApp string `json:"zoom_app,omitempty" toon:"zoom_app,omitempty"`
+	// Whether Zoom app cards sent with this template carry the Create War Room button. Defaults to `false`.
+	ZoomAppWarRoomEnabled bool `json:"zoom_app_war_room_enabled,omitempty" toon:"zoom_app_war_room_enabled,omitempty"`
 }
 
 // TemplateCreateResponse is generated from the Flashduty OpenAPI schema.
@@ -13231,6 +13261,8 @@ type TemplateItem struct {
 	FeishuAppWarRoomEnabled bool `json:"feishu_app_war_room_enabled" toon:"feishu_app_war_room_enabled"`
 	// IM apps whose cards for closed incidents keep the custom action buttons (open incidents always show them). Values: `feishu_app`, `dingtalk_app`, `wecom_app`, `slack_app`, `teams_app`. Empty or `null` hides the buttons on closed-incident cards in every app.
 	IncidentCardClosedActionApps []string `json:"incident_card_closed_action_apps" toon:"incident_card_closed_action_apps"`
+	// Incident card footer configuration per IM app type (`feishu_app`, `dingtalk_app`, `slack_app`, `teams_app`, `zoom_app`); omitted or empty when none are configured.
+	IncidentCardFooters IncidentCardFooters `json:"incident_card_footers" toon:"incident_card_footers"`
 	// Incident card fields hidden per IM app type; an empty object when none are configured.
 	IncidentCardHiddenFields IncidentCardHiddenFields `json:"incident_card_hidden_fields" toon:"incident_card_hidden_fields"`
 	// Slack robot message template source.
@@ -13250,6 +13282,8 @@ type TemplateItem struct {
 	TeamID int64 `json:"team_id" toon:"team_id"`
 	// Microsoft Teams app message template source.
 	TeamsApp string `json:"teams_app" toon:"teams_app"`
+	// Whether Microsoft Teams app cards show the Create War Room button. Hidden for closed incidents and when the incident has no responders.
+	TeamsAppWarRoomEnabled bool `json:"teams_app_war_room_enabled" toon:"teams_app_war_room_enabled"`
 	// Telegram bot message template source.
 	Telegram string `json:"telegram" toon:"telegram"`
 	// Template ID (24-character hex). The built-in preset template always has the ID `6321aad26c12104586a88916`.
@@ -13270,6 +13304,10 @@ type TemplateItem struct {
 	WecomMarkdownV2Enabled bool `json:"wecom_markdown_v2_enabled" toon:"wecom_markdown_v2_enabled"`
 	// Zoom bot message template source.
 	Zoom string `json:"zoom" toon:"zoom"`
+	// Zoom app message template source.
+	ZoomApp string `json:"zoom_app" toon:"zoom_app"`
+	// Whether Zoom app cards show the Create War Room button. Hidden for closed incidents and when the incident has no responders.
+	ZoomAppWarRoomEnabled bool `json:"zoom_app_war_room_enabled" toon:"zoom_app_war_room_enabled"`
 }
 
 // TemplateListRequest is generated from the Flashduty OpenAPI schema.
@@ -13323,6 +13361,8 @@ type TemplateUpdateRequest struct {
 	FeishuAppWarRoomEnabled *bool `json:"feishu_app_war_room_enabled,omitempty" toon:"feishu_app_war_room_enabled,omitempty"`
 	// Replaces the retained-app list when sent. Supported values: `feishu_app`, `dingtalk_app`, `wecom_app`, `slack_app`, `teams_app`. Omit the field to leave it unchanged.
 	IncidentCardClosedActionApps []string `json:"incident_card_closed_action_apps,omitempty" toon:"incident_card_closed_action_apps,omitempty"`
+	// Incident card footer configuration per IM app type (`feishu_app`, `dingtalk_app`, `slack_app`, `teams_app`, `zoom_app`; `wecom_app` is not supported). Omit or send `null` to keep the stored value; send `{}` to clear all channels; send a non-empty object to replace the stored configuration as a whole.
+	IncidentCardFooters IncidentCardFooters `json:"incident_card_footers,omitzero" toon:"incident_card_footers,omitempty"`
 	// Incident card fields to hide per IM app type. When sent, replaces the stored value as a whole; omit to keep.
 	IncidentCardHiddenFields IncidentCardHiddenFields `json:"incident_card_hidden_fields,omitempty" toon:"incident_card_hidden_fields,omitempty"`
 	// Slack robot message template source. Omit to keep the current content; send an empty string to clear it.
@@ -13337,6 +13377,8 @@ type TemplateUpdateRequest struct {
 	TeamID *int64 `json:"team_id,omitempty" toon:"team_id,omitempty"`
 	// Microsoft Teams app message template source. Omit to keep the current content; send an empty string to clear it.
 	TeamsApp *string `json:"teams_app,omitempty" toon:"teams_app,omitempty"`
+	// When set, show or hide the Create War Room button on Microsoft Teams app cards. Omit to keep the existing setting.
+	TeamsAppWarRoomEnabled *bool `json:"teams_app_war_room_enabled,omitempty" toon:"teams_app_war_room_enabled,omitempty"`
 	// Telegram bot message template source. Omit to keep the current content; send an empty string to clear it.
 	Telegram *string `json:"telegram,omitempty" toon:"telegram,omitempty"`
 	// Target template ID; obtain it from `POST /template/list`.
@@ -13353,6 +13395,10 @@ type TemplateUpdateRequest struct {
 	WecomMarkdownV2Enabled *bool `json:"wecom_markdown_v2_enabled,omitempty" toon:"wecom_markdown_v2_enabled,omitempty"`
 	// Zoom bot message template source. Omit to keep the current content; send an empty string to clear it.
 	Zoom *string `json:"zoom,omitempty" toon:"zoom,omitempty"`
+	// Zoom app message template source. Omit to keep the current content; send an empty string to clear it.
+	ZoomApp *string `json:"zoom_app,omitempty" toon:"zoom_app,omitempty"`
+	// When set, show or hide the Create War Room button on Zoom app cards. Omit to keep the existing setting.
+	ZoomAppWarRoomEnabled *bool `json:"zoom_app_war_room_enabled,omitempty" toon:"zoom_app_war_room_enabled,omitempty"`
 }
 
 // TimeFilter is generated from the Flashduty OpenAPI schema.
@@ -14858,13 +14904,17 @@ type CreateStatusPageRequestCustomLinksItemI18nValue struct {
 type PreviewTemplateResponseCardElementsItem struct {
 	// Buttons of an `actions` element; omitted for other kinds.
 	Actions []PreviewTemplateResponseCardElementsItemActionsItem `json:"actions" toon:"actions"`
-	// Markdown text of a `markdown` element; omitted for other kinds.
+	// Markdown text of a `markdown`, `footer_pinned`, or `footer_note` element; omitted for other kinds.
 	Content string `json:"content" toon:"content"`
+	// Optional label of a `footer_pinned` element; omitted for other kinds.
+	Label string `json:"label" toon:"label"`
 	// Element kind.
 	// - `template`: where the rendered template (`content`) appears.
 	// - `markdown`: fixed text in the channel's Markdown, in `content`.
 	// - `divider`: a horizontal rule.
 	// - `actions`: a row of buttons, in `actions`.
+	// - `footer_pinned`: pinned comment block in the card footer, with `content` and optional `label`.
+	// - `footer_note`: secondary latest-activity note in the card footer, in `content`.
 	Type string `json:"type" toon:"type"`
 }
 
