@@ -18789,15 +18789,7 @@
           },
           "preview_stage": {
             "type": "string",
-            "enum": [
-              "triggered",
-              "acked",
-              "ai_comment",
-              "normal_comment",
-              "typed_comment",
-              "closed"
-            ],
-            "description": "Lifecycle stage used for the built-in mock incident preview; ignored when `incident_id` is provided. For mock previews, any other non-empty value returns `InvalidParameter`.\n- `triggered`: incident just fired with no comments yet.\n- `acked`: incident acknowledged.\n- `ai_comment`: AI SRE posted an investigation comment.\n- `normal_comment`: a responder posted a regular comment after AI SRE.\n- `typed_comment`: a responder posted a custom-typed comment.\n- `closed`: incident closed."
+            "description": "Lifecycle stage used for the built-in mock incident preview; ignored when `incident_id` is non-empty (any string is accepted and ignored for real incidents). When `incident_id` is omitted or empty, pass `\"\"` or one of the six mock stages (any other non-empty value returns `InvalidParameter`):\n- `triggered`: incident just fired with no comments yet.\n- `acked`: incident acknowledged.\n- `ai_comment`: AI SRE posted an investigation comment.\n- `normal_comment`: a responder posted a regular comment after AI SRE.\n- `typed_comment`: a responder posted a custom-typed comment.\n- `closed`: incident closed."
           },
           "feishu_app_card_v2_table_enabled": {
             "type": "boolean",
@@ -18817,7 +18809,34 @@
         "required": [
           "type"
         ],
-        "description": "Template preview request."
+        "description": "Template preview request.",
+        "if": {
+          "not": {
+            "required": [
+              "incident_id"
+            ],
+            "properties": {
+              "incident_id": {
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "preview_stage": {
+              "enum": [
+                "",
+                "triggered",
+                "acked",
+                "ai_comment",
+                "normal_comment",
+                "typed_comment",
+                "closed"
+              ]
+            }
+          }
+        }
       },
       "PreviewTemplateResponse": {
         "type": "object",

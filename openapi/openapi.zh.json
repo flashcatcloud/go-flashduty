@@ -18789,15 +18789,7 @@
           },
           "preview_stage": {
             "type": "string",
-            "enum": [
-              "triggered",
-              "acked",
-              "ai_comment",
-              "normal_comment",
-              "typed_comment",
-              "closed"
-            ],
-            "description": "内置模拟故障预览所使用的故障阶段；传入 `incident_id` 时忽略。模拟故障预览时，传入其他非空值返回 `InvalidParameter`。\n- `triggered`：故障刚触发，尚未产生评论。\n- `acked`：故障已被认领。\n- `ai_comment`：AI SRE 发表了调查评论。\n- `normal_comment`：处理人在 AI SRE 之后发表了普通评论。\n- `typed_comment`：处理人发表了带自定义类型的评论。\n- `closed`：故障已关闭。"
+            "description": "内置模拟故障预览所使用的故障阶段；传入非空 `incident_id` 时忽略（真实故障预览接受并忽略任意字符串）。未传 `incident_id` 或为空时，支持传空字符串 `\"\"` 或以下 6 个模拟阶段（其他非空值返回 `InvalidParameter`）：\n- `triggered`：故障刚触发，尚未产生评论。\n- `acked`：故障已被认领。\n- `ai_comment`：AI SRE 发表了调查评论。\n- `normal_comment`：处理人在 AI SRE 之后发表了普通评论。\n- `typed_comment`：处理人发表了带自定义类型的评论。\n- `closed`：故障已关闭。"
           },
           "feishu_app_card_v2_table_enabled": {
             "type": "boolean",
@@ -18817,7 +18809,34 @@
         "required": [
           "type"
         ],
-        "description": "模板预览请求。"
+        "description": "模板预览请求。",
+        "if": {
+          "not": {
+            "required": [
+              "incident_id"
+            ],
+            "properties": {
+              "incident_id": {
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "preview_stage": {
+              "enum": [
+                "",
+                "triggered",
+                "acked",
+                "ai_comment",
+                "normal_comment",
+                "typed_comment",
+                "closed"
+              ]
+            }
+          }
+        }
       },
       "PreviewTemplateResponse": {
         "type": "object",
