@@ -6658,8 +6658,40 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "状态页展示名称。",
+            "description": "状态页的显示名称。除非 `i18n` 为某个已启用语言提供了名称（此时默认取该译文），否则必填。最多 255 个字符。",
             "maxLength": 255
+          },
+          "enabled_locales": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "zh",
+                "en"
+              ]
+            },
+            "description": "页面发布使用的语言：`zh` 中文、`en` 英文。取值会从 `zh-CN` 之类的写法归一化，并按固定顺序 `zh`、`en` 存储；至少需要一个，未知语言会被拒绝。省略表示两种语言都启用。移除某语言不会删除其译文，重新启用即恢复。"
+          },
+          "i18n": {
+            "type": "object",
+            "description": "按语言覆盖页面的静态文案，键为语言代码（`zh` 中文、`en` 英文），键名会从 `zh-CN` 之类的写法归一化。每项可设置 `name`、`page_header` 与 `page_footer`。只要有一种语言提供了 `name`，就可以省略顶层的 `name`，页面存储的名称取第一个有译文的已启用语言。",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "该语言下的页面名称，覆盖页面级 `name`。最多 255 个字符。"
+                },
+                "page_header": {
+                  "type": "string",
+                  "description": "该语言下的页头内容，覆盖页面级 `page_header`。"
+                },
+                "page_footer": {
+                  "type": "string",
+                  "description": "该语言下的页脚内容，覆盖页面级 `page_footer`。"
+                }
+              }
+            }
           },
           "url_name": {
             "type": "string",
@@ -6676,7 +6708,7 @@
           },
           "custom_domain": {
             "type": "string",
-            "description": "自定义域名，仅公开页可设置，且不能被其他状态页占用。",
+            "description": "自定义域名，仅公开页可设置，且不能被其他状态页占用。必须是合法公网主机名（至少两级标签、不能是 IP）。会被拒绝的包括：平台自有的控制台与 API 主机（`flashcat.cloud`、`flashduty.com`、`flashcat.cn`、`console.flashcat.cloud`、`api.flashcat.cloud`、`console.flashduty.com`、`api.flashduty.com`）；部署自身的状态页域名、账户域名、API 与一键退订域名、DNS-01 区域，以及它们的子域；`localhost`、`.internal`、`.local` 等内部用途后缀。企业域名的业务子域（如 `status.flashcat.cloud`）仍然可以设置。",
             "maxLength": 255
           },
           "page_title": {
@@ -6714,6 +6746,10 @@
             "items": {
               "type": "object",
               "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "链接的稳定 ID，原样返回，便于调用方在多次保存之间对应同一条链接。新建链接时省略。"
+                },
                 "key": {
                   "type": "string",
                   "description": "页面上显示的链接文字。"
@@ -6721,6 +6757,23 @@
                 "value": {
                   "type": "string",
                   "description": "链接文字指向的地址，例如 `https://www.example.com`。"
+                },
+                "i18n": {
+                  "type": "object",
+                  "description": "按语言覆盖链接文字与 URL，键为语言代码（`zh` 中文、`en` 英文）。每项可设置 `key`（链接文字）与 `value`（URL）；省略的字段回退到顶层 `key` 或 `value`。",
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "description": "该语言下的链接文字，回退到顶层 `key`。"
+                      },
+                      "value": {
+                        "type": "string",
+                        "description": "该语言下的 URL，回退到顶层 `value`。"
+                      }
+                    }
+                  }
                 }
               },
               "additionalProperties": {
@@ -6738,7 +6791,6 @@
           }
         },
         "required": [
-          "name",
           "url_name",
           "type",
           "date_view",
@@ -27319,6 +27371,23 @@
             "description": "组件描述。为空时不返回。",
             "type": "string"
           },
+          "i18n": {
+            "type": "object",
+            "description": "按语言覆盖的组件名称与描述，键为语言代码（`zh` 中文、`en` 英文）。组件没有译文时省略。",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "该语言下的名称，回退到顶层 `name`。"
+                },
+                "description": {
+                  "type": "string",
+                  "description": "该语言下的描述，回退到顶层 `description`。"
+                }
+              }
+            }
+          },
           "hide_all": {
             "description": "为 true 时从摘要接口中完全隐藏该组件。为 false 时不返回。",
             "type": "boolean"
@@ -27482,6 +27551,38 @@
             "type": "string",
             "description": "状态页显示名称。"
           },
+          "enabled_locales": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "zh",
+                "en"
+              ]
+            },
+            "description": "页面发布使用的语言：`zh` 中文、`en` 英文。取值会从 `zh-CN` 之类的写法归一化，并按固定顺序 `zh`、`en` 存储；至少需要一个，未知语言会被拒绝。省略表示两种语言都启用。移除某语言不会删除其译文，重新启用即恢复。"
+          },
+          "i18n": {
+            "type": "object",
+            "description": "按语言覆盖的页面静态文案，键为语言代码（`zh` 中文、`en` 英文）。页面没有译文时省略。",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "该语言下的页面名称，覆盖页面级 `name`。最多 255 个字符。"
+                },
+                "page_header": {
+                  "type": "string",
+                  "description": "该语言下的页头内容，覆盖页面级 `page_header`。"
+                },
+                "page_footer": {
+                  "type": "string",
+                  "description": "该语言下的页脚内容，覆盖页面级 `page_footer`。"
+                }
+              }
+            }
+          },
           "url_name": {
             "type": "string",
             "description": "状态页的 URL 安全 slug，在账户内同类型状态页中唯一。"
@@ -27544,6 +27645,10 @@
             "items": {
               "type": "object",
               "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "链接的稳定 ID，原样返回，便于调用方在多次保存之间对应同一条链接。新建链接时省略。"
+                },
                 "key": {
                   "type": "string",
                   "description": "页面上显示的链接文字。"
@@ -27551,6 +27656,23 @@
                 "value": {
                   "type": "string",
                   "description": "链接文字指向的地址，例如 `https://www.example.com`。"
+                },
+                "i18n": {
+                  "type": "object",
+                  "description": "按语言覆盖链接文字与 URL，键为语言代码（`zh` 中文、`en` 英文）。每项可设置 `key`（链接文字）与 `value`（URL）；省略的字段回退到顶层 `key` 或 `value`。",
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "description": "该语言下的链接文字，回退到顶层 `key`。"
+                      },
+                      "value": {
+                        "type": "string",
+                        "description": "该语言下的 URL，回退到顶层 `value`。"
+                      }
+                    }
+                  }
                 }
               },
               "additionalProperties": {
@@ -27818,6 +27940,23 @@
           "description": {
             "description": "分组描述。",
             "type": "string"
+          },
+          "i18n": {
+            "type": "object",
+            "description": "按语言覆盖的分组名称与描述，键为语言代码（`zh` 中文、`en` 英文）。分组没有译文时省略。",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "该语言下的名称，回退到顶层 `name`。"
+                },
+                "description": {
+                  "type": "string",
+                  "description": "该语言下的描述，回退到顶层 `description`。"
+                }
+              }
+            }
           },
           "hide_all": {
             "description": "是否在汇总接口中隐藏该分组及其组件。",
@@ -29743,6 +29882,47 @@
             "description": "状态页展示名称。省略或传 null 表示保持原值。",
             "maxLength": 255
           },
+          "enabled_locales": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "zh",
+                "en"
+              ]
+            },
+            "description": "页面发布使用的语言：`zh` 中文、`en` 英文。取值会从 `zh-CN` 之类的写法归一化，并按固定顺序 `zh`、`en` 存储；至少需要一个。省略或传 null 表示保持当前值。移除某语言不会删除其译文。"
+          },
+          "i18n": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "按语言覆盖页面的静态文案，键为语言代码（`zh` 中文、`en` 英文），键名会从 `zh-CN` 之类的写法归一化。各项会合并进已存译文：提交的字段被替换、空字符串表示清除、未提交的字段保持原值。省略或传 null 表示不改动译文。",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "该语言下的页面名称，覆盖页面级 `name`。最多 255 个字符。",
+                  "x-flashduty-preserve-absence": true
+                },
+                "page_header": {
+                  "type": "string",
+                  "description": "该语言下的页头内容，覆盖页面级 `page_header`。",
+                  "x-flashduty-preserve-absence": true
+                },
+                "page_footer": {
+                  "type": "string",
+                  "description": "该语言下的页脚内容，覆盖页面级 `page_footer`。",
+                  "x-flashduty-preserve-absence": true
+                }
+              }
+            }
+          },
           "url_name": {
             "type": [
               "string",
@@ -29756,7 +29936,7 @@
               "string",
               "null"
             ],
-            "description": "公开状态页的自定义域名，不能被其他状态页占用；内部页不可设置。省略或传 null 时保持不变；传空字符串会移除域名。",
+            "description": "公开状态页的自定义域名，不能被其他状态页占用；内部页不可设置。省略或传 null 时保持不变；传空字符串会移除域名。新域名必须是合法公网主机名（至少两级标签、不能是 IP），并按与创建时相同的保留主机规则校验。",
             "maxLength": 255
           },
           "page_title": {
@@ -29842,6 +30022,10 @@
             "items": {
               "type": "object",
               "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "链接的稳定 ID，原样返回，便于调用方在多次保存之间对应同一条链接。新建链接时省略。"
+                },
                 "key": {
                   "type": "string",
                   "description": "页面上显示的链接文字。"
@@ -29849,6 +30033,23 @@
                 "value": {
                   "type": "string",
                   "description": "链接文字指向的地址，例如 `https://www.example.com`。"
+                },
+                "i18n": {
+                  "type": "object",
+                  "description": "按语言覆盖链接文字与 URL，键为语言代码（`zh` 中文、`en` 英文）。每项可设置 `key`（链接文字）与 `value`（URL）；省略的字段回退到顶层 `key` 或 `value`。",
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "description": "该语言下的链接文字，回退到顶层 `key`。"
+                      },
+                      "value": {
+                        "type": "string",
+                        "description": "该语言下的 URL，回退到顶层 `value`。"
+                      }
+                    }
+                  }
                 }
               },
               "additionalProperties": {
