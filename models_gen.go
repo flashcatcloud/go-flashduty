@@ -2957,16 +2957,20 @@ type CreateStatusPageDraftRequest struct {
 type CreateStatusPageRequest struct {
 	// Get-in-touch contact, such as a mailto or website URL.
 	ContactInfo string `json:"contact_info,omitempty" toon:"contact_info,omitempty"`
-	// Custom domain; allowed only for public pages and must not be used by another status page.
+	// Custom domain; allowed only for public pages and must not be used by another status page. Must be a valid public hostname (at least two labels, no IP literal). Rejected: the platform's console and API hosts (`flashcat.cloud`, `flashduty.com`, `flashcat.cn`, `console.flashcat.cloud`, `api.flashcat.cloud`, `console.flashduty.com`, `api.flashduty.com`); the deployment's own status page, account-domain, API and one-click-unsubscribe hosts, its DNS-01 zone, and their subdomains; and internal-use suffixes such as `localhost`, `.internal` and `.local`. Business subdomains of the corporate domains (for example `status.flashcat.cloud`) stay claimable.
 	CustomDomain string `json:"custom_domain,omitempty" toon:"custom_domain,omitempty"`
 	// Custom navigation links shown on the status page.
-	CustomLinks []map[string]string `json:"custom_links,omitempty" toon:"custom_links,omitempty"`
+	CustomLinks []CreateStatusPageRequestCustomLinksItem `json:"custom_links,omitempty" toon:"custom_links,omitempty"`
 	// How change dates are displayed: `calendar` calendar view, `list` list view.
 	DateView string `json:"date_view" toon:"date_view"`
 	// Uptime display mode: `chart_and_percentage` chart plus percentage, `chart` chart only, `none` hidden.
 	DisplayUptimeMode string `json:"display_uptime_mode" toon:"display_uptime_mode"`
-	// Display name of the status page.
-	Name string `json:"name" toon:"name"`
+	// Languages the page is published in: `zh` Chinese, `en` English. Values are normalized from forms such as `zh-CN` and stored in the fixed order `zh`, `en`; at least one is required and an unknown locale is rejected. Omit to enable both. Removing a language keeps its stored translations, so re-enabling it restores them.
+	EnabledLocales []string `json:"enabled_locales,omitempty" toon:"enabled_locales,omitempty"`
+	// Per-language overrides of the page's static copy, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. An entry may set `name`, `page_header` and `page_footer`. The top-level `name` may be omitted when a locale supplies one, and the stored page name is then taken from the first enabled locale that has a translation.
+	I18n map[string]CreateStatusPageRequestI18nValue `json:"i18n,omitempty" toon:"i18n,omitempty"`
+	// Display name of the status page. Required unless `i18n` supplies a name for an enabled locale, in which case it defaults to that translation. At most 255 characters.
+	Name string `json:"name,omitempty" toon:"name,omitempty"`
 	// Footer content shown on the status page.
 	PageFooter string `json:"page_footer,omitempty" toon:"page_footer,omitempty"`
 	// Header content shown on the status page.
@@ -12733,6 +12737,8 @@ type StatusPageComponentItem struct {
 	HideAll bool `json:"hide_all" toon:"hide_all"`
 	// When true, uptime data is hidden from summary responses. Omitted when false.
 	HideUptime bool `json:"hide_uptime" toon:"hide_uptime"`
+	// Per-language overrides of the component's name and description, keyed by locale (`zh` Chinese, `en` English). Omitted when the component has no translations.
+	I18n map[string]StatusPageComponentItemI18nValue `json:"i18n" toon:"i18n"`
 	// Component display name.
 	Name string `json:"name" toon:"name"`
 	// Display order within its section. Omitted when 0.
@@ -12786,15 +12792,19 @@ type StatusPageInfoResponse struct {
 	// Custom domain pointing to the status page. Omitted when not set.
 	CustomDomain string `json:"custom_domain" toon:"custom_domain"`
 	// Custom navigation links shown on the status page. Omitted when not set.
-	CustomLinks []map[string]string `json:"custom_links" toon:"custom_links"`
+	CustomLinks []StatusPageInfoResponseCustomLinksItem `json:"custom_links" toon:"custom_links"`
 	// Dark-mode logo image of the status page. Omitted when not set.
 	DarkLogo string `json:"dark_logo" toon:"dark_logo"`
 	// How the timeline displays change dates. `calendar` uses a calendar view; `list` uses a list view. Omitted when not set.
 	DateView string `json:"date_view" toon:"date_view"`
 	// How uptime is displayed. `chart_and_percentage` shows both the uptime chart and the percentage figure; `chart` shows only the chart; `none` hides uptime entirely. Omitted when not set.
 	DisplayUptimeMode string `json:"display_uptime_mode" toon:"display_uptime_mode"`
+	// Languages the page is published in: `zh` Chinese, `en` English. Values are normalized from forms such as `zh-CN` and stored in the fixed order `zh`, `en`; at least one is required and an unknown locale is rejected. Omit to enable both. Removing a language keeps its stored translations, so re-enabling it restores them.
+	EnabledLocales []string `json:"enabled_locales" toon:"enabled_locales"`
 	// Favicon of the status page. Omitted when not set.
 	Favicon string `json:"favicon" toon:"favicon"`
+	// Per-language overrides of the page's static copy, keyed by locale (`zh` Chinese, `en` English). Omitted when the page has no translations.
+	I18n map[string]StatusPageInfoResponseI18nValue `json:"i18n" toon:"i18n"`
 	// Logo image of the status page. Omitted when not set.
 	Logo string `json:"logo" toon:"logo"`
 	// URL opened when the logo is clicked. Omitted when not set.
@@ -12830,15 +12840,19 @@ type StatusPageItem struct {
 	// Custom domain pointing to the status page. Omitted when not set.
 	CustomDomain string `json:"custom_domain" toon:"custom_domain"`
 	// Custom navigation links shown on the status page. Omitted when not set.
-	CustomLinks []map[string]string `json:"custom_links" toon:"custom_links"`
+	CustomLinks []StatusPageItemCustomLinksItem `json:"custom_links" toon:"custom_links"`
 	// Dark-mode logo image of the status page. Omitted when not set.
 	DarkLogo string `json:"dark_logo" toon:"dark_logo"`
 	// How the timeline displays change dates. `calendar` uses a calendar view; `list` uses a list view. Omitted when not set.
 	DateView string `json:"date_view" toon:"date_view"`
 	// How uptime is displayed. `chart_and_percentage` shows both the uptime chart and the percentage figure; `chart` shows only the chart; `none` hides uptime entirely. Omitted when not set.
 	DisplayUptimeMode string `json:"display_uptime_mode" toon:"display_uptime_mode"`
+	// Languages the page is published in: `zh` Chinese, `en` English. Values are normalized from forms such as `zh-CN` and stored in the fixed order `zh`, `en`; at least one is required and an unknown locale is rejected. Omit to enable both. Removing a language keeps its stored translations, so re-enabling it restores them.
+	EnabledLocales []string `json:"enabled_locales" toon:"enabled_locales"`
 	// Favicon of the status page. Omitted when not set.
 	Favicon string `json:"favicon" toon:"favicon"`
+	// Per-language overrides of the page's static copy, keyed by locale (`zh` Chinese, `en` English). Omitted when the page has no translations.
+	I18n map[string]StatusPageItemI18nValue `json:"i18n" toon:"i18n"`
 	// Logo image of the status page. Omitted when not set.
 	Logo string `json:"logo" toon:"logo"`
 	// URL opened when the logo is clicked. Omitted when not set.
@@ -12957,6 +12971,8 @@ type StatusPageSectionItem struct {
 	HideAll bool `json:"hide_all" toon:"hide_all"`
 	// Whether uptime data is hidden from summary responses.
 	HideUptime bool `json:"hide_uptime" toon:"hide_uptime"`
+	// Per-language overrides of the section's name and description, keyed by locale (`zh` Chinese, `en` English). Omitted when the section has no translations.
+	I18n map[string]StatusPageSectionItemI18nValue `json:"i18n" toon:"i18n"`
 	// Section name.
 	Name string `json:"name" toon:"name"`
 	// Display order of the section. Omitted when 0.
@@ -13689,18 +13705,22 @@ type UpdateStatusPageChangeTimelineRequest struct {
 type UpdateStatusPageRequest struct {
 	// Get-in-touch contact, such as a mailto or website URL. Omit or pass null to keep the existing value.
 	ContactInfo *string `json:"contact_info,omitempty" toon:"contact_info,omitempty"`
-	// Custom domain for a public status page; must not be used by another status page. Rejected for internal pages. Omit or pass null to keep the existing value; an empty string removes the domain.
+	// Custom domain for a public status page; must not be used by another status page. Rejected for internal pages. Omit or pass null to keep the existing value; an empty string removes the domain. A new domain must be a valid public hostname (at least two labels, no IP literal) and is checked against the same reserved hosts as on create.
 	CustomDomain *string `json:"custom_domain,omitempty" toon:"custom_domain,omitempty"`
 	// Custom navigation links shown on the status page. Omit or pass an empty array to keep the current links.
-	CustomLinks []map[string]string `json:"custom_links,omitempty" toon:"custom_links,omitempty"`
+	CustomLinks []UpdateStatusPageRequestCustomLinksItem `json:"custom_links,omitempty" toon:"custom_links,omitempty"`
 	// Dark-mode logo image of the status page. Omit or pass null to keep the existing value.
 	DarkLogo *string `json:"dark_logo,omitempty" toon:"dark_logo,omitempty"`
 	// How event dates are displayed: `calendar` uses a calendar view, `list` uses a list view. Omit or pass null to keep the current value; an empty string clears the setting.
 	DateView *string `json:"date_view,omitempty" toon:"date_view,omitempty"`
 	// How uptime is displayed: `chart_and_percentage` shows the chart and the percentage, `chart` shows only the chart, `none` hides uptime. Omit or pass null to keep the current value; an empty string clears the setting.
 	DisplayUptimeMode *string `json:"display_uptime_mode,omitempty" toon:"display_uptime_mode,omitempty"`
+	// Languages the page is published in: `zh` Chinese, `en` English. Values are normalized from forms such as `zh-CN` and stored in the fixed order `zh`, `en`; at least one is required. Omit or pass null to keep the current value. Removing a language keeps its stored translations.
+	EnabledLocales []string `json:"enabled_locales,omitempty" toon:"enabled_locales,omitempty"`
 	// Favicon of the status page. Omit or pass null to keep the existing value.
 	Favicon *string `json:"favicon,omitempty" toon:"favicon,omitempty"`
+	// Per-language overrides of the page's static copy, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Entries merge into the stored translations: a field sent is replaced, an empty string clears it, an omitted field keeps its value. Omit or pass null to leave the translations untouched.
+	I18n map[string]UpdateStatusPageRequestI18nValue `json:"i18n,omitzero" toon:"i18n,omitempty"`
 	// Logo image of the status page. Omit or pass null to keep the existing value.
 	Logo *string `json:"logo,omitempty" toon:"logo,omitempty"`
 	// URL opened when the logo is clicked. Omit or pass null to keep the existing value.
@@ -14309,6 +14329,28 @@ type CreateStatusPageDraftRequestDraft struct {
 	V int64 `json:"v,omitempty" toon:"v,omitempty"`
 }
 
+// CreateStatusPageRequestCustomLinksItem is generated from the Flashduty OpenAPI schema.
+type CreateStatusPageRequestCustomLinksItem struct {
+	// Per-language overrides of the link's label and URL, keyed by locale (`zh` Chinese, `en` English). An entry may set `key` (label) and `value` (URL); an omitted field falls back to the top-level `key` or `value`.
+	I18n map[string]CreateStatusPageRequestCustomLinksItemI18nValue `json:"i18n,omitempty" toon:"i18n,omitempty"`
+	// Stable ID of the link, echoed back so a caller can match an entry across saves. Omit for a new link.
+	ID string `json:"id,omitempty" toon:"id,omitempty"`
+	// Link text shown on the page.
+	Key string `json:"key,omitempty" toon:"key,omitempty"`
+	// URL the link text points to, such as `https://www.example.com`.
+	Value string `json:"value,omitempty" toon:"value,omitempty"`
+}
+
+// CreateStatusPageRequestI18nValue is generated from the Flashduty OpenAPI schema.
+type CreateStatusPageRequestI18nValue struct {
+	// Page name in this language; overrides the page-level `name`. At most 255 characters.
+	Name string `json:"name,omitempty" toon:"name,omitempty"`
+	// Footer content in this language; overrides the page-level `page_footer`.
+	PageFooter string `json:"page_footer,omitempty" toon:"page_footer,omitempty"`
+	// Header content in this language; overrides the page-level `page_header`.
+	PageHeader string `json:"page_header,omitempty" toon:"page_header,omitempty"`
+}
+
 // EscalateTargetBy is generated from the Flashduty OpenAPI schema.
 type EscalateTargetBy struct {
 	// Channels used when the incident severity is `Critical`: `sms`, `voice`, `email`, `push`, or a direct message through an IM app integration written as `<app>:<integration_id>`, where `<app>` is `feishu_app`, `dingtalk_app`, `wecom_app`, `slack_app` or `teams_app` and `<integration_id>` is the ID of that IM integration. Other values return `InvalidParameter`.
@@ -14658,6 +14700,88 @@ type SkillItemExamplesItem struct {
 	Zh string `json:"zh" toon:"zh"`
 }
 
+// StatusPageComponentItemI18nValue is generated from the Flashduty OpenAPI schema.
+type StatusPageComponentItemI18nValue struct {
+	// Description in this language; falls back to the top-level `description`.
+	Description string `json:"description" toon:"description"`
+	// Name in this language; falls back to the top-level `name`.
+	Name string `json:"name" toon:"name"`
+}
+
+// StatusPageInfoResponseCustomLinksItem is generated from the Flashduty OpenAPI schema.
+type StatusPageInfoResponseCustomLinksItem struct {
+	// Per-language overrides of the link's label and URL, keyed by locale (`zh` Chinese, `en` English). An entry may set `key` (label) and `value` (URL); an omitted field falls back to the top-level `key` or `value`.
+	I18n map[string]StatusPageInfoResponseCustomLinksItemI18nValue `json:"i18n" toon:"i18n"`
+	// Stable ID of the link, echoed back so a caller can match an entry across saves. Omit for a new link.
+	ID string `json:"id" toon:"id"`
+	// Link text shown on the page.
+	Key string `json:"key" toon:"key"`
+	// URL the link text points to, such as `https://www.example.com`.
+	Value string `json:"value" toon:"value"`
+}
+
+// StatusPageInfoResponseI18nValue is generated from the Flashduty OpenAPI schema.
+type StatusPageInfoResponseI18nValue struct {
+	// Page name in this language; overrides the page-level `name`. At most 255 characters.
+	Name string `json:"name" toon:"name"`
+	// Footer content in this language; overrides the page-level `page_footer`.
+	PageFooter string `json:"page_footer" toon:"page_footer"`
+	// Header content in this language; overrides the page-level `page_header`.
+	PageHeader string `json:"page_header" toon:"page_header"`
+}
+
+// StatusPageItemCustomLinksItem is generated from the Flashduty OpenAPI schema.
+type StatusPageItemCustomLinksItem struct {
+	// Per-language overrides of the link's label and URL, keyed by locale (`zh` Chinese, `en` English). An entry may set `key` (label) and `value` (URL); an omitted field falls back to the top-level `key` or `value`.
+	I18n map[string]StatusPageItemCustomLinksItemI18nValue `json:"i18n" toon:"i18n"`
+	// Stable ID of the link, echoed back so a caller can match an entry across saves. Omit for a new link.
+	ID string `json:"id" toon:"id"`
+	// Link text shown on the page.
+	Key string `json:"key" toon:"key"`
+	// URL the link text points to, such as `https://www.example.com`.
+	Value string `json:"value" toon:"value"`
+}
+
+// StatusPageItemI18nValue is generated from the Flashduty OpenAPI schema.
+type StatusPageItemI18nValue struct {
+	// Page name in this language; overrides the page-level `name`. At most 255 characters.
+	Name string `json:"name" toon:"name"`
+	// Footer content in this language; overrides the page-level `page_footer`.
+	PageFooter string `json:"page_footer" toon:"page_footer"`
+	// Header content in this language; overrides the page-level `page_header`.
+	PageHeader string `json:"page_header" toon:"page_header"`
+}
+
+// StatusPageSectionItemI18nValue is generated from the Flashduty OpenAPI schema.
+type StatusPageSectionItemI18nValue struct {
+	// Description in this language; falls back to the top-level `description`.
+	Description string `json:"description" toon:"description"`
+	// Name in this language; falls back to the top-level `name`.
+	Name string `json:"name" toon:"name"`
+}
+
+// UpdateStatusPageRequestCustomLinksItem is generated from the Flashduty OpenAPI schema.
+type UpdateStatusPageRequestCustomLinksItem struct {
+	// Per-language overrides of the link's label and URL, keyed by locale (`zh` Chinese, `en` English). An entry may set `key` (label) and `value` (URL); an omitted field falls back to the top-level `key` or `value`.
+	I18n map[string]UpdateStatusPageRequestCustomLinksItemI18nValue `json:"i18n,omitempty" toon:"i18n,omitempty"`
+	// Stable ID of the link, echoed back so a caller can match an entry across saves. Omit for a new link.
+	ID string `json:"id,omitempty" toon:"id,omitempty"`
+	// Link text shown on the page.
+	Key string `json:"key,omitempty" toon:"key,omitempty"`
+	// URL the link text points to, such as `https://www.example.com`.
+	Value string `json:"value,omitempty" toon:"value,omitempty"`
+}
+
+// UpdateStatusPageRequestI18nValue is generated from the Flashduty OpenAPI schema.
+type UpdateStatusPageRequestI18nValue struct {
+	// Page name in this language; overrides the page-level `name`. At most 255 characters.
+	Name *string `json:"name,omitempty" toon:"name,omitempty"`
+	// Footer content in this language; overrides the page-level `page_footer`.
+	PageFooter *string `json:"page_footer,omitempty" toon:"page_footer,omitempty"`
+	// Header content in this language; overrides the page-level `page_header`.
+	PageHeader *string `json:"page_header,omitempty" toon:"page_header,omitempty"`
+}
+
 // UpsertStatusPageComponentRequestComponentsItem is generated from the Flashduty OpenAPI schema.
 type UpsertStatusPageComponentRequestComponentsItem struct {
 	// Time the component became available, in Unix seconds, used as the start of its uptime history. Applies only on create, defaulting to the current time; ignored on update.
@@ -14722,6 +14846,14 @@ type CreateStatusPageDraftRequestDraftAffectedComponentsItem struct {
 	Status string `json:"status,omitempty" toon:"status,omitempty"`
 }
 
+// CreateStatusPageRequestCustomLinksItemI18nValue is generated from the Flashduty OpenAPI schema.
+type CreateStatusPageRequestCustomLinksItemI18nValue struct {
+	// Link label in this language; falls back to the top-level `key`.
+	Key string `json:"key,omitempty" toon:"key,omitempty"`
+	// Link URL in this language; falls back to the top-level `value`.
+	Value string `json:"value,omitempty" toon:"value,omitempty"`
+}
+
 // PreviewTemplateResponseCardElementsItem is generated from the Flashduty OpenAPI schema.
 type PreviewTemplateResponseCardElementsItem struct {
 	// Buttons of an `actions` element; omitted for other kinds.
@@ -14756,6 +14888,30 @@ type RuleConfigsCheckThresholdRecovery struct {
 	Mode string `json:"mode" toon:"mode"`
 	// Numeric result fields the recovery `condition` references as `$A.<field>`; same semantics as the query's `value_fields`. Omitted when empty.
 	ValueFields []string `json:"value_fields" toon:"value_fields"`
+}
+
+// StatusPageInfoResponseCustomLinksItemI18nValue is generated from the Flashduty OpenAPI schema.
+type StatusPageInfoResponseCustomLinksItemI18nValue struct {
+	// Link label in this language; falls back to the top-level `key`.
+	Key string `json:"key" toon:"key"`
+	// Link URL in this language; falls back to the top-level `value`.
+	Value string `json:"value" toon:"value"`
+}
+
+// StatusPageItemCustomLinksItemI18nValue is generated from the Flashduty OpenAPI schema.
+type StatusPageItemCustomLinksItemI18nValue struct {
+	// Link label in this language; falls back to the top-level `key`.
+	Key string `json:"key" toon:"key"`
+	// Link URL in this language; falls back to the top-level `value`.
+	Value string `json:"value" toon:"value"`
+}
+
+// UpdateStatusPageRequestCustomLinksItemI18nValue is generated from the Flashduty OpenAPI schema.
+type UpdateStatusPageRequestCustomLinksItemI18nValue struct {
+	// Link label in this language; falls back to the top-level `key`.
+	Key string `json:"key,omitempty" toon:"key,omitempty"`
+	// Link URL in this language; falls back to the top-level `value`.
+	Value string `json:"value,omitempty" toon:"value,omitempty"`
 }
 
 // PreviewTemplateResponseCardElementsItemActionsItem is generated from the Flashduty OpenAPI schema.
