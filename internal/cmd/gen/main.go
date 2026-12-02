@@ -974,15 +974,15 @@ func (g *Gen) goTypeOf(s map[string]any, hint string) string {
 	case "boolean":
 		return "bool"
 	case "object", "":
-		if ap, ok := s["additionalProperties"]; ok && ap != nil {
-			if apm := asMap(ap); apm != nil {
-				return "map[string]" + g.goTypeOf(apm, hint+"Value")
-			}
-			// additionalProperties:false (a bool) falls through to the
-			// properties / map[string]any handling below.
-		}
+		// Fixed properties win over additionalProperties, as for named schemas
+		// in emitModels: additionalProperties only types the keys outside
+		// `properties`, so a map of its value type would reject a property of
+		// another type (e.g. an object-valued key next to string extras).
 		if len(asMap(s["properties"])) > 0 {
 			return g.queue(hint, s)
+		}
+		if apm := asMap(s["additionalProperties"]); apm != nil {
+			return "map[string]" + g.goTypeOf(apm, hint+"Value")
 		}
 		// A typeless schema (no `type`, no $ref/allOf/oneOf/properties/
 		// additionalProperties — those are handled above) is "any JSON value":
@@ -1266,9 +1266,8 @@ func (g *Gen) isStructSchema(s map[string]any) bool {
 	case typeStr(s) == "string", typeStr(s) == "integer", typeStr(s) == "number", typeStr(s) == "boolean":
 		return false
 	case typeStr(s) == "object", typeStr(s) == "":
-		if ap, ok := s["additionalProperties"]; ok && ap != nil {
-			return false // map payload, mirrors goTypeOf's additionalProperties branch
-		}
+		// Mirrors goTypeOf: any fixed properties make a struct, whatever
+		// additionalProperties says.
 		return len(asMap(s["properties"])) > 0
 	default:
 		return false

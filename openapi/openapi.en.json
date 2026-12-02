@@ -6658,8 +6658,40 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "Display name of the status page.",
+            "description": "Display name of the status page. Required unless `i18n` supplies a name for an enabled locale, in which case it defaults to that translation. At most 255 characters.",
             "maxLength": 255
+          },
+          "enabled_locales": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "zh",
+                "en"
+              ]
+            },
+            "description": "Languages the page is published in: `zh` Chinese, `en` English. Values are normalized from forms such as `zh-CN` and stored in the fixed order `zh`, `en`; at least one is required and an unknown locale is rejected. Omit to enable both. Removing a language keeps its stored translations, so re-enabling it restores them."
+          },
+          "i18n": {
+            "type": "object",
+            "description": "Per-language overrides of the page's static copy, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. An entry may set `name`, `page_header` and `page_footer`. The top-level `name` may be omitted when a locale supplies one, and the stored page name is then taken from the first enabled locale that has a translation.",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Page name in this language; overrides the page-level `name`. At most 255 characters."
+                },
+                "page_header": {
+                  "type": "string",
+                  "description": "Header content in this language; overrides the page-level `page_header`."
+                },
+                "page_footer": {
+                  "type": "string",
+                  "description": "Footer content in this language; overrides the page-level `page_footer`."
+                }
+              }
+            }
           },
           "url_name": {
             "type": "string",
@@ -6676,7 +6708,7 @@
           },
           "custom_domain": {
             "type": "string",
-            "description": "Custom domain; allowed only for public pages and must not be used by another status page.",
+            "description": "Custom domain; allowed only for public pages and must not be used by another status page. Must be a valid public hostname (at least two labels, no IP literal). Rejected: the platform's console and API hosts (`flashcat.cloud`, `flashduty.com`, `flashcat.cn`, `console.flashcat.cloud`, `api.flashcat.cloud`, `console.flashduty.com`, `api.flashduty.com`); the deployment's own status page, account-domain, API and one-click-unsubscribe hosts, its DNS-01 zone, and their subdomains; and internal-use suffixes such as `localhost`, `.internal` and `.local`. Business subdomains of the corporate domains (for example `status.flashcat.cloud`) stay claimable.",
             "maxLength": 255
           },
           "page_title": {
@@ -6714,6 +6746,10 @@
             "items": {
               "type": "object",
               "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Stable ID of the link, echoed back so a caller can match an entry across saves. Omit for a new link."
+                },
                 "key": {
                   "type": "string",
                   "description": "Link text shown on the page."
@@ -6721,6 +6757,23 @@
                 "value": {
                   "type": "string",
                   "description": "URL the link text points to, such as `https://www.example.com`."
+                },
+                "i18n": {
+                  "type": "object",
+                  "description": "Per-language overrides of the link's label and URL, keyed by locale (`zh` Chinese, `en` English). An entry may set `key` (label) and `value` (URL); an omitted field falls back to the top-level `key` or `value`.",
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "description": "Link label in this language; falls back to the top-level `key`."
+                      },
+                      "value": {
+                        "type": "string",
+                        "description": "Link URL in this language; falls back to the top-level `value`."
+                      }
+                    }
+                  }
                 }
               },
               "additionalProperties": {
@@ -6738,7 +6791,6 @@
           }
         },
         "required": [
-          "name",
           "url_name",
           "type",
           "date_view",
@@ -27319,6 +27371,23 @@
             "description": "Component description. Omitted when empty.",
             "type": "string"
           },
+          "i18n": {
+            "type": "object",
+            "description": "Per-language overrides of the component's name and description, keyed by locale (`zh` Chinese, `en` English). Omitted when the component has no translations.",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Name in this language; falls back to the top-level `name`."
+                },
+                "description": {
+                  "type": "string",
+                  "description": "Description in this language; falls back to the top-level `description`."
+                }
+              }
+            }
+          },
           "hide_all": {
             "description": "When true, the component is hidden entirely from summary endpoints. Omitted when false.",
             "type": "boolean"
@@ -27482,6 +27551,38 @@
             "type": "string",
             "description": "Display name of the status page."
           },
+          "enabled_locales": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "zh",
+                "en"
+              ]
+            },
+            "description": "Languages the page is published in: `zh` Chinese, `en` English. Values are normalized from forms such as `zh-CN` and stored in the fixed order `zh`, `en`; at least one is required and an unknown locale is rejected. Omit to enable both. Removing a language keeps its stored translations, so re-enabling it restores them."
+          },
+          "i18n": {
+            "type": "object",
+            "description": "Per-language overrides of the page's static copy, keyed by locale (`zh` Chinese, `en` English). Omitted when the page has no translations.",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Page name in this language; overrides the page-level `name`. At most 255 characters."
+                },
+                "page_header": {
+                  "type": "string",
+                  "description": "Header content in this language; overrides the page-level `page_header`."
+                },
+                "page_footer": {
+                  "type": "string",
+                  "description": "Footer content in this language; overrides the page-level `page_footer`."
+                }
+              }
+            }
+          },
           "url_name": {
             "type": "string",
             "description": "URL-safe slug of the page, unique among the account's pages of the same type."
@@ -27544,6 +27645,10 @@
             "items": {
               "type": "object",
               "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Stable ID of the link, echoed back so a caller can match an entry across saves. Omit for a new link."
+                },
                 "key": {
                   "type": "string",
                   "description": "Link text shown on the page."
@@ -27551,6 +27656,23 @@
                 "value": {
                   "type": "string",
                   "description": "URL the link text points to, such as `https://www.example.com`."
+                },
+                "i18n": {
+                  "type": "object",
+                  "description": "Per-language overrides of the link's label and URL, keyed by locale (`zh` Chinese, `en` English). An entry may set `key` (label) and `value` (URL); an omitted field falls back to the top-level `key` or `value`.",
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "description": "Link label in this language; falls back to the top-level `key`."
+                      },
+                      "value": {
+                        "type": "string",
+                        "description": "Link URL in this language; falls back to the top-level `value`."
+                      }
+                    }
+                  }
                 }
               },
               "additionalProperties": {
@@ -27818,6 +27940,23 @@
           "description": {
             "description": "Section description.",
             "type": "string"
+          },
+          "i18n": {
+            "type": "object",
+            "description": "Per-language overrides of the section's name and description, keyed by locale (`zh` Chinese, `en` English). Omitted when the section has no translations.",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Name in this language; falls back to the top-level `name`."
+                },
+                "description": {
+                  "type": "string",
+                  "description": "Description in this language; falls back to the top-level `description`."
+                }
+              }
+            }
           },
           "hide_all": {
             "description": "Whether the section and its components are hidden from summary endpoints.",
@@ -29743,6 +29882,47 @@
             "description": "Display name of the status page. Omit or pass null to keep the existing value.",
             "maxLength": 255
           },
+          "enabled_locales": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "zh",
+                "en"
+              ]
+            },
+            "description": "Languages the page is published in: `zh` Chinese, `en` English. Values are normalized from forms such as `zh-CN` and stored in the fixed order `zh`, `en`; at least one is required. Omit or pass null to keep the current value. Removing a language keeps its stored translations."
+          },
+          "i18n": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Per-language overrides of the page's static copy, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Entries merge into the stored translations: a field sent is replaced, an empty string clears it, an omitted field keeps its value. Omit or pass null to leave the translations untouched.",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Page name in this language; overrides the page-level `name`. At most 255 characters.",
+                  "x-flashduty-preserve-absence": true
+                },
+                "page_header": {
+                  "type": "string",
+                  "description": "Header content in this language; overrides the page-level `page_header`.",
+                  "x-flashduty-preserve-absence": true
+                },
+                "page_footer": {
+                  "type": "string",
+                  "description": "Footer content in this language; overrides the page-level `page_footer`.",
+                  "x-flashduty-preserve-absence": true
+                }
+              }
+            }
+          },
           "url_name": {
             "type": [
               "string",
@@ -29756,7 +29936,7 @@
               "string",
               "null"
             ],
-            "description": "Custom domain for a public status page; must not be used by another status page. Rejected for internal pages. Omit or pass null to keep the existing value; an empty string removes the domain.",
+            "description": "Custom domain for a public status page; must not be used by another status page. Rejected for internal pages. Omit or pass null to keep the existing value; an empty string removes the domain. A new domain must be a valid public hostname (at least two labels, no IP literal) and is checked against the same reserved hosts as on create.",
             "maxLength": 255
           },
           "page_title": {
@@ -29842,6 +30022,10 @@
             "items": {
               "type": "object",
               "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Stable ID of the link, echoed back so a caller can match an entry across saves. Omit for a new link."
+                },
                 "key": {
                   "type": "string",
                   "description": "Link text shown on the page."
@@ -29849,6 +30033,23 @@
                 "value": {
                   "type": "string",
                   "description": "URL the link text points to, such as `https://www.example.com`."
+                },
+                "i18n": {
+                  "type": "object",
+                  "description": "Per-language overrides of the link's label and URL, keyed by locale (`zh` Chinese, `en` English). An entry may set `key` (label) and `value` (URL); an omitted field falls back to the top-level `key` or `value`.",
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "description": "Link label in this language; falls back to the top-level `key`."
+                      },
+                      "value": {
+                        "type": "string",
+                        "description": "Link URL in this language; falls back to the top-level `value`."
+                      }
+                    }
+                  }
                 }
               },
               "additionalProperties": {
