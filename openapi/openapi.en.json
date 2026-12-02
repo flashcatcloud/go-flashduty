@@ -18768,8 +18768,11 @@
           },
           "incident_id": {
             "type": "string",
-            "description": "Incident whose data is rendered (24-character hex ID from `/incident/list`); must exist in the account, otherwise `InvalidParameter`. When omitted a mock incident is used.",
-            "pattern": "^[0-9a-fA-F]{24}$"
+            "description": "Incident whose data is rendered (non-zero 24-character hex ID from `/incident/list`); must exist in the account, otherwise `InvalidParameter`. When omitted or empty (`\"\"`), a mock incident is used.",
+            "pattern": "^(?:|[0-9a-fA-F]{24})$",
+            "not": {
+              "const": "000000000000000000000000"
+            }
           },
           "incident_card_hidden_fields": {
             "$ref": "#/components/schemas/IncidentCardHiddenFields",

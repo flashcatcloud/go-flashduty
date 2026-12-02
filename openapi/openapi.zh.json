@@ -18768,8 +18768,11 @@
           },
           "incident_id": {
             "type": "string",
-            "description": "用于渲染的故障 ID（24 位十六进制，可通过 `/incident/list` 获取），须为账户内存在的故障，否则返回 `InvalidParameter`。不传时使用模拟故障。",
-            "pattern": "^[0-9a-fA-F]{24}$"
+            "description": "用于渲染的故障 ID（非全零 24 位十六进制，可通过 `/incident/list` 获取），须为账户内存在的故障，否则返回 `InvalidParameter`。不传或为空字符串（`\"\"`）时使用模拟故障。",
+            "pattern": "^(?:|[0-9a-fA-F]{24})$",
+            "not": {
+              "const": "000000000000000000000000"
+            }
           },
           "incident_card_hidden_fields": {
             "$ref": "#/components/schemas/IncidentCardHiddenFields",

@@ -8763,7 +8763,7 @@ type PreviewTemplateRequest struct {
 	IncidentCardFooters IncidentCardFooters `json:"incident_card_footers,omitzero" toon:"incident_card_footers,omitempty"`
 	// Incident card fields to hide per IM app when previewing.
 	IncidentCardHiddenFields IncidentCardHiddenFields `json:"incident_card_hidden_fields,omitempty" toon:"incident_card_hidden_fields,omitempty"`
-	// Incident whose data is rendered (24-character hex ID from `/incident/list`); must exist in the account, otherwise `InvalidParameter`. When omitted a mock incident is used.
+	// Incident whose data is rendered (non-zero 24-character hex ID from `/incident/list`); must exist in the account, otherwise `InvalidParameter`. When omitted or empty (`""`), a mock incident is used.
 	IncidentID string `json:"incident_id,omitempty" toon:"incident_id,omitempty"`
 	// Lifecycle stage used for the built-in mock incident preview; ignored when `incident_id` is non-empty (any string is accepted and ignored for real incidents). When `incident_id` is omitted or empty, pass `""` or one of the six mock stages (any other non-empty value returns `InvalidParameter`):
 	// - `triggered`: incident just fired with no comments yet.
