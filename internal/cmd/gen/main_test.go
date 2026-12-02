@@ -582,12 +582,15 @@ func TestEmitStructNamedMapRefPreserveAbsenceUsesOmitZero(t *testing.T) {
 		"type": "object",
 		"properties": map[string]any{
 			"incident_card_footers": map[string]any{
-				"$ref":                         "#/components/schemas/Footers",
-				"nullable":                     true,
+				"oneOf": []any{
+					map[string]any{"$ref": "#/components/schemas/Footers"},
+					map[string]any{"type": "null"},
+				},
 				"x-flashduty-preserve-absence": true,
 			},
 		},
 	}
+	unwrapNullableUnions(updateSchema)
 
 	updateSrc := g.emitStruct("TemplateUpdateLike", updateSchema)
 	wantMap := "IncidentCardFooters Footers `json:\"incident_card_footers,omitzero\" toon:\"incident_card_footers,omitempty\"`"

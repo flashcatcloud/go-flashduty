@@ -11934,9 +11934,12 @@
             "maxItems": 10,
             "items": {
               "type": "string",
-              "pattern": "^[0-9a-fA-F]{24}$"
+              "pattern": "^[0-9a-fA-F]{24}$",
+              "not": {
+                "const": "000000000000000000000000"
+              }
             },
-            "description": "When `mode` is `pinned_comment`, up to 10 custom comment type IDs (24-character hex ObjectIDs belonging to the account) whose comments can be pinned."
+            "description": "When `mode` is `pinned_comment`, up to 10 custom comment type IDs (non-zero 24-character hex ObjectIDs belonging to the account) whose comments can be pinned."
           },
           "keep_latest_activity": {
             "type": "boolean",
@@ -18773,14 +18776,28 @@
             "description": "Incident card fields to hide per IM app when previewing."
           },
           "incident_card_footers": {
-            "$ref": "#/components/schemas/IncidentCardFooters",
-            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IncidentCardFooters"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "x-flashduty-preserve-absence": true,
             "description": "Incident card footer configuration per IM app type (`feishu_app`, `dingtalk_app`, `slack_app`, `teams_app`, `zoom_app`; `wecom_app` is not supported) when previewing."
           },
           "preview_stage": {
             "type": "string",
-            "description": "Lifecycle stage used for the built-in mock incident preview; ignored when `incident_id` is provided. Supported mock stages include `triggered`, `acked`, `ai_comment`, `normal_comment`, `typed_comment`, and `closed`."
+            "enum": [
+              "triggered",
+              "acked",
+              "ai_comment",
+              "normal_comment",
+              "typed_comment",
+              "closed"
+            ],
+            "description": "Lifecycle stage used for the built-in mock incident preview; ignored when `incident_id` is provided. For mock previews, any other non-empty value returns `InvalidParameter`.\n- `triggered`: incident just fired with no comments yet.\n- `acked`: incident acknowledged.\n- `ai_comment`: AI SRE posted an investigation comment.\n- `normal_comment`: a responder posted a regular comment after AI SRE.\n- `typed_comment`: a responder posted a custom-typed comment.\n- `closed`: incident closed."
           },
           "feishu_app_card_v2_table_enabled": {
             "type": "boolean",
@@ -28657,8 +28674,14 @@
             "description": "Incident card fields to hide per IM app type."
           },
           "incident_card_footers": {
-            "$ref": "#/components/schemas/IncidentCardFooters",
-            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IncidentCardFooters"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "x-flashduty-preserve-absence": true,
             "description": "Incident card footer configuration per IM app type (`feishu_app`, `dingtalk_app`, `slack_app`, `teams_app`, `zoom_app`; `wecom_app` is not supported)."
           }
@@ -28879,8 +28902,14 @@
             "description": "Incident card fields hidden per IM app type; an empty object when none are configured."
           },
           "incident_card_footers": {
-            "$ref": "#/components/schemas/IncidentCardFooters",
-            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IncidentCardFooters"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Incident card footer configuration per IM app type (`feishu_app`, `dingtalk_app`, `slack_app`, `teams_app`, `zoom_app`); omitted or empty when none are configured."
           },
           "status": {
@@ -29223,8 +29252,14 @@
             "description": "Incident card fields to hide per IM app type. When sent, replaces the stored value as a whole; omit to keep."
           },
           "incident_card_footers": {
-            "$ref": "#/components/schemas/IncidentCardFooters",
-            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IncidentCardFooters"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "x-flashduty-preserve-absence": true,
             "description": "Incident card footer configuration per IM app type (`feishu_app`, `dingtalk_app`, `slack_app`, `teams_app`, `zoom_app`; `wecom_app` is not supported). Omit or send `null` to keep the stored value; send `{}` to clear all channels; send a non-empty object to replace the stored configuration as a whole."
           }

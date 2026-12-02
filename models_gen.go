@@ -6058,7 +6058,7 @@ type IncidentCardFooterConfig struct {
 	Mode string `json:"mode" toon:"mode"`
 	// When `mode` is `pinned_comment`, whether AI SRE comments can be pinned. Send `false` explicitly to exclude AI SRE comments.
 	PinAISre *bool `json:"pin_ai_sre,omitempty" toon:"pin_ai_sre,omitempty"`
-	// When `mode` is `pinned_comment`, up to 10 custom comment type IDs (24-character hex ObjectIDs belonging to the account) whose comments can be pinned.
+	// When `mode` is `pinned_comment`, up to 10 custom comment type IDs (non-zero 24-character hex ObjectIDs belonging to the account) whose comments can be pinned.
 	PinCommentTypeIDs []string `json:"pin_comment_type_ids,omitempty" toon:"pin_comment_type_ids,omitempty"`
 }
 
@@ -8765,7 +8765,13 @@ type PreviewTemplateRequest struct {
 	IncidentCardHiddenFields IncidentCardHiddenFields `json:"incident_card_hidden_fields,omitempty" toon:"incident_card_hidden_fields,omitempty"`
 	// Incident whose data is rendered (24-character hex ID from `/incident/list`); must exist in the account, otherwise `InvalidParameter`. When omitted a mock incident is used.
 	IncidentID string `json:"incident_id,omitempty" toon:"incident_id,omitempty"`
-	// Lifecycle stage used for the built-in mock incident preview; ignored when `incident_id` is provided. Supported mock stages include `triggered`, `acked`, `ai_comment`, `normal_comment`, `typed_comment`, and `closed`.
+	// Lifecycle stage used for the built-in mock incident preview; ignored when `incident_id` is provided. For mock previews, any other non-empty value returns `InvalidParameter`.
+	// - `triggered`: incident just fired with no comments yet.
+	// - `acked`: incident acknowledged.
+	// - `ai_comment`: AI SRE posted an investigation comment.
+	// - `normal_comment`: a responder posted a regular comment after AI SRE.
+	// - `typed_comment`: a responder posted a custom-typed comment.
+	// - `closed`: incident closed.
 	PreviewStage string `json:"preview_stage,omitempty" toon:"preview_stage,omitempty"`
 	// Channel to preview; other values return `InvalidParameter`.
 	// - `email`: email body (HTML template).

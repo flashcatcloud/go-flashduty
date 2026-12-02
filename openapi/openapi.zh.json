@@ -11934,9 +11934,12 @@
             "maxItems": 10,
             "items": {
               "type": "string",
-              "pattern": "^[0-9a-fA-F]{24}$"
+              "pattern": "^[0-9a-fA-F]{24}$",
+              "not": {
+                "const": "000000000000000000000000"
+              }
             },
-            "description": "当 `mode` 为 `pinned_comment` 时，要固定的自定义评论类型 ID 列表（最多 10 个，须为当前账户下存在的 24 位十六进制 ObjectID）。"
+            "description": "当 `mode` 为 `pinned_comment` 时，要固定的自定义评论类型 ID 列表（最多 10 个，须为当前账户下存在的非全零 24 位十六进制 ObjectID）。"
           },
           "keep_latest_activity": {
             "type": "boolean",
@@ -18773,14 +18776,28 @@
             "description": "预览时按 IM 应用隐藏的故障卡片字段。"
           },
           "incident_card_footers": {
-            "$ref": "#/components/schemas/IncidentCardFooters",
-            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IncidentCardFooters"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "x-flashduty-preserve-absence": true,
             "description": "预览时按 IM 应用类型应用的故障卡片底部配置（支持 `feishu_app`、`dingtalk_app`、`slack_app`、`teams_app`、`zoom_app`；不支持 `wecom_app`）。"
           },
           "preview_stage": {
             "type": "string",
-            "description": "内置模拟故障预览所使用的故障阶段；传入 `incident_id` 时忽略。常用模拟阶段包括 `triggered`、`acked`、`ai_comment`、`normal_comment`、`typed_comment` 和 `closed`。"
+            "enum": [
+              "triggered",
+              "acked",
+              "ai_comment",
+              "normal_comment",
+              "typed_comment",
+              "closed"
+            ],
+            "description": "内置模拟故障预览所使用的故障阶段；传入 `incident_id` 时忽略。模拟故障预览时，传入其他非空值返回 `InvalidParameter`。\n- `triggered`：故障刚触发，尚未产生评论。\n- `acked`：故障已被认领。\n- `ai_comment`：AI SRE 发表了调查评论。\n- `normal_comment`：处理人在 AI SRE 之后发表了普通评论。\n- `typed_comment`：处理人发表了带自定义类型的评论。\n- `closed`：故障已关闭。"
           },
           "feishu_app_card_v2_table_enabled": {
             "type": "boolean",
@@ -28657,8 +28674,14 @@
             "description": "按 IM 应用类型配置要隐藏的故障卡片字段。"
           },
           "incident_card_footers": {
-            "$ref": "#/components/schemas/IncidentCardFooters",
-            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IncidentCardFooters"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "x-flashduty-preserve-absence": true,
             "description": "按 IM 应用类型配置故障卡片底部展示规则（支持 `feishu_app`、`dingtalk_app`、`slack_app`、`teams_app`、`zoom_app`；不支持 `wecom_app`）。"
           }
@@ -28879,8 +28902,14 @@
             "description": "按 IM 应用类型配置的故障卡片隐藏字段，未配置时为空对象。"
           },
           "incident_card_footers": {
-            "$ref": "#/components/schemas/IncidentCardFooters",
-            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IncidentCardFooters"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "按 IM 应用类型配置的故障卡片底部展示规则（`feishu_app`、`dingtalk_app`、`slack_app`、`teams_app`、`zoom_app`）；未配置时省略或为空对象。"
           },
           "status": {
@@ -29223,8 +29252,14 @@
             "description": "按 IM 应用类型配置要隐藏的故障卡片字段。传入时整体替换已存的值；不传则保持不变。"
           },
           "incident_card_footers": {
-            "$ref": "#/components/schemas/IncidentCardFooters",
-            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IncidentCardFooters"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "x-flashduty-preserve-absence": true,
             "description": "按 IM 应用类型配置故障卡片底部展示规则（支持 `feishu_app`、`dingtalk_app`、`slack_app`、`teams_app`、`zoom_app`；不支持 `wecom_app`）。不传或传 `null` 保持不变；传 `{}` 清空全部渠道配置；传非空对象时整体替换已存的配置。"
           }
