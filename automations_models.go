@@ -29,16 +29,20 @@ type AutomationRuleUpdateRequest struct {
 	HTTPPostTriggerEnabled *bool `json:"http_post_trigger_enabled,omitempty" toon:"http_post_trigger_enabled,omitempty"`
 	// Whether to rotate the HTTP POST trigger token. The new token is returned only in this response.
 	RotateHTTPPostTriggerToken bool `json:"rotate_http_post_trigger_token,omitempty" toon:"rotate_http_post_trigger_token,omitempty"`
-	// Whether the on-call incident trigger is enabled. Sending true creates it when missing and channel/severity filters are provided.
+	// Whether the on-call incident trigger is enabled. Sending true creates it when missing and channel IDs are provided.
 	OncallIncidentTriggerEnabled *bool `json:"oncall_incident_trigger_enabled,omitempty" toon:"oncall_incident_trigger_enabled,omitempty"`
 	// On-call channel IDs whose new incidents can trigger this rule.
 	OncallIncidentChannelIDs *[]int64 `json:"oncall_incident_channel_ids,omitempty" toon:"oncall_incident_channel_ids,omitempty"`
-	// Incident severities that can trigger this rule.
-	OncallIncidentSeverities *[]string `json:"oncall_incident_severities,omitempty" toon:"oncall_incident_severities,omitempty"`
-	// Whether the AI SRE war room trigger is enabled. Sending true creates it when missing and channel/severity filters are provided.
+	// Incident conditions of the on-call incident trigger: groups are OR'ed and
+	// conditions in a group are AND'ed. Nil leaves them unchanged; a pointer to
+	// an empty slice clears them, so every incident in the channels matches.
+	OncallIncidentFilters *[][]AutomationIncidentFilterCondition `json:"oncall_incident_filters,omitempty" toon:"oncall_incident_filters,omitempty"`
+	// Whether the AI SRE war room trigger is enabled. Sending true creates it when missing and channel IDs are provided.
 	WarRoomTriggerEnabled *bool `json:"war_room_trigger_enabled,omitempty" toon:"war_room_trigger_enabled,omitempty"`
 	// Channel (collaboration space) IDs whose new AI SRE war rooms can trigger this rule.
 	WarRoomChannelIDs *[]int64 `json:"war_room_channel_ids,omitempty" toon:"war_room_channel_ids,omitempty"`
-	// War room severities that can trigger this rule.
-	WarRoomSeverities *[]string `json:"war_room_severities,omitempty" toon:"war_room_severities,omitempty"`
+	// Incident conditions of the war room trigger, in the same form as
+	// OncallIncidentFilters. Nil leaves them unchanged; a pointer to an empty
+	// slice clears them.
+	WarRoomFilters *[][]AutomationIncidentFilterCondition `json:"war_room_filters,omitempty" toon:"war_room_filters,omitempty"`
 }
