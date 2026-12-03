@@ -3381,7 +3381,7 @@
           },
           "environment_id": {
             "type": "string",
-            "description": "BYOC 运行器 ID。`environment_kind=byoc` 时必填，其他类型下传入会被拒绝。个人规则只能使用账户级运行器；团队规则可使用账户级运行器或本团队的运行器。"
+            "description": "BYOC 运行器 ID。`environment_kind=byoc` 时必填，其他类型下传入会被拒绝。个人规则可使用账户级运行器或其所有者自己的个人运行器；团队规则可使用账户级运行器或本团队的运行器，不能使用个人运行器。"
           },
           "http_post_trigger_enabled": {
             "type": "boolean",
