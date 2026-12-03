@@ -128,10 +128,11 @@ func commonPrefixLen(opTokens [][]string) int {
 // before the common-prefix rule; an operation drops the first prefix it has.
 // It only shapes the names of operations not yet in the method lock.
 var methodPrefixByTag = map[string][][]string{
-	"Monitors/Diagnostics": {{"monit", "read"}},
-	"On-call/Incidents":    {{"incident"}},
-	"On-call/Integrations": {{"webhook", "history"}},
-	"On-call/Changes":      {{"change", "read"}, {"change", "write"}},
+	"Monitors/Diagnostics":    {{"monit", "read"}},
+	"On-call/Incidents":       {{"incident"}},
+	"On-call/Integrations":    {{"webhook", "history"}},
+	"On-call/Changes":         {{"change", "read"}, {"change", "write"}},
+	"On-call/IM integrations": {{"datasource", "im"}},
 }
 
 // methodNames computes a unique Go method name for each operationId within a
