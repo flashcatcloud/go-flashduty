@@ -28,11 +28,45 @@ jobs:
           go-version: 'stable'
           cache: true
 
+      - name: Record the current API
+        run: |
+          go install golang.org/x/exp/cmd/apidiff@v0.0.0-20261201173642-769317750722
+          apidiff -w "$RUNNER_TEMP/base.api" .
+
       - name: Sync vendored spec from flashduty-docs
         run: make sync-spec
 
       - name: Regenerate typed layer
         run: make generate
+
+      # A PR opened with GITHUB_TOKEN does not trigger the pull_request CI, so
+      # the regenerated code is checked here: a sync that breaks the build
+      # fails this job instead of opening a PR.
+      - name: Build and test
+        run: |
+          go build ./...
+          go vet ./...
+          go test -race -count=1 ./...
+
+      - name: Write PR body
+        run: |
+          body="$RUNNER_TEMP/body.md"
+          cat > "$body" <<'EOF'
+          Automated sync of the vendored OpenAPI spec from the public
+          **flashduty-docs** source of truth, followed by `go generate`.
+
+          - `openapi/openapi.{en,zh}.json` refreshed from `main`.
+          - Generated `.go` re-emitted to match; `go build`, `go vet` and `go test` pass.
+
+          Review the diff (new/changed endpoints + regenerated types) before
+          merging. No PR is opened when upstream has not drifted.
+          EOF
+          changes=$(apidiff -incompatible "$RUNNER_TEMP/base.api" .)
+          if [ -n "$changes" ]; then
+            printf '\n## Incompatible API changes\n\nRelease these in a minor version and list them in the release notes.\n\n```\n%s\n```\n' "$changes" >> "$body"
+          else
+            printf '\nNo incompatible API changes.\n' >> "$body"
+          fi
 
       - name: Open PR on drift
         uses: peter-evans/create-pull-request@v8
@@ -41,13 +75,5 @@ jobs:
           base: main
           title: 'chore: sync OpenAPI spec from flashduty-docs'
           commit-message: 'chore: sync OpenAPI spec from flashduty-docs + regenerate'
-          body: |
-            Automated sync of the vendored OpenAPI spec from the public
-            **flashduty-docs** source of truth, followed by `go generate`.
-
-            - `openapi/openapi.{en,zh}.json` refreshed from `main`.
-            - Generated `.go` re-emitted to match.
-
-            Review the diff (new/changed endpoints + regenerated types) before
-            merging. No PR is opened when upstream has not drifted.
+          body-path: ${{ runner.temp }}/body.md
           delete-branch: true
