@@ -2,6 +2,7 @@ package flashduty
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"mime/multipart"
@@ -9,6 +10,7 @@ import (
 	"net/url"
 	"sort"
 	"strings"
+	"time"
 )
 
 // uploadFile streams a multipart/form-data POST: the file rides the "file"
@@ -65,7 +67,32 @@ func (c *Client) uploadFile(ctx context.Context, path string, query url.Values, 
 	}
 	u.RawQuery = q.Encode()
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, u.String(), pr)
+	// The client's Timeout bounds a whole exchange, body included, so a file
+	// larger than Timeout times the uplink rate could never finish. An upload
+	// uses Timeout as an inactivity limit instead: every read of the body
+	// pushes the deadline forward, and once the body is sent the same window
+	// bounds the wait for the response.
+	client := *c.client
+	client.Timeout = 0
+	idle := c.client.Timeout
+	ctx, cancel := context.WithCancelCause(ctx)
+	defer cancel(nil)
+	// The transport waits for its body read to return before Do does; a
+	// source that blocks would hold it there past any deadline.
+	stop := context.AfterFunc(ctx, func() { _ = pr.CloseWithError(context.Cause(ctx)) })
+	defer stop()
+	var body io.ReadCloser = pr
+	var errStalled error
+	if idle > 0 {
+		// Wrapping DeadlineExceeded keeps errors.Is and net.Error.Timeout
+		// matching, as they did for the client's own Timeout.
+		errStalled = fmt.Errorf("flashduty: upload to %s made no progress for %s: %w", sanitizeURL(u), idle, context.DeadlineExceeded)
+		timer := time.AfterFunc(idle, func() { cancel(errStalled) })
+		defer timer.Stop()
+		body = &progressReader{ReadCloser: pr, progress: func() { timer.Reset(idle) }}
+	}
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, u.String(), body)
 	if err != nil {
 		return nil, fmt.Errorf("flashduty: building upload request: %w", err)
 	}
@@ -90,10 +117,32 @@ func (c *Client) uploadFile(ctx context.Context, path string, query url.Values, 
 		"body", "<multipart "+filename+">",
 	)
 
-	httpResp, err := c.transferClient().Do(req)
-	if err != nil {
-		return nil, fmt.Errorf("flashduty: request to %s failed: %v", sanitizeURL(req.URL), sanitizeError(err))
+	httpResp, err := client.Do(req)
+	var resp *Response
+	if err == nil {
+		defer func() { _ = httpResp.Body.Close() }()
+		resp, err = c.processResponse(httpResp, out)
+	} else {
+		err = fmt.Errorf("flashduty: request to %s failed: %v", sanitizeURL(req.URL), sanitizeError(err))
 	}
-	defer func() { _ = httpResp.Body.Close() }()
-	return c.processResponse(httpResp, out)
+	if err != nil && errStalled != nil && errors.Is(context.Cause(ctx), errStalled) {
+		return resp, errStalled
+	}
+	return resp, err
+}
+
+// progressReader calls progress after every read that returns data or ends
+// the body. It keeps the pipe's Close so a failed request still ends the
+// multipart writer goroutine.
+type progressReader struct {
+	io.ReadCloser
+	progress func()
+}
+
+func (p *progressReader) Read(b []byte) (int, error) {
+	n, err := p.ReadCloser.Read(b)
+	if n > 0 || err == io.EOF {
+		p.progress()
+	}
+	return n, err
 }

@@ -43,15 +43,23 @@ func TestArtifactDownloadReturnsFileBytesVerbatim(t *testing.T) {
 }
 
 func TestArtifactDownloadIsNotCappedBySizeOrClientTimeout(t *testing.T) {
+	// Five chunks 40ms apart: the whole transfer outlasts the 100ms Timeout,
+	// but no gap does, so the download must finish.
 	big := bytes.Repeat([]byte("x"), maxResponseBodySize+1024)
+	chunk := len(big) / 5
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = w.Write(big[:1024])
-		w.(http.Flusher).Flush()
-		time.Sleep(150 * time.Millisecond) // longer than the client Timeout below
-		_, _ = w.Write(big[1024:])
+		for i := 0; i < 5; i++ {
+			end := (i + 1) * chunk
+			if i == 4 {
+				end = len(big)
+			}
+			_, _ = w.Write(big[i*chunk : end])
+			w.(http.Flusher).Flush()
+			time.Sleep(40 * time.Millisecond)
+		}
 	}))
 	t.Cleanup(srv.Close)
-	c, err := NewClient("KEY", WithBaseURL(srv.URL), WithLogger(noopLogger{}), WithTimeout(50*time.Millisecond))
+	c, err := NewClient("KEY", WithBaseURL(srv.URL), WithLogger(noopLogger{}), WithTimeout(100*time.Millisecond))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -67,6 +75,36 @@ func TestArtifactDownloadIsNotCappedBySizeOrClientTimeout(t *testing.T) {
 	}
 	if n != int64(len(big)) {
 		t.Fatalf("read %d bytes, want %d", n, len(big))
+	}
+}
+
+func TestArtifactDownloadStallTimesOut(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte("first"))
+		w.(http.Flusher).Flush()
+		select {
+		case <-r.Context().Done():
+		case <-time.After(2 * time.Second):
+		}
+	}))
+	t.Cleanup(srv.Close)
+	c, err := NewClient("KEY", WithBaseURL(srv.URL), WithLogger(noopLogger{}), WithTimeout(100*time.Millisecond))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	rc, _, err := c.Artifacts.Download(context.Background(), "TOK")
+	if err != nil {
+		t.Fatalf("Download: %v", err)
+	}
+	defer func() { _ = rc.Close() }()
+	start := time.Now()
+	_, err = io.Copy(io.Discard, rc)
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("err = %v, want a stall wrapping context.DeadlineExceeded", err)
+	}
+	if d := time.Since(start); d > time.Second {
+		t.Fatalf("stall detected after %s", d)
 	}
 }
 

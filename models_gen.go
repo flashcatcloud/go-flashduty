@@ -160,6 +160,12 @@ type RUMDataQueryResponse map[string]RUMDataQueryOutput
 // RUMErrorIngestionOrFilters is a list response payload.
 type RUMErrorIngestionOrFilters [][]RUMErrorIngestionFilterCondition
 
+// ScmActionMap is a map response payload.
+type ScmActionMap map[string][]string
+
+// ScmFilterMap is a map response payload.
+type ScmFilterMap map[string][]ScmFilter
+
 // SLSLogstoresResponse is a list response payload.
 type SLSLogstoresResponse []string
 
@@ -284,12 +290,16 @@ type A2aAgentItem struct {
 
 // A2aAgentListRequest is generated from the Flashduty OpenAPI schema.
 type A2aAgentListRequest struct {
+	// Sort ascending when true, descending when false. Honored only together with `orderby`; with no `orderby` the order is always `created_at` descending.
+	Asc bool `json:"asc,omitempty" toon:"asc,omitempty"`
 	// Include account-scoped (`team_id=0`) rows. Defaults to `true`; ignored when `scope` is `account` (always included) or `team` (never included).
 	IncludeAccount *bool `json:"include_account,omitempty" toon:"include_account,omitempty"`
 	// Page size; 0 or less falls back to 20. No upper bound is enforced.
 	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
 	// Pagination offset — number of rows to skip, starting from 0.
 	Offset int64 `json:"offset,omitempty" toon:"offset,omitempty"`
+	// Sort field: `name`, `created_at` (creation time) or `updated_at` (last edit). Omit to keep the default order — `created_at` descending.
+	Orderby string `json:"orderby,omitempty" toon:"orderby,omitempty"`
 	// Case-insensitive substring search across agent name, instructions, card URL, agent ID, and the resolved card name.
 	Query string `json:"query,omitempty" toon:"query,omitempty"`
 	// Visibility scope: `all` (account-scope plus the caller's visible teams), `account` (account-scope only), or `team` (team-scoped rows across the caller's visible teams).
@@ -396,8 +406,10 @@ type AddIncidentResponderRequest struct {
 	IncidentID string `json:"incident_id" toon:"incident_id"`
 	// Notification settings for the newly added responders. Defaults to `{"follow_preference": true}`.
 	Notify AddIncidentResponderRequestNotify `json:"notify,omitzero" toon:"notify,omitempty"`
-	// Member IDs to add as responders. IDs that are already responders, or that do not exist in the account, are skipped.
-	PersonIDs []int64 `json:"person_ids" toon:"person_ids"`
+	// Member IDs to add as responders (at most 100). IDs that are already responders, or that do not exist in the account, are skipped.
+	PersonIDs []int64 `json:"person_ids,omitempty" toon:"person_ids,omitempty"`
+	// Team IDs whose members are added as responders (at most 20). Each team is expanded to its enabled members, merged with `person_ids`, and the result is capped at 100 responders.
+	TeamIDs []int64 `json:"team_ids,omitempty" toon:"team_ids,omitempty"`
 }
 
 // AddWarRoomMemberRequest is generated from the Flashduty OpenAPI schema.
@@ -835,16 +847,16 @@ type AlertItem struct {
 
 // AlertListByIDsRequest is generated from the Flashduty OpenAPI schema.
 type AlertListByIDsRequest struct {
-	// Alert IDs (ObjectID hex strings) to fetch. A malformed ID fails the request; IDs not found in the account are left out of the result.
+	// Alert IDs (ObjectID hex strings) to fetch. A malformed ID fails the request; IDs not found in the account are left out of the result. At most 100 items per request; split larger sets into several calls.
 	AlertIDs []string `json:"alert_ids" toon:"alert_ids"`
 }
 
 // AlertListRequest is generated from the Flashduty OpenAPI schema.
 type AlertListRequest struct {
 	ListOptions
-	// Filter to specific alert IDs (ObjectID hex strings). Invalid IDs are ignored; if none are valid, the result is empty.
+	// Filter to specific alert IDs (ObjectID hex strings). Invalid IDs are ignored; if none are valid, the result is empty. At most 100 items per request; split larger sets into several calls.
 	AlertIDs []string `json:"alert_ids,omitempty" toon:"alert_ids,omitempty"`
-	// Filter by alert deduplication keys.
+	// Filter by alert deduplication keys. At most 100 items per request; split larger sets into several calls.
 	AlertKeys []string `json:"alert_keys,omitempty" toon:"alert_keys,omitempty"`
 	// Comma-separated filter on `alert_severity`, e.g. `Critical,Warning`. Allowed values: `Critical`, `Warning`, `Info`, `Ok`; other values return `InvalidParameter`. `Ok` matches nothing because `alert_severity` is never `Ok`.
 	AlertSeverity string `json:"alert_severity,omitempty" toon:"alert_severity,omitempty"`
@@ -880,7 +892,7 @@ type AlertListResponse struct {
 
 // AlertMergeRequest is generated from the Flashduty OpenAPI schema.
 type AlertMergeRequest struct {
-	// Alert IDs to merge (ObjectID hex strings); obtain them from `POST /alert/list`. Every ID must belong to the caller's account.
+	// Alert IDs to merge (ObjectID hex strings); obtain them from `POST /alert/list`. Every ID must belong to the caller's account. At most 100 items per request; split larger sets into several calls.
 	AlertIDs []string `json:"alert_ids" toon:"alert_ids"`
 	// Optional comment recorded on the merge feed entry. At most 1024 characters.
 	Comment string `json:"comment,omitempty" toon:"comment,omitempty"`
@@ -1247,6 +1259,8 @@ type AlertRuleRecoveryQueryV2 struct {
 
 // AlertRuleThresholdV2 is generated from the Flashduty OpenAPI schema.
 type AlertRuleThresholdV2 struct {
+	// Count an active instance that is missing from every condition query of a successful round as one normal round, instead of freezing the instance in its current state. Only valid with `recovery_mode` `condition_clear` or `expression_match`; omitting it keeps the freeze-on-absence behavior of existing rules. For an enabled rule, every registered monit-edge in the clusters the rule matches must be v0.77.0 or later, otherwise saving the rule fails with `InvalidParameter`.
+	AbsentCountsAsNormal bool `json:"absent_counts_as_normal,omitempty" toon:"absent_counts_as_normal,omitempty"`
 	// Fire after the alert condition is met this many times; when enabled, minimum 1 and maximum 10000. Combined with `alerting_window_size` it means at least N hits within the last M evaluations.
 	AlertingCheckTimes int64 `json:"alerting_check_times,omitempty" toon:"alerting_check_times,omitempty"`
 	// Optional sliding window size M: fire only when the condition is met at least `alerting_check_times` times within the last M evaluations. Omit for consecutive mode (N consecutive hits). Must satisfy `alerting_check_times` <= M <= 10000.
@@ -1500,6 +1514,8 @@ type AssignedTo struct {
 	Notify AssignedToNotify `json:"notify,omitzero" toon:"notify,omitempty"`
 	// Member IDs to assign directly.
 	PersonIDs []int64 `json:"person_ids,omitempty" toon:"person_ids,omitempty"`
+	// Team IDs to assign by (1–20). Each team is expanded to its members that are enabled and merged into `person_ids` when the assignment runs, so a later membership change does not re-expand it; a selection whose teams hold no member of the account returns `InvalidParameter`, and the expanded responders are capped at 100 in total. Requests only: a stored assignment keeps the expanded members, so responses omit it.
+	TeamIDs []int64 `json:"team_ids,omitempty" toon:"team_ids,omitempty"`
 	// How the assignment happened: `assign` first assignment; `reassign` reassignment of an already assigned incident; `escalate` moved by the escalation flow; `reopen` reassignment after the incident was reopened; empty string in responses when the incident was never assigned. Omit it in requests and the server derives it.
 	Type string `json:"type,omitempty" toon:"type,omitempty"`
 }
@@ -1593,30 +1609,52 @@ type AuditSearchResponse struct {
 	Total int64 `json:"total" toon:"total"`
 }
 
+// AutomationIncidentFilterCondition is generated from the Flashduty OpenAPI schema.
+type AutomationIncidentFilterCondition struct {
+	// Incident field to match: `title`, `description`, `severity`, or `labels.<name>` (for example `labels.service`). `severity` values are `Critical` (most severe), `Warning` and `Info` (least severe). When the incident has no value for the key, `IN` does not match and `NOTIN` matches.
+	Key string `json:"key" toon:"key"`
+	// Match operator, case-sensitive. `IN`: matches when the field value matches any entry in `vals`. `NOTIN`: matches when it matches none of them.
+	Oper string `json:"oper" toon:"oper"`
+	// Values to compare, at least one. Each entry is matched as: an exact string; a wildcard pattern when it contains `*` or `?` (must match the whole value); a regular expression when wrapped in slashes, such as `/^db-/` (may match anywhere in the value); an IP range written `cidr:<network>`, such as `cidr:203.0.113.0/24`; or a numeric comparison `num:<op>:<number>` with `lt`, `le`, `gt` or `ge`, such as `num:gt:90`.
+	Vals []string `json:"vals" toon:"vals"`
+}
+
 // AutomationRuleCreateRequest is generated from the Flashduty OpenAPI schema.
 type AutomationRuleCreateRequest struct {
 	// Schedule in local time of `timezone`. Accepts 4 fields (`hour day month weekday`, minute defaults to 0) or 5 fields (`minute hour day month weekday`). The minute must be one fixed integer; seconds (6 fields) are not supported; setting both day-of-month and day-of-week is rejected. Required even for rules that use only other triggers: send a valid expression with `schedule_trigger_enabled=false`.
 	CronExpr string `json:"cron_expr" toon:"cron_expr"`
-	// Whether the rule's automatic triggers (schedule, HTTP POST, On-call incident, war room) are armed after creation. Defaults to `false`. Manual runs work either way.
+	// Whether the rule's automatic triggers (schedule, HTTP POST, On-call incident, war room, RUM issue) are armed after creation. Defaults to `false`. Manual runs work either way.
 	Enabled bool `json:"enabled,omitempty" toon:"enabled,omitempty"`
 	// BYOC runner ID. Required when `environment_kind=byoc` and rejected for other kinds. A personal rule can only use account-scope runners; a team rule can use account-scope runners or runners of its own team.
 	EnvironmentID string `json:"environment_id,omitempty" toon:"environment_id,omitempty"`
 	// Runtime environment kind. Omit or send an empty value for automatic selection. One of: `cloud` (platform-hosted cloud sandbox), `byoc` (a self-hosted BYOC runner in the account, used with `environment_id`); automatic selection prefers an online BYOC runner and falls back to the cloud sandbox.
 	EnvironmentKind string `json:"environment_kind,omitempty" toon:"environment_kind,omitempty"`
+	// Gitee repository triggers to create. Each new trigger returns its webhook URL and a one-time plaintext secret. When the rule itself is enabled, creating an enabled Gitee trigger on a cloud or automatic environment needs an enabled Gitee MCP connector.
+	GiteeTriggers []GiteeTriggerInput `json:"gitee_triggers,omitempty" toon:"gitee_triggers,omitempty"`
+	// GitHub repository triggers to create. `trigger_id` is ignored: every entry creates a new trigger.
+	GithubTriggers []ScmTriggerInput `json:"github_triggers,omitempty" toon:"github_triggers,omitempty"`
+	// GitLab repository triggers to create. `trigger_id` is ignored: every entry creates a new trigger, and a project webhook is registered for each enabled one.
+	GitlabTriggers []ScmTriggerInput `json:"gitlab_triggers,omitempty" toon:"gitlab_triggers,omitempty"`
 	// Whether to create an enabled HTTP POST trigger. When `true`, the response carries `http_post_trigger_url` and the one-time `http_post_token`.
 	HTTPPostTriggerEnabled bool `json:"http_post_trigger_enabled,omitempty" toon:"http_post_trigger_enabled,omitempty"`
 	// Display name of the rule, 1–255 characters; leading and trailing spaces are trimmed.
 	Name string `json:"name" toon:"name"`
 	// Channel IDs to watch; incidents in these channels can start a run. Each ID must be positive.
 	OncallIncidentChannelIDs []int64 `json:"oncall_incident_channel_ids,omitempty" toon:"oncall_incident_channel_ids,omitempty"`
+	// Incident conditions for the On-call incident trigger. Each inner array is a group whose conditions must all match; an incident in `oncall_incident_channel_ids` starts a run when any group matches. Empty, `null`, or omitted matches every incident in those channels. A group with no condition returns `InvalidParameter`.
+	OncallIncidentFilters [][]AutomationIncidentFilterCondition `json:"oncall_incident_filters,omitempty" toon:"oncall_incident_filters,omitempty"`
 	// Whether to merge similar incidents into one analysis. When `true` (default), an incident that closely resembles one already being analyzed by this rule (a run in progress or finished within the last 10 minutes) joins that run's session instead of starting a new one; its own run is recorded as `skipped` with `joined_session_id` set. When `false`, every matching incident starts its own run.
 	OncallIncidentMergeSimilar *bool `json:"oncall_incident_merge_similar,omitempty" toon:"oncall_incident_merge_similar,omitempty"`
-	// Incident severities to watch: `Critical` (most severe), `Warning`, or `Info` (least severe) — the On-call incident severity levels.
-	OncallIncidentSeverities []string `json:"oncall_incident_severities,omitempty" toon:"oncall_incident_severities,omitempty"`
-	// Whether the On-call incident trigger is enabled. When the trigger is created (this is `true`, or channel IDs or severities are sent), both `oncall_incident_channel_ids` and `oncall_incident_severities` must be non-empty.
+	// Whether the On-call incident trigger is enabled. The trigger is created when this is `true` or `oncall_incident_channel_ids` is sent; `oncall_incident_channel_ids` must then be non-empty.
 	OncallIncidentTriggerEnabled bool `json:"oncall_incident_trigger_enabled,omitempty" toon:"oncall_incident_trigger_enabled,omitempty"`
 	// Task instruction sent to the AI SRE agent on every run. Must not be empty after trimming spaces.
 	Prompt string `json:"prompt" toon:"prompt"`
+	// RUM application IDs to watch; issue alerts of these applications can start a run. Each ID must be non-empty.
+	RUMIssueApplicationIDs []string `json:"rum_issue_application_ids,omitempty" toon:"rum_issue_application_ids,omitempty"`
+	// RUM issue alert severities that start a run: `Critical` (most severe), `Warning`, or `Info` (least severe) — the On-call incident severity levels.
+	RUMIssueSeverities []string `json:"rum_issue_severities,omitempty" toon:"rum_issue_severities,omitempty"`
+	// Whether to create the RUM issue trigger. It is created when this is `true` or `rum_issue_application_ids` is non-empty; creating it needs at least one application and one severity.
+	RUMIssueTriggerEnabled bool `json:"rum_issue_trigger_enabled,omitempty" toon:"rum_issue_trigger_enabled,omitempty"`
 	// Where the rule's runs execute. `web` (default): in a web console session. `current-chat`: in the IM chat the rule is created from; accepted only from a live IM conversation with the AI SRE agent, so API calls that send it get `400`.
 	RunIn *string `json:"run_in,omitempty" toon:"run_in,omitempty"`
 	// Whether the schedule trigger is enabled. Defaults to `true` when omitted; send `false` for rules that should fire only from other triggers.
@@ -1627,9 +1665,9 @@ type AutomationRuleCreateRequest struct {
 	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
 	// Channel IDs whose war rooms start a run. Each ID must be positive.
 	WarRoomChannelIDs []int64 `json:"war_room_channel_ids,omitempty" toon:"war_room_channel_ids,omitempty"`
-	// Incident severities that start a run when their war room is created: `Critical` (most severe), `Warning`, or `Info` (least severe) — the On-call incident severity levels.
-	WarRoomSeverities []string `json:"war_room_severities,omitempty" toon:"war_room_severities,omitempty"`
-	// Whether the war room trigger is enabled. It fires when a war room (IM group chat) is created for an incident in one of `war_room_channel_ids` with a severity in `war_room_severities`; the agent then runs inside that group chat. When the trigger is created (this is `true`, or `war_room_channel_ids` is sent), both lists must be non-empty.
+	// Incident conditions for the war room trigger, in the same form as `oncall_incident_filters`. Empty, `null`, or omitted matches every incident in `war_room_channel_ids`.
+	WarRoomFilters [][]AutomationIncidentFilterCondition `json:"war_room_filters,omitempty" toon:"war_room_filters,omitempty"`
+	// Whether the war room trigger is enabled. It fires when a war room (IM group chat) is created for an incident in one of `war_room_channel_ids` that matches `war_room_filters`; the agent then runs inside that group chat. The trigger is created when this is `true` or `war_room_channel_ids` is sent; `war_room_channel_ids` must then be non-empty.
 	WarRoomTriggerEnabled bool `json:"war_room_trigger_enabled,omitempty" toon:"war_room_trigger_enabled,omitempty"`
 }
 
@@ -1657,8 +1695,14 @@ type AutomationRuleItem struct {
 	EnvironmentKind string `json:"environment_kind" toon:"environment_kind"`
 	// Read-only description of where the rule runs.
 	ExecutionLocation AutomationRuleItemExecutionLocation `json:"execution_location" toon:"execution_location"`
-	// Where runs started by the schedule, HTTP POST, On-call incident, and manual triggers execute: `web_console` (a web console session) or `im` (the IM chat the rule was created from). War room runs always execute in the war room's group chat. Fixed at creation.
+	// Where runs started by the schedule, HTTP POST, On-call incident, RUM issue, and manual triggers execute: `web_console` (a web console session) or `im` (the IM chat the rule was created from). War room runs always execute in the war room's group chat. Fixed at creation.
 	ExecutionPlace string `json:"execution_place" toon:"execution_place"`
+	// Gitee repository triggers of the rule; omitted when there are none. `plaintext_secret` appears only right after a trigger is created or its secret is rotated.
+	GiteeTriggers []GiteeTriggerItem `json:"gitee_triggers" toon:"gitee_triggers"`
+	// GitHub repository triggers of the rule; omitted when there are none.
+	GithubTriggers []ScmTriggerItem `json:"github_triggers" toon:"github_triggers"`
+	// GitLab repository triggers of the rule; omitted when there are none.
+	GitlabTriggers []ScmTriggerItem `json:"gitlab_triggers" toon:"gitlab_triggers"`
 	// HTTP POST trigger token. Returned only in the response that issues it: create with `http_post_trigger_enabled=true`, an update that creates the trigger, or an update with `rotate_http_post_trigger_token=true`. Save it; it cannot be read again.
 	HTTPPostToken string `json:"http_post_token" toon:"http_post_token"`
 	// Whether the HTTP POST trigger is enabled.
@@ -1673,10 +1717,10 @@ type AutomationRuleItem struct {
 	Name string `json:"name" toon:"name"`
 	// Channel IDs the On-call incident trigger watches. Omitted when the rule has no such trigger.
 	OncallIncidentChannelIDs []int64 `json:"oncall_incident_channel_ids" toon:"oncall_incident_channel_ids"`
+	// Incident conditions of the On-call incident trigger: a run starts when any group matches, and every condition in a group must match. Omitted when the trigger matches every incident in its channels, or the rule has no such trigger.
+	OncallIncidentFilters [][]AutomationIncidentFilterCondition `json:"oncall_incident_filters" toon:"oncall_incident_filters"`
 	// Whether similar incidents are merged into one analysis (see the create request). `true` when the rule has no On-call incident trigger.
 	OncallIncidentMergeSimilar bool `json:"oncall_incident_merge_similar" toon:"oncall_incident_merge_similar"`
-	// Incident severities the On-call incident trigger watches: `Critical` (most severe), `Warning`, or `Info` (least severe) — the On-call incident severity levels. Omitted when the rule has no such trigger.
-	OncallIncidentSeverities []string `json:"oncall_incident_severities" toon:"oncall_incident_severities"`
 	// Whether the On-call incident trigger is enabled.
 	OncallIncidentTriggerEnabled bool `json:"oncall_incident_trigger_enabled" toon:"oncall_incident_trigger_enabled"`
 	// On-call incident trigger ID. Omitted when the rule has no On-call incident trigger.
@@ -1687,6 +1731,14 @@ type AutomationRuleItem struct {
 	Prompt string `json:"prompt" toon:"prompt"`
 	// Rule ID (prefix `arule_`). Pass it as `rule_id` to get, update, delete, run, and list-runs calls.
 	RuleID string `json:"rule_id" toon:"rule_id"`
+	// RUM application IDs whose issue alerts can start a run. Omitted when the rule has no RUM issue trigger.
+	RUMIssueApplicationIDs []string `json:"rum_issue_application_ids" toon:"rum_issue_application_ids"`
+	// RUM issue alert severities that start a run: `Critical` (most severe), `Warning`, or `Info` (least severe) — the On-call incident severity levels. Omitted when the rule has no RUM issue trigger.
+	RUMIssueSeverities []string `json:"rum_issue_severities" toon:"rum_issue_severities"`
+	// Whether the RUM issue trigger is enabled.
+	RUMIssueTriggerEnabled bool `json:"rum_issue_trigger_enabled" toon:"rum_issue_trigger_enabled"`
+	// RUM issue trigger ID. Omitted when the rule has no RUM issue trigger.
+	RUMIssueTriggerID string `json:"rum_issue_trigger_id" toon:"rum_issue_trigger_id"`
 	// Hidden session run scope. One of: `person` (personal rule, team_id=0, runs as the creator; disabled when the creator leaves the account), `team` (team rule, team_id>0, owned by the team and shared with its members; survives the creator leaving). Derived from the rule's team_id.
 	RunScope string `json:"run_scope" toon:"run_scope"`
 	// Next scheduled fire time, Unix milliseconds. 0 means no future scheduled fire is available.
@@ -1703,8 +1755,8 @@ type AutomationRuleItem struct {
 	UpdatedAt TimestampMilli `json:"updated_at" toon:"updated_at"`
 	// Channel IDs whose war rooms start a run. Omitted when the rule has no war room trigger.
 	WarRoomChannelIDs []int64 `json:"war_room_channel_ids" toon:"war_room_channel_ids"`
-	// Incident severities whose war rooms start a run: `Critical` (most severe), `Warning`, or `Info` (least severe) — the On-call incident severity levels. Omitted when the rule has no war room trigger.
-	WarRoomSeverities []string `json:"war_room_severities" toon:"war_room_severities"`
+	// Incident conditions of the war room trigger: a run starts when any group matches, and every condition in a group must match. Omitted when the trigger matches every incident in its channels, or the rule has no war room trigger.
+	WarRoomFilters [][]AutomationIncidentFilterCondition `json:"war_room_filters" toon:"war_room_filters"`
 	// Whether the war room trigger is enabled.
 	WarRoomTriggerEnabled bool `json:"war_room_trigger_enabled" toon:"war_room_trigger_enabled"`
 	// War room trigger ID. Omitted when the rule has no war room trigger.
@@ -1744,6 +1796,8 @@ type AutomationRunItem struct {
 	CompletedAt TimestampMilli `json:"completed_at" toon:"completed_at"`
 	// Creation time, Unix milliseconds.
 	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
+	// AI SRE credits accounted to the run's own session and its subagents, in nanocredits (1 credit = 1e9 nanocredits). Omitted when the run has no session of its own (an IM run or an On-call fan-in skip), when metering is off, or when the lookup failed; accounting lags the run by a few seconds.
+	CreditsUsageNano int64 `json:"credits_usage_nano" toon:"credits_usage_nano"`
 	// Duration in milliseconds.
 	DurationMs int64 `json:"duration_ms" toon:"duration_ms"`
 	// Error code; empty when the run did not fail.
@@ -1796,6 +1850,7 @@ type AutomationRunItem struct {
 	// | `http_post` | Fired via the rule's HTTP POST trigger |
 	// | `oncall_incident` | Fired by a matching On-call incident |
 	// | `war_room_created` | Fired when a war room was created for a matching incident; runs in that group chat |
+	// | `rum_issue` | Fired by a RUM issue alert delivered for one of the rule's RUM issue trigger applications |
 	TriggerKind string `json:"trigger_kind" toon:"trigger_kind"`
 	// Last update time, Unix milliseconds.
 	UpdatedAt TimestampMilli `json:"updated_at" toon:"updated_at"`
@@ -1804,6 +1859,8 @@ type AutomationRunItem struct {
 // AutomationRunListRequest is generated from the Flashduty OpenAPI schema.
 type AutomationRunListRequest struct {
 	ListOptions
+	// Case-insensitive substring filter on the name the run history shows — the session name, the session ID when the session is unnamed, or the incident number and title of an On-call fan-in skip. Trimmed; omit or send an empty string for no filter. At most 64 characters.
+	Keyword string `json:"keyword,omitempty" toon:"keyword,omitempty"`
 	// Target rule ID, from the list returned by `POST /safari/automation/rule/list`.
 	RuleID string `json:"rule_id" toon:"rule_id"`
 	// Start-time lower bound, Unix milliseconds. Values below the 180-day run-history retention floor are clamped to it (that floor is also the default when omitted).
@@ -1812,7 +1869,7 @@ type AutomationRunListRequest struct {
 	StartedBeforeMs int64 `json:"started_before_ms,omitempty" toon:"started_before_ms,omitempty"`
 	// Run status filter: `queued`, `running`, `retrying`, `succeeded`, `partial` (partially succeeded), `failed`, `skipped` (e.g. rule or trigger no longer valid), `abandoned` (stale run terminated by the system), `blocked` (terminal; produced output but a connector is waiting on a human authorization); omit for no filter.
 	Status string `json:"status,omitempty" toon:"status,omitempty"`
-	// Trigger filter: `schedule` schedule trigger, `debug` debug run, `manual` manual run, `http_post` HTTP POST trigger, `oncall_incident` On-call incident trigger, `war_room_created` war room trigger; omit for no filter.
+	// Trigger filter: `schedule` schedule trigger, `debug` debug run, `manual` manual run, `http_post` HTTP POST trigger, `oncall_incident` On-call incident trigger, `war_room_created` war room trigger, `rum_issue` RUM issue trigger; omit for no filter.
 	TriggerKind string `json:"trigger_kind,omitempty" toon:"trigger_kind,omitempty"`
 }
 
@@ -1850,16 +1907,22 @@ type AutomationTemplateItem struct {
 	Key string `json:"key" toon:"key"`
 	// Localized template name; use it as the rule `name`.
 	Name string `json:"name" toon:"name"`
-	// Prefill for `oncall_incident_severities` (`Critical` (most severe), `Warning`, or `Info` (least severe) — the On-call incident severity levels). Omitted when the template does not use the On-call incident trigger.
-	OncallIncidentSeverities []string `json:"oncall_incident_severities" toon:"oncall_incident_severities"`
+	// Prefill for `oncall_incident_filters`. Omitted when the template does not use the On-call incident trigger or has no conditions.
+	OncallIncidentFilters [][]AutomationIncidentFilterCondition `json:"oncall_incident_filters" toon:"oncall_incident_filters"`
 	// Prefill for `oncall_incident_trigger_enabled`; when `true`, add `oncall_incident_channel_ids` before creating.
 	OncallIncidentTriggerEnabled bool `json:"oncall_incident_trigger_enabled" toon:"oncall_incident_trigger_enabled"`
 	// Prefill for the create request's `prompt`.
 	Prompt string `json:"prompt" toon:"prompt"`
+	// Whether the template catalog suggests starting with this template. Omitted when the template is not recommended.
+	Recommended bool `json:"recommended" toon:"recommended"`
+	// Prefill for `rum_issue_severities` (`Critical` (most severe), `Warning`, or `Info` (least severe) — the On-call incident severity levels). Omitted when the template does not use the RUM issue trigger.
+	RUMIssueSeverities []string `json:"rum_issue_severities" toon:"rum_issue_severities"`
+	// Prefill for `rum_issue_trigger_enabled`; when `true`, add `rum_issue_application_ids` before creating.
+	RUMIssueTriggerEnabled bool `json:"rum_issue_trigger_enabled" toon:"rum_issue_trigger_enabled"`
 	// Prefill for `schedule_trigger_enabled`; `true` exactly when `cron_expr` is present.
 	ScheduleTriggerEnabled bool `json:"schedule_trigger_enabled" toon:"schedule_trigger_enabled"`
-	// Prefill for `war_room_severities` (`Critical` (most severe), `Warning`, or `Info` (least severe) — the On-call incident severity levels). Omitted when the template does not use the war room trigger.
-	WarRoomSeverities []string `json:"war_room_severities" toon:"war_room_severities"`
+	// Prefill for `war_room_filters`. Omitted when the template does not use the war room trigger or has no conditions.
+	WarRoomFilters [][]AutomationIncidentFilterCondition `json:"war_room_filters" toon:"war_room_filters"`
 	// Prefill for `war_room_trigger_enabled`; when `true`, add `war_room_channel_ids` before creating.
 	WarRoomTriggerEnabled bool `json:"war_room_trigger_enabled" toon:"war_room_trigger_enabled"`
 }
@@ -1888,6 +1951,8 @@ type BindWorkItemPostMortemRequest struct {
 
 // CalDay is generated from the Flashduty OpenAPI schema.
 type CalDay struct {
+	// Local wall-clock time (`HH:MM`) at which the day ends, when it is a working day that closes early. Omitted for a full day or a day off.
+	DayEnd string `json:"day_end" toon:"day_end"`
 	// ID of the event that decided the day. Absent when no event covers the day.
 	EventID string `json:"event_id" toon:"event_id"`
 	// Whether the day is a day off.
@@ -1918,6 +1983,8 @@ type CalEventItem struct {
 	CreatedAt Timestamp `json:"created_at" toon:"created_at"`
 	// Creator person ID. Only present for private events.
 	CreatorID uint64 `json:"creator_id" toon:"creator_id"`
+	// Local wall-clock time (`HH:MM`) at which a working day closes early, e.g. `12:00`. Only events of a shared exchange calendar carry one; omitted for a full day.
+	DayEnd string `json:"day_end" toon:"day_end"`
 	// Event description.
 	Description string `json:"description" toon:"description"`
 	// Event end date (YYYY-MM-DD, exclusive).
@@ -1936,7 +2003,7 @@ type CalEventItem struct {
 
 // CalEventListRequest is generated from the Flashduty OpenAPI schema.
 type CalEventListRequest struct {
-	// Calendar ID; obtain it from `POST /calendar/list`.
+	// Calendar ID, obtained from `POST /calendar/list`. A calendar listed there with `kind` = `exchange.holiday` is accepted too, so a trading calendar can be read directly.
 	CalID string `json:"cal_id" toon:"cal_id"`
 	// Day (1-31). 0 means no day filter.
 	Day int64 `json:"day,omitempty" toon:"day,omitempty"`
@@ -1990,7 +2057,7 @@ type CalendarCreateRequest struct {
 	CalName string `json:"cal_name" toon:"cal_name"`
 	// Calendar description.
 	Description string `json:"description,omitempty" toon:"description,omitempty"`
-	// Additional public-holiday calendar IDs to inherit events from (for example zh-cn.china.official).
+	// Additional public calendar IDs to inherit events from — `region.official.holiday` IDs such as `zh-cn.china.official`, plus at most one `exchange.holiday` calendar. Linking an exchange calendar sets this calendar's `timezone` to the exchange's, overriding the value you send; linking two of them returns `InvalidParameter`.
 	ExtraCalIDs []string `json:"extra_cal_ids,omitempty" toon:"extra_cal_ids,omitempty"`
 	// Owning team ID; `0` or omitted means no team. A nonzero ID must be a team of the account.
 	TeamID uint64 `json:"team_id,omitempty" toon:"team_id,omitempty"`
@@ -2033,7 +2100,7 @@ type CalendarItem struct {
 	Description string `json:"description" toon:"description"`
 	// Inherited public-holiday calendar IDs. Omitted when empty.
 	ExtraCalIDs []string `json:"extra_cal_ids" toon:"extra_cal_ids"`
-	// Calendar kind. `region.official.holiday` is a public regional holiday calendar (served by the central holiday service), `religion.holiday` is a public religious holiday calendar (reserved, currently no data), and `personal` is an account-created personal/team calendar.
+	// Calendar kind. `region.official.holiday` is a public regional holiday calendar (served by the central holiday service), `exchange.holiday` is a shared stock-exchange calendar whose timezone is the exchange's and whose dates a rule may read directly, `religion.holiday` is a public religious holiday calendar (reserved, currently no data), and `personal` is an account-created personal/team calendar.
 	Kind string `json:"kind" toon:"kind"`
 	// Calendar status. `enabled` means usable; `deleted` means removed and never returned by list endpoints.
 	Status string `json:"status" toon:"status"`
@@ -2051,7 +2118,7 @@ type CalendarItem struct {
 
 // CalendarListRequest is generated from the Flashduty OpenAPI schema.
 type CalendarListRequest struct {
-	// Calendar kind filter; defaults to personal when empty. `region.official.holiday` queries public regional holiday calendars (filtered by the caller's locale); `personal` queries account-created calendars.
+	// Calendar kind filter; defaults to personal when empty. `region.official.holiday` queries public regional holiday calendars (filtered by the caller's locale); `exchange.holiday` queries the shared stock-exchange calendars, whose `cal_id` a rule may read directly; `personal` queries account-created calendars.
 	Kind string `json:"kind,omitempty" toon:"kind,omitempty"`
 	// Disable locale filtering when listing public-holiday calendars.
 	NoLocale bool `json:"no_locale,omitempty" toon:"no_locale,omitempty"`
@@ -2073,7 +2140,7 @@ type CalendarUpdateRequest struct {
 	CalName *string `json:"cal_name,omitempty" toon:"cal_name,omitempty"`
 	// New description.
 	Description *string `json:"description,omitempty" toon:"description,omitempty"`
-	// Public holiday calendar IDs to inherit events from (see `POST /calendar/list` with `kind` = `region.official.holiday`). When sent, replaces the stored list; an empty array removes them all; omit to keep it.
+	// Public calendar IDs to inherit events from (see `POST /calendar/list` with `kind` = `region.official.holiday` or `exchange.holiday`); at most one of them may be an `exchange.holiday` calendar, and linking one sets `timezone` to the exchange's. When sent, replaces the stored list; an empty array removes them all; omit to keep it.
 	ExtraCalIDs []string `json:"extra_cal_ids,omitempty" toon:"extra_cal_ids,omitempty"`
 	// New owning team ID; obtain it from `POST /team/list`. `0` removes the team; a nonzero ID must be a team of the account.
 	TeamID *uint64 `json:"team_id,omitempty" toon:"team_id,omitempty"`
@@ -2089,10 +2156,44 @@ type CancelStatusPageMigrationRequest struct {
 	JobID string `json:"job_id" toon:"job_id"`
 }
 
+// ChangeActor is generated from the Flashduty OpenAPI schema.
+type ChangeActor struct {
+	// Member ID or integration ID, matching `type`.
+	ID int64 `json:"id" toon:"id"`
+	// Member display name or integration name; empty when the ID resolves to nothing.
+	Name string `json:"name" toon:"name"`
+	// Actor kind: `member` for a console write, `integration` for a push.
+	Type string `json:"type" toon:"type"`
+}
+
+// ChangeChecklistItem is generated from the Flashduty OpenAPI schema.
+type ChangeChecklistItem struct {
+	// Unix timestamp in seconds when the item was ticked; omitted when the item is not ticked.
+	At int64 `json:"at,omitempty" toon:"at,omitempty"`
+	// Display name of the member who ticked it; omitted when the item is not ticked.
+	By string `json:"by,omitempty" toon:"by,omitempty"`
+	// Whether the item has been ticked off.
+	Done bool `json:"done,omitempty" toon:"done,omitempty"`
+	// Checklist item text.
+	Text string `json:"text" toon:"text"`
+}
+
+// ChangeDiff is generated from the Flashduty OpenAPI schema.
+type ChangeDiff struct {
+	// Value after the event.
+	After string `json:"after" toon:"after"`
+	// Value before the event.
+	Before string `json:"before" toon:"before"`
+}
+
 // ChangeEventItem is generated from the Flashduty OpenAPI schema.
 type ChangeEventItem struct {
 	// Account this change event belongs to.
 	AccountID int64 `json:"account_id" toon:"account_id"`
+	// Member or integration that wrote this event; `null` when the ID resolves to nothing.
+	Actor *ChangeActor `json:"actor" toon:"actor"`
+	// Backout plan carried by this event, as Markdown; empty when the event does not set one.
+	BackoutPlan string `json:"backout_plan" toon:"backout_plan"`
 	// Stable key that groups events belonging to the same change.
 	ChangeKey string `json:"change_key" toon:"change_key"`
 	// Lifecycle status of the change event, reported by the change source as execution progresses.
@@ -2107,32 +2208,52 @@ type ChangeEventItem struct {
 	ChangeStatus string `json:"change_status" toon:"change_status"`
 	// Collaboration channel this change event is routed to.
 	ChannelID int64 `json:"channel_id" toon:"channel_id"`
+	// Checklist carried by this event; a non-nil list (even empty) replaces the change's stored checklist.
+	Checklist []ChangeChecklistItem `json:"checklist" toon:"checklist"`
 	// Unix timestamp in seconds when the change event was created.
 	CreatedAt Timestamp `json:"created_at" toon:"created_at"`
 	// Unix timestamp in seconds when the change event was deleted. Omitted when not deleted.
 	DeletedAt Timestamp `json:"deleted_at" toon:"deleted_at"`
 	// Change event description.
 	Description string `json:"description" toon:"description"`
+	// Fields this event changed, mapping each field name to its before and after value; omitted when the event changed nothing.
+	Diff map[string]ChangeDiff `json:"diff" toon:"diff"`
 	// Change event ID, a MongoDB ObjectID hex string.
 	EventID string `json:"event_id" toon:"event_id"`
 	// Unix timestamp in seconds when the change event occurred.
 	EventTime Timestamp `json:"event_time" toon:"event_time"`
+	// Custom field values carried by this event, keyed by field name; merged into the change's stored values by key.
+	Fields map[string]any `json:"fields" toon:"fields"`
+	// Impact carried by this event, as Markdown; empty when the event does not set one.
+	Impact string `json:"impact" toon:"impact"`
 	// Integration that reported this change event.
 	IntegrationID int64 `json:"integration_id" toon:"integration_id"`
 	// Key-value labels attached to the change event.
 	Labels map[string]string `json:"labels" toon:"labels"`
 	// External link to the source change record.
 	Link string `json:"link" toon:"link"`
+	// Operator carried by this event; empty when the event does not set one.
+	Operator string `json:"operator" toon:"operator"`
+	// Planned end carried by this event, Unix timestamp (seconds); `0` when the event does not set one.
+	PlannedEndTime Timestamp `json:"planned_end_time" toon:"planned_end_time"`
+	// Planned start carried by this event, Unix timestamp (seconds); `0` when the event does not set one.
+	PlannedStartTime Timestamp `json:"planned_start_time" toon:"planned_start_time"`
 	// Change event title.
 	Title string `json:"title" toon:"title"`
 	// Unix timestamp in seconds when the change event was last updated.
 	UpdatedAt Timestamp `json:"updated_at" toon:"updated_at"`
 }
 
-// ChangeItem is generated from the Flashduty OpenAPI schema.
-type ChangeItem struct {
+// ChangeInfo is generated from the Flashduty OpenAPI schema.
+type ChangeInfo struct {
 	// Account this change belongs to.
 	AccountID int64 `json:"account_id" toon:"account_id"`
+	// Unix timestamp in seconds when the change actually started: the event time of its earliest event in a started status (`Processing`, `Done`, `Failed`); `0` when it never started. `start_time` is the first write, which for a planned change is long before execution.
+	ActualStartTime Timestamp `json:"actual_start_time" toon:"actual_start_time"`
+	// Rollback plan of the change, as Markdown; empty when not filled.
+	BackoutPlan string `json:"backout_plan" toon:"backout_plan"`
+	// Whether the caller may edit this change: admins may edit every change, members only those of their own collaboration spaces, and a change with no collaboration space (`channel_id` 0) is read-only for members.
+	CanEdit bool `json:"can_edit" toon:"can_edit"`
 	// Change ID, a MongoDB ObjectID hex string.
 	ChangeID string `json:"change_id" toon:"change_id"`
 	// Stable key that groups events belonging to the same change.
@@ -2149,30 +2270,148 @@ type ChangeItem struct {
 	ChangeStatus string `json:"change_status" toon:"change_status"`
 	// Collaboration channel this change is routed to.
 	ChannelID int64 `json:"channel_id" toon:"channel_id"`
-	// Name of the collaboration channel; an empty string when the change is not routed to an existing channel.
+	// Name of the collaboration channel; an empty string when the change is not routed to a channel (`channel_id` 0 or an unknown ID). A channel deleted after the change was routed keeps its name.
 	ChannelName string `json:"channel_name" toon:"channel_name"`
-	// Status of the collaboration channel: `enabled` or `disabled`; an empty string when the change is not routed to an existing channel.
+	// Status of the collaboration channel: `enabled`, `disabled`, or `deleted`. An empty string when the change is not routed to a channel (`channel_id` 0 or an unknown ID); `deleted` marks a channel that was deleted after the change was routed to it.
 	ChannelStatus string `json:"channel_status" toon:"channel_status"`
+	// Execution checklist of the change; replaced as a whole by a console edit, and by a push whenever it carries one. Empty when the change has none.
+	Checklist []ChangeChecklistItem `json:"checklist" toon:"checklist"`
+	// Actor of the change's first event, `null` when the change has no event or the actor resolves to nothing.
+	Creator *ChangeActor `json:"creator" toon:"creator"`
 	// Change description.
 	Description string `json:"description" toon:"description"`
 	// Unix timestamp in seconds when the change ended.
 	EndTime Timestamp `json:"end_time" toon:"end_time"`
-	// Raw change events reported by the integration that make up this change. Present only when `include_events` is `true`.
+	// Every event of the change, oldest first.
 	Events []ChangeEventItem `json:"events" toon:"events"`
+	// Values of the account's custom change fields, keyed by field name; empty when none are filled.
+	Fields map[string]any `json:"fields" toon:"fields"`
+	// Impact of the change, as Markdown; empty when not filled.
+	Impact string `json:"impact" toon:"impact"`
 	// Integration that reported this change.
 	IntegrationID int64 `json:"integration_id" toon:"integration_id"`
 	// Name of the reporting integration.
 	IntegrationName string `json:"integration_name" toon:"integration_name"`
+	// Whether the change was written through the account's built-in console integration rather than pushed by an external integration.
+	IsConsole bool `json:"is_console" toon:"is_console"`
 	// Key-value labels attached to the change; `null` when it has none.
 	Labels map[string]string `json:"labels" toon:"labels"`
 	// Unix timestamp in seconds of the most recent change activity.
 	LastTime Timestamp `json:"last_time" toon:"last_time"`
 	// External link to the source change record.
 	Link string `json:"link" toon:"link"`
+	// Statuses a console write may move this change to from its current status. `Canceled` moves nowhere, so the field is omitted; `Done` and `Failed` can be reopened to `Processing`. Only `POST /change/info` fills it, so it is omitted from list responses.
+	NextStatuses []string `json:"next_statuses" toon:"next_statuses"`
+	// Group the change's notifications go to: the first notification policy of the change form that matches the change's collaboration space. `null` when none matches.
+	NotifyTarget *ChangeNotifyTarget `json:"notify_target" toon:"notify_target"`
+	// Person performing the change, as a member email or a free-form name; empty when not filled.
+	Operator string `json:"operator" toon:"operator"`
+	// Unix timestamp in seconds of the planned end; `0` when no plan was given, and never earlier than `planned_start_time`.
+	PlannedEndTime Timestamp `json:"planned_end_time" toon:"planned_end_time"`
+	// Unix timestamp in seconds of the planned start; `0` when no plan was given.
+	PlannedStartTime Timestamp `json:"planned_start_time" toon:"planned_start_time"`
 	// Unix timestamp in seconds when the change started.
 	StartTime Timestamp `json:"start_time" toon:"start_time"`
 	// Change title.
 	Title string `json:"title" toon:"title"`
+}
+
+// ChangeInfoRequest is generated from the Flashduty OpenAPI schema.
+type ChangeInfoRequest struct {
+	// Change ID, a 24-character hex string.
+	ChangeID string `json:"change_id,omitempty" toon:"change_id,omitempty"`
+	// Change key within that integration; use together with `integration_id`.
+	ChangeKey string `json:"change_key,omitempty" toon:"change_key,omitempty"`
+	// Integration that reported the change; use together with `change_key`.
+	IntegrationID int64 `json:"integration_id,omitempty" toon:"integration_id,omitempty"`
+}
+
+// ChangeItem is generated from the Flashduty OpenAPI schema.
+type ChangeItem struct {
+	// Account this change belongs to.
+	AccountID int64 `json:"account_id" toon:"account_id"`
+	// Unix timestamp in seconds when the change actually started: the event time of its earliest event in a started status (`Processing`, `Done`, `Failed`); `0` when it never started. `start_time` is the first write, which for a planned change is long before execution.
+	ActualStartTime Timestamp `json:"actual_start_time" toon:"actual_start_time"`
+	// Rollback plan of the change, as Markdown; empty when not filled.
+	BackoutPlan string `json:"backout_plan" toon:"backout_plan"`
+	// Whether the caller may edit this change: admins may edit every change, members only those of their own collaboration spaces, and a change with no collaboration space (`channel_id` 0) is read-only for members.
+	CanEdit bool `json:"can_edit" toon:"can_edit"`
+	// Change ID, a MongoDB ObjectID hex string.
+	ChangeID string `json:"change_id" toon:"change_id"`
+	// Stable key that groups events belonging to the same change.
+	ChangeKey string `json:"change_key" toon:"change_key"`
+	// Current lifecycle status of the change.
+	// | Value | Meaning |
+	// |---|---|
+	// | `Planned` | Planned, not started. |
+	// | `Ready` | Ready for execution. |
+	// | `Processing` | Being executed. |
+	// | `Canceled` | Canceled. |
+	// | `Done` | Completed. |
+	// | `Failed` | Failed. |
+	ChangeStatus string `json:"change_status" toon:"change_status"`
+	// Collaboration channel this change is routed to.
+	ChannelID int64 `json:"channel_id" toon:"channel_id"`
+	// Name of the collaboration channel; an empty string when the change is not routed to a channel (`channel_id` 0 or an unknown ID). A channel deleted after the change was routed keeps its name.
+	ChannelName string `json:"channel_name" toon:"channel_name"`
+	// Status of the collaboration channel: `enabled`, `disabled`, or `deleted`. An empty string when the change is not routed to a channel (`channel_id` 0 or an unknown ID); `deleted` marks a channel that was deleted after the change was routed to it.
+	ChannelStatus string `json:"channel_status" toon:"channel_status"`
+	// Execution checklist of the change; replaced as a whole by a console edit, and by a push whenever it carries one. Empty when the change has none.
+	Checklist []ChangeChecklistItem `json:"checklist" toon:"checklist"`
+	// Actor of the change's first event, `null` when the change has no event or the actor resolves to nothing.
+	Creator *ChangeActor `json:"creator" toon:"creator"`
+	// Change description.
+	Description string `json:"description" toon:"description"`
+	// Unix timestamp in seconds when the change ended.
+	EndTime Timestamp `json:"end_time" toon:"end_time"`
+	// Raw change events reported by the integration that make up this change. Present only when `include_events` is `true`.
+	Events []ChangeEventItem `json:"events" toon:"events"`
+	// Values of the account's custom change fields, keyed by field name; empty when none are filled.
+	Fields map[string]any `json:"fields" toon:"fields"`
+	// Impact of the change, as Markdown; empty when not filled.
+	Impact string `json:"impact" toon:"impact"`
+	// Integration that reported this change.
+	IntegrationID int64 `json:"integration_id" toon:"integration_id"`
+	// Name of the reporting integration.
+	IntegrationName string `json:"integration_name" toon:"integration_name"`
+	// Whether the change was written through the account's built-in console integration rather than pushed by an external integration.
+	IsConsole bool `json:"is_console" toon:"is_console"`
+	// Key-value labels attached to the change; `null` when it has none.
+	Labels map[string]string `json:"labels" toon:"labels"`
+	// Unix timestamp in seconds of the most recent change activity.
+	LastTime Timestamp `json:"last_time" toon:"last_time"`
+	// External link to the source change record.
+	Link string `json:"link" toon:"link"`
+	// Statuses a console write may move this change to from its current status. `Canceled` moves nowhere, so the field is omitted; `Done` and `Failed` can be reopened to `Processing`. Only `POST /change/info` fills it, so it is omitted from list responses.
+	NextStatuses []string `json:"next_statuses" toon:"next_statuses"`
+	// Person performing the change, as a member email or a free-form name; empty when not filled.
+	Operator string `json:"operator" toon:"operator"`
+	// Unix timestamp in seconds of the planned end; `0` when no plan was given, and never earlier than `planned_start_time`.
+	PlannedEndTime Timestamp `json:"planned_end_time" toon:"planned_end_time"`
+	// Unix timestamp in seconds of the planned start; `0` when no plan was given.
+	PlannedStartTime Timestamp `json:"planned_start_time" toon:"planned_start_time"`
+	// Unix timestamp in seconds when the change started.
+	StartTime Timestamp `json:"start_time" toon:"start_time"`
+	// Change title.
+	Title string `json:"title" toon:"title"`
+}
+
+// ChangeNotifyTarget is generated from the Flashduty OpenAPI schema.
+type ChangeNotifyTarget struct {
+	// Group chat ID of an `im_app` target, or the chat of a Telegram robot; omitted when not set.
+	ChatID string `json:"chat_id" toon:"chat_id"`
+	// Group chat name; omitted when not set.
+	ChatName string `json:"chat_name" toon:"chat_name"`
+	// IM application integration of an `im_app` target; omitted otherwise.
+	IntegrationID int64 `json:"integration_id" toon:"integration_id"`
+	// How the group is reached.
+	// | Value | Meaning |
+	// |---|---|
+	// | `im_app` | A group chat of an IM application integration. |
+	// | `webhook` | A group robot or a custom webhook. |
+	Type string `json:"type" toon:"type"`
+	// Robot type of a `webhook` target: `feishu`, `dingtalk`, `wecom`, `slack`, `telegram` or `zoom`; `generic` or omitted for a custom webhook.
+	WebhookType string `json:"webhook_type" toon:"webhook_type"`
 }
 
 // ChannelCreateResponse is generated from the Flashduty OpenAPI schema.
@@ -2447,6 +2686,52 @@ type ConvertWorkItemRequest struct {
 	WorkItemID string `json:"work_item_id" toon:"work_item_id"`
 }
 
+// CreateChangeRequest is generated from the Flashduty OpenAPI schema.
+type CreateChangeRequest struct {
+	// Rollback plan of the change, as Markdown.
+	BackoutPlan string `json:"backout_plan,omitempty" toon:"backout_plan,omitempty"`
+	// Initial status. Defaults to `Planned`.
+	// | Value | Meaning |
+	// |---|---|
+	// | `Planned` | Planned, not started. |
+	// | `Ready` | Ready for execution. |
+	// | `Processing` | Being executed. |
+	// | `Canceled` | Canceled. |
+	// | `Done` | Completed. |
+	// | `Failed` | Failed. |
+	ChangeStatus string `json:"change_status,omitempty" toon:"change_status,omitempty"`
+	// Collaboration space the change belongs to. Can't be changed later.
+	ChannelID int64 `json:"channel_id" toon:"channel_id"`
+	// Execution checklist. `by` and `at` are ignored; an item with `done: true` is recorded as ticked by the caller.
+	Checklist []ChangeChecklistItem `json:"checklist,omitempty" toon:"checklist,omitempty"`
+	// Change description.
+	Description string `json:"description,omitempty" toon:"description,omitempty"`
+	// Custom field values, keyed by field name. Each key must be an enabled custom field available to changes.
+	Fields map[string]any `json:"fields,omitempty" toon:"fields,omitempty"`
+	// Impact of the change, as Markdown.
+	Impact string `json:"impact,omitempty" toon:"impact,omitempty"`
+	// Key-value labels. Keys outside `[a-zA-Z_][a-zA-Z0-9_]*` are stored with spaces and punctuation replaced by `_`.
+	Labels map[string]string `json:"labels,omitempty" toon:"labels,omitempty"`
+	// External link to the change record: an absolute `http` or `https` URL, or empty.
+	Link string `json:"link,omitempty" toon:"link,omitempty"`
+	// Person performing the change, as a member email or a free-form name.
+	Operator string `json:"operator,omitempty" toon:"operator,omitempty"`
+	// Planned end, Unix timestamp in seconds or milliseconds; not earlier than `planned_start_time`.
+	PlannedEndTime int64 `json:"planned_end_time,omitempty" toon:"planned_end_time,omitempty"`
+	// Planned start, Unix timestamp in seconds or milliseconds.
+	PlannedStartTime int64 `json:"planned_start_time,omitempty" toon:"planned_start_time,omitempty"`
+	// Change title, non-empty.
+	Title string `json:"title" toon:"title"`
+}
+
+// CreateChangeResponse is generated from the Flashduty OpenAPI schema.
+type CreateChangeResponse struct {
+	// ID of the new change, a 24-character hex string.
+	ChangeID string `json:"change_id" toon:"change_id"`
+	// Change key generated by the platform, `CHG-<yyyyMMdd>-<4 characters>`.
+	ChangeKey string `json:"change_key" toon:"change_key"`
+}
+
 // CreateChannelRequest is generated from the Flashduty OpenAPI schema.
 type CreateChannelRequest struct {
 	// How the auto-resolve timer runs. `trigger` (default) starts the timer once when the incident is triggered; `update` restarts it whenever a new alert merges into the incident.
@@ -2475,7 +2760,7 @@ type CreateChannelRequest struct {
 	IsPrivate bool `json:"is_private,omitempty" toon:"is_private,omitempty"`
 	// Additional teams that can manage the channel. Up to 3 entries.
 	ManagingTeamIDs []int64 `json:"managing_team_ids,omitempty" toon:"managing_team_ids,omitempty"`
-	// Integration type IDs (the `plugin_id` shown on integrations returned by `POST /integration/list`). For each ID, a channel-exclusive integration of that type is created, named after the type. An unknown ID returns `InvalidParameter`.
+	// Integration type IDs (the `plugin_id` shown on integrations returned by `POST /integration/list`). For each ID, a channel-exclusive integration of that type is created, named after the type. An unknown ID returns `InvalidParameter`. At most 50 items per request; split larger sets into several calls. Duplicates are ignored.
 	PluginIDs []int64 `json:"plugin_ids,omitempty" toon:"plugin_ids,omitempty"`
 	// Owning team ID; obtain it from `POST /team/list`. Required and must exist.
 	TeamID int64 `json:"team_id" toon:"team_id"`
@@ -2503,7 +2788,7 @@ type CreateEscalationRuleRequest struct {
 	Description string `json:"description,omitempty" toon:"description,omitempty"`
 	// Incident conditions (OR of AND groups), matched against the incident the alert was grouped into, not against the alert. Keys: `title`, `description`, `severity` (alias `incident_severity`, `alert_severity`), `status` (alias `incident_status`, `alert_status`), `dedup_key`, `integration_id` (alias `data_source_id`), or any `labels.<name>`. Omit or leave empty to match every incident in the channel.
 	Filters FilterGroup `json:"filters,omitempty" toon:"filters,omitempty"`
-	// Escalation levels in order; the incident starts at the first level.
+	// Escalation levels in order; the incident starts at the first level. At least one level is required.
 	Layers []EscalateLayer `json:"layers" toon:"layers"`
 	// Evaluation order from `0` to `200`; lower values are evaluated first. Omit to place the rule after all existing rules (current highest priority + 1).
 	Priority *int64 `json:"priority,omitempty" toon:"priority,omitempty"`
@@ -2535,6 +2820,8 @@ type CreateFieldRequest struct {
 	FieldType string `json:"field_type" toon:"field_type"`
 	// Required and non-empty for `single_select`/`multi_select` (unique strings, each 1–200 chars). Must be omitted or empty for `checkbox`/`text`.
 	Options []string `json:"options,omitempty" toon:"options,omitempty"`
+	// Objects the field is offered on: `incident`, `change`, or both. Omit for incidents only. When sent, it must name at least one value, without duplicates.
+	Usage []string `json:"usage,omitempty" toon:"usage,omitempty"`
 	// Value type. `checkbox` requires `bool`; all other types require `string`. Immutable after creation. `float` is a reserved value currently rejected for every `field_type`.
 	ValueType string `json:"value_type" toon:"value_type"`
 }
@@ -2564,7 +2851,7 @@ type CreateIncidentCommentTypeResponse struct {
 
 // CreateIncidentRequest is generated from the Flashduty OpenAPI schema.
 type CreateIncidentRequest struct {
-	// Who to assign. When omitted or empty, the channel's escalation rules decide (a standalone incident gets no responders); required when the account has a create form. `person_ids`, `escalate_rule_id` and `emails` can be combined — responders are the union. Assignment runs after creation, and its failure does not undo the incident.
+	// Who to assign. When omitted or empty, the channel's escalation rules decide (a standalone incident gets no responders); required when the account has a create form. `person_ids`, `team_ids`, `escalate_rule_id` and `emails` can be combined — responders are the union. Assignment runs after creation, and its failure does not undo the incident.
 	AssignedTo CreateIncidentRequestAssignedTo `json:"assigned_to,omitzero" toon:"assigned_to,omitempty"`
 	// Channel to file the incident into; must exist in the account. Optional unless the account has a create form; leave it unset for a standalone incident.
 	ChannelID int64 `json:"channel_id,omitempty" toon:"channel_id,omitempty"`
@@ -2662,10 +2949,12 @@ type CreateStatusPageChangeRequest struct {
 	AutoUpdateBySchedule bool `json:"auto_update_by_schedule,omitempty" toon:"auto_update_by_schedule,omitempty"`
 	// Event close time in Unix seconds; must be greater than or equal to the first update's `at_seconds`. For maintenances this is the scheduled end; with `auto_update_by_schedule` the event switches to `completed` at this time, which must be within 30 days from now. For a retrospective event in a terminal status, omitting it uses the latest update's time.
 	CloseAtSeconds int64 `json:"close_at_seconds,omitempty" toon:"close_at_seconds,omitempty"`
-	// Event description (Markdown). Must not be empty.
-	Description string `json:"description" toon:"description"`
+	// Event description (Markdown). Required unless `i18n` supplies a description, or at least one entry in `updates` carries one.
+	Description string `json:"description,omitempty" toon:"description,omitempty"`
 	// ID of a draft created by `POST /status-page/draft/create` to publish with this event. The draft must be pending, target this `page_id` and `type`, and have no `change_id`; it is marked published once the event is created. Omit when not publishing a draft.
 	DraftID string `json:"draft_id,omitempty" toon:"draft_id,omitempty"`
+	// Per-language overrides of the event's title and description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Entries merge into the stored translations: a field sent is replaced, an empty string clears it, an omitted field keeps its value. At most 255 characters per title. Omit or pass null to leave the translations untouched.
+	I18n map[string]CreateStatusPageChangeRequestI18nValue `json:"i18n,omitzero" toon:"i18n,omitempty"`
 	// Mark the event as retrospective (a past event recorded afterwards). Requires at least 2 entries in `updates`.
 	IsRetrospective bool `json:"is_retrospective,omitempty" toon:"is_retrospective,omitempty"`
 	// Linked change IDs (related incidents, deployments, etc.).
@@ -2680,8 +2969,8 @@ type CreateStatusPageChangeRequest struct {
 	StartAtSeconds int64 `json:"start_at_seconds,omitempty" toon:"start_at_seconds,omitempty"`
 	// Initial event status. `investigating`/`identified`/`monitoring`/`resolved` apply to incidents; `scheduled`/`ongoing`/`completed` apply to maintenances.
 	Status string `json:"status" toon:"status"`
-	// Event title, up to 255 characters.
-	Title string `json:"title" toon:"title"`
+	// Event title, up to 255 characters. Required unless `i18n` supplies a title for at least one locale.
+	Title string `json:"title,omitempty" toon:"title,omitempty"`
 	// Change type: `incident` unplanned incident, `maintenance` planned maintenance.
 	Type string `json:"type" toon:"type"`
 	// Timeline updates in non-decreasing `at_seconds` order. At least one update is required, and at least one of them must contain `component_changes`. Immediate events normally pass one update; retrospective events must pass at least 2.
@@ -2700,6 +2989,8 @@ type CreateStatusPageChangeTimelineRequest struct {
 	Description string `json:"description" toon:"description"`
 	// ID of a pending draft created by `POST /status-page/draft/create` whose `change_id` is this event; it is marked published when the update is stored. Omit when not publishing a draft.
 	DraftID string `json:"draft_id,omitempty" toon:"draft_id,omitempty"`
+	// Per-language overrides of this update's description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. A locale sent replaces its stored text, an empty string clears it, and an omitted locale keeps its value. A locale with a non-empty description also satisfies the requirement that every event carry a description.
+	I18n map[string]CreateStatusPageChangeTimelineRequestI18nValue `json:"i18n,omitzero" toon:"i18n,omitempty"`
 	// Status page ID; obtain it from `GET /status-page/list`.
 	PageID int64 `json:"page_id" toon:"page_id"`
 	// Event status after this update; must be valid for the event type. Pass the current status to post an update without a status change. When moving to `resolved` or `completed`, all affected components must be back to `operational`.
@@ -2727,16 +3018,20 @@ type CreateStatusPageDraftRequest struct {
 type CreateStatusPageRequest struct {
 	// Get-in-touch contact, such as a mailto or website URL.
 	ContactInfo string `json:"contact_info,omitempty" toon:"contact_info,omitempty"`
-	// Custom domain; allowed only for public pages and must not be used by another status page.
+	// Custom domain; allowed only for public pages and must not be used by another status page. Must be a valid public hostname (at least two labels, no IP literal). Rejected: the platform's console and API hosts (`flashcat.cloud`, `flashduty.com`, `flashcat.cn`, `console.flashcat.cloud`, `api.flashcat.cloud`, `console.flashduty.com`, `api.flashduty.com`); the deployment's own status page, account-domain, API and one-click-unsubscribe hosts, its DNS-01 zone, and their subdomains; and internal-use suffixes such as `localhost`, `.internal` and `.local`. Business subdomains of the corporate domains (for example `status.flashcat.cloud`) stay claimable.
 	CustomDomain string `json:"custom_domain,omitempty" toon:"custom_domain,omitempty"`
 	// Custom navigation links shown on the status page.
-	CustomLinks []map[string]string `json:"custom_links,omitempty" toon:"custom_links,omitempty"`
+	CustomLinks []CreateStatusPageRequestCustomLinksItem `json:"custom_links,omitempty" toon:"custom_links,omitempty"`
 	// How change dates are displayed: `calendar` calendar view, `list` list view.
 	DateView string `json:"date_view" toon:"date_view"`
 	// Uptime display mode: `chart_and_percentage` chart plus percentage, `chart` chart only, `none` hidden.
 	DisplayUptimeMode string `json:"display_uptime_mode" toon:"display_uptime_mode"`
-	// Display name of the status page.
-	Name string `json:"name" toon:"name"`
+	// Languages the page is published in: `zh` Chinese, `en` English. Values are normalized from forms such as `zh-CN` and stored in the fixed order `zh`, `en`; at least one is required and an unknown locale is rejected. Omit to enable both. Removing a language keeps its stored translations, so re-enabling it restores them.
+	EnabledLocales []string `json:"enabled_locales,omitempty" toon:"enabled_locales,omitempty"`
+	// Per-language overrides of the page's static copy, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. An entry may set `name`, `page_header` and `page_footer`. The top-level `name` may be omitted when a locale supplies one, and the stored page name is then taken from the first enabled locale that has a translation.
+	I18n map[string]CreateStatusPageRequestI18nValue `json:"i18n,omitempty" toon:"i18n,omitempty"`
+	// Display name of the status page. Required unless `i18n` supplies a name for an enabled locale, in which case it defaults to that translation. At most 255 characters.
+	Name string `json:"name,omitempty" toon:"name,omitempty"`
 	// Footer content shown on the status page.
 	PageFooter string `json:"page_footer,omitempty" toon:"page_footer,omitempty"`
 	// Header content shown on the status page.
@@ -3403,6 +3698,8 @@ type DashboardListItem struct {
 	// Unix timestamp in seconds.
 	UpdatedAt Timestamp      `json:"updated_at" toon:"updated_at"`
 	UpdatedBy DashboardActor `json:"updated_by" toon:"updated_by"`
+	// Whether the caller's folder grant (team member, folder creator, account owner or admin) allows editing, moving or deleting this dashboard. Role permissions of the APP Key are checked separately.
+	Writable bool `json:"writable" toon:"writable"`
 }
 
 // DashboardListOutput is generated from the Flashduty OpenAPI schema.
@@ -3799,6 +4096,8 @@ type DashboardResource struct {
 	// Unix timestamp in seconds.
 	UpdatedAt Timestamp      `json:"updated_at" toon:"updated_at"`
 	UpdatedBy DashboardActor `json:"updated_by" toon:"updated_by"`
+	// Whether the caller's folder grant (team member, folder creator, account owner or admin) allows editing, moving or deleting this dashboard. Role permissions of the APP Key are checked separately.
+	Writable bool `json:"writable" toon:"writable"`
 }
 
 // DashboardRestoreRequest is generated from the Flashduty OpenAPI schema.
@@ -3906,6 +4205,8 @@ type DashboardSearchRequest struct {
 	ListOptions
 	// Search words separated by whitespace; at least one word and at most 128 Unicode code points. A dashboard matches when every word appears in its title or description.
 	Query string `json:"query" toon:"query"`
+	// Which folders the response covers. `mine` covers the folders of the caller's teams and the folders the caller created, plus their descendants; `all` covers every folder of the account. When omitted, it is `all` for account owners, admins and roles with the all-teams view scope, and `mine` for other members. Any other value fails with `InvalidParameter`.
+	Scope string `json:"scope,omitempty" toon:"scope,omitempty"`
 	// Sort keys; defaults to `updated_at` descending.
 	Sort []DashboardSort `json:"sort,omitempty" toon:"sort,omitempty"`
 }
@@ -4720,7 +5021,7 @@ type EnrichmentSampleListResponse struct {
 type EnrichmentUpsertRequest struct {
 	// Integration ID to configure enrichment rules for.
 	IntegrationID int64 `json:"integration_id" toon:"integration_id"`
-	// Ordered rule list that replaces the integration's whole rule set; send `[]` to remove all rules. Rules run in this order.
+	// Ordered rule list that replaces the integration's whole rule set; send `[]` to remove all rules. Rules run in this order. At most 100 items per request; split larger sets into several calls.
 	Rules []EnrichRule `json:"rules" toon:"rules"`
 }
 
@@ -5115,6 +5416,8 @@ type FeedDetailIncidentAssign struct {
 	Notify FeedDetailIncidentAssignNotify `json:"notify" toon:"notify"`
 	// Member IDs to assign directly.
 	PersonIDs []int64 `json:"person_ids" toon:"person_ids"`
+	// Team IDs to assign by (1–20). Each team is expanded to its members that are enabled and merged into `person_ids` when the assignment runs, so a later membership change does not re-expand it; a selection whose teams hold no member of the account returns `InvalidParameter`, and the expanded responders are capped at 100 in total. Requests only: a stored assignment keeps the expanded members, so responses omit it.
+	TeamIDs []int64 `json:"team_ids" toon:"team_ids"`
 	// Member IDs that received the assignment.
 	To []int64 `json:"to" toon:"to"`
 	// How the assignment happened: `assign` first assignment; `reassign` reassignment of an already assigned incident; `escalate` moved by the escalation flow; `reopen` reassignment after the incident was reopened; empty string in responses when the incident was never assigned. Omit it in requests and the server derives it.
@@ -5465,6 +5768,8 @@ type FeedItem struct {
 	AccountID int64 `json:"account_id" toon:"account_id"`
 	// AI SRE session that produced the entry. Omitted when no agent wrote it.
 	AgentSessionID string `json:"agent_session_id" toon:"agent_session_id"`
+	// Timeline signature of an entry AI SRE wrote on a person's behalf: `both` (the person and AI SRE, equally weighted), `self` (the person only) or `ai` (AI SRE only). Omitted for entries not written by AI SRE, and for AI SRE entries written before the setting existed, which read as `both`.
+	Byline string `json:"byline" toon:"byline"`
 	// Creation timestamp in Unix epoch milliseconds.
 	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
 	// Member ID of the creator. 0 for system-generated entries.
@@ -5543,6 +5848,8 @@ type FieldItem struct {
 	UpdatedAt Timestamp `json:"updated_at" toon:"updated_at"`
 	// Last updater member ID.
 	UpdatedBy int64 `json:"updated_by" toon:"updated_by"`
+	// Objects the field is offered on: `incident`, `change`, or both. A field created without `usage` reads as `["incident"]`.
+	Usage []string `json:"usage" toon:"usage"`
 	// Value type. `checkbox` is always `bool`; `single_select`/`multi_select`/`text` are always `string`. `float` is reserved and never occurs today.
 	ValueType string `json:"value_type" toon:"value_type"`
 }
@@ -5555,7 +5862,7 @@ type FieldListRequest struct {
 	CreatorID *int64 `json:"creator_id,omitempty" toon:"creator_id,omitempty"`
 	// Sort key. Defaults to `created_at` when omitted.
 	Orderby string `json:"orderby,omitempty" toon:"orderby,omitempty"`
-	// Regex filter matched against `field_name` only. An invalid regex is auto-escaped to a literal substring match.
+	// Case-insensitive keyword search over `field_name` only. The text is split into words, and the name must contain every word, also inside a longer word; a word with a symbol must appear as written, and the text is never a regular expression. `|` separates up to 5 alternatives, and a field matching any one of them is returned. At most 200 characters.
 	Query string `json:"query,omitempty" toon:"query,omitempty"`
 }
 
@@ -5649,12 +5956,50 @@ type FolderItem struct {
 	UpdaterName string `json:"updater_name" toon:"updater_name"`
 }
 
+// FolderListItem is generated from the Flashduty OpenAPI schema.
+type FolderListItem struct {
+	// Owning account ID.
+	AccountID uint64 `json:"account_id" toon:"account_id"`
+	// Creation time as a Unix timestamp in seconds.
+	CreatedAt Timestamp `json:"created_at" toon:"created_at"`
+	// Member ID of the creator; the creator can always see and modify the folder.
+	CreatorID uint64 `json:"creator_id" toon:"creator_id"`
+	// Name of the creator.
+	CreatorName string `json:"creator_name" toon:"creator_name"`
+	// Folder ID. Pass it as `id` to update, move, or delete the folder, as `parent_id` or `dest_parent_id` to nest folders under it, and as `folder_id` on alert rules and dashboards.
+	ID uint64 `json:"id" toon:"id"`
+	// Folder name.
+	Name string `json:"name" toon:"name"`
+	// Free-form note.
+	Note string `json:"note" toon:"note"`
+	// Parent folder ID; 0 at the root.
+	ParentID uint64 `json:"parent_id" toon:"parent_id"`
+	// Comma-separated ancestor IDs from the root, excluding this folder; empty at the root.
+	ParentPath string `json:"parent_path" toon:"parent_path"`
+	// ID of the team the folder belongs to; 0 when it has no team. Members of the team can see and modify the folder.
+	TeamID uint64 `json:"team_id" toon:"team_id"`
+	// Time of the last update or move as a Unix timestamp in seconds.
+	UpdatedAt Timestamp `json:"updated_at" toon:"updated_at"`
+	// Member ID of the last updater. Updates and moves both set it.
+	UpdaterID uint64 `json:"updater_id" toon:"updater_id"`
+	// Name of the last updater.
+	UpdaterName string `json:"updater_name" toon:"updater_name"`
+	// Whether the caller's folder grant (team member, folder creator, account owner or admin) allows editing this folder and its contents. Role permissions of the APP Key are checked separately.
+	Writable bool `json:"writable" toon:"writable"`
+}
+
 // FolderMoveRequest is generated from the Flashduty OpenAPI schema.
 type FolderMoveRequest struct {
 	// ID of the new parent folder; send 0 to move to the root. The field cannot be omitted. Must differ from `id` and must not be a descendant of the folder.
 	DestParentID uint64 `json:"dest_parent_id" toon:"dest_parent_id"`
 	// ID of the folder to move, from `/monit/folder/list`.
 	ID uint64 `json:"id" toon:"id"`
+}
+
+// FolderScopeRequest is generated from the Flashduty OpenAPI schema.
+type FolderScopeRequest struct {
+	// Which folders the response covers. `mine` covers the folders of the caller's teams and the folders the caller created, plus their descendants; `all` covers every folder of the account. When omitted, it is `all` for account owners, admins and roles with the all-teams view scope, and `mine` for other members. Any other value fails with `InvalidParameter`.
+	Scope string `json:"scope,omitempty" toon:"scope,omitempty"`
 }
 
 // FolderUpdateRequest is generated from the Flashduty OpenAPI schema.
@@ -5717,6 +6062,94 @@ type GetWebhookHistoryDetailRequest struct {
 	EventID string `json:"event_id" toon:"event_id"`
 	// Integration ID the event belongs to; available in the items returned by `POST /webhook/history/list`.
 	IntegrationID int64 `json:"integration_id" toon:"integration_id"`
+}
+
+// GiteeDeliveryTable is generated from the Flashduty OpenAPI schema.
+type GiteeDeliveryTable struct {
+	// Account that owns the rule.
+	AccountID int64 `json:"account_id" toon:"account_id"`
+	// Action of the event; empty when the event has no action.
+	Action string `json:"action" toon:"action"`
+	// How many times this delivery has been attempted.
+	Attempts int64 `json:"attempts" toon:"attempts"`
+	// Unix timestamp in milliseconds when the delivery record itself is purged (30 days after the delivery).
+	AuditExpiresAt TimestampMilli `json:"audit_expires_at" toon:"audit_expires_at"`
+	// Unix timestamp in milliseconds when the delivery was recorded.
+	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
+	// Delivery ID of this webhook call.
+	DeliveryID string `json:"delivery_id" toon:"delivery_id"`
+	// Unix timestamp in milliseconds of the moment Gitee says the event happened.
+	EffectiveTimestamp TimestampMilli `json:"effective_timestamp" toon:"effective_timestamp"`
+	// Gitee event that fired: `push`, `tag_push`, `pull_request`, `issue` or `note`. The hook name is lowercased, spaces and hyphens become `_`, a trailing `_hook` or `_hooks` is stripped, and Gitee's `merge_request`, `pr` and `tag` names normalize to `pull_request` or `tag_push`.
+	EventType string `json:"event_type" toon:"event_type"`
+	// Repository webhook that delivered the event.
+	HookID string `json:"hook_id" toon:"hook_id"`
+	// Identifier of the Gitee object the event is about; empty when the event has none.
+	ObjectID string `json:"object_id" toon:"object_id"`
+	// Unix timestamp in milliseconds when the stored payload is purged (7 days after the delivery).
+	PayloadExpiresAt TimestampMilli `json:"payload_expires_at" toon:"payload_expires_at"`
+	// Reason the delivery did not start a new run or failed, for example `rule_not_found`, `rule_disabled`, `self_echo`, `rate_limited`, `preflight_failed`, `runner_unavailable` or `admission_refused`. A `duplicate` delivery carries `occurrence_exists`; empty when a run started.
+	Reason string `json:"reason" toon:"reason"`
+	// Automation rule that received the delivery.
+	RuleID string `json:"rule_id" toon:"rule_id"`
+	// Automation run this delivery started; empty when no run was created. On a `duplicate` delivery, the run the earlier delivery of the same occurrence started.
+	RunID string `json:"run_id" toon:"run_id"`
+	// Delivery status: `received` accepted, `duplicate` already seen, `filtered` matched no trigger, `started` a run was created, `failed` could not be processed.
+	Status string `json:"status" toon:"status"`
+	// JSON text summarizing the event, stored with the delivery.
+	SummaryJSON string `json:"summary_json" toon:"summary_json"`
+	// Gitee trigger inside that rule.
+	TriggerID string `json:"trigger_id" toon:"trigger_id"`
+	// Unix timestamp in milliseconds of the last change to the delivery.
+	UpdatedAt TimestampMilli `json:"updated_at" toon:"updated_at"`
+}
+
+// GiteeTriggerInput is generated from the Flashduty OpenAPI schema.
+type GiteeTriggerInput struct {
+	// Whether this trigger is enabled. Defaults to `true` when omitted or `null`.
+	Enabled *bool `json:"enabled,omitempty" toon:"enabled,omitempty"`
+	// Events to subscribe to: `push`, `tag_push`, `pull_request`, `issue` or `note`. Defaults to `pull_request`; at least one is required.
+	Events []string `json:"events,omitempty" toon:"events,omitempty"`
+	// Filters keyed by event; omit for no filters.
+	Filters GiteeTriggerInputFilters `json:"filters,omitempty" toon:"filters,omitempty"`
+	// Issue actions to accept: `*`, `open`, `close`, `reopen` or `update`. Omit or send null to accept every issue action; when sent, at least one value is required.
+	IssueActions []string `json:"issue_actions,omitempty" toon:"issue_actions,omitempty"`
+	// Comment target types to accept: `issue`, `pull_request` or `commit`. Defaults to all three; at least one is required when `note` is selected.
+	NoteTargetTypes []string `json:"note_target_types,omitempty" toon:"note_target_types,omitempty"`
+	// Pull request actions to accept: `*`, `open`, `update`, `merge`, `approved`, `tested`, `close` or `reopen`. Defaults to `open`, `update` and `merge`; at least one is required when `pull_request` is selected, and `*` accepts every action.
+	PullRequestActions []string `json:"pull_request_actions,omitempty" toon:"pull_request_actions,omitempty"`
+	// Gitee repository URL: an HTTP(S) URL whose path identifies exactly one `<owner>/<repo>` pair; a trailing slash is accepted. A `.git` suffix is trimmed; credentials, a query, or a fragment are rejected.
+	RepositoryURL string `json:"repository_url" toon:"repository_url"`
+	// On update, issue a new webhook secret for this trigger and return it as `plaintext_secret`; the create call always issues one and ignores this flag. Changing `repository_url` rotates the secret automatically.
+	RotateSecret bool `json:"rotate_secret,omitempty" toon:"rotate_secret,omitempty"`
+	// Existing Gitee trigger to update. Omit or send an empty string to create a new trigger. Create ignores this value; on Update an ID that is not a Gitee trigger of the rule returns `400`.
+	TriggerID string `json:"trigger_id,omitempty" toon:"trigger_id,omitempty"`
+}
+
+// GiteeTriggerItem is generated from the Flashduty OpenAPI schema.
+type GiteeTriggerItem struct {
+	// Whether the trigger is enabled.
+	Enabled bool `json:"enabled" toon:"enabled"`
+	// Events the trigger subscribes to.
+	Events []string `json:"events" toon:"events"`
+	// Filters configured for the trigger; omitted when it has none.
+	Filters GiteeTriggerItemFilters `json:"filters" toon:"filters"`
+	// Issue actions the trigger accepts; `null` means every issue action.
+	IssueActions []string `json:"issue_actions" toon:"issue_actions"`
+	// Comment target types the trigger accepts.
+	NoteTargetTypes []string `json:"note_target_types" toon:"note_target_types"`
+	// Webhook secret, returned only in the response that creates the trigger or rotates its secret. Omitted otherwise.
+	PlaintextSecret string `json:"plaintext_secret" toon:"plaintext_secret"`
+	// Pull request actions the trigger accepts; `*` means every action.
+	PullRequestActions []string `json:"pull_request_actions" toon:"pull_request_actions"`
+	// `<owner>/<repo>` path parsed from `repository_url`.
+	RepositoryPath string `json:"repository_path" toon:"repository_path"`
+	// Repository URL as accepted at creation.
+	RepositoryURL string `json:"repository_url" toon:"repository_url"`
+	// Gitee trigger ID, used in delivery listings and to update the trigger.
+	TriggerID string `json:"trigger_id" toon:"trigger_id"`
+	// URL to register as the repository webhook in Gitee: the public API base URL plus `/safari/automation/triggers/<trigger_id>/gitee`.
+	WebhookURL string `json:"webhook_url" toon:"webhook_url"`
 }
 
 // Group is generated from the Flashduty OpenAPI schema.
@@ -5784,6 +6217,70 @@ type ImportStatusPageSubscribersRequest struct {
 	PageID int64 `json:"page_id" toon:"page_id"`
 	// Subscribers to import. Each recipient's existing subscriptions on this page are replaced; an empty or omitted list does nothing.
 	Subscribers []ImportStatusPageSubscriberItem `json:"subscribers,omitempty" toon:"subscribers,omitempty"`
+}
+
+// InboundRouteBranch is generated from the Flashduty OpenAPI schema.
+type InboundRouteBranch struct {
+	// Collaboration spaces the branch delivers to, before names are resolved; omitted when empty.
+	ChannelIDs []int64 `json:"channel_ids" toon:"channel_ids"`
+	// Collaboration spaces the branch delivers to, with their names.
+	Channels []ChannelShort `json:"channels" toon:"channels"`
+	// Whether the case keeps matching later cases after it matches, instead of stopping at the first match.
+	Fallthrough bool `json:"fallthrough" toon:"fallthrough"`
+	// The case's match condition as stored on the route (the filter tree that decides which alerts the case matches); omitted for the default route.
+	If map[string]any `json:"if" toon:"if"`
+	// Zero-based case index; omitted for the default route.
+	Index int64 `json:"index" toon:"index"`
+	// Branch kind: `case` a conditional case, `default` the default route.
+	Kind string `json:"kind" toon:"kind"`
+	// How the branch's channel list is resolved: `static` fixed channel IDs, `dynamic` resolved when an alert arrives.
+	MatchType string `json:"match_type" toon:"match_type"`
+	// Alert label whose value names the target channel in `name_mapping` mode; omitted otherwise.
+	NameMappingLabel string `json:"name_mapping_label" toon:"name_mapping_label"`
+	// How the case picks its target: `standard` routes by the case's own channels, `name_mapping` maps an alert label to a channel name. Omitted when `standard`.
+	RoutingMode string `json:"routing_mode" toon:"routing_mode"`
+	// Index of an earlier case that always matches whenever this one would, so this case never fires; omitted when the case is reachable or reachability cannot be proven. Never set on the default route.
+	UnreachableBy int64 `json:"unreachable_by" toon:"unreachable_by"`
+}
+
+// InboundRouteItem is generated from the Flashduty OpenAPI schema.
+type InboundRouteItem struct {
+	// Shared integration (data source) ID.
+	IntegrationID int64 `json:"integration_id" toon:"integration_id"`
+	// Shared integration name.
+	IntegrationName string `json:"integration_name" toon:"integration_name"`
+	// Integration status, `enabled` or `disabled`.
+	IntegrationStatus string `json:"integration_status" toon:"integration_status"`
+	// Branches that deliver into the queried channel, including the default route when it does.
+	Matched []InboundRouteBranch `json:"matched" toon:"matched"`
+	// Conditional cases that do not deliver into the queried channel; together with `matched` they cover every case.
+	OtherCases []InboundRouteOtherCase `json:"other_cases" toon:"other_cases"`
+	// Integration plugin type, for example `prometheus`.
+	PluginType string `json:"plugin_type" toon:"plugin_type"`
+	// Display name of the plugin type in the caller's locale.
+	PluginTypeName string `json:"plugin_type_name" toon:"plugin_type_name"`
+	// Unix timestamp in seconds of the last change to the route configuration.
+	RouteUpdatedAt Timestamp `json:"route_updated_at" toon:"route_updated_at"`
+	// Version of the integration's route configuration.
+	RouteVersion int64 `json:"route_version" toon:"route_version"`
+	// Number of conditional cases the route has, default route excluded.
+	TotalCases int64 `json:"total_cases" toon:"total_cases"`
+}
+
+// InboundRouteListRequest is generated from the Flashduty OpenAPI schema.
+type InboundRouteListRequest struct {
+	// Collaboration space whose incoming shared-integration routes to list.
+	ChannelID int64 `json:"channel_id" toon:"channel_id"`
+}
+
+// InboundRouteOtherCase is generated from the Flashduty OpenAPI schema.
+type InboundRouteOtherCase struct {
+	// Whether the case keeps matching later cases after it matches.
+	Fallthrough bool `json:"fallthrough" toon:"fallthrough"`
+	// The case's match condition, exposed so a client can build the NOT-chain; the channels a hidden branch delivers to are deliberately left out.
+	If map[string]any `json:"if" toon:"if"`
+	// Zero-based case index.
+	Index int64 `json:"index" toon:"index"`
 }
 
 // IncProgressCnts is generated from the Flashduty OpenAPI schema.
@@ -6099,6 +6596,38 @@ type IncidentShort struct {
 	Progress string `json:"progress" toon:"progress"`
 	// Incident title.
 	Title string `json:"title" toon:"title"`
+}
+
+// IncidentSummary is generated from the Flashduty OpenAPI schema.
+type IncidentSummary struct {
+	// Alerts of this incident that are active or recovered within its alert window.
+	AlertCnt int64 `json:"alert_cnt" toon:"alert_cnt"`
+	// Who the incident is assigned to right now: the resolved people when the assignment has been resolved (escalation layer, expanded teams), otherwise the directly named people. Ordered by person ID.
+	Assignees []IncidentSummaryAssignee `json:"assignees" toon:"assignees"`
+	// Collaboration space (channel) the incident belongs to.
+	ChannelID int64 `json:"channel_id" toon:"channel_id"`
+	// Channel display name; empty when the channel no longer exists.
+	ChannelName string `json:"channel_name" toon:"channel_name"`
+	// Incident ID (MongoDB ObjectID hex).
+	IncidentID string `json:"incident_id" toon:"incident_id"`
+	// Configured incident severity.
+	IncidentSeverity string `json:"incident_severity" toon:"incident_severity"`
+	// Short display identifier; not guaranteed unique.
+	Num string `json:"num" toon:"num"`
+	// Incident progress. `Triggered` means fired and unacknowledged; `Processing` means acknowledged and being handled; `Closed` means resolved.
+	Progress string `json:"progress" toon:"progress"`
+	// Unix timestamp (seconds) when the incident started.
+	StartTime Timestamp `json:"start_time" toon:"start_time"`
+	// Incident title.
+	Title string `json:"title" toon:"title"`
+}
+
+// IncidentSummaryAssignee is generated from the Flashduty OpenAPI schema.
+type IncidentSummaryAssignee struct {
+	// ID of the responder.
+	PersonID int64 `json:"person_id" toon:"person_id"`
+	// Display name of the responder.
+	PersonName string `json:"person_name" toon:"person_name"`
 }
 
 // InhibitRuleItem is generated from the Flashduty OpenAPI schema.
@@ -6726,8 +7255,12 @@ type KnowledgePackItem struct {
 // KnowledgePackListRequest is generated from the Flashduty OpenAPI schema.
 type KnowledgePackListRequest struct {
 	ListOptions
+	// Sort ascending when true, descending when false. Honored only together with `orderby`; with no `orderby` the default order applies.
+	Asc bool `json:"asc,omitempty" toon:"asc,omitempty"`
 	// Whether to include the account knowledge when `scope` is `all` or omitted. Defaults to `true`.
 	IncludeAccount *bool `json:"include_account,omitempty" toon:"include_account,omitempty"`
+	// Sort field; `updated_at` (last edit) is the only key, since a pack has no name of its own. Omit to keep the default order — the account pack first, then teams by ID.
+	Orderby string `json:"orderby,omitempty" toon:"orderby,omitempty"`
 	// Case-insensitive substring filter over knowledge ID, scope, scope ID, account ID and team name. Account knowledge also matches `账户`/`账号` and team knowledge also matches `团队`. Leading and trailing spaces are ignored.
 	Query string `json:"query,omitempty" toon:"query,omitempty"`
 	// Which scopes to return:
@@ -6772,28 +7305,108 @@ type KnowledgeWarning struct {
 
 // LicenseListResponse is generated from the Flashduty OpenAPI schema.
 type LicenseListResponse struct {
-	// People holding an active license.
+	// Whether automatic seat grabbing is off for the account, so only fixed or admin-assigned members hold a license.
+	AutoGrabDisabled bool `json:"auto_grab_disabled" toon:"auto_grab_disabled"`
+	// People counted in the current window: license holders and people revoked in it.
 	Items []LicensePersonItem `json:"items" toon:"items"`
-	// Whether the account has used up its license release quota for the current 30-day window. While `true`, releasing a seat fails with error code `NoLicense`.
-	ReleaseLimited bool `json:"release_limited" toon:"release_limited"`
-	// Number of people holding an active license.
+	// Seats purchased on the account's highest-version On-call plan. `0` when the account has no resource record yet.
+	LicenseCnt int64 `json:"license_cnt" toon:"license_cnt"`
+	// The window's License requests, oldest first. Returned only to the account owner and admins; omitted for other members.
+	Requests []LicenseRequestItem `json:"requests" toon:"requests"`
+	// Whether the window-usage license rules already apply to this account. Before `rule_effective_at` the account keeps its earlier seat behaviour.
+	RuleEffective bool `json:"rule_effective" toon:"rule_effective"`
+	// Unix timestamp in seconds when the window-usage rules start for this account: its own creation time for an account created on or after 2026-11-09 00:00 +08:00, otherwise 2027-01-01 00:00 +08:00.
+	RuleEffectiveAt Timestamp `json:"rule_effective_at" toon:"rule_effective_at"`
+	// Whether a person without a seat can be given one right now, by the same rule an automatic grab uses. `false` when every seat of the window is taken.
+	SeatFree bool `json:"seat_free" toon:"seat_free"`
+	// Number of people in `items`.
 	Total int64 `json:"total" toon:"total"`
+	// Unix timestamp in seconds when this window's single license reassignment was used; `0` when it has not been used.
+	TransferredAt Timestamp `json:"transferred_at" toon:"transferred_at"`
+	// Seats in use in the current window: people holding a license plus people revoked in this window, who stay counted until it ends.
+	UsedCnt int64 `json:"used_cnt" toon:"used_cnt"`
+	// Unix timestamp in seconds when the current license window ends; a window is 30 days long.
+	WindowEnd Timestamp `json:"window_end" toon:"window_end"`
+	// Unix timestamp in seconds when the current 30-day license window started.
+	WindowStart Timestamp `json:"window_start" toon:"window_start"`
 }
 
 // LicensePersonItem is generated from the Flashduty OpenAPI schema.
 type LicensePersonItem struct {
+	// Unix timestamp in seconds when the seat was recorded in this window. `0` when the window holds no record for the person.
+	AcquiredAt Timestamp `json:"acquired_at" toon:"acquired_at"`
 	// Unix timestamp when a fixed license was assigned. `0` for temporary licenses.
 	CreatedAt Timestamp `json:"created_at" toon:"created_at"`
 	// ID of the licensed person.
 	PersonID int64 `json:"person_id" toon:"person_id"`
 	// Display name of the licensed person.
 	PersonName string `json:"person_name" toon:"person_name"`
+	// Where the person stands in this window: `fixed` holds an explicitly assigned seat, `active` holds a temporary seat taken automatically or assigned by an admin, `revoked` had the seat taken back in this window and still counts until it ends.
+	Status string `json:"status" toon:"status"`
 	// License assignment type. `fixed` is explicitly assigned; `temporary` is held from the active license window.
 	Type string `json:"type" toon:"type"`
 	// Unix timestamp when a fixed license was last changed. `0` for temporary licenses.
 	UpdatedAt Timestamp `json:"updated_at" toon:"updated_at"`
 	// Person ID that last changed a fixed license. `0` for temporary licenses.
 	UpdatedBy int64 `json:"updated_by" toon:"updated_by"`
+	// How the seat was taken: `auto` from an automatic grab, `admin` from an admin assignment, `fixed` from the window being seeded with the account's fixed licenses. Empty string when the window holds no record for the person, for example after a revocation.
+	Via string `json:"via" toon:"via"`
+}
+
+// LicenseRequestAdmin is generated from the Flashduty OpenAPI schema.
+type LicenseRequestAdmin struct {
+	// ID of the owner or admin.
+	PersonID int64 `json:"person_id" toon:"person_id"`
+	// Display name of the owner or admin.
+	PersonName string `json:"person_name" toon:"person_name"`
+}
+
+// LicenseRequestInfo is generated from the Flashduty OpenAPI schema.
+type LicenseRequestInfo struct {
+	// Owners and admins the caller can ask for a seat.
+	Admins []LicenseRequestAdmin `json:"admins" toon:"admins"`
+	// Whether the caller may ask for a License now: they are not an owner or admin, they are blocked for a reason an admin can fix, and this window has no request of theirs yet.
+	CanRequest bool `json:"can_request" toon:"can_request"`
+	// Whether the caller holds a seat in this window. When true the remaining fields describe a state that needs no action.
+	Holding bool `json:"holding" toon:"holding"`
+	// Why the caller is blocked, empty when `holding` is true. `quota reached` means no seat is left in the window; `not assigned` means a seat is free but auto-grab is off; `revoked` means an admin took the seat back this window; `no resource` means the account has no On-call resource to take a seat from, so no one can be granted one.
+	Reason string `json:"reason" toon:"reason"`
+	// The caller's request in this window; null when they have not asked.
+	Request *LicenseRequestState `json:"request" toon:"request"`
+	// Unix timestamp in seconds when the current License window ends. `0` when the account has no seat resource.
+	WindowEnd Timestamp `json:"window_end" toon:"window_end"`
+	// Unix timestamp in seconds when the current 30-day License window started. `0` when the account has no seat resource.
+	WindowStart Timestamp `json:"window_start" toon:"window_start"`
+}
+
+// LicenseRequestItem is generated from the Flashduty OpenAPI schema.
+type LicenseRequestItem struct {
+	// Unix timestamp in seconds when the request was made.
+	CreatedAt Timestamp `json:"created_at" toon:"created_at"`
+	// Unix timestamp in seconds when the request was settled; omitted while it is pending.
+	HandledAt Timestamp `json:"handled_at" toon:"handled_at"`
+	// Display name of the owner or admin who settled the request; omitted while it is pending.
+	HandledByName string `json:"handled_by_name" toon:"handled_by_name"`
+	// ID of the person who asked.
+	PersonID int64 `json:"person_id" toon:"person_id"`
+	// Display name of the person who asked.
+	PersonName string `json:"person_name" toon:"person_name"`
+	// Why the person was blocked when they asked: `quota reached`, `not assigned`, `revoked` or `no resource`.
+	Reason string `json:"reason" toon:"reason"`
+	// Where the request stands. `pending` waits for an owner or admin; `granted` got a seat; `ignored` was declined. A pending request from a person who already holds a seat reads `granted`.
+	Status string `json:"status" toon:"status"`
+}
+
+// LicenseRequestState is generated from the Flashduty OpenAPI schema.
+type LicenseRequestState struct {
+	// Unix timestamp in seconds when the request was made.
+	CreatedAt Timestamp `json:"created_at" toon:"created_at"`
+	// Unix timestamp in seconds when it was settled; omitted while pending.
+	HandledAt Timestamp `json:"handled_at" toon:"handled_at"`
+	// Display name of the owner or admin who settled it; omitted while pending.
+	HandledByName string `json:"handled_by_name" toon:"handled_by_name"`
+	// Where the request stands: `pending` waits for an owner or admin, `granted` got a seat, `ignored` was declined.
+	Status string `json:"status" toon:"status"`
 }
 
 // LinkItem is generated from the Flashduty OpenAPI schema.
@@ -6819,20 +7432,26 @@ type ListChangeRequest struct {
 	DataSourceIDs []int64 `json:"data_source_ids,omitempty" toon:"data_source_ids,omitempty"`
 	// End of the query window, Unix seconds. Required in practice; see `start_time`.
 	EndTime int64 `json:"end_time" toon:"end_time"`
-	// Structured filters ANDed onto the query (e.g. on labels). Keys prefixed with `incident` are ignored. Supported keys are `labels.<name>`, `title`, `description`, `change_key`, `change_status` and `link`; keys are not validated, so any other key matches nothing under `IN` and everything under `NOTIN`. `oper` is case-insensitive and a condition with empty `vals` is dropped.
-	Filters []FilterCondition `json:"filters,omitempty" toon:"filters,omitempty"`
 	// Include the underlying change events for each change when true.
 	IncludeEvents bool `json:"include_events,omitempty" toon:"include_events,omitempty"`
 	// Deprecated: use `integration_ids` instead. Single integration ID to filter by.
 	IntegrationID int64 `json:"integration_id,omitempty" toon:"integration_id,omitempty"`
 	// Filter by reporting integration IDs. At least 1 entry when provided.
 	IntegrationIDs []int64 `json:"integration_ids,omitempty" toon:"integration_ids,omitempty"`
+	// Keep only changes in the caller's own collaboration spaces (the channels of their teams plus the channels they created), as the incident list does. Changes with no collaboration space belong to no team and are left out.
+	IsMyChannel bool `json:"is_my_channel,omitempty" toon:"is_my_channel,omitempty"`
+	// Exact label matches, keyed by label name. Each value is either a single value or an array of accepted values; a change matches when every named label carries one of the accepted values.
+	Labels map[string][]string `json:"labels,omitempty" toon:"labels,omitempty"`
+	// If given, used by the title and change-key match for the accounts that have signed up for it; today only the default `=` semantics applies, so sending it does not change the result.
+	Operators []string `json:"operators,omitempty" toon:"operators,omitempty"`
 	// Sort field: `start_time` or `last_time`. Defaults to `start_time`.
 	Orderby string `json:"orderby,omitempty" toon:"orderby,omitempty"`
-	// Case-insensitive substring or regular-expression match over the change title, change_key, and description. An invalid regular expression falls back to a literal match.
+	// Free-text search over change titles, change_key and IDs. Every word must appear in the title and the last word may match as a prefix; a word with a symbol, such as `cs001&002`, must also appear as written. A value equal to a change_key or a 24-character change ID also matches. `|` separates up to 5 alternatives, and a change matching any one of them is returned; within an alternative every word is still required. At most 200 characters.
 	Query string `json:"query,omitempty" toon:"query,omitempty"`
 	// Start of the query window, Unix seconds. Required in practice: it must be less than `end_time`, and the window can span at most 31 days. A change matches when its [start_time, last_time] range overlaps the window.
 	StartTime int64 `json:"start_time" toon:"start_time"`
+	// Keep only changes whose `change_status` is one of these values. Omit to keep every status.
+	Statuses []string `json:"statuses,omitempty" toon:"statuses,omitempty"`
 }
 
 // ListChangeResponse is generated from the Flashduty OpenAPI schema.
@@ -6841,6 +7460,8 @@ type ListChangeResponse struct {
 	HasNextPage bool `json:"has_next_page" toon:"has_next_page"`
 	// Changes on the current page.
 	Items []ChangeItem `json:"items" toon:"items"`
+	// Cursor for the next page of a search (`query` set); omitted for a plain windowed list.
+	SearchAfterCtx string `json:"search_after_ctx" toon:"search_after_ctx"`
 	// Total number of matching changes.
 	Total int64 `json:"total" toon:"total"`
 }
@@ -6856,6 +7477,8 @@ type ListChannelsRequest struct {
 	ChannelName string `json:"channel_name,omitempty" toon:"channel_name,omitempty"`
 	// When true, return only `channel_id`, `channel_name`, `description`, `status` and `is_starred` for each channel, with all matches in one page.
 	IsBrief bool `json:"is_brief,omitempty" toon:"is_brief,omitempty"`
+	// When true, return only channels created by the calling identity — the member ID for a member-authenticated call, the account ID for an `app_key` call. Applied together with the other filters, so combining it with `team_ids` or `is_my_managed` narrows the result further.
+	IsMyCreated bool `json:"is_my_created,omitempty" toon:"is_my_created,omitempty"`
 	// When true, return only channels owned by one of the caller's teams or created by the caller. Takes precedence over `is_my_team` and `is_my_starred`.
 	IsMyManaged bool `json:"is_my_managed,omitempty" toon:"is_my_managed,omitempty"`
 	// When true, return only channels the caller has starred. Cannot be combined with `is_my_team`.
@@ -6864,7 +7487,7 @@ type ListChannelsRequest struct {
 	IsMyTeam bool `json:"is_my_team,omitempty" toon:"is_my_team,omitempty"`
 	// Sort field, default `created_at`. `ranking` uses the caller's own channel order saved in the console and falls back to creation order when none is saved; `channel_name` sorts case-insensitively.
 	Orderby string `json:"orderby,omitempty" toon:"orderby,omitempty"`
-	// Case-insensitive regular expression matched against channel name and description; invalid regex syntax falls back to a literal match. Must be valid UTF-8 — invalid byte sequences are rejected with `InvalidParameter`.
+	// Case-insensitive keyword search over the channel name and description. The text is split into words, and the name and description together must contain every word, also inside a longer word: `east 7` matches `region-east-7`. A word with a symbol, such as `cs001&002` or `10.0.0.1:8080`, must appear as written. `|` separates up to 5 alternatives, and a channel matching any one of them is returned: `east|west` returns both; within an alternative every word is still required. At most 200 characters. Must be valid UTF-8 — invalid byte sequences are rejected with `InvalidParameter`.
 	Query string `json:"query,omitempty" toon:"query,omitempty"`
 	// Return only channels owned by these teams. Ignored when `is_my_managed` or `is_my_team` is true.
 	TeamIDs []int64 `json:"team_ids,omitempty" toon:"team_ids,omitempty"`
@@ -6890,6 +7513,20 @@ type ListDropRulesResponse struct {
 type ListEscalationRulesResponse struct {
 	// Escalation rules of the channel, excluding deleted ones, in evaluation order: ascending `priority`, then creation time.
 	Items []EscalateRuleItem `json:"items" toon:"items"`
+}
+
+// ListGiteeDeliveriesResponse is generated from the Flashduty OpenAPI schema.
+type ListGiteeDeliveriesResponse struct {
+	// Deliveries on the requested page, newest first.
+	Deliveries []GiteeDeliveryTable `json:"deliveries" toon:"deliveries"`
+	// Total number of deliveries recorded for the rule.
+	Total int64 `json:"total" toon:"total"`
+}
+
+// ListInboundRoutesResponse is generated from the Flashduty OpenAPI schema.
+type ListInboundRoutesResponse struct {
+	// Shared integrations with at least one branch delivering into the channel; empty when nothing delivers into it.
+	Items []InboundRouteItem `json:"items" toon:"items"`
 }
 
 // ListIncidentAlertsRequest is generated from the Flashduty OpenAPI schema.
@@ -6941,7 +7578,7 @@ type ListIncidentFeedResponse struct {
 
 // ListIncidentsByIDsRequest is generated from the Flashduty OpenAPI schema.
 type ListIncidentsByIDsRequest struct {
-	// Incident IDs to query; obtain them from `POST /incident/list`.
+	// Incident IDs to query, at most 100 per call; obtain them from `POST /incident/list`.
 	IncidentIDs []string `json:"incident_ids" toon:"incident_ids"`
 }
 
@@ -6964,10 +7601,12 @@ type ListIncidentsRequest struct {
 	EverMuted bool `json:"ever_muted,omitempty" toon:"ever_muted,omitempty"`
 	// When true, include only incidents that still have an action item or follow-up that is neither `done` nor `cancelled`. `false` applies no filter.
 	HasUnfinishedWorkItem bool `json:"has_unfinished_work_item,omitempty" toon:"has_unfinished_work_item,omitempty"`
-	// Restrict to the given incident IDs.
+	// Restrict to the given incident IDs. At most 100 items per request; split larger sets into several calls.
 	IncidentIDs []string `json:"incident_ids,omitempty" toon:"incident_ids,omitempty"`
 	// Comma-separated severities to match, for example `Critical,Warning`. Values: `Critical` most severe, `Warning`, `Info` least severe.
 	IncidentSeverity string `json:"incident_severity,omitempty" toon:"incident_severity,omitempty"`
+	// Keep only incidents holding an alert from any of these integration types (plugin keys, e.g. `prometheus`, `aliyun.cm`); any listed value matches. Omit to skip this filter.
+	IntegrationTypes []string `json:"integration_types,omitempty" toon:"integration_types,omitempty"`
 	// When true, restrict to incidents in channels the user personally owns.
 	IsMyChannel bool `json:"is_my_channel,omitempty" toon:"is_my_channel,omitempty"`
 	// When true, restrict to incidents in channels owned by the user's teams.
@@ -6976,11 +7615,11 @@ type ListIncidentsRequest struct {
 	IsRare bool `json:"is_rare,omitempty" toon:"is_rare,omitempty"`
 	// When true, include only snoozed incidents.
 	IsSnoozed bool `json:"is_snoozed,omitempty" toon:"is_snoozed,omitempty"`
-	// Filter by incident short numbers (the numbers shown before incident titles in the console).
+	// Filter by incident short numbers (the numbers shown before incident titles in the console). At most 100 items per request; split larger sets into several calls.
 	Nums []string `json:"nums,omitempty" toon:"nums,omitempty"`
 	// Comma-separated progress states to match, for example `Triggered,Processing`. Values: `Triggered` not yet acknowledged; `Processing` acknowledged and being handled; `Closed` resolved. Omit to match every state.
 	Progress string `json:"progress,omitempty" toon:"progress,omitempty"`
-	// Full-text search query.
+	// Free-text search over incident titles, numbers and IDs. Every word must appear in the title and the last word may match as a prefix, so a word still being typed still matches; a word with a symbol, such as `cs001&002` or `10.0.0.1:8080`, must also appear as written; the exact `num` (6 letters or digits) or a 24-character incident ID also matches. `|` separates up to 5 alternatives, and an incident matching any one of them is returned: `east|west` returns both; within an alternative every word is still required. At most 200 characters. When set, `total` is not counted: it is the number of rows read through the end of this page, one more when there is a next page, and paging continues with `search_after_ctx`; an offset page reads at most the first 1,000 results.
 	Query string `json:"query,omitempty" toon:"query,omitempty"`
 	// Filter by responder member IDs; obtain member IDs from `POST /member/list`.
 	ResponderIDs []int64 `json:"responder_ids,omitempty" toon:"responder_ids,omitempty"`
@@ -7051,6 +7690,20 @@ type ListPastIncidentsRequest struct {
 type ListPastIncidentsResponse struct {
 	// Similar past incidents with similarity scores.
 	Items []PastIncidentItem `json:"items" toon:"items"`
+}
+
+// ListPersonLinkedRequest is generated from the Flashduty OpenAPI schema.
+type ListPersonLinkedRequest struct {
+	// Legacy alias of `integration_id`; pass this or `integration_id`, and both must match when given together.
+	DataSourceID int64 `json:"data_source_id,omitempty" toon:"data_source_id,omitempty"`
+	// IM integration ID. Pass this or `data_source_id`; when both are given they must match.
+	IntegrationID int64 `json:"integration_id,omitempty" toon:"integration_id,omitempty"`
+}
+
+// ListPersonLinkedResponse is generated from the Flashduty OpenAPI schema.
+type ListPersonLinkedResponse struct {
+	// Members already linked to this IM application, de-duplicated; empty when nobody is linked.
+	PersonIDs []int64 `json:"person_ids" toon:"person_ids"`
 }
 
 // ListPostMortemTemplatesRequest is generated from the Flashduty OpenAPI schema.
@@ -7139,6 +7792,20 @@ type ListRoutesRequest struct {
 type ListRoutesResponse struct {
 	// Routing rules of the requested integrations. Integrations without a configured rule are omitted.
 	Items []RouteItem `json:"items" toon:"items"`
+}
+
+// ListScmConnectionsResponse is generated from the Flashduty OpenAPI schema.
+type ListScmConnectionsResponse struct {
+	// Connections the account can use with this provider; empty when it has none.
+	Connections []ScmConnectionItem `json:"connections" toon:"connections"`
+}
+
+// ListScmDeliveriesResponse is generated from the Flashduty OpenAPI schema.
+type ListScmDeliveriesResponse struct {
+	// Deliveries on the requested page, newest first.
+	Deliveries []ScmDispatchView `json:"deliveries" toon:"deliveries"`
+	// Total number of deliveries recorded for the rule.
+	Total int64 `json:"total" toon:"total"`
 }
 
 // ListSilenceRulesResponse is generated from the Flashduty OpenAPI schema.
@@ -7364,8 +8031,12 @@ type McpServerItem struct {
 // McpServerListRequest is generated from the Flashduty OpenAPI schema.
 type McpServerListRequest struct {
 	ListOptions
+	// Sort ascending when true, descending when false. Honored only together with `orderby`; with no `orderby` the order is always `name` ascending.
+	Asc bool `json:"asc,omitempty" toon:"asc,omitempty"`
 	// Include account-scoped (`team_id=0`) rows. Defaults to `true`; ignored when `scope` is `account` (always included) or `team` (never included).
 	IncludeAccount *bool `json:"include_account,omitempty" toon:"include_account,omitempty"`
+	// Sort field: `name`, `created_at` (creation time) or `updated_at` (last edit). Omit to keep the default order — `name` ascending.
+	Orderby string `json:"orderby,omitempty" toon:"orderby,omitempty"`
 	// Case-insensitive substring search across name, description, AI-generated description, server ID, transport, URL, command, and source template name.
 	Query string `json:"query,omitempty" toon:"query,omitempty"`
 	// Restrict results to a scope: `account` for account-wide rows only, `team` for the caller's own visible team rows only, or omit (defaults to `all`) for both, subject to team_ids/include_account.
@@ -7491,7 +8162,7 @@ type MappingAPIItem struct {
 	DeletedAt Timestamp `json:"deleted_at" toon:"deleted_at"`
 	// Free-text description (at most 500 characters); an empty string when none was given.
 	Description string `json:"description" toon:"description"`
-	// Request headers sent with every call, returned in plain text to callers who can edit the API (the account owner or an admin, the API's creator, or a member of its team). `null` when none are configured or the caller cannot edit the API.
+	// Request headers sent with every call, returned to callers who can edit the API (the account owner or an admin, the API's creator, or a member of its team), with the values of security-sensitive names masked as `******`. `null` when none are configured or the caller cannot edit the API. Sensitive names are `authorization`, `proxy-authorization`, `cookie`, `set-cookie`, `x-api-key`, `www-authenticate`, `proxy-authenticate`, and any name containing `token`, `secret`, `key`, `pass`, `auth`, `cookie`, `credential`, `bearer` or `signature`.
 	Headers map[string]string `json:"headers" toon:"headers"`
 	// Whether TLS verification is skipped.
 	InsecureSkipVerify bool `json:"insecure_skip_verify" toon:"insecure_skip_verify"`
@@ -7527,7 +8198,7 @@ type MappingAPIUpdateRequest struct {
 	APIName *string `json:"api_name,omitempty" toon:"api_name,omitempty"`
 	// New description; longer than 500 characters is truncated. Omit to keep, send `""` to clear.
 	Description *string `json:"description,omitempty" toon:"description,omitempty"`
-	// Replaces the whole header map when sent; send `{}` to remove all headers. Omit to keep. In SaaS, sensitive header names (see `/enrichment/mapping/api/create`) are rejected; keys are at most 1,024 characters and values at most 4,096.
+	// Replaces the whole header map when sent; send `{}` to remove all headers. Omit to keep. In SaaS, sensitive header names (see `/enrichment/mapping/api/create`) are rejected; keys are at most 1,024 characters and values at most 4,096. Send a stored value back as `******` to keep it unchanged; a masked value with no stored counterpart is rejected. When `url` changes the endpoint's scheme, host, port or user info, sensitive headers must be re-entered — omitting `headers` or sending any masked value then returns `InvalidParameter`.
 	Headers map[string]string `json:"headers,omitempty" toon:"headers,omitempty"`
 	// New TLS skip-verify setting. Omit to keep.
 	InsecureSkipVerify *bool `json:"insecure_skip_verify,omitempty" toon:"insecure_skip_verify,omitempty"`
@@ -7756,7 +8427,7 @@ type MemberInfoResponse struct {
 type MemberInviteRequest struct {
 	// Invite source. Only takes effect when the account has member invites disabled and the value is `api`: members are created directly in the enabled state with email/phone marked verified and no invitation sent. Any other value follows the normal invite flow
 	From string `json:"from,omitempty" toon:"from,omitempty"`
-	// Members to invite in one call (at least 1). Each entry needs either an `email`, or `member_name` + `phone` together.
+	// Members to invite in one call (at least 1). Each entry needs either an `email`, or `member_name` + `phone` together. At most 20 items per request; split larger sets into several calls.
 	Members []InviteMemberItem `json:"members" toon:"members"`
 }
 
@@ -8791,6 +9462,10 @@ type RemoteConfigRule struct {
 
 // RemoteConfigValues is generated from the Flashduty OpenAPI schema.
 type RemoteConfigValues struct {
+	// Whether native SDKs send a crash beacon: a few hundred bytes sent while a foreground crash takes the process down, so the crash is counted even when the user never opens the app again. On by default in the SDKs; `false` also makes the collector discard beacons it still receives. Unlike the session-scoped knobs below, a change applies as soon as the SDK receives it.
+	CrashBeaconEnabled *bool `json:"crashBeaconEnabled,omitempty" toon:"crashBeaconEnabled,omitempty"`
+	// How long the crashed thread waits for the crash beacon before the process dies, in milliseconds (500–2000). Omitted, the SDK uses 1000.
+	CrashBeaconTimeoutMs *int64 `json:"crashBeaconTimeoutMs,omitempty" toon:"crashBeaconTimeoutMs,omitempty"`
 	// How Session Replay masks a page by default:
 	//
 	// - `mask`: replaces text and hides input values.
@@ -9012,6 +9687,22 @@ type ResponseEnvelope struct {
 	RequestID string `json:"request_id" toon:"request_id"`
 }
 
+// RetryGitLabHook is generated from the Flashduty OpenAPI schema.
+type RetryGitLabHook struct {
+	// GitLab's error message when `hook_status` is `error`; omitted otherwise.
+	HookError string `json:"hook_error" toon:"hook_error"`
+	// Webhook status after the retry: `active` the hook now exists on GitLab, `pending` GitLab has not confirmed it yet, `error` the attempt failed, `deleted` the trigger no longer exists on GitLab.
+	HookStatus string `json:"hook_status" toon:"hook_status"`
+}
+
+// RetryGitLabHookRequest is generated from the Flashduty OpenAPI schema.
+type RetryGitLabHookRequest struct {
+	// Automation rule that owns the trigger.
+	RuleID string `json:"rule_id" toon:"rule_id"`
+	// GitLab trigger whose webhook should be re-created: the `trigger_id` of an entry in the rule's `gitlab_triggers` (see Get Automation rule).
+	TriggerID string `json:"trigger_id" toon:"trigger_id"`
+}
+
 // RevertRemoteConfigRequest is generated from the Flashduty OpenAPI schema.
 type RevertRemoteConfigRequest struct {
 	// RUM application ID. Get application IDs via `POST /rum/application/list`.
@@ -9074,6 +9765,8 @@ type RoleItem struct {
 	Status string `json:"status" toon:"status"`
 	// Unix epoch seconds the role was last updated.
 	UpdatedAt Timestamp `json:"updated_at" toon:"updated_at"`
+	// Read visibility the role grants its holders. `team` — only data of their own teams. `all` — every team's data in the account, readable but not editable. A custom role created without `view_scope` defaults to `team`.
+	ViewScope string `json:"view_scope" toon:"view_scope"`
 }
 
 // RoleListRequest is generated from the Flashduty OpenAPI schema.
@@ -9118,6 +9811,8 @@ type RoleUpsertRequest struct {
 	RoleID uint64 `json:"role_id,omitempty" toon:"role_id,omitempty"`
 	// Role display name. 1–39 characters.
 	RoleName string `json:"role_name" toon:"role_name"`
+	// Read visibility the role grants. `team` — only data of their own teams; `all` — read-only visibility across every team in the account. A new role defaults to `team`; on update, omit it to keep the current value. Setting `all` requires the account owner or an Admin, otherwise the call returns `AccessDenied`.
+	ViewScope string `json:"view_scope,omitempty" toon:"view_scope,omitempty"`
 }
 
 // RoleUpsertResponse is generated from the Flashduty OpenAPI schema.
@@ -9259,7 +9954,7 @@ type RuleFieldsUpdateRequest struct {
 	EnabledTimes []EnabledTime `json:"enabled_times,omitempty" toon:"enabled_times,omitempty"`
 	// Names of the fields to update. Each listed field takes the value of the same-named request field, and is set to its zero value when that value is omitted; values sent for unlisted fields are ignored. An unknown name fails the whole call with `InvalidParameter`.
 	Fields []string `json:"fields" toon:"fields"`
-	// IDs of the rules to update; must contain at least one ID.
+	// IDs of the rules to update; must contain 1 to 100 IDs.
 	IDs []uint64 `json:"ids" toon:"ids"`
 	// Custom label key-value pairs; replaces existing labels as a whole. Effective only when `fields` includes `labels`; cannot be sent together with `labels_patch`.
 	Labels map[string]string `json:"labels,omitempty" toon:"labels,omitempty"`
@@ -9281,7 +9976,7 @@ type RuleIDRequest struct {
 
 // RuleIDsRequest is generated from the Flashduty OpenAPI schema.
 type RuleIDsRequest struct {
-	// IDs of the alert rules to delete; must contain at least one ID. Get them from `POST /monit/rule/list/basic`.
+	// IDs of the alert rules to delete; must contain 1 to 100 IDs. Get them from `POST /monit/rule/list/basic`.
 	IDs []uint64 `json:"ids" toon:"ids"`
 }
 
@@ -9301,7 +9996,7 @@ type RuleListRequest struct {
 type RuleMoveRequest struct {
 	// Destination folder ID, from `POST /monit/folder/list`. Must be non-zero; a folder that does not exist or that the caller cannot manage fails the whole call with `AccessDenied`.
 	DestFolderID uint64 `json:"dest_folder_id" toon:"dest_folder_id"`
-	// IDs of the rules to move; must contain at least one ID.
+	// IDs of the rules to move; must contain 1 to 100 IDs.
 	IDs []uint64 `json:"ids" toon:"ids"`
 }
 
@@ -9389,6 +10084,8 @@ type RUMApplicationInfosResponse struct {
 type RUMApplicationItem struct {
 	// ID of the Flashduty account that owns the application.
 	AccountID int64 `json:"account_id" toon:"account_id"`
+	// Whether the console reports active devices, signed-in users and device rates from the 30-day device table instead of session-based UV. Read from the account-level rollout list, so every application of the same account reports the same value; `false` keeps the session-based UV.
+	ActiveDevicesEnabled bool `json:"active_devices_enabled" toon:"active_devices_enabled"`
 	// Alerting configuration of the application. Always an object.
 	Alerting RUMApplicationAlerting `json:"alerting" toon:"alerting"`
 	// Unique application ID.
@@ -9411,6 +10108,8 @@ type RUMApplicationItem struct {
 	NoIP bool `json:"no_ip" toon:"no_ip"`
 	// Linked source code repositories, in order; the first entry is the primary repository. Empty array when none are linked. Linking grants no access by itself: AI sessions can only read repositories granted to the account's GitHub App installations.
 	Repositories []RUMApplicationRepository `json:"repositories" toon:"repositories"`
+	// Whether the console offers the AI session summary for this application's sessions. Read from the account-level feature switch, so every application of the same account reports the same value.
+	SessionSummaryEnabled bool `json:"session_summary_enabled" toon:"session_summary_enabled"`
 	// Application status:
 	//
 	// - `enabled`: the SDK `client_token` is accepted and data is collected. Every application created through the API starts in this state.
@@ -9506,6 +10205,8 @@ type RUMApplicationListResponse struct {
 
 // RUMApplicationRepository is generated from the Flashduty OpenAPI schema.
 type RUMApplicationRepository struct {
+	// URL path prefixes of the pages this repository serves, for an application whose pages come from several repositories. A page belongs to the repository with the longest prefix that matches its path on a segment boundary (`/billing` matches `/billing` and `/billing/invoices`, not `/billing-v2`); a page no prefix matches belongs to the primary repository. Each prefix starts with `/` and has no query, fragment, whitespace, backslash, or `.` / `..` segment; repeated and trailing slashes are removed. At most 20 per repository, up to 255 characters each, and a prefix can be set on only one repository. Omitted when empty.
+	Paths []string `json:"paths,omitempty" toon:"paths,omitempty"`
 	// GitHub repository in `owner/name` form.
 	Repo string `json:"repo" toon:"repo"`
 	// Directory holding the application inside the repository, relative to the repository root. `.` is the repository root; an empty value is saved as `.`.
@@ -9564,6 +10265,310 @@ type RUMApplicationUpdateRequest struct {
 	// | `harmony` | HarmonyOS application |
 	// | `electron` | Electron desktop application |
 	Type *string `json:"type,omitempty" toon:"type,omitempty"`
+}
+
+// RUMBehaviorDayCount is generated from the Flashduty OpenAPI schema.
+type RUMBehaviorDayCount struct {
+	// Count on that day.
+	Count int64 `json:"count" toon:"count"`
+	// Day in `YYYY-MM-DD` form, in the account's display time zone.
+	Date string `json:"date" toon:"date"`
+}
+
+// RUMBehaviorElementMatch is generated from the Flashduty OpenAPI schema.
+type RUMBehaviorElementMatch struct {
+	// Which element attribute is compared: `name` the element name the SDK reported, `selector` its CSS selector.
+	By string `json:"by" toon:"by"`
+	// How `value` is compared: `eq` exactly, `contains` a substring, `prefix` from the start, `regex` a regular expression.
+	Op string `json:"op" toon:"op"`
+	// Element name or selector to match. Same length limits as a page match value.
+	Value string `json:"value" toon:"value"`
+}
+
+// RUMBehaviorEvent is generated from the Flashduty OpenAPI schema.
+type RUMBehaviorEvent struct {
+	// Creation time, Unix timestamp in milliseconds.
+	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
+	// Person ID of the member who created the event.
+	CreatedBy int64 `json:"created_by" toon:"created_by"`
+	// Free-text description, at most 512 bytes.
+	Description string `json:"description" toon:"description"`
+	// Behavior event ID (a short UUID assigned at creation).
+	EventID string `json:"event_id" toon:"event_id"`
+	// Name of the event, unique per application. 1-128 characters.
+	Name string `json:"name" toon:"name"`
+	// Rules of the event. They are OR-ed: a raw action belongs to the event when any rule matches it. 1-20 rules.
+	Rules []RUMBehaviorRule `json:"rules" toon:"rules"`
+	// Visibility of the event: `enabled` is listed in the console, `hidden` keeps it out of the event list while saved funnels may still use it. Deleted events are never returned.
+	Status string `json:"status" toon:"status"`
+	// Last update time, Unix timestamp in milliseconds.
+	UpdatedAt TimestampMilli `json:"updated_at" toon:"updated_at"`
+	// Person ID of the member who last changed the event.
+	UpdatedBy int64 `json:"updated_by" toon:"updated_by"`
+	// Version of the event; a name or rule change bumps it and keeps the previous version in the history.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// RUMBehaviorEventCreateRequest is generated from the Flashduty OpenAPI schema.
+type RUMBehaviorEventCreateRequest struct {
+	// RUM application ID. The caller needs read access to it; for write operations, manage access.
+	ApplicationID string `json:"application_id" toon:"application_id"`
+	// Free-text description, at most 512 bytes.
+	Description string `json:"description,omitempty" toon:"description,omitempty"`
+	// Event name, unique per application. 1-128 characters.
+	Name string `json:"name" toon:"name"`
+	// Rules of the event. They are OR-ed: a raw action belongs to the event when any rule matches it. 1-20 rules.
+	Rules []RUMBehaviorRule `json:"rules" toon:"rules"`
+}
+
+// RUMBehaviorEventHistoryResponse is generated from the Flashduty OpenAPI schema.
+type RUMBehaviorEventHistoryResponse struct {
+	// One entry per saved version.
+	Items []RUMBehaviorVersion `json:"items" toon:"items"`
+}
+
+// RUMBehaviorEventIDRequest is generated from the Flashduty OpenAPI schema.
+type RUMBehaviorEventIDRequest struct {
+	// RUM application ID. The caller needs read access to it; for write operations, manage access.
+	ApplicationID string `json:"application_id" toon:"application_id"`
+	// Behavior event ID (a short UUID assigned at creation).
+	EventID string `json:"event_id" toon:"event_id"`
+}
+
+// RUMBehaviorEventInfoRequest is generated from the Flashduty OpenAPI schema.
+type RUMBehaviorEventInfoRequest struct {
+	// RUM application ID. The caller needs read access to it; for write operations, manage access.
+	ApplicationID string `json:"application_id" toon:"application_id"`
+	// End of the window, Unix timestamp in milliseconds. Defaults to now when omitted.
+	EndTime int64 `json:"end_time,omitempty" toon:"end_time,omitempty"`
+	// Behavior event ID (a short UUID assigned at creation).
+	EventID string `json:"event_id" toon:"event_id"`
+	// Start of the window, Unix timestamp in milliseconds. Omit both bounds to use the last 7 days; a range wider than 14 days is rejected.
+	StartTime int64 `json:"start_time,omitempty" toon:"start_time,omitempty"`
+}
+
+// RUMBehaviorEventInfoResponse is generated from the Flashduty OpenAPI schema.
+type RUMBehaviorEventInfoResponse struct {
+	// Daily hit counts across the window.
+	Daily []RUMBehaviorDayCount `json:"daily" toon:"daily"`
+	// The event itself.
+	Event RUMBehaviorEvent `json:"event" toon:"event"`
+	// Saved funnels whose steps use this event.
+	Funnels []RUMBehaviorFunnelRef `json:"funnels" toon:"funnels"`
+}
+
+// RUMBehaviorEventListItem is generated from the Flashduty OpenAPI schema.
+type RUMBehaviorEventListItem struct {
+	// Creation time, Unix timestamp in milliseconds.
+	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
+	// Person ID of the member who created the event.
+	CreatedBy int64 `json:"created_by" toon:"created_by"`
+	// Free-text description, at most 512 bytes.
+	Description string `json:"description" toon:"description"`
+	// Behavior event ID (a short UUID assigned at creation).
+	EventID string `json:"event_id" toon:"event_id"`
+	// Saved funnels whose steps use this event; empty when none do.
+	Funnels []RUMBehaviorFunnelRef `json:"funnels" toon:"funnels"`
+	// Matching actions in the window.
+	Hits int64 `json:"hits" toon:"hits"`
+	// Name of the event, unique per application. 1-128 characters.
+	Name string `json:"name" toon:"name"`
+	// Hits in the equally long period right before the window.
+	PrevHits int64 `json:"prev_hits" toon:"prev_hits"`
+	// Rules of the event. They are OR-ed: a raw action belongs to the event when any rule matches it. 1-20 rules.
+	Rules []RUMBehaviorRule `json:"rules" toon:"rules"`
+	// Visibility of the event: `enabled` is listed in the console, `hidden` keeps it out of the event list while saved funnels may still use it. Deleted events are never returned.
+	Status string `json:"status" toon:"status"`
+	// Last update time, Unix timestamp in milliseconds.
+	UpdatedAt TimestampMilli `json:"updated_at" toon:"updated_at"`
+	// Person ID of the member who last changed the event.
+	UpdatedBy int64 `json:"updated_by" toon:"updated_by"`
+	// Version of the event; a name or rule change bumps it and keeps the previous version in the history.
+	Version int64 `json:"version" toon:"version"`
+	// Distinct visitors behind those actions.
+	Visitors int64 `json:"visitors" toon:"visitors"`
+}
+
+// RUMBehaviorEventListRequest is generated from the Flashduty OpenAPI schema.
+type RUMBehaviorEventListRequest struct {
+	// RUM application ID. The caller needs read access to it; for write operations, manage access.
+	ApplicationID string `json:"application_id" toon:"application_id"`
+	// End of the window, Unix timestamp in milliseconds. Defaults to now when omitted.
+	EndTime int64 `json:"end_time,omitempty" toon:"end_time,omitempty"`
+	// Start of the window, Unix timestamp in milliseconds. Omit both bounds to use the last 7 days; a range wider than 14 days is rejected.
+	StartTime int64 `json:"start_time,omitempty" toon:"start_time,omitempty"`
+}
+
+// RUMBehaviorEventListResponse is generated from the Flashduty OpenAPI schema.
+type RUMBehaviorEventListResponse struct {
+	// One entry per event, most recently updated first.
+	Items []RUMBehaviorEventListItem `json:"items" toon:"items"`
+}
+
+// RUMBehaviorEventPreview is generated from the Flashduty OpenAPI schema.
+type RUMBehaviorEventPreview struct {
+	// Daily hit counts across the window.
+	Daily []RUMBehaviorDayCount `json:"daily" toon:"daily"`
+	// Matching actions in the window.
+	Hits int64 `json:"hits" toon:"hits"`
+	// Top matched click groups.
+	Matches []RUMBehaviorMatchedClick `json:"matches" toon:"matches"`
+	// Enabled events that overlap with these rules.
+	Overlaps []RUMBehaviorOverlap `json:"overlaps" toon:"overlaps"`
+	// All clicks on the pages the rules hit, matching or not.
+	PageClicks int64 `json:"page_clicks" toon:"page_clicks"`
+	// Matching actions flagged as rage clicks or taps.
+	RageClicks int64 `json:"rage_clicks" toon:"rage_clicks"`
+	// Distinct visitors behind those actions.
+	Visitors int64 `json:"visitors" toon:"visitors"`
+}
+
+// RUMBehaviorEventPreviewRequest is generated from the Flashduty OpenAPI schema.
+type RUMBehaviorEventPreviewRequest struct {
+	// RUM application ID. The caller needs read access to it; for write operations, manage access.
+	ApplicationID string `json:"application_id" toon:"application_id"`
+	// End of the window, Unix timestamp in milliseconds. Defaults to now when omitted.
+	EndTime int64 `json:"end_time,omitempty" toon:"end_time,omitempty"`
+	// Event to leave out of the overlap list, typically the one being edited.
+	ExceptEventID string `json:"except_event_id,omitempty" toon:"except_event_id,omitempty"`
+	// Rules of the event. They are OR-ed: a raw action belongs to the event when any rule matches it. 1-20 rules.
+	Rules []RUMBehaviorRule `json:"rules" toon:"rules"`
+	// Start of the window, Unix timestamp in milliseconds. Omit both bounds to use the last 7 days; a range wider than 14 days is rejected.
+	StartTime int64 `json:"start_time,omitempty" toon:"start_time,omitempty"`
+}
+
+// RUMBehaviorEventRawClicksRequest is generated from the Flashduty OpenAPI schema.
+type RUMBehaviorEventRawClicksRequest struct {
+	// RUM application ID. The caller needs read access to it; for write operations, manage access.
+	ApplicationID string `json:"application_id" toon:"application_id"`
+	// End of the window, Unix timestamp in milliseconds. Defaults to now when omitted.
+	EndTime int64 `json:"end_time,omitempty" toon:"end_time,omitempty"`
+	// Maximum groups to return. 1-200, default 100.
+	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// When `true`, return only groups no saved event matches yet.
+	OnlyUnclassified bool `json:"only_unclassified,omitempty" toon:"only_unclassified,omitempty"`
+	// Start of the window, Unix timestamp in milliseconds. Omit both bounds to use the last 7 days; a range wider than 14 days is rejected.
+	StartTime int64 `json:"start_time,omitempty" toon:"start_time,omitempty"`
+}
+
+// RUMBehaviorEventRawClicksResponse is generated from the Flashduty OpenAPI schema.
+type RUMBehaviorEventRawClicksResponse struct {
+	// Groups ordered by clicks, descending.
+	Items []RUMBehaviorRawClick `json:"items" toon:"items"`
+	// Share of sessions the query read; 1 when exact. The counts below are scaled up to the whole window.
+	SampleRate float64 `json:"sample_rate" toon:"sample_rate"`
+}
+
+// RUMBehaviorEventUpdateRequest is generated from the Flashduty OpenAPI schema.
+type RUMBehaviorEventUpdateRequest struct {
+	// RUM application ID. The caller needs read access to it; for write operations, manage access.
+	ApplicationID string `json:"application_id" toon:"application_id"`
+	// New description. Omit to keep the current one; a description-only edit does not bump `version`.
+	Description *string `json:"description,omitempty" toon:"description,omitempty"`
+	// Behavior event ID (a short UUID assigned at creation).
+	EventID string `json:"event_id" toon:"event_id"`
+	// New name. Omit to keep the current one; a name or rule change bumps `version`.
+	Name *string `json:"name,omitempty" toon:"name,omitempty"`
+	// Replacement rules. Omit to keep the current ones. 1-20 rules.
+	Rules []RUMBehaviorRule `json:"rules,omitempty" toon:"rules,omitempty"`
+}
+
+// RUMBehaviorFunnelRef is generated from the Flashduty OpenAPI schema.
+type RUMBehaviorFunnelRef struct {
+	// Funnel ID (a short UUID assigned at creation).
+	FunnelID string `json:"funnel_id" toon:"funnel_id"`
+	// Name of the funnel.
+	Name string `json:"name" toon:"name"`
+}
+
+// RUMBehaviorMatch is generated from the Flashduty OpenAPI schema.
+type RUMBehaviorMatch struct {
+	// How `value` is compared with the page path group: `eq` exactly, `contains` a substring, `prefix` from the start, `wildcard` an anchored `*` glob, `regex` a regular expression.
+	Op string `json:"op" toon:"op"`
+	// Comparison value. At most 512 bytes without control characters; a `regex` value is limited to 200 bytes and must compile.
+	Value string `json:"value" toon:"value"`
+}
+
+// RUMBehaviorMatchedClick is generated from the Flashduty OpenAPI schema.
+type RUMBehaviorMatchedClick struct {
+	// Kind of the matched action: `click` on the web, `tap` on mobile.
+	ActionType string `json:"action_type" toon:"action_type"`
+	// Clicks in the group within the window.
+	Count int64 `json:"count" toon:"count"`
+	// Element name reported for the group; empty when the SDK did not name it.
+	Name string `json:"name" toon:"name"`
+	// Page path group of the clicks.
+	Page string `json:"page" toon:"page"`
+	// The most common selector in the group.
+	Selector string `json:"selector" toon:"selector"`
+	// Number of distinct selectors merged into this group.
+	SelectorCount int64 `json:"selector_count" toon:"selector_count"`
+}
+
+// RUMBehaviorOverlap is generated from the Flashduty OpenAPI schema.
+type RUMBehaviorOverlap struct {
+	// Behavior event ID (a short UUID assigned at creation).
+	EventID string `json:"event_id" toon:"event_id"`
+	// Name of the other event.
+	Name string `json:"name" toon:"name"`
+	// Actions matched by both events.
+	Shared int64 `json:"shared" toon:"shared"`
+}
+
+// RUMBehaviorRawClick is generated from the Flashduty OpenAPI schema.
+type RUMBehaviorRawClick struct {
+	// Clicks in the window.
+	Clicks int64 `json:"clicks" toon:"clicks"`
+	// Clicks followed by an error. A lower bound.
+	ErrorClicks int64 `json:"error_clicks" toon:"error_clicks"`
+	// First existing behavior event that already matches this group. Omitted when none does.
+	EventID string `json:"event_id" toon:"event_id"`
+	// Name of `event_id`. Omitted together with it.
+	EventName string `json:"event_name" toon:"event_name"`
+	// Rage clicks plus dead clicks in the group.
+	Frustrated int64 `json:"frustrated" toon:"frustrated"`
+	// Element name reported for the group; empty when the SDK did not name it.
+	Name string `json:"name" toon:"name"`
+	// Page path group.
+	Page string `json:"page" toon:"page"`
+	// Distinct selectors merged into the group.
+	SelectorCount int64 `json:"selector_count" toon:"selector_count"`
+	// Up to 10 of those selectors.
+	Selectors []string `json:"selectors" toon:"selectors"`
+	// Distinct visitors who clicked.
+	Visitors int64 `json:"visitors" toon:"visitors"`
+}
+
+// RUMBehaviorRule is generated from the Flashduty OpenAPI schema.
+type RUMBehaviorRule struct {
+	// Clicked element. Required for a `click` rule.
+	Element RUMBehaviorElementMatch `json:"element,omitzero" toon:"element,omitempty"`
+	// Action name for a `custom` rule, matched exactly.
+	Name string `json:"name,omitempty" toon:"name,omitempty"`
+	// Page the click happened on, matched against the page path group. Required for a `click` rule.
+	Page RUMBehaviorMatch `json:"page,omitzero" toon:"page,omitempty"`
+	// Rule kind: `click` matches an autocaptured click or tap and needs both `page` and `element`; `custom` matches the action name reported in code through `addAction` and needs `name`.
+	Type string `json:"type" toon:"type"`
+}
+
+// RUMBehaviorRuleBook is generated from the Flashduty OpenAPI schema.
+type RUMBehaviorRuleBook struct {
+	// Rules of the event. They are OR-ed: a raw action belongs to the event when any rule matches it. 1-20 rules.
+	Rules []RUMBehaviorRule `json:"rules" toon:"rules"`
+}
+
+// RUMBehaviorVersion is generated from the Flashduty OpenAPI schema.
+type RUMBehaviorVersion struct {
+	// Name as of that version.
+	Name string `json:"name" toon:"name"`
+	// Rules of the event. They are OR-ed: a raw action belongs to the event when any rule matches it. 1-20 rules.
+	Rules []RUMBehaviorRule `json:"rules" toon:"rules"`
+	// Save time of that version, Unix timestamp in milliseconds.
+	UpdatedAt TimestampMilli `json:"updated_at" toon:"updated_at"`
+	// Person ID of the member who saved that version.
+	UpdatedBy int64 `json:"updated_by" toon:"updated_by"`
+	// Version number.
+	Version int64 `json:"version" toon:"version"`
 }
 
 // RUMDashboardActor is generated from the Flashduty OpenAPI schema.
@@ -9779,11 +10784,13 @@ type RUMDashboardPanel struct {
 	// Required for every panel kind except `text`, which must omit it.
 	DatasourceRef RUMDashboardDatasourceRef `json:"datasource_ref,omitzero" toon:"datasource_ref,omitempty"`
 	// Panel description, at most 1024 characters.
-	Description string                   `json:"description,omitempty" toon:"description,omitempty"`
-	Grid        RUMDashboardGridPosition `json:"grid" toon:"grid"`
+	Description string `json:"description,omitempty" toon:"description,omitempty"`
+	// Formula over the panel's queries, e.g. `A / B`, using their `ref_id`s. Allowed on `time_series`, `stat` and `table` only; the browser evaluates it and the panel shows only its result. Grammar: `+`, `-`, `*`, `/`, parentheses, numbers and one uppercase letter A–Z per query ref; at most 200 bytes; every ref must be a query of this panel; a `table` or `time_series` formula requires the same `group_by` on every query.
+	Formula string                   `json:"formula,omitempty" toon:"formula,omitempty"`
+	Grid    RUMDashboardGridPosition `json:"grid" toon:"grid"`
 	// Panel ID, a canonical UUIDv7, unique in the dashboard.
 	ID string `json:"id" toon:"id"`
-	// Queries of the panel, each with a unique `ref_id`. `time_series` and `top_list` take 1-26 queries, `table`, `stat` and `bar` exactly 1, `text` none.
+	// Queries of the panel, each with a unique `ref_id`. `time_series` and `top_list` take 1-26 queries; `table` and `stat` take 1-26 when the panel has a `formula` and exactly 1 without one; `bar` exactly 1; `text` none.
 	Queries []RUMDashboardPanelQuery `json:"queries" toon:"queries"`
 	// Panel title, 1–189 characters.
 	Title     string                `json:"title" toon:"title"`
@@ -10176,9 +11183,13 @@ type RUMDataFieldMeta struct {
 
 // RUMDataQueryDefinition is generated from the Flashduty OpenAPI schema.
 type RUMDataQueryDefinition struct {
-	// When `true`, the query always runs on the full data and the response never carries `sampling`. When `false` (default), the server may sample aggregate queries over large time windows.
+	// Set to `true` to get a time series of a single `COUNT` or `SUM` as the increments of its running total: each bucket holds only what the bucket adds, so the running sum ends at the aggregate over the range. Requires `format` `time_series` and exactly one select field, `COUNT(...)` or `SUM(...)`, with an alias; a statement with `SELECT DISTINCT`, `GROUP BY`, `HAVING` or `LIMIT` makes the whole request fail with `InvalidParameter`. `COUNT(DISTINCT x)` is accepted and counts each `x` in its first bucket only. The query always runs unsampled, so the response carries no `sampling`.
+	Cumulative bool `json:"cumulative,omitempty" toon:"cumulative,omitempty"`
+	// Keeps a `crash_ledger` query to the devices counted on that table over the same range: `active_devices` keeps only devices with an active-device record (`device_key`), `sessions` only devices with a session (`usr_anonymous_id`). Use it on a crash count that is divided by a device count so the numerator counts the same devices as the denominator. Only supported when `sql` reads `crash_ledger`; another table, or a value outside the two, fails that query with `InvalidParameter`.
+	DevicesOn string `json:"devices_on,omitempty" toon:"devices_on,omitempty"`
+	// When `true`, the query always runs on the full data and the response never carries `sampling`. When `false` (default), the server may sample aggregate queries over large time windows. A query that would otherwise be sampled can wait for the account's other unsampled queries; if it waits too long, its `error` entry is set with code `BadRequest`.
 	DisableSampling bool `json:"disable_sampling,omitempty" toon:"disable_sampling,omitempty"`
-	// Optional RUM DQL filter. It is translated and `AND`-ed into the `WHERE` clause of `sql`. A DQL parse error is reported in this query's `error` entry.
+	// Optional RUM DQL filter. It is translated and `AND`-ed into the `WHERE` clause of `sql`. A lone `*` matches every event and filters nothing. A DQL parse error is reported in this query's `error` entry. A value list in a filter (`field:(a OR b ...)`) may hold at most 100 values.
 	Dql string `json:"dql,omitempty" toon:"dql,omitempty"`
 	// Output format. `table` returns rows; `time_series` returns bucketed time-series rows.
 	Format string `json:"format" toon:"format"`
@@ -10190,7 +11201,7 @@ type RUMDataQueryDefinition struct {
 	MaxPoints int64 `json:"max_points,omitempty" toon:"max_points,omitempty"`
 	// Cursor from a previous response's `search_after_ctx`, to fetch the next page of the same `table` query. Only used by non-aggregate queries with `ORDER BY` and no `OFFSET`. An invalid value makes this query fail.
 	SearchAfterCtx string `json:"search_after_ctx,omitempty" toon:"search_after_ctx,omitempty"`
-	// RUM SQL `SELECT` statement. `FROM` names a scope table (`sessions`, `views`, `actions`, `errors`, `resources`, `long_tasks`, `vitals`, `issues`, `sourcemaps`); columns are `field_key` values from `POST /rum/field/list`. The server adds the account and time-range filters.
+	// RUM SQL `SELECT` statement. `FROM` names a scope table (`sessions`, `views`, `actions`, `errors`, `resources`, `long_tasks`, `vitals`, `issues`, `sourcemaps`); columns are `field_key` values from `POST /rum/field/list`. The server adds the account and time-range filters. A value list in a filter (`field IN (...)`) may hold at most 100 values.
 	Sql string `json:"sql" toon:"sql"`
 	// IANA time zone name, such as `Asia/Shanghai`, used to align `time_series` bucket boundaries to local time. Defaults to UTC alignment. Ignored for `table` queries; an unknown name fails the request with `InvalidParameter`.
 	TimeZone string `json:"time_zone,omitempty" toon:"time_zone,omitempty"`
@@ -10200,7 +11211,7 @@ type RUMDataQueryDefinition struct {
 type RUMDataQueryOutput struct {
 	// Query result. Omitted when the query failed.
 	Data RUMDataQueryResult `json:"data" toon:"data"`
-	// Set when this query failed after request validation (unknown table or column, invalid `dql` or `search_after_ctx`, database error). The code is always `InternalError`. Omitted when the query succeeded.
+	// Set when this query failed after request validation (unknown table or column, invalid `search_after_ctx`, database error). The code is `InternalError`, `InvalidParameter` when `dql` cannot be parsed, or `BadRequest` when the query times out. Omitted when the query succeeded.
 	Error any `json:"error" toon:"error"`
 }
 
@@ -10405,7 +11416,7 @@ type RUMErrorIngestionUpdateRequest struct {
 
 // RUMFacetCountRequest is generated from the Flashduty OpenAPI schema.
 type RUMFacetCountRequest struct {
-	// RUM DQL filter expression applied before counting. Fields in it are validated against the `scope`.
+	// RUM DQL filter expression applied before counting. Fields in it are validated against the `scope`. A value list in a filter (`field:(a OR b ...)`) may hold at most 100 values.
 	Dql string `json:"dql,omitempty" toon:"dql,omitempty"`
 	// End of the time range, Unix epoch milliseconds. Maximum 31-day span.
 	EndTime int64 `json:"end_time" toon:"end_time"`
@@ -10431,7 +11442,7 @@ type RUMFacetCountRequest struct {
 	// | `issue` | Aggregated error-tracking issues |
 	// | `sourcemap` | Sourcemap / symbol files |
 	Scope string `json:"scope" toon:"scope"`
-	// Bare SQL `WHERE` condition (without the `WHERE` keyword) for extra filtering, such as `env = 'prod'`. Any occurrence of `SELECT` is rejected.
+	// Bare SQL `WHERE` condition (without the `WHERE` keyword) for extra filtering, such as `env = 'prod'`. A second statement, a subquery or a `UNION` is rejected; a value that merely contains the word `select` is plain text. A value list in a filter (`field IN (...)`) may hold at most 100 values.
 	Sql string `json:"sql,omitempty" toon:"sql,omitempty"`
 	// Start of the time range, Unix epoch milliseconds.
 	StartTime int64 `json:"start_time" toon:"start_time"`
@@ -10527,6 +11538,656 @@ type RUMFieldListResponse struct {
 	Items []RUMFieldItem `json:"items" toon:"items"`
 }
 
+// RUMFunnelAppRequest is generated from the Flashduty OpenAPI schema.
+type RUMFunnelAppRequest struct {
+	// RUM application ID. The caller needs read access to it; for write operations, manage access.
+	ApplicationID string `json:"application_id" toon:"application_id"`
+}
+
+// RUMFunnelBreakdown is generated from the Flashduty OpenAPI schema.
+type RUMFunnelBreakdown struct {
+	// Dimension the breakdown was computed on: `env`, `version`, `device_type`, `browser_name`, `os_name` or `geo_country`.
+	Field string `json:"field" toon:"field"`
+	// The largest values by units entered, largest first; at most 8.
+	Items []RUMFunnelSlice `json:"items" toon:"items"`
+	// The remaining values, summed into one slice. Omitted when there are none.
+	Others RUMFunnelSlice `json:"others" toon:"others"`
+}
+
+// RUMFunnelBreakdownRequest is generated from the Flashduty OpenAPI schema.
+type RUMFunnelBreakdownRequest struct {
+	// RUM application ID. The caller needs read access to it; for write operations, manage access.
+	ApplicationID string `json:"application_id" toon:"application_id"`
+	// Funnel definition: the ordered steps, the counting unit and optional filters. 2 to 10 steps.
+	Definition RUMFunnelDefinition `json:"definition" toon:"definition"`
+	// End of the window, Unix timestamp in milliseconds. Defaults to now when omitted.
+	EndTime int64 `json:"end_time,omitempty" toon:"end_time,omitempty"`
+	// Dimension to split by. Unsupported values return `InvalidParameter`. Dimension to split by: `env`, `version`, `device_type`, `browser_name`, `os_name` or `geo_country` — the columns shared by the views and actions tables.
+	Field string `json:"field" toon:"field"`
+	// Start of the window, Unix timestamp in milliseconds. Omit both bounds to use the last 7 days; a range wider than 14 days is rejected.
+	StartTime int64 `json:"start_time,omitempty" toon:"start_time,omitempty"`
+}
+
+// RUMFunnelCreateRequest is generated from the Flashduty OpenAPI schema.
+type RUMFunnelCreateRequest struct {
+	// RUM application ID. The caller needs read access to it; for write operations, manage access.
+	ApplicationID string `json:"application_id" toon:"application_id"`
+	// Funnel definition: the ordered steps, the counting unit and optional filters. 2 to 10 steps.
+	Definition RUMFunnelDefinition `json:"definition" toon:"definition"`
+	// Funnel name. 1-128 characters.
+	Name string `json:"name" toon:"name"`
+}
+
+// RUMFunnelDay is generated from the Flashduty OpenAPI schema.
+type RUMFunnelDay struct {
+	// Units that completed it.
+	Completed int64 `json:"completed" toon:"completed"`
+	// Day in `YYYY-MM-DD` form, in the account's display time zone.
+	Date string `json:"date" toon:"date"`
+	// Units that started the funnel that day.
+	Entered int64 `json:"entered" toon:"entered"`
+	// `true` when that day's visitors have not had the full conversion window yet, so the rate is still rising. Always `false` when counting sessions.
+	Incomplete bool `json:"incomplete" toon:"incomplete"`
+	// Completion percentage that day.
+	Rate float64 `json:"rate" toon:"rate"`
+}
+
+// RUMFunnelDefinition is generated from the Flashduty OpenAPI schema.
+type RUMFunnelDefinition struct {
+	// Filters applied before counting. Omit for no filtering.
+	Filters []RUMFunnelFilter `json:"filters,omitempty" toon:"filters,omitempty"`
+	// Ordered steps. 2-10 steps; units must reach them in this order to convert.
+	Steps []RUMFunnelStep `json:"steps" toon:"steps"`
+	// Counting unit: `session` counts sessions, `visitor` counts visitors.
+	Unit string `json:"unit" toon:"unit"`
+	// Conversion window for `unit=visitor`: `24` or `168` hours. Must be set for visitors and is ignored for sessions.
+	WindowHours int64 `json:"window_hours,omitempty" toon:"window_hours,omitempty"`
+}
+
+// RUMFunnelDrivers is generated from the Flashduty OpenAPI schema.
+type RUMFunnelDrivers struct {
+	// Units that went on to the next step.
+	Converted int64 `json:"converted" toon:"converted"`
+	// Units that left the site after this step, grouped by the text of their last click: the top five clicks, the rest folded into one `*` row. `exit_clicks` counts plus `exit_no_click` add up to the units that left.
+	ExitClicks []RUMFunnelExitClick `json:"exit_clicks" toon:"exit_clicks"`
+	// Units that left the site after this step without clicking anything.
+	ExitNoClick int64 `json:"exit_no_click" toon:"exit_no_click"`
+	// Factors ranked by how much they separate converted from dropped units.
+	Factors []RUMFunnelFactor `json:"factors" toon:"factors"`
+	// Set when `factors` is empty on purpose. `few_conversions` means the step converted too few units for a conversion rate to mean anything.
+	FactorsSkipped string `json:"factors_skipped" toon:"factors_skipped"`
+	// The dropped units' paths as flow links.
+	Flow []RUMFunnelFlowLink `json:"flow" toon:"flow"`
+	// Step the drill-down starts from, 1-based.
+	FromStep int64 `json:"from_step" toon:"from_step"`
+	// Where the dropped units went right after the step.
+	NextPages []RUMFunnelNextPage `json:"next_pages" toon:"next_pages"`
+	// Units that reached that step.
+	Reached int64 `json:"reached" toon:"reached"`
+	// Example sessions that dropped here.
+	Sessions []RUMFunnelDroppedSession `json:"sessions" toon:"sessions"`
+}
+
+// RUMFunnelDriversRequest is generated from the Flashduty OpenAPI schema.
+type RUMFunnelDriversRequest struct {
+	// RUM application ID. The caller needs read access to it; for write operations, manage access.
+	ApplicationID string `json:"application_id" toon:"application_id"`
+	// Split the funnel by this dimension before explaining the drop: `env`, `version`, `device_type`, `browser_name`, `os_name` or `geo_country`. Omit for the overall funnel.
+	Compare string `json:"compare,omitempty" toon:"compare,omitempty"`
+	// Funnel definition: the ordered steps, the counting unit and optional filters. 2 to 10 steps.
+	Definition RUMFunnelDefinition `json:"definition" toon:"definition"`
+	// End of the window, Unix timestamp in milliseconds. Defaults to now when omitted.
+	EndTime int64 `json:"end_time,omitempty" toon:"end_time,omitempty"`
+	// Step the drill-down starts from, 1-based. It must be a step with a following one.
+	FromStep int64 `json:"from_step" toon:"from_step"`
+	// Start of the window, Unix timestamp in milliseconds. Omit both bounds to use the last 7 days; a range wider than 14 days is rejected.
+	StartTime int64 `json:"start_time,omitempty" toon:"start_time,omitempty"`
+}
+
+// RUMFunnelDroppedSession is generated from the Flashduty OpenAPI schema.
+type RUMFunnelDroppedSession struct {
+	// Duration of the whole session, in milliseconds.
+	DurationMs int64 `json:"duration_ms" toon:"duration_ms"`
+	// Factor kinds the session met between the two steps.
+	Factors []string `json:"factors" toon:"factors"`
+	// Whether the session has a replay to open.
+	HasReplay bool `json:"has_replay" toon:"has_replay"`
+	// RUM session ID.
+	SessionID string `json:"session_id" toon:"session_id"`
+	// Views in the whole session.
+	Views int64 `json:"views" toon:"views"`
+}
+
+// RUMFunnelExitClick is generated from the Flashduty OpenAPI schema.
+type RUMFunnelExitClick struct {
+	// Units that left with this as their last click.
+	Count int64 `json:"count" toon:"count"`
+	// Clicked element's text, or `*` for the clicks outside the top five.
+	Name string `json:"name" toon:"name"`
+	// One selector of the element, to locate it on the heatmap; empty on the `*` row.
+	Selector string `json:"selector" toon:"selector"`
+}
+
+// RUMFunnelFactor is generated from the Flashduty OpenAPI schema.
+type RUMFunnelFactor struct {
+	// `hit_rate` minus `miss_rate`, in percentage points; negative means the factor hurts conversion.
+	Diff float64 `json:"diff" toon:"diff"`
+	// Units that met the factor.
+	Hit int64 `json:"hit" toon:"hit"`
+	// Percentage of the units that met it and then converted.
+	HitRate float64 `json:"hit_rate" toon:"hit_rate"`
+	// Version an `error` factor was first seen in. Omitted when unknown or for other kinds.
+	IssueFirstSeenVersion string `json:"issue_first_seen_version" toon:"issue_first_seen_version"`
+	// Issue status for an `error` factor. Omitted for other kinds.
+	IssueStatus string `json:"issue_status" toon:"issue_status"`
+	// Factor identity: the issue ID for `error`, the resource path group for `slow_api`. Empty for `slow_page`, `rage` and `dead`, which are counted as whole kinds.
+	Key string `json:"key" toon:"key"`
+	// Factor kind: `error` an error grouped into an issue, `slow_api` an XHR/fetch slower than 3 s, `slow_page` a page whose LCP exceeded 4 s, `rage` a rage click or tap, `dead` a dead click.
+	Kind string `json:"kind" toon:"kind"`
+	// Human-readable label: the error type and message for `error`, the resource path group for `slow_api`; empty for `slow_page`, `rage` and `dead`.
+	Label string `json:"label" toon:"label"`
+	// `true` when either side has too few units for the comparison to be conclusive.
+	LowSample bool `json:"low_sample" toon:"low_sample"`
+	// Units that did not meet the factor.
+	Miss int64 `json:"miss" toon:"miss"`
+	// Percentage of the units that did not meet it and still converted.
+	MissRate float64 `json:"miss_rate" toon:"miss_rate"`
+	// A session that met the factor, to open in replay. Omitted when none is available.
+	SampleSession string `json:"sample_session" toon:"sample_session"`
+}
+
+// RUMFunnelFilter is generated from the Flashduty OpenAPI schema.
+type RUMFunnelFilter struct {
+	// Field the filter matches: `env`, `version`, `device_type`, `browser_name`, `os_name` or `geo_country` — the columns shared by the views and actions tables — or `usr_id`, which filters only: a user id has a value per user, so it cannot be a breakdown or compare dimension.
+	Field string `json:"field" toon:"field"`
+	// Accepted values for the field. 1-50 values.
+	Values []string `json:"values" toon:"values"`
+}
+
+// RUMFunnelFlowLink is generated from the Flashduty OpenAPI schema.
+type RUMFunnelFlowLink struct {
+	// Units on this link.
+	Count int64 `json:"count" toon:"count"`
+	// Page path group at the previous hop. Empty at hop 1.
+	From string `json:"from" toon:"from"`
+	// Hop number; hop 1 leaves the step itself, so its `from` is empty.
+	Level int64 `json:"level" toon:"level"`
+	// Page path group at this hop. Empty when the units left the site, `*` when they went to pages outside this hop's top few.
+	To string `json:"to" toon:"to"`
+}
+
+// RUMFunnelGroup is generated from the Flashduty OpenAPI schema.
+type RUMFunnelGroup struct {
+	// Median seconds from the first step to the last among completed units.
+	DurationP50 int64 `json:"duration_p50" toon:"duration_p50"`
+	// 90th percentile of that duration, in seconds.
+	DurationP90 int64 `json:"duration_p90" toon:"duration_p90"`
+	// Percentage of entered units that completed the funnel.
+	OverallConversion float64 `json:"overall_conversion" toon:"overall_conversion"`
+	// One entry per step, in the definition's order.
+	Steps []RUMFunnelStepResult `json:"steps" toon:"steps"`
+	// Units that reached the last step.
+	TotalCompleted int64 `json:"total_completed" toon:"total_completed"`
+	// Units that reached the first step.
+	TotalEntered int64 `json:"total_entered" toon:"total_entered"`
+	// Counting unit the result is in: `session` or `visitor`.
+	Unit string `json:"unit" toon:"unit"`
+	// Value of the compare dimension. Empty when the events report no value.
+	Value string `json:"value" toon:"value"`
+}
+
+// RUMFunnelIDRequest is generated from the Flashduty OpenAPI schema.
+type RUMFunnelIDRequest struct {
+	// RUM application ID. The caller needs read access to it; for write operations, manage access.
+	ApplicationID string `json:"application_id" toon:"application_id"`
+	// Funnel ID (a short UUID assigned at creation).
+	FunnelID string `json:"funnel_id" toon:"funnel_id"`
+}
+
+// RUMFunnelListResponse is generated from the Flashduty OpenAPI schema.
+type RUMFunnelListResponse struct {
+	// One entry per saved funnel.
+	Items []RUMFunnelSaved `json:"items" toon:"items"`
+}
+
+// RUMFunnelNextPage is generated from the Flashduty OpenAPI schema.
+type RUMFunnelNextPage struct {
+	// Units that went there.
+	Count int64 `json:"count" toon:"count"`
+	// Page path group they viewed next. Empty means they left.
+	Page string `json:"page" toon:"page"`
+}
+
+// RUMFunnelPageFlow is generated from the Flashduty OpenAPI schema.
+type RUMFunnelPageFlow struct {
+	// Flow links. With `direction=after` an empty `to` means the session left the site; with `before` it means the session began there.
+	Flow []RUMFunnelFlowLink `json:"flow" toon:"flow"`
+	// View name most often reported for the start and each page of the flow, keyed by page path group. A page whose name equals its path is left out.
+	Names map[string]string `json:"names" toon:"names"`
+	// Share of sessions the query read; 1 when exact. `sessions` and counts are scaled up.
+	SampleRate float64 `json:"sample_rate" toon:"sample_rate"`
+	// Sessions that reached the start page.
+	Sessions int64 `json:"sessions" toon:"sessions"`
+}
+
+// RUMFunnelPathSession is generated from the Flashduty OpenAPI schema.
+type RUMFunnelPathSession struct {
+	// The session's application, set for a person's flow only.
+	ApplicationID string `json:"application_id" toon:"application_id"`
+	// Browser the session reported.
+	Browser string `json:"browser" toon:"browser"`
+	// Device type the session reported.
+	DeviceType string `json:"device_type" toon:"device_type"`
+	// Milliseconds from the start of the session's first view to the end of its last view in the window.
+	DurationMs int64 `json:"duration_ms" toon:"duration_ms"`
+	// Errors the session had in the window, counted as the funnel drivers count them.
+	ErrorCount int64 `json:"error_count" toon:"error_count"`
+	// Whether the session has a replay to open.
+	HasReplay bool `json:"has_replay" toon:"has_replay"`
+	// Set for a person's flow only: the use had pages after its last page in `path`, which `path` leaves out.
+	MoreAfter bool `json:"more_after" toon:"more_after"`
+	// Set for a person's flow only: the use had pages before `path[0]`, which `path` leaves out.
+	MoreBefore bool `json:"more_before" toon:"more_before"`
+	// Operating system the session reported.
+	OS string `json:"os" toon:"os"`
+	// The session's pages around its first visit to the start, folded the way the flow folds them: up to `depth` pages before the start, the start, up to `depth` after. For the entry, the first `depth+1` pages from the landing page.
+	Path []string `json:"path" toon:"path"`
+	// RUM session ID.
+	SessionID string `json:"session_id" toon:"session_id"`
+	// Index of the start page inside `path`.
+	StartIndex int64 `json:"start_index" toon:"start_index"`
+	// When the session made the hop, Unix timestamp in milliseconds: when it viewed `to`, or when it last viewed a page before leaving. At level 0, when it first reached the start.
+	Time TimestampMilli `json:"time" toon:"time"`
+	// User name when the application sets one, otherwise the user ID. Empty for an anonymous visitor.
+	User string `json:"user" toon:"user"`
+	// User ID the application sets, for the link to the user lookup; empty for an anonymous visitor.
+	UsrID string `json:"usr_id" toon:"usr_id"`
+	// Application version the session reported.
+	Version string `json:"version" toon:"version"`
+	// Views the session had in the window.
+	ViewCount int64 `json:"view_count" toon:"view_count"`
+}
+
+// RUMFunnelPathSessionsRequest is generated from the Flashduty OpenAPI schema.
+type RUMFunnelPathSessionsRequest struct {
+	// RUM application ID. The caller needs read access to it; for write operations, manage access.
+	ApplicationID string `json:"application_id" toon:"application_id"`
+	// Depth the flow was queried with. 2-5, default 3.
+	Depth int64 `json:"depth,omitempty" toon:"depth,omitempty"`
+	// Direction along the session: `after` follows the pages viewed after the start, `before` the pages viewed before it.
+	Direction string `json:"direction" toon:"direction"`
+	// End of the window, Unix timestamp in milliseconds. Defaults to now when omitted.
+	EndTime int64 `json:"end_time,omitempty" toon:"end_time,omitempty"`
+	// Filters applied to the views the flow is built from.
+	Filters []RUMFunnelFilter `json:"filters,omitempty" toon:"filters,omitempty"`
+	// Page path group at the previous level, to pick one band of the flow. Not checked at level 1; an empty string is a real value (the session's entry, or that it left).
+	From *string `json:"from,omitempty" toon:"from,omitempty"`
+	// Level of the flow the sessions come from; 0 is the start page itself, whose sessions all reached it.
+	Level int64 `json:"level" toon:"level"`
+	// Page path group the flow was built from. Omit to follow the session's entry.
+	Start string `json:"start,omitempty" toon:"start,omitempty"`
+	// Start of the window, Unix timestamp in milliseconds. Omit both bounds to use the last 7 days; a range wider than 14 days is rejected.
+	StartTime int64 `json:"start_time,omitempty" toon:"start_time,omitempty"`
+	// Page path group at `level`. Omit to describe the node whatever the session came from; an empty string is a real value.
+	To *string `json:"to,omitempty" toon:"to,omitempty"`
+}
+
+// RUMFunnelPathSessionsResponse is generated from the Flashduty OpenAPI schema.
+type RUMFunnelPathSessionsResponse struct {
+	// Up to 20 sessions.
+	Items []RUMFunnelPathSession `json:"items" toon:"items"`
+}
+
+// RUMFunnelPathsRequest is generated from the Flashduty OpenAPI schema.
+type RUMFunnelPathsRequest struct {
+	// RUM application ID. The caller needs read access to it; for write operations, manage access.
+	ApplicationID string `json:"application_id" toon:"application_id"`
+	// How many distinct pages to follow. 2-5, default 3.
+	Depth int64 `json:"depth,omitempty" toon:"depth,omitempty"`
+	// Direction along the session: `after` follows the pages viewed after the start, `before` the pages viewed before it.
+	Direction string `json:"direction" toon:"direction"`
+	// End of the window, Unix timestamp in milliseconds. Defaults to now when omitted.
+	EndTime int64 `json:"end_time,omitempty" toon:"end_time,omitempty"`
+	// Filters applied to the views the flow is built from. Omit for no filtering.
+	Filters []RUMFunnelFilter `json:"filters,omitempty" toon:"filters,omitempty"`
+	// Page path group to follow. Omit to follow the session's entry; `direction=before` requires it.
+	Start string `json:"start,omitempty" toon:"start,omitempty"`
+	// Start of the window, Unix timestamp in milliseconds. Omit both bounds to use the last 7 days; a range wider than 14 days is rejected.
+	StartTime int64 `json:"start_time,omitempty" toon:"start_time,omitempty"`
+}
+
+// RUMFunnelQueryRequest is generated from the Flashduty OpenAPI schema.
+type RUMFunnelQueryRequest struct {
+	// RUM application ID. The caller needs read access to it; for write operations, manage access.
+	ApplicationID string `json:"application_id" toon:"application_id"`
+	// Split the funnel by this dimension and return its two most frequent values. Omit for the overall funnel only. Dimension to split by: `env`, `version`, `device_type`, `browser_name`, `os_name` or `geo_country` — the columns shared by the views and actions tables.
+	Compare string `json:"compare,omitempty" toon:"compare,omitempty"`
+	// Funnel definition: the ordered steps, the counting unit and optional filters. 2 to 10 steps.
+	Definition RUMFunnelDefinition `json:"definition" toon:"definition"`
+	// End of the window, Unix timestamp in milliseconds. Defaults to now when omitted.
+	EndTime int64 `json:"end_time,omitempty" toon:"end_time,omitempty"`
+	// Start of the window, Unix timestamp in milliseconds. Omit both bounds to use the last 7 days; a range wider than 14 days is rejected.
+	StartTime int64 `json:"start_time,omitempty" toon:"start_time,omitempty"`
+}
+
+// RUMFunnelQueryResponse is generated from the Flashduty OpenAPI schema.
+type RUMFunnelQueryResponse struct {
+	// The funnel per value of `compare`, two values at most. Empty when `compare` was omitted.
+	Groups []RUMFunnelGroup `json:"groups" toon:"groups"`
+	// The overall funnel.
+	Result RUMFunnelResult `json:"result" toon:"result"`
+}
+
+// RUMFunnelResult is generated from the Flashduty OpenAPI schema.
+type RUMFunnelResult struct {
+	// Median seconds from the first step to the last among completed units.
+	DurationP50 int64 `json:"duration_p50" toon:"duration_p50"`
+	// 90th percentile of that duration, in seconds.
+	DurationP90 int64 `json:"duration_p90" toon:"duration_p90"`
+	// Percentage of entered units that completed the funnel.
+	OverallConversion float64 `json:"overall_conversion" toon:"overall_conversion"`
+	// One entry per step, in the definition's order.
+	Steps []RUMFunnelStepResult `json:"steps" toon:"steps"`
+	// Units that reached the last step.
+	TotalCompleted int64 `json:"total_completed" toon:"total_completed"`
+	// Units that reached the first step.
+	TotalEntered int64 `json:"total_entered" toon:"total_entered"`
+	// Counting unit the result is in: `session` or `visitor`.
+	Unit string `json:"unit" toon:"unit"`
+}
+
+// RUMFunnelSaved is generated from the Flashduty OpenAPI schema.
+type RUMFunnelSaved struct {
+	// Creation time, Unix timestamp in milliseconds.
+	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
+	// Person ID of the member who created the funnel.
+	CreatedBy int64 `json:"created_by" toon:"created_by"`
+	// The saved definition.
+	Definition RUMFunnelDefinition `json:"definition" toon:"definition"`
+	// Funnel ID (a short UUID assigned at creation).
+	FunnelID string `json:"funnel_id" toon:"funnel_id"`
+	// Funnel name. 1-128 characters.
+	Name string `json:"name" toon:"name"`
+	// Last update time, Unix timestamp in milliseconds.
+	UpdatedAt TimestampMilli `json:"updated_at" toon:"updated_at"`
+	// Person ID of the member who last changed the funnel.
+	UpdatedBy int64 `json:"updated_by" toon:"updated_by"`
+}
+
+// RUMFunnelSlice is generated from the Flashduty OpenAPI schema.
+type RUMFunnelSlice struct {
+	// Units that completed it.
+	Completed int64 `json:"completed" toon:"completed"`
+	// Percentage of `entered` that completed.
+	Conversion float64 `json:"conversion" toon:"conversion"`
+	// Units that entered the funnel.
+	Entered int64 `json:"entered" toon:"entered"`
+	// Units that reached each step in order; the first equals `entered` and the last equals `completed`.
+	Steps []int64 `json:"steps" toon:"steps"`
+	// Value of the dimension. Empty when the dimension was not reported.
+	Value string `json:"value" toon:"value"`
+}
+
+// RUMFunnelStep is generated from the Flashduty OpenAPI schema.
+type RUMFunnelStep struct {
+	// Behavior event of an `event` step. Ignored for other kinds.
+	EventID string `json:"event_id,omitempty" toon:"event_id,omitempty"`
+	// Step kind: `page` is a page view matched on the page path group (needs `page`), `event` is a saved behavior event (needs `event_id`), `custom` is an action reported in code through `addAction` (needs `name`).
+	Kind string `json:"kind" toon:"kind"`
+	// Label shown for the step; it is echoed back as the step result's `label`. Defaults to an empty string.
+	Label string `json:"label,omitempty" toon:"label,omitempty"`
+	// Action name of a `custom` step, matched exactly. Ignored for other kinds.
+	Name string `json:"name,omitempty" toon:"name,omitempty"`
+	// Page match of a `page` step. Ignored for other kinds.
+	Page RUMBehaviorMatch `json:"page,omitzero" toon:"page,omitempty"`
+}
+
+// RUMFunnelStepResult is generated from the Flashduty OpenAPI schema.
+type RUMFunnelStepResult struct {
+	// Percentage of the previous step's units that reached this one.
+	ConvFromPrev float64 `json:"conv_from_prev" toon:"conv_from_prev"`
+	// Percentage of the first step's units that reached this one.
+	ConvFromTop float64 `json:"conv_from_top" toon:"conv_from_top"`
+	// Units that reached this step and every step before it.
+	Count int64 `json:"count" toon:"count"`
+	// Units lost since the previous step.
+	Drop int64 `json:"drop" toon:"drop"`
+	// Median seconds from the first step to this one among units that reached it in order. `null` for the first step and when no ordered path was found.
+	DurationP50 int64 `json:"duration_p50" toon:"duration_p50"`
+	// Label of the step from the definition.
+	Label string `json:"label" toon:"label"`
+}
+
+// RUMFunnelSuggestRequest is generated from the Flashduty OpenAPI schema.
+type RUMFunnelSuggestRequest struct {
+	// RUM application ID. The caller needs read access to it; for write operations, manage access.
+	ApplicationID string `json:"application_id" toon:"application_id"`
+	// End of the window, Unix timestamp in milliseconds. Defaults to now when omitted.
+	EndTime int64 `json:"end_time,omitempty" toon:"end_time,omitempty"`
+	// Start of the window, Unix timestamp in milliseconds. Omit both bounds to use the last 7 days; a range wider than 14 days is rejected.
+	StartTime int64 `json:"start_time,omitempty" toon:"start_time,omitempty"`
+}
+
+// RUMFunnelSuggestResponse is generated from the Flashduty OpenAPI schema.
+type RUMFunnelSuggestResponse struct {
+	// Suggestions ordered by sessions, descending.
+	Items []RUMFunnelSuggestion `json:"items" toon:"items"`
+}
+
+// RUMFunnelSuggestion is generated from the Flashduty OpenAPI schema.
+type RUMFunnelSuggestion struct {
+	// Page path groups of the suggestion, in visit order.
+	Pages []string `json:"pages" toon:"pages"`
+	// Sessions that followed this path in the window.
+	Sessions int64 `json:"sessions" toon:"sessions"`
+}
+
+// RUMFunnelTrend is generated from the Flashduty OpenAPI schema.
+type RUMFunnelTrend struct {
+	// One entry per day of the window.
+	Days []RUMFunnelDay `json:"days" toon:"days"`
+	// Versions first seen in the window. Empty when there are none.
+	Versions []RUMFunnelVersionMark `json:"versions" toon:"versions"`
+}
+
+// RUMFunnelTrendRequest is generated from the Flashduty OpenAPI schema.
+type RUMFunnelTrendRequest struct {
+	// RUM application ID. The caller needs read access to it; for write operations, manage access.
+	ApplicationID string `json:"application_id" toon:"application_id"`
+	// Funnel definition: the ordered steps, the counting unit and optional filters. 2 to 10 steps.
+	Definition RUMFunnelDefinition `json:"definition" toon:"definition"`
+	// End of the window, Unix timestamp in milliseconds. Defaults to now when omitted.
+	EndTime int64 `json:"end_time,omitempty" toon:"end_time,omitempty"`
+	// Start of the window, Unix timestamp in milliseconds. Omit both bounds to use the last 7 days; a range wider than 14 days is rejected.
+	StartTime int64 `json:"start_time,omitempty" toon:"start_time,omitempty"`
+}
+
+// RUMFunnelUpdateRequest is generated from the Flashduty OpenAPI schema.
+type RUMFunnelUpdateRequest struct {
+	// RUM application ID. The caller needs read access to it; for write operations, manage access.
+	ApplicationID string `json:"application_id" toon:"application_id"`
+	// Funnel definition: the ordered steps, the counting unit and optional filters. 2 to 10 steps.
+	Definition RUMFunnelDefinition `json:"definition" toon:"definition"`
+	// Funnel to update. Required by the handler; the call fails with `InvalidParameter` when it is missing.
+	FunnelID string `json:"funnel_id" toon:"funnel_id"`
+	// New funnel name. 1-128 characters.
+	Name string `json:"name" toon:"name"`
+}
+
+// RUMFunnelVersionMark is generated from the Flashduty OpenAPI schema.
+type RUMFunnelVersionMark struct {
+	// First time it was seen, Unix timestamp in milliseconds.
+	FirstSeen TimestampMilli `json:"first_seen" toon:"first_seen"`
+	// Version string as the SDK reported it.
+	Version string `json:"version" toon:"version"`
+}
+
+// RUMHeatmapBackground is generated from the Flashduty OpenAPI schema.
+type RUMHeatmapBackground struct {
+	// Moment to render, Unix timestamp in milliseconds: the last click in that view, when the page has settled and the clicked elements exist; the snapshot time when the view has no click.
+	FrameTime TimestampMilli `json:"frame_time" toon:"frame_time"`
+	// RUM session ID of the snapshot.
+	SessionID string `json:"session_id" toon:"session_id"`
+	// Start of the snapshot segment, Unix timestamp in milliseconds.
+	StartTime TimestampMilli `json:"start_time" toon:"start_time"`
+	// ID of the view the snapshot belongs to.
+	ViewID string `json:"view_id" toon:"view_id"`
+	// Viewport height of the frame, in CSS pixels.
+	ViewportHeight int64 `json:"viewport_height" toon:"viewport_height"`
+	// Viewport width of the frame, in CSS pixels.
+	ViewportWidth int64 `json:"viewport_width" toon:"viewport_width"`
+}
+
+// RUMHeatmapBackgroundResponse is generated from the Flashduty OpenAPI schema.
+type RUMHeatmapBackgroundResponse struct {
+	// The chosen frame, or `null` when the page has no replay in the scope.
+	Background *RUMHeatmapBackgroundResponseBackground `json:"background" toon:"background"`
+}
+
+// RUMHeatmapClickPoint is generated from the Flashduty OpenAPI schema.
+type RUMHeatmapClickPoint struct {
+	// Whether the click was followed by an error.
+	Error bool `json:"error" toon:"error"`
+	// Height of the element, in CSS pixels.
+	Height int64 `json:"height" toon:"height"`
+	// Element name; empty when the SDK could not name it.
+	Name string `json:"name" toon:"name"`
+	// CSS selector of the clicked element.
+	Selector string `json:"selector" toon:"selector"`
+	// Width of the element, in CSS pixels.
+	Width int64 `json:"width" toon:"width"`
+	// Horizontal offset inside the element, in CSS pixels.
+	X float64 `json:"x" toon:"x"`
+	// Vertical offset inside the element, in CSS pixels.
+	Y float64 `json:"y" toon:"y"`
+}
+
+// RUMHeatmapClickPointsResult is generated from the Flashduty OpenAPI schema.
+type RUMHeatmapClickPointsResult struct {
+	// Clicks in range that carry no position and are not plotted.
+	ClicksWithoutXy int64 `json:"clicks_without_xy" toon:"clicks_without_xy"`
+	// Clicks in the scope, at most 5000.
+	Points []RUMHeatmapClickPoint `json:"points" toon:"points"`
+	// Earliest positioned click in range, Unix timestamp in milliseconds; 0 when none has position data. It tells how far back the click map reaches.
+	PositionsSince TimestampMilli `json:"positions_since" toon:"positions_since"`
+	// `true` when more clicks existed than were returned.
+	Truncated bool `json:"truncated" toon:"truncated"`
+}
+
+// RUMHeatmapCohort is generated from the Flashduty OpenAPI schema.
+type RUMHeatmapCohort struct {
+	// `true` keeps only the units that reached the next step, `false` only those that dropped.
+	Converted bool `json:"converted,omitempty" toon:"converted,omitempty"`
+	// Funnel whose transition defines the cohort. 2 to 10 steps.
+	Definition RUMFunnelDefinition `json:"definition" toon:"definition"`
+	// Step the transition starts from, 1-based. It must be a step with a following one.
+	FromStep int64 `json:"from_step" toon:"from_step"`
+}
+
+// RUMHeatmapElement is generated from the Flashduty OpenAPI schema.
+type RUMHeatmapElement struct {
+	// Clicks on the element.
+	Clicks int64 `json:"clicks" toon:"clicks"`
+	// Percentage of its clicks that were dead clicks; a high value usually means the element is not clickable. Reported only for elements with at least 100 clicks.
+	DeadPct float64 `json:"dead_pct" toon:"dead_pct"`
+	// Percentage of its clicks followed by an error, a lower bound. Reported only for elements with at least 100 clicks.
+	ErrorPct float64 `json:"error_pct" toon:"error_pct"`
+	// Existing behavior event that matches this element. Omitted when none does.
+	EventID string `json:"event_id" toon:"event_id"`
+	// Name of `event_id`. Omitted together with it.
+	EventName string `json:"event_name" toon:"event_name"`
+	// Percentage of its clicks that were rage or dead clicks. Reported only for elements with at least 100 clicks, `null` otherwise.
+	FrustratedPct float64 `json:"frustrated_pct" toon:"frustrated_pct"`
+	// Element name; empty when the SDK could not name it.
+	Name string `json:"name" toon:"name"`
+	// Distinct selectors merged into this element.
+	SelectorCount int64 `json:"selector_count" toon:"selector_count"`
+	// Up to 10 of those selectors.
+	Selectors []string `json:"selectors" toon:"selectors"`
+	// Sessions (or visitors, when the cohort counts visitors) that clicked it.
+	Units int64 `json:"units" toon:"units"`
+	// Distinct visitors who clicked it.
+	Visitors int64 `json:"visitors" toon:"visitors"`
+}
+
+// RUMHeatmapElementsResult is generated from the Flashduty OpenAPI schema.
+type RUMHeatmapElementsResult struct {
+	// Elements ordered by clicks, descending.
+	Elements []RUMHeatmapElement `json:"elements" toon:"elements"`
+	// Units that viewed the page; an element's `units` divided by it is its click-through rate, comparable between cohorts of different sizes.
+	PageUnits int64 `json:"page_units" toon:"page_units"`
+	// Clicks on the page in the scope.
+	TotalClicks int64 `json:"total_clicks" toon:"total_clicks"`
+}
+
+// RUMHeatmapPage is generated from the Flashduty OpenAPI schema.
+type RUMHeatmapPage struct {
+	// Clicks recorded on the page.
+	Clicks int64 `json:"clicks" toon:"clicks"`
+	// View name that most of the page's views carry. Empty when no view in the path group is named beyond its path.
+	Name string `json:"name" toon:"name"`
+	// Page path group.
+	Page string `json:"page" toon:"page"`
+	// Page views in the window.
+	Views int64 `json:"views" toon:"views"`
+}
+
+// RUMHeatmapPagesRequest is generated from the Flashduty OpenAPI schema.
+type RUMHeatmapPagesRequest struct {
+	// RUM application ID. The caller needs read access to it.
+	ApplicationID string `json:"application_id" toon:"application_id"`
+	// End of the window, Unix timestamp in milliseconds. Defaults to now when omitted.
+	EndTime int64 `json:"end_time,omitempty" toon:"end_time,omitempty"`
+	// Start of the window, Unix timestamp in milliseconds. Omit both bounds to use the last 7 days; a range wider than 14 days is rejected.
+	StartTime int64 `json:"start_time,omitempty" toon:"start_time,omitempty"`
+}
+
+// RUMHeatmapPagesResponse is generated from the Flashduty OpenAPI schema.
+type RUMHeatmapPagesResponse struct {
+	// Up to 50 pages, most viewed first.
+	Items []RUMHeatmapPage `json:"items" toon:"items"`
+}
+
+// RUMHeatmapScrollBand is generated from the Flashduty OpenAPI schema.
+type RUMHeatmapScrollBand struct {
+	// Scroll depth as a percentage of the page height.
+	DepthPct int64 `json:"depth_pct" toon:"depth_pct"`
+	// Percentage of views that reached that depth.
+	ReachPct float64 `json:"reach_pct" toon:"reach_pct"`
+}
+
+// RUMHeatmapScrollResult is generated from the Flashduty OpenAPI schema.
+type RUMHeatmapScrollResult struct {
+	// All views of the page in the scope, for the coverage note.
+	AllViews int64 `json:"all_views" toon:"all_views"`
+	// Average viewport height, in CSS pixels.
+	AvgFoldPx int64 `json:"avg_fold_px" toon:"avg_fold_px"`
+	// Average page height, in CSS pixels.
+	AvgPageHeightPx int64 `json:"avg_page_height_px" toon:"avg_page_height_px"`
+	// Reach per depth band, shallowest first.
+	Bands []RUMHeatmapScrollBand `json:"bands" toon:"bands"`
+	// Views with scroll data.
+	Views int64 `json:"views" toon:"views"`
+}
+
+// RUMHeatmapTargetRequest is generated from the Flashduty OpenAPI schema.
+type RUMHeatmapTargetRequest struct {
+	// RUM application ID. The caller needs read access to it.
+	ApplicationID string `json:"application_id" toon:"application_id"`
+	// Restrict the heatmap to the units of one funnel transition. Omit for all traffic.
+	Cohort RUMHeatmapCohort `json:"cohort,omitzero" toon:"cohort,omitempty"`
+	// End of the window, Unix timestamp in milliseconds. Defaults to now when omitted.
+	EndTime int64 `json:"end_time,omitempty" toon:"end_time,omitempty"`
+	// Exclusive upper bound on the viewport width: views narrower than `max_width` are included. 0 or omitted means no upper bound; it must be greater than `min_width` when both are set.
+	MaxWidth int64 `json:"max_width,omitempty" toon:"max_width,omitempty"`
+	// Smallest viewport width in CSS pixels to include. 0 or omitted means no lower bound.
+	MinWidth int64 `json:"min_width,omitempty" toon:"min_width,omitempty"`
+	// Page path group the heatmap is about, e.g. `/checkout`. Required.
+	Page string `json:"page" toon:"page"`
+	// Start of the window, Unix timestamp in milliseconds. Omit both bounds to use the last 7 days; a range wider than 14 days is rejected.
+	StartTime int64 `json:"start_time,omitempty" toon:"start_time,omitempty"`
+}
+
 // RUMIssueExportRequest is generated from the Flashduty OpenAPI schema.
 type RUMIssueExportRequest struct {
 	ListOptions
@@ -10538,7 +12199,7 @@ type RUMIssueExportRequest struct {
 	ByIntersection bool `json:"by_intersection,omitempty" toon:"by_intersection,omitempty"`
 	// Console origin used to build the `issue_url` column, e.g. `https://console.flashcat.cloud`; a trailing `/` is trimmed. The service cannot infer it. When omitted, `issue_url` holds only the path `/rum/error-tracking/issue/<issue_id>`.
 	ConsoleOrigin string `json:"console_origin,omitempty" toon:"console_origin,omitempty"`
-	// DQL query for advanced filtering. Field names must be fields of the `issue` scope (see `POST /rum/field/list` with `scopes: ["issue"]`); a bare full-text term searches the error message. Cannot be used with `sql`.
+	// DQL query for advanced filtering. Field names must be fields of the `issue` scope (see `POST /rum/field/list` with `scopes: ["issue"]`); a bare full-text term searches the error message. Cannot be used with `sql`. A value list in a filter (`field:(a OR b ...)`) may hold at most 100 values.
 	Dql string `json:"dql,omitempty" toon:"dql,omitempty"`
 	// End of the time range, Unix epoch milliseconds. Must be greater than `start_time`; maximum range: 183 days.
 	EndTime int64 `json:"end_time" toon:"end_time"`
@@ -10593,7 +12254,7 @@ type RUMIssueExportRequest struct {
 	// | `error_count` | Error occurrence count |
 	// | `severity` | Severity rank (`Critical` > `Warning` > `Info`) |
 	Orderby string `json:"orderby,omitempty" toon:"orderby,omitempty"`
-	// SQL-style WHERE condition for advanced filtering, without the `WHERE` keyword (for example `error_count > 100`). Field names must be fields of the `issue` scope; any text containing `SELECT` is rejected. Cannot be used with `dql`.
+	// SQL-style WHERE condition for advanced filtering, without the `WHERE` keyword (for example `error_count > 100`). Field names must be fields of the `issue` scope; a second statement, a subquery or a `UNION` is rejected. Cannot be used with `dql`. A value list in a filter (`field IN (...)`) may hold at most 100 values.
 	Sql string `json:"sql,omitempty" toon:"sql,omitempty"`
 	// Start of the time range, Unix timestamp in milliseconds (a value that looks like seconds is rejected). Issues are matched by creation time unless `by_intersection` is `true`.
 	StartTime int64 `json:"start_time" toon:"start_time"`
@@ -10693,7 +12354,7 @@ type RUMIssueListRequest struct {
 	Asc bool `json:"asc,omitempty" toon:"asc,omitempty"`
 	// When `true`, match by time-range overlap: return issues still active within the window (`last_seen_timestamp` >= `start_time`) even if created before it. Default `false` returns only issues created inside the window.
 	ByIntersection bool `json:"by_intersection,omitempty" toon:"by_intersection,omitempty"`
-	// DQL query for advanced filtering. Field names must be fields of the `issue` scope (see `POST /rum/field/list` with `scopes: ["issue"]`); a bare full-text term searches the error message. Cannot be used with `sql`.
+	// DQL query for advanced filtering. Field names must be fields of the `issue` scope (see `POST /rum/field/list` with `scopes: ["issue"]`); a bare full-text term searches the error message. Cannot be used with `sql`. A value list in a filter (`field:(a OR b ...)`) may hold at most 100 values.
 	Dql string `json:"dql,omitempty" toon:"dql,omitempty"`
 	// End of the time range, Unix epoch milliseconds. Must be greater than `start_time`; maximum range: 183 days.
 	EndTime int64 `json:"end_time" toon:"end_time"`
@@ -10709,7 +12370,7 @@ type RUMIssueListRequest struct {
 	// | `error_count` | Error occurrence count |
 	// | `severity` | Severity rank (`Critical` > `Warning` > `Info`) |
 	Orderby string `json:"orderby,omitempty" toon:"orderby,omitempty"`
-	// SQL-style WHERE condition for advanced filtering, without the `WHERE` keyword (for example `error_count > 100`). Field names must be fields of the `issue` scope; any text containing `SELECT` is rejected. Cannot be used with `dql`.
+	// SQL-style WHERE condition for advanced filtering, without the `WHERE` keyword (for example `error_count > 100`). Field names must be fields of the `issue` scope; a second statement, a subquery or a `UNION` is rejected. Cannot be used with `dql`. A value list in a filter (`field IN (...)`) may hold at most 100 values.
 	Sql string `json:"sql,omitempty" toon:"sql,omitempty"`
 	// Start of the time range, Unix timestamp in milliseconds (a value that looks like seconds is rejected). Issues are matched by creation time unless `by_intersection` is `true`.
 	StartTime int64 `json:"start_time" toon:"start_time"`
@@ -10778,6 +12439,197 @@ type RUMIssueUpdateRequest struct {
 	// | `code.invalid_argument` | Invalid argument |
 	// | `unknown` | Unknown cause |
 	SuspectedCause string `json:"suspected_cause,omitempty" toon:"suspected_cause,omitempty"`
+}
+
+// RUMJourneyAppSessions is generated from the Flashduty OpenAPI schema.
+type RUMJourneyAppSessions struct {
+	// RUM application ID.
+	ApplicationID string `json:"application_id" toon:"application_id"`
+	// Sessions the person had in the application inside the window: all of them, also those beyond the 1000 listed.
+	Sessions int64 `json:"sessions" toon:"sessions"`
+}
+
+// RUMJourneyEvent is generated from the Flashduty OpenAPI schema.
+type RUMJourneyEvent struct {
+	// For a page, its load time in milliseconds by the session's platform; null for the other kinds, or when unknown.
+	DurationMs int64 `json:"duration_ms" toon:"duration_ms"`
+	// Event kind: `view` a page viewed, `click` a click, `failed_request` a 5xx or unanswered request from the page's own site, `error` an error, `crash` an app crash.
+	Kind string `json:"kind" toon:"kind"`
+	// For a click, the page it happened on; null for the other kinds.
+	Page string `json:"page" toon:"page"`
+	// For a failed request, its HTTP status; 0 means no answer at all. Null for the other kinds.
+	Status int64 `json:"status" toon:"status"`
+	// For a view, the page; for a click, the element's text; for a failed request, the method and path; for an error or crash, its message cut to 200 characters.
+	Text string `json:"text" toon:"text"`
+	// When the event happened, Unix timestamp in milliseconds.
+	Time TimestampMilli `json:"time" toon:"time"`
+}
+
+// RUMJourneyEventsRequest is generated from the Flashduty OpenAPI schema.
+type RUMJourneyEventsRequest struct {
+	// RUM application ID. A session ID is only unique within its application, so this is required.
+	ApplicationID string `json:"application_id" toon:"application_id"`
+	// End of the window, Unix timestamp in milliseconds. Must be later than `start_time`, and the window must not exceed 14 days.
+	EndTime int64 `json:"end_time" toon:"end_time"`
+	// RUM session ID, unique only within `application_id`.
+	SessionID string `json:"session_id" toon:"session_id"`
+	// Start of the window, Unix timestamp in milliseconds; a session that started before it is left out.
+	StartTime int64 `json:"start_time" toon:"start_time"`
+}
+
+// RUMJourneyEventsResponse is generated from the Flashduty OpenAPI schema.
+type RUMJourneyEventsResponse struct {
+	// Up to 200 pages, 200 clicks and 200 other events, in time order.
+	Events []RUMJourneyEvent `json:"events" toon:"events"`
+	// Whether any kind of event was cut at its 200-event limit.
+	Truncated bool `json:"truncated" toon:"truncated"`
+}
+
+// RUMJourneyFound is generated from the Flashduty OpenAPI schema.
+type RUMJourneyFound struct {
+	// Sessions the person had in the window; omitted when the list is the recently active people.
+	Sessions int64 `json:"sessions" toon:"sessions"`
+	// Most recent email the person's sessions report; empty when no session sets one.
+	UsrEmail string `json:"usr_email" toon:"usr_email"`
+	// User ID the session rows report (`usr.id`).
+	UsrID string `json:"usr_id" toon:"usr_id"`
+	// Most recent user name the person's sessions report; empty when no session sets one.
+	UsrName string `json:"usr_name" toon:"usr_name"`
+}
+
+// RUMJourneyPathSessionsRequest is generated from the Flashduty OpenAPI schema.
+type RUMJourneyPathSessionsRequest struct {
+	// How many distinct pages to follow, 2-5; defaults to 3 when omitted.
+	Depth int64 `json:"depth,omitempty" toon:"depth,omitempty"`
+	// Direction along the user's use: `after` follows the pages viewed after the start, `before` the pages viewed before it.
+	Direction string `json:"direction" toon:"direction"`
+	// End of the window, Unix timestamp in milliseconds. Must be later than `start_time`, and the window must not exceed 14 days.
+	EndTime int64 `json:"end_time" toon:"end_time"`
+	// Page path group at the previous hop, to pick one band of the flow. Omit to describe the node whatever the session came from; an empty string is a real value.
+	From *string `json:"from,omitempty" toon:"from,omitempty"`
+	// Hop of the flow the sessions come from; 0 is the start page itself, 1 the first hop after (or before) it.
+	Level int64 `json:"level" toon:"level"`
+	// Page path group to follow, named `<application_id>:<path group>`. Omit to follow the user's entry.
+	Start string `json:"start,omitempty" toon:"start,omitempty"`
+	// Start of the window, Unix timestamp in milliseconds; a session that started before it is left out.
+	StartTime int64 `json:"start_time" toon:"start_time"`
+	// Page path group at `level`; required past level 0. `*` is the band of pages outside that hop's top few.
+	To *string `json:"to,omitempty" toon:"to,omitempty"`
+	// User ID whose sessions to follow, as the application reports it (`usr.id`).
+	UsrID string `json:"usr_id" toon:"usr_id"`
+}
+
+// RUMJourneyPathsRequest is generated from the Flashduty OpenAPI schema.
+type RUMJourneyPathsRequest struct {
+	// How many distinct pages to follow, 2-5; defaults to 3 when omitted.
+	Depth int64 `json:"depth,omitempty" toon:"depth,omitempty"`
+	// Direction along the user's use: `after` follows the pages viewed after the start, `before` the pages viewed before it.
+	Direction string `json:"direction" toon:"direction"`
+	// End of the window, Unix timestamp in milliseconds. Must be later than `start_time`, and the window must not exceed 14 days.
+	EndTime int64 `json:"end_time" toon:"end_time"`
+	// Page path group to follow, named `<application_id>:<path group>`. Omit to follow the user's entry.
+	Start string `json:"start,omitempty" toon:"start,omitempty"`
+	// Start of the window, Unix timestamp in milliseconds; a session that started before it is left out.
+	StartTime int64 `json:"start_time" toon:"start_time"`
+	// User ID whose sessions to follow, as the application reports it (`usr.id`).
+	UsrID string `json:"usr_id" toon:"usr_id"`
+}
+
+// RUMJourneySession is generated from the Flashduty OpenAPI schema.
+type RUMJourneySession struct {
+	// Application the session belongs to; a session ID is only unique within it.
+	ApplicationID string `json:"application_id" toon:"application_id"`
+	// Browser the session reported.
+	Browser string `json:"browser" toon:"browser"`
+	// Crashes the session reported.
+	Crashes int64 `json:"crashes" toon:"crashes"`
+	// Device type the session reported.
+	DeviceType string `json:"device_type" toon:"device_type"`
+	// When the session ended, Unix timestamp in milliseconds; never earlier than `start`.
+	End TimestampMilli `json:"end" toon:"end"`
+	// Errors the session reported.
+	Errors int64 `json:"errors" toon:"errors"`
+	// Failed requests the session had: 5xx answers or no answer at all from the page's own site. Null when `requests_expired` is true, because they are no longer kept.
+	FailedRequests int64 `json:"failed_requests" toon:"failed_requests"`
+	// Whether the session has a replay to open.
+	HasReplay bool `json:"has_replay" toon:"has_replay"`
+	// Whether the session was still active when it was read (`session_is_active`).
+	Live bool `json:"live" toon:"live"`
+	// Operating system the session reported.
+	OS string `json:"os" toon:"os"`
+	// Whether the session started more than 15 days ago, past the retention of its requests and app launch: `failed_requests` and a native app's `slowest_load_ms` are then unknown.
+	RequestsExpired bool `json:"requests_expired" toon:"requests_expired"`
+	// RUM session ID, unique only within `application_id`.
+	SessionID string `json:"session_id" toon:"session_id"`
+	// Slowest page load of the session, in milliseconds: largest contentful paint on the web, first render in mini-programs, cold start for a native app. Null when there is none.
+	SlowestLoadMs int64 `json:"slowest_load_ms" toon:"slowest_load_ms"`
+	// When the session started, Unix timestamp in milliseconds.
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Application version the session reported.
+	Version string `json:"version" toon:"version"`
+	// Views the session had.
+	ViewCount int64 `json:"view_count" toon:"view_count"`
+	// Up to 6 pages the session viewed, in order; a page viewed again right after itself is listed once.
+	Views []string `json:"views" toon:"views"`
+}
+
+// RUMJourneySessionID is generated from the Flashduty OpenAPI schema.
+type RUMJourneySessionID struct {
+	// RUM application ID.
+	ApplicationID string `json:"application_id" toon:"application_id"`
+	// Session identifier within its application.
+	SessionID string `json:"session_id" toon:"session_id"`
+}
+
+// RUMJourneySessionsRequest is generated from the Flashduty OpenAPI schema.
+type RUMJourneySessionsRequest struct {
+	// End of the window, Unix timestamp in milliseconds. Must be later than `start_time`, and the window must not exceed 14 days.
+	EndTime int64 `json:"end_time" toon:"end_time"`
+	// Also report which returned sessions viewed a page whose path group or view name contains this text, ignoring case; no session is dropped.
+	Page string `json:"page,omitempty" toon:"page,omitempty"`
+	// Start of the window, Unix timestamp in milliseconds; a session that started before it is left out.
+	StartTime int64 `json:"start_time" toon:"start_time"`
+	// User ID whose sessions to follow, as the application reports it (`usr.id`).
+	UsrID string `json:"usr_id" toon:"usr_id"`
+}
+
+// RUMJourneySessionsResponse is generated from the Flashduty OpenAPI schema.
+type RUMJourneySessionsResponse struct {
+	// The person's sessions per application, most first.
+	Apps []RUMJourneyAppSessions `json:"apps" toon:"apps"`
+	// Only when `page` was sent: the returned sessions that viewed a matching page, as `{application_id, session_id}`; empty when none did. They all stay in `sessions`.
+	Matched []RUMJourneySessionID `json:"matched" toon:"matched"`
+	// Up to 1000 sessions, the most recent first.
+	Sessions []RUMJourneySession `json:"sessions" toon:"sessions"`
+	// Whether the window holds more than 1000 sessions, so only the latest are listed.
+	Truncated bool           `json:"truncated" toon:"truncated"`
+	User      RUMJourneyUser `json:"user" toon:"user"`
+}
+
+// RUMJourneyUser is generated from the Flashduty OpenAPI schema.
+type RUMJourneyUser struct {
+	// Most recent email the person's sessions report; empty when no session sets one.
+	UsrEmail string `json:"usr_email" toon:"usr_email"`
+	// User ID the session rows report (`usr.id`).
+	UsrID string `json:"usr_id" toon:"usr_id"`
+	// Most recent user name the person's sessions report; empty when no session sets one.
+	UsrName string `json:"usr_name" toon:"usr_name"`
+}
+
+// RUMJourneyUsersRequest is generated from the Flashduty OpenAPI schema.
+type RUMJourneyUsersRequest struct {
+	// End of the window, Unix timestamp in milliseconds. Must be later than `start_time`, and the window must not exceed 14 days.
+	EndTime int64 `json:"end_time" toon:"end_time"`
+	// Text matched against the user id, name and email, ignoring case; at least 2 characters. Omit to list the people active most recently.
+	Query string `json:"query,omitempty" toon:"query,omitempty"`
+	// Start of the window, Unix timestamp in milliseconds; a session that started before it is left out.
+	StartTime int64 `json:"start_time" toon:"start_time"`
+}
+
+// RUMJourneyUsersResponse is generated from the Flashduty OpenAPI schema.
+type RUMJourneyUsersResponse struct {
+	// Up to 20 people.
+	Users []RUMJourneyFound `json:"users" toon:"users"`
 }
 
 // RUMPresetSeverityRuleCreateRequest is generated from the Flashduty OpenAPI schema.
@@ -11156,6 +13008,8 @@ type RUMSessionReplayMetaItem struct {
 
 // RUMSessionReplayMetaRequest is generated from the Flashduty OpenAPI schema.
 type RUMSessionReplayMetaRequest struct {
+	// Identifies the application the session belongs to. Optional; when set, only that application's session rows are considered, and the caller must be able to read it. Use it when one `session_id` was recorded under several applications.
+	ApplicationID string `json:"application_id,omitempty" toon:"application_id,omitempty"`
 	// RUM session ID (the `session.id` attribute on RUM events).
 	SessionID string `json:"session_id" toon:"session_id"`
 	// Session start time, Unix milliseconds. Optional. When set, it must match the session's start exactly; use it to pick one session when a `session_id` was reused.
@@ -11164,6 +13018,8 @@ type RUMSessionReplayMetaRequest struct {
 
 // RUMSessionReplaySegmentsRequest is generated from the Flashduty OpenAPI schema.
 type RUMSessionReplaySegmentsRequest struct {
+	// Identifies the application the session belongs to. Optional; when set, the call fails unless that application is one of the session's recorded applications, and only its segments are served.
+	ApplicationID string `json:"application_id,omitempty" toon:"application_id,omitempty"`
 	// Maximum number of segments to return. 1-99, default 20.
 	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
 	// Pagination cursor from a previous call. Take it from the `search_after_ctx` field (URL mode) or the `X-Search-After-Ctx` response header (streaming mode).
@@ -11202,6 +13058,208 @@ type RUMWebhookTestResponse struct {
 	OK bool `json:"ok" toon:"ok"`
 	// HTTP status code of the last delivery attempt. `0` when no response was received (connection error or timeout).
 	StatusCode int64 `json:"status_code" toon:"status_code"`
+}
+
+// ScmConnectionItem is generated from the Flashduty OpenAPI schema.
+type ScmConnectionItem struct {
+	// Connection ID, passed as `connection_id` when a repository trigger is created.
+	ConnectionID string `json:"connection_id" toon:"connection_id"`
+	// Connection display name: the GitHub organization or the GitLab instance.
+	Name string `json:"name" toon:"name"`
+	// Repository provider: `github` GitHub, `gitlab` GitLab, `gitee` Gitee.
+	Provider string `json:"provider" toon:"provider"`
+	// Repositories this connection exposes.
+	Repositories []ScmRepositoryItem `json:"repositories" toon:"repositories"`
+	// Connection status: `active` while the stored credentials still work, `suspended` when the provider has paused it.
+	Status string `json:"status" toon:"status"`
+}
+
+// ScmConnectionsRequest is generated from the Flashduty OpenAPI schema.
+type ScmConnectionsRequest struct {
+	// Repository provider to list connections for: `github` GitHub, `gitlab` GitLab. Gitee triggers are created with a token instead and have no connection list.
+	Provider string `json:"provider" toon:"provider"`
+}
+
+// ScmDeliveryListRequest is generated from the Flashduty OpenAPI schema.
+type ScmDeliveryListRequest struct {
+	ListOptions
+	// Automation rule whose deliveries to list.
+	RuleID string `json:"rule_id" toon:"rule_id"`
+}
+
+// ScmDispatchView is generated from the Flashduty OpenAPI schema.
+type ScmDispatchView struct {
+	// Account that owns the rule.
+	AccountID int64 `json:"account_id" toon:"account_id"`
+	// Action reported by the provider, stored as sent: `opened`, `closed` or `published` for GitHub, `open` or `merge` for GitLab. A merged GitHub pull request arrives as `closed` with the merged fact set; `merged` is only a trigger subscription alias, never the stored action. Empty when the event has no action.
+	Action string `json:"action" toon:"action"`
+	// How many times this dispatch has been attempted.
+	Attempts int64 `json:"attempts" toon:"attempts"`
+	// Repository connection the delivery arrived on.
+	ConnectionID string `json:"connection_id" toon:"connection_id"`
+	// Unix timestamp in milliseconds when the delivery was recorded.
+	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
+	// Delivery ID the provider (or the platform) assigned to the webhook call.
+	DeliveryID string `json:"delivery_id" toon:"delivery_id"`
+	// Status of the delivery itself. Always `received` in this listing: rows exist only for deliveries that matched at least one trigger, and a delivery that matched none is not listed.
+	DeliveryStatus string `json:"delivery_status" toon:"delivery_status"`
+	// Dispatch ID of this delivery-to-trigger attempt.
+	DispatchID string `json:"dispatch_id" toon:"dispatch_id"`
+	// Unix timestamp in milliseconds of the moment the provider says the event happened.
+	EffectiveTimestamp TimestampMilli `json:"effective_timestamp" toon:"effective_timestamp"`
+	// Provider event that fired, for example `pull_request` or `push`.
+	EventType string `json:"event_type" toon:"event_type"`
+	// Identifier of the provider object the event is about; empty for events without one.
+	ObjectID string `json:"object_id" toon:"object_id"`
+	// Repository provider: `github` GitHub, `gitlab` GitLab, `gitee` Gitee.
+	Provider string `json:"provider" toon:"provider"`
+	// Reason the dispatch did not start a run or failed, for example `rule_disabled`, `trigger_disabled`, `action_not_selected`, `filter_not_matched:<field>`, `connection_unavailable`, `preflight_failed` or `admission_refused`. A `duplicate` dispatch carries `occurrence_exists`; empty when a run started.
+	Reason string `json:"reason" toon:"reason"`
+	// Repository ID on the provider.
+	RepositoryID int64 `json:"repository_id" toon:"repository_id"`
+	// Repository path, `owner/name`.
+	RepositoryPath string `json:"repository_path" toon:"repository_path"`
+	// Automation rule that received the delivery.
+	RuleID string `json:"rule_id" toon:"rule_id"`
+	// Automation run this dispatch started; empty when no run was created. On a `duplicate` dispatch, the run the earlier matching delivery started.
+	RunID string `json:"run_id" toon:"run_id"`
+	// Session the started run opened; empty when no run was created.
+	SessionID string `json:"session_id" toon:"session_id"`
+	// Status of the dispatch: `received` accepted, `filtered` dropped by a filter, `duplicate` already dispatched, `started` a run was created, `failed` the run could not start.
+	Status string `json:"status" toon:"status"`
+	// JSON text summarizing the event (title, author, branches and similar), stored with the delivery.
+	SummaryJSON string `json:"summary_json" toon:"summary_json"`
+	// Repository trigger inside that rule.
+	TriggerID string `json:"trigger_id" toon:"trigger_id"`
+	// Unix timestamp in milliseconds of the last change to the dispatch.
+	UpdatedAt TimestampMilli `json:"updated_at" toon:"updated_at"`
+}
+
+// ScmEmptyRequest is generated from the Flashduty OpenAPI schema.
+type ScmEmptyRequest struct{}
+
+// ScmEventOption is generated from the Flashduty OpenAPI schema.
+type ScmEventOption struct {
+	// Actions of this event a trigger may subscribe to; the trigger fires only for a subscribed action.
+	Actions []string `json:"actions" toon:"actions"`
+	// Event name as the provider spells it, for example `pull_request`, `merge_request`, `release`, `issue`, `push`, `tag_push` or `note`.
+	Event string `json:"event" toon:"event"`
+	// Fields of this event a trigger may filter on.
+	Fields []ScmFieldOption `json:"fields" toon:"fields"`
+}
+
+// ScmFieldOption is generated from the Flashduty OpenAPI schema.
+type ScmFieldOption struct {
+	// Field name, used as `field` in a filter.
+	Field string `json:"field" toon:"field"`
+	// Operators valid for this field.
+	Operators []string `json:"operators" toon:"operators"`
+	// Value type of the field, which decides the operators offered: `string` a single identifier such as an author or branch, `text` free text, `bool` a boolean, `labels` a list of labels.
+	ValueType string `json:"value_type" toon:"value_type"`
+}
+
+// ScmFilter is generated from the Flashduty OpenAPI schema.
+type ScmFilter struct {
+	// Field name; must be one of the event's `fields[].field` values from Describe repository trigger options.
+	Field string `json:"field" toon:"field"`
+	// Operator: `eq` exact match, `contains` substring, `starts_with` prefix, `in` member of `values`, `not_in` not a member of `values`, `regex` RE2 pattern anchored to the whole value (an invalid pattern is rejected).
+	Operator string `json:"operator" toon:"operator"`
+	// Single value for `eq`, `contains`, `starts_with` and `regex`: 1–1024 bytes; `true` or `false` for a `bool` field. Rejected when `values` is set.
+	Value string `json:"value,omitempty" toon:"value,omitempty"`
+	// Values for `in` and `not_in`: 1–20 entries, each 1–1024 bytes. Required for those operators and rejected for the others.
+	Values []string `json:"values,omitempty" toon:"values,omitempty"`
+}
+
+// ScmOptions is generated from the Flashduty OpenAPI schema.
+type ScmOptions struct {
+	// Maximum length in bytes of a single filter value.
+	MaxFilterValueBytes int64 `json:"max_filter_value_bytes" toon:"max_filter_value_bytes"`
+	// Maximum number of values a list-valued filter (`in`, `not_in`) may carry.
+	MaxFilterValues int64 `json:"max_filter_values" toon:"max_filter_values"`
+	// Maximum number of filters one event may carry inside a trigger configuration.
+	MaxFiltersPerEvent int64 `json:"max_filters_per_event" toon:"max_filters_per_event"`
+	// Per-provider description of the events, actions and filterable fields a repository trigger can use.
+	Providers []ScmProviderOption `json:"providers" toon:"providers"`
+	// Version of the trigger configuration schema described here; it is always 1 and a configuration with another version is rejected.
+	SchemaVersion int64 `json:"schema_version" toon:"schema_version"`
+}
+
+// ScmProviderOption is generated from the Flashduty OpenAPI schema.
+type ScmProviderOption struct {
+	// Actions a new trigger for this provider turns on by default, keyed by event name; `null` means the event has no default selection.
+	DefaultActions map[string][]string `json:"default_actions" toon:"default_actions"`
+	// Event a new trigger for this provider subscribes to when the caller picks none.
+	DefaultEvent string `json:"default_event" toon:"default_event"`
+	// Events this provider can report, each with the actions and filterable fields a trigger may use.
+	Events []ScmEventOption `json:"events" toon:"events"`
+	// Repository provider: `github` GitHub, `gitlab` GitLab, `gitee` Gitee.
+	Provider string `json:"provider" toon:"provider"`
+}
+
+// ScmRepositoryItem is generated from the Flashduty OpenAPI schema.
+type ScmRepositoryItem struct {
+	// Whether the repository can be used in a trigger; `false` when the connection is not active or the provider returned no ID.
+	Available bool `json:"available" toon:"available"`
+	// Repository full name, `owner/name`.
+	FullName string `json:"full_name" toon:"full_name"`
+	// Repository ID on the provider.
+	ID int64 `json:"id" toon:"id"`
+	// Why the repository is unavailable; omitted when it is available.
+	Reason string `json:"reason" toon:"reason"`
+	// Repository web URL.
+	URL string `json:"url" toon:"url"`
+}
+
+// ScmTriggerInput is generated from the Flashduty OpenAPI schema.
+type ScmTriggerInput struct {
+	// Actions to accept, keyed by event. Omit to use the provider defaults; a `null` value for one event accepts every action.
+	Actions ScmTriggerInputActions `json:"actions,omitempty" toon:"actions,omitempty"`
+	// Connection ID from List repository connections, at most 128 characters.
+	ConnectionID string `json:"connection_id" toon:"connection_id"`
+	// Whether this trigger is enabled. Defaults to `true` when omitted or `null`.
+	Enabled *bool `json:"enabled,omitempty" toon:"enabled,omitempty"`
+	// Events to subscribe to: `pull_request` (GitHub) or `merge_request` (GitLab), plus `release` and `issue`. Defaults to the provider's default event (`pull_request` for GitHub, `merge_request` for GitLab); at least one is required.
+	Events []string `json:"events,omitempty" toon:"events,omitempty"`
+	// Filters keyed by event; omit for no filters.
+	Filters ScmTriggerInputFilters `json:"filters,omitempty" toon:"filters,omitempty"`
+	// Numeric repository ID from the connection's `repositories[].id`; must be positive.
+	RepositoryID int64 `json:"repository_id" toon:"repository_id"`
+	// Repository path with namespace, `owner/repo`; must equal the path in `repository_url`.
+	RepositoryPath string `json:"repository_path" toon:"repository_path"`
+	// HTTP(S) repository URL without credentials, a query, or a fragment.
+	RepositoryURL string `json:"repository_url" toon:"repository_url"`
+	// Existing GitHub or GitLab trigger to update. Omit or send an empty string to create a new trigger. Create ignores this value; on Update an ID that is not a trigger of the rule returns `400`.
+	TriggerID string `json:"trigger_id,omitempty" toon:"trigger_id,omitempty"`
+}
+
+// ScmTriggerItem is generated from the Flashduty OpenAPI schema.
+type ScmTriggerItem struct {
+	// Actions the trigger accepts, keyed by event; a `null` value accepts every action.
+	Actions ScmTriggerItemActions `json:"actions" toon:"actions"`
+	// Machine-readable reason for a non-available status, for example `connection_unavailable`, `repository_access_revoked`, `hook_pending` or `hook_error`. Omitted when the trigger is available.
+	AvailabilityReason string `json:"availability_reason" toon:"availability_reason"`
+	// Whether the trigger can currently receive events: `available` ready, `pending` waiting for the GitLab webhook, `unavailable` the connection or repository access is gone, `error` the configuration or webhook is invalid, `unknown` the connection state could not be read. Omitted when it was not resolved.
+	AvailabilityStatus string `json:"availability_status" toon:"availability_status"`
+	// Connection the trigger uses.
+	ConnectionID string `json:"connection_id" toon:"connection_id"`
+	// Whether the trigger is enabled.
+	Enabled bool `json:"enabled" toon:"enabled"`
+	// Events the trigger subscribes to.
+	Events []string `json:"events" toon:"events"`
+	// Filters configured for the trigger; omitted when it has none.
+	Filters ScmTriggerItemFilters `json:"filters" toon:"filters"`
+	// Error recorded for the GitLab webhook when `hook_status=error`; omitted otherwise.
+	HookError string `json:"hook_error" toon:"hook_error"`
+	// GitLab webhook status: `pending` not confirmed yet, `active` registered, `error` the last attempt failed, `deleting` being removed. Omitted for GitHub triggers.
+	HookStatus string `json:"hook_status" toon:"hook_status"`
+	// Repository ID on the provider.
+	RepositoryID int64 `json:"repository_id" toon:"repository_id"`
+	// Repository path with namespace, `owner/repo`.
+	RepositoryPath string `json:"repository_path" toon:"repository_path"`
+	// Repository URL.
+	RepositoryURL string `json:"repository_url" toon:"repository_url"`
+	// Trigger ID, used in delivery listings and to update the trigger.
+	TriggerID string `json:"trigger_id" toon:"trigger_id"`
 }
 
 // SLSLogstoresRequest is generated from the Flashduty OpenAPI schema.
@@ -11341,13 +13399,13 @@ type ScheduleIDResponse struct {
 
 // ScheduleIDsBodyRequest is generated from the Flashduty OpenAPI schema.
 type ScheduleIDsBodyRequest struct {
-	// Schedule IDs to operate on; obtain them from `POST /schedule/list`.
+	// Schedule IDs to operate on; obtain them from `POST /schedule/list`. At most 100 items per request; split larger sets into several calls. Duplicates are ignored.
 	ScheduleIDs []int64 `json:"schedule_ids" toon:"schedule_ids"`
 }
 
 // ScheduleIDsRequest is generated from the Flashduty OpenAPI schema.
 type ScheduleIDsRequest struct {
-	// Schedule ID list; obtain IDs from `POST /schedule/list`.
+	// Schedule ID list; obtain IDs from `POST /schedule/list`. At most 100 items per request; split larger sets into several calls. Duplicates are ignored.
 	ScheduleIDs []int64 `json:"schedule_ids" toon:"schedule_ids"`
 }
 
@@ -11625,7 +13683,7 @@ type ScheduleUpsertRequest struct {
 	Disabled *int64 `json:"disabled,omitempty" toon:"disabled,omitempty"`
 	// Preview window end, 10-digit Unix seconds, after `start` and at most 45 days later. Required for `/schedule/preview`; ignored by create and update.
 	End int64 `json:"end,omitempty" toon:"end,omitempty"`
-	// Rotation layers. Required in practice: on update the list replaces all existing layers, so omitting it deletes every layer.
+	// Rotation layers. Required in practice: on update the list replaces all existing layers, so omitting it deletes every layer. At most 1000 items per request; split larger sets into several calls.
 	Layers []ScheduleLayer `json:"layers,omitempty" toon:"layers,omitempty"`
 	// Legacy name field, used on create only when `schedule_name` is empty. Ignored on update.
 	Name *string `json:"name,omitempty" toon:"name,omitempty"`
@@ -11643,6 +13701,63 @@ type ScheduleUpsertRequest struct {
 	TeamID *int64 `json:"team_id,omitempty" toon:"team_id,omitempty"`
 	// IANA time zone in which the schedule's wall-clock rules are evaluated, for example `Asia/Shanghai` or `UTC`; abbreviations such as `EST` and `Etc/GMT±N` are rejected. Set on create (default: evaluated in `Asia/Shanghai`); immutable afterwards — on update send nothing or the current value. On preview it sets the evaluation time zone.
 	TimeZone string `json:"time_zone,omitempty" toon:"time_zone,omitempty"`
+}
+
+// SelfHostedEnvironmentItem is generated from the Flashduty OpenAPI schema.
+type SelfHostedEnvironmentItem struct {
+	// `true` when this Runner withholds every App credential — GitHub/GitLab tokens, the Kubernetes kubectl proxy token, and the github/gitlab skills; omitted otherwise.
+	AppCredentialsDisabled bool `json:"app_credentials_disabled" toon:"app_credentials_disabled"`
+	// CPU architecture reported by the Runner, such as `amd64` or `arm64`.
+	Arch string `json:"arch" toon:"arch"`
+	// `true` when the caller can manage this Runner.
+	CanEdit bool `json:"can_edit" toon:"can_edit"`
+	// Creation time in Unix epoch milliseconds.
+	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
+	// Runner ID.
+	EnvironmentID string `json:"environment_id" toon:"environment_id"`
+	// Hostname of the machine the Runner runs on.
+	Hostname string `json:"hostname" toon:"hostname"`
+	// IP address the Runner last connected from.
+	IPAddress string `json:"ip_address" toon:"ip_address"`
+	// Labels set on the Runner; empty array when none.
+	Labels []string `json:"labels" toon:"labels"`
+	// Runner name.
+	Name string `json:"name" toon:"name"`
+	// Operating system reported by the Runner, such as `linux` or `darwin`.
+	OS string `json:"os" toon:"os"`
+	// Live status: `pending` created but never connected; `online` connected; `offline` was connected, now disconnected; `degraded` connected but the executor is unhealthy.
+	Status string `json:"status" toon:"status"`
+	// Owning team ID; 0 for an account-scope Runner.
+	TeamID int64 `json:"team_id" toon:"team_id"`
+	// Runner version reported on its last connection; omitted before the first connection.
+	Version string `json:"version" toon:"version"`
+}
+
+// SelfHostedEnvironmentListRequest is generated from the Flashduty OpenAPI schema.
+type SelfHostedEnvironmentListRequest struct {
+	ListOptions
+	// Sort ascending when `orderby` is set.
+	Asc bool `json:"asc,omitempty" toon:"asc,omitempty"`
+	// Whether to include account-scope Runners (`team_id` = 0). Defaults to `true`; ignored when `scope` is set.
+	IncludeAccount bool `json:"include_account,omitempty" toon:"include_account,omitempty"`
+	// Sort column: `name` or `created_at`. Empty keeps the default order (`created_at` descending) and ignores `asc`.
+	Orderby string `json:"orderby,omitempty" toon:"orderby,omitempty"`
+	// Substring filter over name, ID, labels, status, version, OS, architecture, hostname and IP address. Up to 128 characters.
+	Query string `json:"query,omitempty" toon:"query,omitempty"`
+	// `all` account-scope and team Runners; `account` account-scope only; `team` team Runners only. Overrides `include_account`.
+	Scope string `json:"scope,omitempty" toon:"scope,omitempty"`
+	// Restrict team Runners to these teams; IDs of teams the caller does not belong to are ignored.
+	TeamIDs []int64 `json:"team_ids,omitempty" toon:"team_ids,omitempty"`
+}
+
+// SelfHostedEnvironmentListResponse is generated from the Flashduty OpenAPI schema.
+type SelfHostedEnvironmentListResponse struct {
+	// Runners on this page.
+	Environments []SelfHostedEnvironmentItem `json:"environments" toon:"environments"`
+	// Latest Runner version offered by the platform; compare it with each item's `version` to find Runners that need an upgrade.
+	LatestVersion string `json:"latest_version" toon:"latest_version"`
+	// Number of Runners matching the filter.
+	Total int64 `json:"total" toon:"total"`
 }
 
 // ServiceDeskPlusRequestListRequest is generated from the Flashduty OpenAPI schema.
@@ -11718,6 +13833,8 @@ type SessionExportRequest struct {
 
 // SessionGetRequest is generated from the Flashduty OpenAPI schema.
 type SessionGetRequest struct {
+	// Set `true` to fill `credits_usage_nano` on the returned session. Omitted or `false` skips the credit aggregation and leaves the field out of the response.
+	IncludeCreditsUsage bool `json:"include_credits_usage,omitempty" toon:"include_credits_usage,omitempty"`
 	// Page size for events; takes precedence over `num_recent_events`. 0 uses the server default (100).
 	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
 	// Legacy page size: number of most-recent events to return. Superseded by `limit` when both are set; 0 uses the server default (100).
@@ -11776,6 +13893,8 @@ type SessionItem struct {
 	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
 	// Display name of the session creator. Returned by `POST /safari/session/list` only; omitted when the name lookup fails.
 	CreatorName string `json:"creator_name" toon:"creator_name"`
+	// Accounted credit usage in nanocredits for this session and the sessions it spawned, covering model, search and sandbox credits. Only `POST /safari/session/get` with `include_credits_usage` set fills it; absent means the figure is unavailable, which is different from an accounted zero.
+	CreditsUsageNano int64 `json:"credits_usage_nano" toon:"credits_usage_nano"`
 	// Size in tokens of the LLM context window as of the most recent turn. 0 means no turn has completed.
 	CurrentContextTokens int64 `json:"current_context_tokens" toon:"current_context_tokens"`
 	// Active working duration in milliseconds for the current or most recent round, excluding time spent waiting on ask_user; resets to 0 at the start of each new round.
@@ -12035,8 +14154,12 @@ type SkillItem struct {
 // SkillListRequest is generated from the Flashduty OpenAPI schema.
 type SkillListRequest struct {
 	ListOptions
+	// Sort ascending when true, descending when false. Honored only together with `orderby`; with no `orderby` the order is always `name` ascending.
+	Asc bool `json:"asc,omitempty" toon:"asc,omitempty"`
 	// Include account-scoped (team_id=0) rows. Defaults to true. Ignored when `scope` is `account` or `team`.
 	IncludeAccount *bool `json:"include_account,omitempty" toon:"include_account,omitempty"`
+	// Sort field: `name`, `created_at` (creation time) or `updated_at` (last edit). Omit to keep the default order — `name` ascending.
+	Orderby string `json:"orderby,omitempty" toon:"orderby,omitempty"`
 	// Free-text search across skill name, description, English description, skill ID, marketplace source template name, and author.
 	Query string `json:"query,omitempty" toon:"query,omitempty"`
 	// Which skills to return; overrides `include_account` when set:
@@ -12311,6 +14434,8 @@ type StatusPageChangeItem struct {
 	CloseAtSeconds Timestamp `json:"close_at_seconds" toon:"close_at_seconds"`
 	// Event description (Markdown). Omitted when empty.
 	Description string `json:"description" toon:"description"`
+	// Per-language overrides of the event's title and description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Entries merge into the stored translations: a field sent is replaced, an empty string clears it, an omitted field keeps its value. At most 255 characters per title. Omitted when the event has no translations.
+	I18n map[string]StatusPageChangeItemI18nValue `json:"i18n" toon:"i18n"`
 	// Whether this event is a retrospective (historical) one. Omitted when false.
 	IsRetrospective bool `json:"is_retrospective" toon:"is_retrospective"`
 	// Linked event IDs (related incidents, deployments, etc.). Omitted when empty.
@@ -12390,6 +14515,8 @@ type StatusPageComponentItem struct {
 	HideAll bool `json:"hide_all" toon:"hide_all"`
 	// When true, uptime data is hidden from summary responses. Omitted when false.
 	HideUptime bool `json:"hide_uptime" toon:"hide_uptime"`
+	// Per-language overrides of the component's name and description, keyed by locale (`zh` Chinese, `en` English). Omitted when the component has no translations.
+	I18n map[string]StatusPageComponentItemI18nValue `json:"i18n" toon:"i18n"`
 	// Component display name.
 	Name string `json:"name" toon:"name"`
 	// Display order within its section. Omitted when 0.
@@ -12406,8 +14533,38 @@ type StatusPageDraftCreateResponse struct {
 	DraftID string `json:"draft_id" toon:"draft_id"`
 }
 
+// StatusPageDraftInfoResponse is generated from the Flashduty OpenAPI schema.
+type StatusPageDraftInfoResponse struct {
+	// Event the draft appends an update to; 0 when the draft creates a new event.
+	ChangeID int64 `json:"change_id" toon:"change_id"`
+	// Publish time in Unix epoch seconds; 0 while `pending`.
+	ConsumedAt Timestamp `json:"consumed_at" toon:"consumed_at"`
+	// Member ID of the member who published the draft; 0 while `pending`.
+	ConsumedBy int64 `json:"consumed_by" toon:"consumed_by"`
+	// Event the draft was published to; 0 while `pending`.
+	ConsumedChangeID int64 `json:"consumed_change_id" toon:"consumed_change_id"`
+	// Creation time in Unix epoch seconds.
+	CreatedAt Timestamp `json:"created_at" toon:"created_at"`
+	// Member ID of the creator.
+	CreatedBy int64 `json:"created_by" toon:"created_by"`
+	// Draft payload exactly as stored by `POST /status-page/draft/create`.
+	Draft map[string]any `json:"draft" toon:"draft"`
+	// Draft ID.
+	DraftID string `json:"draft_id" toon:"draft_id"`
+	// Target status page ID from the draft payload.
+	PageID int64 `json:"page_id" toon:"page_id"`
+	// Producer label passed at creation; empty when not set.
+	Source string `json:"source" toon:"source"`
+	// Publish state: `pending` not yet published; `published` already published to an event.
+	Status string `json:"status" toon:"status"`
+	// Event type: `incident` unplanned incident; `maintenance` planned maintenance.
+	Type string `json:"type" toon:"type"`
+}
+
 // StatusPageInfoResponse is generated from the Flashduty OpenAPI schema.
 type StatusPageInfoResponse struct {
+	// Whether the deployment has an AI translation model configured, which turns on the console's AI translate action for this page. `false` when none is configured.
+	AITranslateEnabled bool `json:"ai_translate_enabled" toon:"ai_translate_enabled"`
 	// Components tracked on the status page.
 	Components []StatusPageComponentItem `json:"components" toon:"components"`
 	// Get-in-touch contact, a mailto or website URL. Omitted when not set.
@@ -12415,15 +14572,19 @@ type StatusPageInfoResponse struct {
 	// Custom domain pointing to the status page. Omitted when not set.
 	CustomDomain string `json:"custom_domain" toon:"custom_domain"`
 	// Custom navigation links shown on the status page. Omitted when not set.
-	CustomLinks []map[string]string `json:"custom_links" toon:"custom_links"`
+	CustomLinks []StatusPageInfoResponseCustomLinksItem `json:"custom_links" toon:"custom_links"`
 	// Dark-mode logo image of the status page. Omitted when not set.
 	DarkLogo string `json:"dark_logo" toon:"dark_logo"`
 	// How the timeline displays change dates. `calendar` uses a calendar view; `list` uses a list view. Omitted when not set.
 	DateView string `json:"date_view" toon:"date_view"`
 	// How uptime is displayed. `chart_and_percentage` shows both the uptime chart and the percentage figure; `chart` shows only the chart; `none` hides uptime entirely. Omitted when not set.
 	DisplayUptimeMode string `json:"display_uptime_mode" toon:"display_uptime_mode"`
+	// Languages the page is published in: `zh` Chinese, `en` English. Values are normalized from forms such as `zh-CN` and stored in the fixed order `zh`, `en`; at least one is required and an unknown locale is rejected. Omit to enable both. Removing a language keeps its stored translations, so re-enabling it restores them.
+	EnabledLocales []string `json:"enabled_locales" toon:"enabled_locales"`
 	// Favicon of the status page. Omitted when not set.
 	Favicon string `json:"favicon" toon:"favicon"`
+	// Per-language overrides of the page's static copy, keyed by locale (`zh` Chinese, `en` English). Omitted when the page has no translations.
+	I18n map[string]StatusPageInfoResponseI18nValue `json:"i18n" toon:"i18n"`
 	// Logo image of the status page. Omitted when not set.
 	Logo string `json:"logo" toon:"logo"`
 	// URL opened when the logo is clicked. Omitted when not set.
@@ -12459,15 +14620,19 @@ type StatusPageItem struct {
 	// Custom domain pointing to the status page. Omitted when not set.
 	CustomDomain string `json:"custom_domain" toon:"custom_domain"`
 	// Custom navigation links shown on the status page. Omitted when not set.
-	CustomLinks []map[string]string `json:"custom_links" toon:"custom_links"`
+	CustomLinks []StatusPageItemCustomLinksItem `json:"custom_links" toon:"custom_links"`
 	// Dark-mode logo image of the status page. Omitted when not set.
 	DarkLogo string `json:"dark_logo" toon:"dark_logo"`
 	// How the timeline displays change dates. `calendar` uses a calendar view; `list` uses a list view. Omitted when not set.
 	DateView string `json:"date_view" toon:"date_view"`
 	// How uptime is displayed. `chart_and_percentage` shows both the uptime chart and the percentage figure; `chart` shows only the chart; `none` hides uptime entirely. Omitted when not set.
 	DisplayUptimeMode string `json:"display_uptime_mode" toon:"display_uptime_mode"`
+	// Languages the page is published in: `zh` Chinese, `en` English. Values are normalized from forms such as `zh-CN` and stored in the fixed order `zh`, `en`; at least one is required and an unknown locale is rejected. Omit to enable both. Removing a language keeps its stored translations, so re-enabling it restores them.
+	EnabledLocales []string `json:"enabled_locales" toon:"enabled_locales"`
 	// Favicon of the status page. Omitted when not set.
 	Favicon string `json:"favicon" toon:"favicon"`
+	// Per-language overrides of the page's static copy, keyed by locale (`zh` Chinese, `en` English). Omitted when the page has no translations.
+	I18n map[string]StatusPageItemI18nValue `json:"i18n" toon:"i18n"`
 	// Logo image of the status page. Omitted when not set.
 	Logo string `json:"logo" toon:"logo"`
 	// URL opened when the logo is clicked. Omitted when not set.
@@ -12494,6 +14659,8 @@ type StatusPageItem struct {
 
 // StatusPageMessageTemplate is generated from the Flashduty OpenAPI schema.
 type StatusPageMessageTemplate struct {
+	// Per-language notification texts, keyed by locale (`zh` Chinese, `en` English); each locale maps a change status to its message, with the same status keys as `messages`. A status sent with an empty message clears the stored text for that locale and status; omitted locales and statuses keep their value.
+	I18n map[string]map[string]string `json:"i18n,omitempty" toon:"i18n,omitempty"`
 	// Notification text (Markdown) per event status. Keys are change statuses valid for the template's `type` (for example `investigating` or `resolved` for incidents); the value is the text used when the event reaches that status.
 	Messages map[string]string `json:"messages,omitempty" toon:"messages,omitempty"`
 	// Template ID. Omit to create a new template; supply to update an existing one.
@@ -12568,6 +14735,8 @@ type StatusPageMigrationStartResponse struct {
 type StatusPagePreDefinedTemplate struct {
 	// Template body text (Markdown).
 	Description string `json:"description,omitempty" toon:"description,omitempty"`
+	// Per-language overrides of the event's title and description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Entries merge into the stored translations: a field sent is replaced, an empty string clears it, an omitted field keeps its value. At most 255 characters per title. Omitted when the event has no translations.
+	I18n map[string]StatusPagePreDefinedTemplateI18nValue `json:"i18n,omitempty" toon:"i18n,omitempty"`
 	// Change status the template maps to. Incidents use `investigating`/`identified`/`monitoring`/`resolved`; maintenances use `scheduled`/`ongoing`/`completed`.
 	Status string `json:"status,omitempty" toon:"status,omitempty"`
 	// Template ID. Omit to create a new template; supply to update an existing one.
@@ -12586,6 +14755,8 @@ type StatusPageSectionItem struct {
 	HideAll bool `json:"hide_all" toon:"hide_all"`
 	// Whether uptime data is hidden from summary responses.
 	HideUptime bool `json:"hide_uptime" toon:"hide_uptime"`
+	// Per-language overrides of the section's name and description, keyed by locale (`zh` Chinese, `en` English). Omitted when the section has no translations.
+	I18n map[string]StatusPageSectionItemI18nValue `json:"i18n" toon:"i18n"`
 	// Section name.
 	Name string `json:"name" toon:"name"`
 	// Display order of the section. Omitted when 0.
@@ -12782,6 +14953,8 @@ type TemplateCreateRequest struct {
 	TeamID int64 `json:"team_id,omitempty" toon:"team_id,omitempty"`
 	// Microsoft Teams app message template source.
 	TeamsApp string `json:"teams_app,omitempty" toon:"teams_app,omitempty"`
+	// Whether Microsoft Teams app cards sent with this template carry the Create War Room button. Defaults to `false`.
+	TeamsAppWarRoomEnabled bool `json:"teams_app_war_room_enabled,omitempty" toon:"teams_app_war_room_enabled,omitempty"`
 	// Telegram bot message template source.
 	Telegram string `json:"telegram,omitempty" toon:"telegram,omitempty"`
 	// Template name, 1–39 characters, unique among the account's non-deleted templates and different from the built-in preset template's name in every supported language.
@@ -12796,6 +14969,10 @@ type TemplateCreateRequest struct {
 	WecomMarkdownV2Enabled bool `json:"wecom_markdown_v2_enabled,omitempty" toon:"wecom_markdown_v2_enabled,omitempty"`
 	// Zoom bot message template source.
 	Zoom string `json:"zoom,omitempty" toon:"zoom,omitempty"`
+	// Zoom app message template source.
+	ZoomApp string `json:"zoom_app,omitempty" toon:"zoom_app,omitempty"`
+	// Whether Zoom app cards sent with this template carry the Create War Room button. Defaults to `false`.
+	ZoomAppWarRoomEnabled bool `json:"zoom_app_war_room_enabled,omitempty" toon:"zoom_app_war_room_enabled,omitempty"`
 }
 
 // TemplateCreateResponse is generated from the Flashduty OpenAPI schema.
@@ -12863,6 +15040,8 @@ type TemplateItem struct {
 	TeamID int64 `json:"team_id" toon:"team_id"`
 	// Microsoft Teams app message template source.
 	TeamsApp string `json:"teams_app" toon:"teams_app"`
+	// Whether Microsoft Teams app cards show the Create War Room button. Hidden for closed incidents and when the incident has no responders.
+	TeamsAppWarRoomEnabled bool `json:"teams_app_war_room_enabled" toon:"teams_app_war_room_enabled"`
 	// Telegram bot message template source.
 	Telegram string `json:"telegram" toon:"telegram"`
 	// Template ID (24-character hex). The built-in preset template always has the ID `6321aad26c12104586a88916`.
@@ -12883,6 +15062,10 @@ type TemplateItem struct {
 	WecomMarkdownV2Enabled bool `json:"wecom_markdown_v2_enabled" toon:"wecom_markdown_v2_enabled"`
 	// Zoom bot message template source.
 	Zoom string `json:"zoom" toon:"zoom"`
+	// Zoom app message template source.
+	ZoomApp string `json:"zoom_app" toon:"zoom_app"`
+	// Whether Zoom app cards show the Create War Room button. Hidden for closed incidents and when the incident has no responders.
+	ZoomAppWarRoomEnabled bool `json:"zoom_app_war_room_enabled" toon:"zoom_app_war_room_enabled"`
 }
 
 // TemplateListRequest is generated from the Flashduty OpenAPI schema.
@@ -12896,7 +15079,7 @@ type TemplateListRequest struct {
 	IsMyTeam bool `json:"is_my_team,omitempty" toon:"is_my_team,omitempty"`
 	// Sort field: `created_at` (default, creation time) or `updated_at` (last update time).
 	Orderby string `json:"orderby,omitempty" toon:"orderby,omitempty"`
-	// Case-insensitive regular expression matched against `template_name`; an invalid expression is matched as literal text.
+	// Case-insensitive keyword search over `template_name`. The text is split into words, and the name must contain every word, also inside a longer word; a word with a symbol must appear as written, and the text is never a regular expression. `|` separates up to 5 alternatives, and a template matching any one of them is returned. At most 200 characters.
 	Query string `json:"query,omitempty" toon:"query,omitempty"`
 	// Return only templates of these team IDs (from `POST /team/list`); `0` selects account-wide templates. Empty or omitted applies no team filter. See `is_my_team` for how the two combine.
 	TeamIDs []int64 `json:"team_ids,omitempty" toon:"team_ids,omitempty"`
@@ -12950,6 +15133,8 @@ type TemplateUpdateRequest struct {
 	TeamID *int64 `json:"team_id,omitempty" toon:"team_id,omitempty"`
 	// Microsoft Teams app message template source. Omit to keep the current content; send an empty string to clear it.
 	TeamsApp *string `json:"teams_app,omitempty" toon:"teams_app,omitempty"`
+	// When set, show or hide the Create War Room button on Microsoft Teams app cards. Omit to keep the existing setting.
+	TeamsAppWarRoomEnabled *bool `json:"teams_app_war_room_enabled,omitempty" toon:"teams_app_war_room_enabled,omitempty"`
 	// Telegram bot message template source. Omit to keep the current content; send an empty string to clear it.
 	Telegram *string `json:"telegram,omitempty" toon:"telegram,omitempty"`
 	// Target template ID; obtain it from `POST /template/list`.
@@ -12966,11 +15151,15 @@ type TemplateUpdateRequest struct {
 	WecomMarkdownV2Enabled *bool `json:"wecom_markdown_v2_enabled,omitempty" toon:"wecom_markdown_v2_enabled,omitempty"`
 	// Zoom bot message template source. Omit to keep the current content; send an empty string to clear it.
 	Zoom *string `json:"zoom,omitempty" toon:"zoom,omitempty"`
+	// Zoom app message template source. Omit to keep the current content; send an empty string to clear it.
+	ZoomApp *string `json:"zoom_app,omitempty" toon:"zoom_app,omitempty"`
+	// When set, show or hide the Create War Room button on Zoom app cards. Omit to keep the existing setting.
+	ZoomAppWarRoomEnabled *bool `json:"zoom_app_war_room_enabled,omitempty" toon:"zoom_app_war_room_enabled,omitempty"`
 }
 
 // TimeFilter is generated from the Flashduty OpenAPI schema.
 type TimeFilter struct {
-	// Service calendar ID from `POST /calendar/list` (for example `cal.xxxx`). When set, the window applies only on the calendar's workdays or days off, as chosen by `is_off`.
+	// Service calendar ID from `POST /calendar/list` (for example `cal.xxxx`, or a shared calendar such as `zh-cn.exchange.us`). When set, the window applies only on the calendar's workdays or days off as chosen by `is_off`, and `start` / `end` are read in that calendar's timezone — for a trading calendar, the exchange's — so the window means the same thing wherever the service runs.
 	CalID string `json:"cal_id,omitempty" toon:"cal_id,omitempty"`
 	// Window end, `HH:MM`, inclusive (`23:59` lasts to midnight).
 	End string `json:"end" toon:"end"`
@@ -12990,12 +15179,18 @@ type TryLinkPersonRequest struct {
 
 // TryLinkPersonResponse is generated from the Flashduty OpenAPI schema.
 type TryLinkPersonResponse struct {
+	// Person IDs already linked to this IM app before the call; they were skipped.
+	AlreadyLinkedPersonIDs []int64 `json:"already_linked_person_ids" toon:"already_linked_person_ids"`
 	// Person IDs linked to the IM app during this call. Empty when nobody was newly linked.
 	NewLinkedPersonIDs []int64 `json:"new_linked_person_ids" toon:"new_linked_person_ids"`
 	// Unlinked members skipped because they have neither an email nor a phone number.
 	NoContactCount int64 `json:"no_contact_count" toon:"no_contact_count"`
+	// Person IDs skipped because they have neither an email nor a phone number.
+	NoContactPersonIDs []int64 `json:"no_contact_person_ids" toon:"no_contact_person_ids"`
 	// Members with an email or phone that were looked up but not newly linked: not found on the IM platform, the IM account is already linked to another member, or the lookup failed for them.
 	UnmatchedCount int64 `json:"unmatched_count" toon:"unmatched_count"`
+	// Person IDs looked up but not newly linked: not found on the IM platform, their IM account is already bound to another member, or the lookup failed and is retried on the next run.
+	UnmatchedPersonIDs []int64 `json:"unmatched_person_ids" toon:"unmatched_person_ids"`
 }
 
 // UnackIncidentRequest is generated from the Flashduty OpenAPI schema.
@@ -13028,6 +15223,62 @@ type UnsubscribeRuleItem struct {
 	UpdatedAt Timestamp `json:"updated_at" toon:"updated_at"`
 	// ID of the user who last updated the rule.
 	UpdatedBy int64 `json:"updated_by" toon:"updated_by"`
+}
+
+// UpdateChangeRequest is generated from the Flashduty OpenAPI schema.
+type UpdateChangeRequest struct {
+	// Rollback plan of the change, as Markdown. Omit to keep the current value; send an empty string to clear it.
+	BackoutPlan *string `json:"backout_plan,omitempty" toon:"backout_plan,omitempty"`
+	// ID of the change to update, a 24-character hex string.
+	ChangeID string `json:"change_id" toon:"change_id"`
+	// New status; must be the current status or one it may move to (see `next_statuses` in `POST /change/info`).
+	// | Value | Meaning |
+	// |---|---|
+	// | `Planned` | Planned, not started. |
+	// | `Ready` | Ready for execution. |
+	// | `Processing` | Being executed. |
+	// | `Canceled` | Canceled. |
+	// | `Done` | Completed. |
+	// | `Failed` | Failed. |
+	ChangeStatus string `json:"change_status,omitempty" toon:"change_status,omitempty"`
+	// Full execution checklist, replacing the stored one. `by` and `at` are ignored; an item already ticked under the same `text` keeps who ticked it, and a newly ticked item is recorded as ticked by the caller. Omit to keep the current list; send an empty list to clear it.
+	Checklist []ChangeChecklistItem `json:"checklist,omitzero" toon:"checklist,omitempty"`
+	// Change description. Omit to keep the current value; send an empty string to clear it.
+	Description *string `json:"description,omitempty" toon:"description,omitempty"`
+	// Custom field values to set, keyed by field name; a `null` value removes the key. Keys not sent are kept.
+	Fields map[string]any `json:"fields,omitempty" toon:"fields,omitempty"`
+	// Impact of the change, as Markdown. Omit to keep the current value; send an empty string to clear it.
+	Impact *string `json:"impact,omitempty" toon:"impact,omitempty"`
+	// Labels to add or overwrite; a key with an empty value is removed. Keys not sent are kept.
+	Labels map[string]string `json:"labels,omitempty" toon:"labels,omitempty"`
+	// External link to the change record: an absolute `http` or `https` URL, or empty. Omit to keep the current value; send an empty string to clear it.
+	Link *string `json:"link,omitempty" toon:"link,omitempty"`
+	// Person performing the change, as a member email or a free-form name. Omit to keep the current value; send an empty string to clear it.
+	Operator *string `json:"operator,omitempty" toon:"operator,omitempty"`
+	// Planned end, Unix timestamp in seconds or milliseconds; not earlier than `planned_start_time`. Omit to keep the current value; send `0` to clear it.
+	PlannedEndTime *int64 `json:"planned_end_time,omitempty" toon:"planned_end_time,omitempty"`
+	// Planned start, Unix timestamp in seconds or milliseconds. Omit to keep the current value; send `0` to clear it.
+	PlannedStartTime *int64 `json:"planned_start_time,omitempty" toon:"planned_start_time,omitempty"`
+	// Change title, non-empty.
+	Title string `json:"title,omitempty" toon:"title,omitempty"`
+}
+
+// UpdateChangeResponse is generated from the Flashduty OpenAPI schema.
+type UpdateChangeResponse struct {
+	// Change ID.
+	ChangeID string `json:"change_id" toon:"change_id"`
+	// Change key.
+	ChangeKey string `json:"change_key" toon:"change_key"`
+	// Status of the change after the update.
+	// | Value | Meaning |
+	// |---|---|
+	// | `Planned` | Planned, not started. |
+	// | `Ready` | Ready for execution. |
+	// | `Processing` | Being executed. |
+	// | `Canceled` | Canceled. |
+	// | `Done` | Completed. |
+	// | `Failed` | Failed. |
+	ChangeStatus string `json:"change_status" toon:"change_status"`
 }
 
 // UpdateChannelRequest is generated from the Flashduty OpenAPI schema.
@@ -13112,12 +15363,14 @@ type UpdateFieldRequest struct {
 	DefaultValue any `json:"default_value,omitempty" toon:"default_value,omitempty"`
 	// New description. Always written: omitting it clears the description.
 	Description string `json:"description,omitempty" toon:"description,omitempty"`
-	// New display name (max 39 characters); must stay unique among non-deleted fields. Always written.
+	// New display name (max 40 characters); must stay unique among non-deleted fields. Always written.
 	DisplayName string `json:"display_name,omitempty" toon:"display_name,omitempty"`
 	// Field ID — 24-character hex ObjectID.
 	FieldID string `json:"field_id" toon:"field_id"`
 	// Replacement options list. Must obey the same per-type rules as create. Note: the update always overwrites `display_name`, `description`, `options`, and `default_value` with the submitted values, so for `single_select`/`multi_select` fields a non-empty `options` list must be sent on every update.
 	Options []string `json:"options,omitempty" toon:"options,omitempty"`
+	// Objects the field is offered on: `incident`, `change`, or both. Omit to keep the current value. When sent, it must name at least one value, without duplicates.
+	Usage []string `json:"usage,omitzero" toon:"usage,omitempty"`
 }
 
 // UpdateIncidentCommentTypeRequest is generated from the Flashduty OpenAPI schema.
@@ -13226,6 +15479,10 @@ type UpdateSilenceRuleRequest struct {
 type UpdateStatusPageChangeRequest struct {
 	// Target change ID; obtain it from `GET /status-page/change/list`.
 	ChangeID int64 `json:"change_id" toon:"change_id"`
+	// New event description (Markdown). Omit to keep the existing value; an empty string clears it.
+	Description *string `json:"description,omitempty" toon:"description,omitempty"`
+	// Per-language overrides of the event's title and description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Entries merge into the stored translations: a field sent is replaced, an empty string clears it, an omitted field keeps its value. At most 255 characters per title. Omit or pass null to leave the translations untouched.
+	I18n map[string]UpdateStatusPageChangeRequestI18nValue `json:"i18n,omitzero" toon:"i18n,omitempty"`
 	// Linked event IDs, replacing the current list. An omitted or empty array keeps the current list.
 	LinkedChanges []string `json:"linked_changes,omitempty" toon:"linked_changes,omitempty"`
 	// Status page ID; obtain it from `GET /status-page/list`.
@@ -13244,6 +15501,8 @@ type UpdateStatusPageChangeTimelineRequest struct {
 	ChangeID int64 `json:"change_id" toon:"change_id"`
 	// New update description (Markdown). Omit or pass an empty string to keep the current text; editing the latest entry also updates the event description.
 	Description string `json:"description,omitempty" toon:"description,omitempty"`
+	// Per-language overrides of this update's description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. A locale sent replaces its stored text, an empty string clears it, and an omitted locale keeps its value. A locale with a non-empty description also satisfies the requirement that every event carry a description.
+	I18n map[string]UpdateStatusPageChangeTimelineRequestI18nValue `json:"i18n,omitzero" toon:"i18n,omitempty"`
 	// Status page ID; obtain it from `GET /status-page/list`.
 	PageID int64 `json:"page_id" toon:"page_id"`
 	// Target timeline update ID; obtain it from `GET /status-page/change/info`.
@@ -13254,18 +15513,22 @@ type UpdateStatusPageChangeTimelineRequest struct {
 type UpdateStatusPageRequest struct {
 	// Get-in-touch contact, such as a mailto or website URL. Omit or pass null to keep the existing value.
 	ContactInfo *string `json:"contact_info,omitempty" toon:"contact_info,omitempty"`
-	// Custom domain for a public status page; must not be used by another status page. Rejected for internal pages. Omit or pass null to keep the existing value; an empty string removes the domain.
+	// Custom domain for a public status page; must not be used by another status page. Rejected for internal pages. Omit or pass null to keep the existing value; an empty string removes the domain. A new domain must be a valid public hostname (at least two labels, no IP literal) and is checked against the same reserved hosts as on create.
 	CustomDomain *string `json:"custom_domain,omitempty" toon:"custom_domain,omitempty"`
 	// Custom navigation links shown on the status page. Omit or pass an empty array to keep the current links.
-	CustomLinks []map[string]string `json:"custom_links,omitempty" toon:"custom_links,omitempty"`
+	CustomLinks []UpdateStatusPageRequestCustomLinksItem `json:"custom_links,omitempty" toon:"custom_links,omitempty"`
 	// Dark-mode logo image of the status page. Omit or pass null to keep the existing value.
 	DarkLogo *string `json:"dark_logo,omitempty" toon:"dark_logo,omitempty"`
 	// How event dates are displayed: `calendar` uses a calendar view, `list` uses a list view. Omit or pass null to keep the current value; an empty string clears the setting.
 	DateView *string `json:"date_view,omitempty" toon:"date_view,omitempty"`
 	// How uptime is displayed: `chart_and_percentage` shows the chart and the percentage, `chart` shows only the chart, `none` hides uptime. Omit or pass null to keep the current value; an empty string clears the setting.
 	DisplayUptimeMode *string `json:"display_uptime_mode,omitempty" toon:"display_uptime_mode,omitempty"`
+	// Languages the page is published in: `zh` Chinese, `en` English. Values are normalized from forms such as `zh-CN` and stored in the fixed order `zh`, `en`; at least one is required. Omit or pass null to keep the current value. Removing a language keeps its stored translations.
+	EnabledLocales []string `json:"enabled_locales,omitempty" toon:"enabled_locales,omitempty"`
 	// Favicon of the status page. Omit or pass null to keep the existing value.
 	Favicon *string `json:"favicon,omitempty" toon:"favicon,omitempty"`
+	// Per-language overrides of the page's static copy, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Entries merge into the stored translations: a field sent is replaced, an empty string clears it, an omitted field keeps its value. Omit or pass null to leave the translations untouched.
+	I18n map[string]UpdateStatusPageRequestI18nValue `json:"i18n,omitzero" toon:"i18n,omitempty"`
 	// Logo image of the status page. Omit or pass null to keep the existing value.
 	Logo *string `json:"logo,omitempty" toon:"logo,omitempty"`
 	// URL opened when the logo is clicked. Omit or pass null to keep the existing value.
@@ -13679,7 +15942,7 @@ type AccountInfoRestrictions struct {
 
 // AddIncidentResponderRequestNotify is generated from the Flashduty OpenAPI schema.
 type AddIncidentResponderRequestNotify struct {
-	// `true`: notify each person through their personal notification preference. `false`: use `personal_channels`, which must then be non-empty. When omitted, `personal_channels` must be set.
+	// `true`: notify each person through their personal notification preference. `false`: use `personal_channels`, which must then be non-empty. When both are omitted, `follow_preference` defaults to `true`, so an empty `notify` object is accepted.
 	FollowPreference *bool `json:"follow_preference,omitempty" toon:"follow_preference,omitempty"`
 	// Channels used when `follow_preference` is `false`: `sms`, `voice`, `email`, `push` (mobile app push), or an IM app channel written as `feishu_app:<integration_id>`, `dingtalk_app:<integration_id>`, `wecom_app:<integration_id>`, `slack_app:<integration_id>`, or `teams_app:<integration_id>`. Ignored when `follow_preference` is `true`.
 	PersonalChannels []string `json:"personal_channels,omitempty" toon:"personal_channels,omitempty"`
@@ -13733,7 +15996,7 @@ type AlertRuleV2EnabledTimesItem struct {
 
 // AssignedToNotify is generated from the Flashduty OpenAPI schema.
 type AssignedToNotify struct {
-	// `true`: notify each person through their personal notification preference. `false`: use `personal_channels`, which must then be non-empty. When omitted, `personal_channels` must be set.
+	// `true`: notify each person through their personal notification preference. `false`: use `personal_channels`, which must then be non-empty. When both are omitted, `follow_preference` defaults to `true`, so an empty `notify` object is accepted.
 	FollowPreference *bool `json:"follow_preference,omitempty" toon:"follow_preference,omitempty"`
 	// Channels used when `follow_preference` is `false`: `sms`, `voice`, `email`, `push` (mobile app push), or an IM app channel written as `feishu_app:<integration_id>`, `dingtalk_app:<integration_id>`, `wecom_app:<integration_id>`, `slack_app:<integration_id>`, or `teams_app:<integration_id>`. Ignored when `follow_preference` is `true`.
 	PersonalChannels []string `json:"personal_channels,omitempty" toon:"personal_channels,omitempty"`
@@ -13799,6 +16062,8 @@ type CreateIncidentRequestAssignedTo struct {
 	Notify CreateIncidentRequestAssignedToNotify `json:"notify,omitzero" toon:"notify,omitempty"`
 	// Member IDs to assign directly (1–100). Can be combined with `escalate_rule_id`.
 	PersonIDs []int64 `json:"person_ids,omitempty" toon:"person_ids,omitempty"`
+	// Team IDs to assign by (1–20). Each team is expanded to its members that are enabled and merged into `person_ids`; the responders are capped at 100 in total, and a selection whose teams hold no member of the account returns `InvalidParameter`.
+	TeamIDs []int64 `json:"team_ids,omitempty" toon:"team_ids,omitempty"`
 	// Assignment type. Normally omitted: the server then sets `assign`, because a manual create is always a first assignment. A value you send is stored as-is.
 	// - `assign`: first assignment of the incident.
 	// - `reassign`: assignment replacing an earlier one.
@@ -13815,6 +16080,14 @@ type CreateIntegrationResponseTest struct {
 	Success bool `json:"success" toon:"success"`
 }
 
+// CreateStatusPageChangeRequestI18nValue is generated from the Flashduty OpenAPI schema.
+type CreateStatusPageChangeRequestI18nValue struct {
+	// Event description in this language (Markdown); overrides the event-level `description`.
+	Description string `json:"description,omitempty" toon:"description,omitempty"`
+	// Event title in this language, up to 255 characters; overrides the event-level `title`.
+	Title string `json:"title,omitempty" toon:"title,omitempty"`
+}
+
 // CreateStatusPageChangeRequestUpdatesItem is generated from the Flashduty OpenAPI schema.
 type CreateStatusPageChangeRequestUpdatesItem struct {
 	// Update timestamp in Unix seconds. When omitted or 0 on the first update, defaults to the current time.
@@ -13823,6 +16096,8 @@ type CreateStatusPageChangeRequestUpdatesItem struct {
 	ComponentChanges []CreateStatusPageChangeRequestUpdatesItemComponentChangesItem `json:"component_changes,omitempty" toon:"component_changes,omitempty"`
 	// Update description (Markdown).
 	Description *string `json:"description,omitempty" toon:"description,omitempty"`
+	// Per-language overrides of this update's description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. A locale sent replaces its stored text, an empty string clears it, and an omitted locale keeps its value. A locale with a non-empty description also satisfies the requirement that every event carry a description.
+	I18n map[string]CreateStatusPageChangeRequestUpdatesItemI18nValue `json:"i18n,omitzero" toon:"i18n,omitempty"`
 	// Change status after this update. May be omitted (or null) when the overall status does not change. The first four values apply to incident-type changes, the last three to maintenance-type changes.
 	// | Value | Meaning |
 	// |---|---|
@@ -13846,6 +16121,12 @@ type CreateStatusPageChangeTimelineRequestComponentChangesItem struct {
 	Status string `json:"status" toon:"status"`
 }
 
+// CreateStatusPageChangeTimelineRequestI18nValue is generated from the Flashduty OpenAPI schema.
+type CreateStatusPageChangeTimelineRequestI18nValue struct {
+	// Update description in this language (Markdown); overrides the update-level `description`.
+	Description string `json:"description,omitempty" toon:"description,omitempty"`
+}
+
 // CreateStatusPageDraftRequestDraft is generated from the Flashduty OpenAPI schema.
 type CreateStatusPageDraftRequestDraft struct {
 	// Components the draft affects.
@@ -13854,6 +16135,8 @@ type CreateStatusPageDraftRequestDraft struct {
 	ChangeID int64 `json:"change_id,omitempty" toon:"change_id,omitempty"`
 	// Scheduled end in Unix seconds, for a new maintenance; must be greater than `start_time` when both are set.
 	EndTime int64 `json:"end_time,omitempty" toon:"end_time,omitempty"`
+	// Per-language draft copy, keyed by locale (`zh` Chinese, `en` English); each locale overrides the draft's `name` and `message`. Stored verbatim like the rest of the payload; at most 255 characters per name.
+	I18n map[string]CreateStatusPageDraftRequestDraftI18nValue `json:"i18n,omitempty" toon:"i18n,omitempty"`
 	// Event or update description (Markdown). Must not be empty.
 	Message string `json:"message" toon:"message"`
 	// Event title, 1 to 255 characters.
@@ -13870,6 +16153,28 @@ type CreateStatusPageDraftRequestDraft struct {
 	Type string `json:"type" toon:"type"`
 	// Payload format version chosen by the producer; stored, not interpreted.
 	V int64 `json:"v,omitempty" toon:"v,omitempty"`
+}
+
+// CreateStatusPageRequestCustomLinksItem is generated from the Flashduty OpenAPI schema.
+type CreateStatusPageRequestCustomLinksItem struct {
+	// Per-language overrides of the link's label and URL, keyed by locale (`zh` Chinese, `en` English). An entry may set `key` (label) and `value` (URL); an omitted field falls back to the top-level `key` or `value`.
+	I18n map[string]CreateStatusPageRequestCustomLinksItemI18nValue `json:"i18n,omitempty" toon:"i18n,omitempty"`
+	// Stable ID of the link, echoed back so a caller can match an entry across saves. Omit for a new link.
+	ID string `json:"id,omitempty" toon:"id,omitempty"`
+	// Link text shown on the page.
+	Key string `json:"key,omitempty" toon:"key,omitempty"`
+	// URL the link text points to, such as `https://www.example.com`.
+	Value string `json:"value,omitempty" toon:"value,omitempty"`
+}
+
+// CreateStatusPageRequestI18nValue is generated from the Flashduty OpenAPI schema.
+type CreateStatusPageRequestI18nValue struct {
+	// Page name in this language; overrides the page-level `name`. At most 255 characters.
+	Name string `json:"name,omitempty" toon:"name,omitempty"`
+	// Footer content in this language; overrides the page-level `page_footer`.
+	PageFooter string `json:"page_footer,omitempty" toon:"page_footer,omitempty"`
+	// Header content in this language; overrides the page-level `page_header`.
+	PageHeader string `json:"page_header,omitempty" toon:"page_header,omitempty"`
 }
 
 // EscalateTargetBy is generated from the Flashduty OpenAPI schema.
@@ -13896,7 +16201,7 @@ type EscalateTargetWebhooksItem struct {
 
 // FeedDetailIncidentAssignNotify is generated from the Flashduty OpenAPI schema.
 type FeedDetailIncidentAssignNotify struct {
-	// `true`: notify each person through their personal notification preference. `false`: use `personal_channels`, which must then be non-empty. When omitted, `personal_channels` must be set.
+	// `true`: notify each person through their personal notification preference. `false`: use `personal_channels`, which must then be non-empty. When both are omitted, `follow_preference` defaults to `true`, so an empty `notify` object is accepted.
 	FollowPreference bool `json:"follow_preference" toon:"follow_preference"`
 	// Channels used when `follow_preference` is `false`: `sms`, `voice`, `email`, `push` (mobile app push), or an IM app channel written as `feishu_app:<integration_id>`, `dingtalk_app:<integration_id>`, `wecom_app:<integration_id>`, `slack_app:<integration_id>`, or `teams_app:<integration_id>`. Ignored when `follow_preference` is `true`.
 	PersonalChannels []string `json:"personal_channels" toon:"personal_channels"`
@@ -13909,6 +16214,12 @@ type FieldDeleteReferenceErrorData struct {
 	// Custom forms that still reference the field, each with `kind`/`name`/`href`; all references must be removed before the field can be deleted.
 	Refs []FieldDeleteReference `json:"refs" toon:"refs"`
 }
+
+// GiteeTriggerInputFilters is generated from the Flashduty OpenAPI schema.
+type GiteeTriggerInputFilters struct{}
+
+// GiteeTriggerItemFilters is generated from the Flashduty OpenAPI schema.
+type GiteeTriggerItemFilters struct{}
 
 // GroupCasesItem is generated from the Flashduty OpenAPI schema.
 type GroupCasesItem struct {
@@ -14104,6 +16415,22 @@ type RuleConfigsRelateQueriesItem struct {
 	Name string `json:"name" toon:"name"`
 }
 
+// RUMHeatmapBackgroundResponseBackground is generated from the Flashduty OpenAPI schema.
+type RUMHeatmapBackgroundResponseBackground struct {
+	// Moment to render, Unix timestamp in milliseconds.
+	FrameTime TimestampMilli `json:"frame_time" toon:"frame_time"`
+	// RUM session ID of the snapshot.
+	SessionID string `json:"session_id" toon:"session_id"`
+	// Start of the snapshot segment, Unix timestamp in milliseconds.
+	StartTime TimestampMilli `json:"start_time" toon:"start_time"`
+	// ID of the view the snapshot belongs to.
+	ViewID string `json:"view_id" toon:"view_id"`
+	// Viewport height of the frame, in CSS pixels.
+	ViewportHeight int64 `json:"viewport_height" toon:"viewport_height"`
+	// Viewport width of the frame, in CSS pixels.
+	ViewportWidth int64 `json:"viewport_width" toon:"viewport_width"`
+}
+
 // RUMIssueItemError is generated from the Flashduty OpenAPI schema.
 type RUMIssueItemError struct {
 	// Normalized error message, truncated to at most 512 characters.
@@ -14158,6 +16485,18 @@ type RUMIssueItemSuspectedCause struct {
 	// | `unknown` | Cause could not be determined |
 	Value string `json:"value" toon:"value"`
 }
+
+// ScmTriggerInputActions is generated from the Flashduty OpenAPI schema.
+type ScmTriggerInputActions struct{}
+
+// ScmTriggerInputFilters is generated from the Flashduty OpenAPI schema.
+type ScmTriggerInputFilters struct{}
+
+// ScmTriggerItemActions is generated from the Flashduty OpenAPI schema.
+type ScmTriggerItemActions struct{}
+
+// ScmTriggerItemFilters is generated from the Flashduty OpenAPI schema.
+type ScmTriggerItemFilters struct{}
 
 // ScheduleLayerEndsAt is generated from the Flashduty OpenAPI schema.
 type ScheduleLayerEndsAt struct {
@@ -14221,6 +16560,118 @@ type SkillItemExamplesItem struct {
 	Zh string `json:"zh" toon:"zh"`
 }
 
+// StatusPageChangeItemI18nValue is generated from the Flashduty OpenAPI schema.
+type StatusPageChangeItemI18nValue struct {
+	// Event description in this language (Markdown); overrides the event-level `description`.
+	Description string `json:"description" toon:"description"`
+	// Event title in this language, up to 255 characters; overrides the event-level `title`.
+	Title string `json:"title" toon:"title"`
+}
+
+// StatusPageComponentItemI18nValue is generated from the Flashduty OpenAPI schema.
+type StatusPageComponentItemI18nValue struct {
+	// Description in this language; falls back to the top-level `description`.
+	Description string `json:"description" toon:"description"`
+	// Name in this language; falls back to the top-level `name`.
+	Name string `json:"name" toon:"name"`
+}
+
+// StatusPageInfoResponseCustomLinksItem is generated from the Flashduty OpenAPI schema.
+type StatusPageInfoResponseCustomLinksItem struct {
+	// Per-language overrides of the link's label and URL, keyed by locale (`zh` Chinese, `en` English). An entry may set `key` (label) and `value` (URL); an omitted field falls back to the top-level `key` or `value`.
+	I18n map[string]StatusPageInfoResponseCustomLinksItemI18nValue `json:"i18n" toon:"i18n"`
+	// Stable ID of the link, echoed back so a caller can match an entry across saves. Omit for a new link.
+	ID string `json:"id" toon:"id"`
+	// Link text shown on the page.
+	Key string `json:"key" toon:"key"`
+	// URL the link text points to, such as `https://www.example.com`.
+	Value string `json:"value" toon:"value"`
+}
+
+// StatusPageInfoResponseI18nValue is generated from the Flashduty OpenAPI schema.
+type StatusPageInfoResponseI18nValue struct {
+	// Page name in this language; overrides the page-level `name`. At most 255 characters.
+	Name string `json:"name" toon:"name"`
+	// Footer content in this language; overrides the page-level `page_footer`.
+	PageFooter string `json:"page_footer" toon:"page_footer"`
+	// Header content in this language; overrides the page-level `page_header`.
+	PageHeader string `json:"page_header" toon:"page_header"`
+}
+
+// StatusPageItemCustomLinksItem is generated from the Flashduty OpenAPI schema.
+type StatusPageItemCustomLinksItem struct {
+	// Per-language overrides of the link's label and URL, keyed by locale (`zh` Chinese, `en` English). An entry may set `key` (label) and `value` (URL); an omitted field falls back to the top-level `key` or `value`.
+	I18n map[string]StatusPageItemCustomLinksItemI18nValue `json:"i18n" toon:"i18n"`
+	// Stable ID of the link, echoed back so a caller can match an entry across saves. Omit for a new link.
+	ID string `json:"id" toon:"id"`
+	// Link text shown on the page.
+	Key string `json:"key" toon:"key"`
+	// URL the link text points to, such as `https://www.example.com`.
+	Value string `json:"value" toon:"value"`
+}
+
+// StatusPageItemI18nValue is generated from the Flashduty OpenAPI schema.
+type StatusPageItemI18nValue struct {
+	// Page name in this language; overrides the page-level `name`. At most 255 characters.
+	Name string `json:"name" toon:"name"`
+	// Footer content in this language; overrides the page-level `page_footer`.
+	PageFooter string `json:"page_footer" toon:"page_footer"`
+	// Header content in this language; overrides the page-level `page_header`.
+	PageHeader string `json:"page_header" toon:"page_header"`
+}
+
+// StatusPagePreDefinedTemplateI18nValue is generated from the Flashduty OpenAPI schema.
+type StatusPagePreDefinedTemplateI18nValue struct {
+	// Event description in this language (Markdown); overrides the event-level `description`.
+	Description string `json:"description,omitempty" toon:"description,omitempty"`
+	// Event title in this language, up to 255 characters; overrides the event-level `title`.
+	Title string `json:"title,omitempty" toon:"title,omitempty"`
+}
+
+// StatusPageSectionItemI18nValue is generated from the Flashduty OpenAPI schema.
+type StatusPageSectionItemI18nValue struct {
+	// Description in this language; falls back to the top-level `description`.
+	Description string `json:"description" toon:"description"`
+	// Name in this language; falls back to the top-level `name`.
+	Name string `json:"name" toon:"name"`
+}
+
+// UpdateStatusPageChangeRequestI18nValue is generated from the Flashduty OpenAPI schema.
+type UpdateStatusPageChangeRequestI18nValue struct {
+	// Event description in this language (Markdown); overrides the event-level `description`.
+	Description string `json:"description,omitempty" toon:"description,omitempty"`
+	// Event title in this language, up to 255 characters; overrides the event-level `title`.
+	Title string `json:"title,omitempty" toon:"title,omitempty"`
+}
+
+// UpdateStatusPageChangeTimelineRequestI18nValue is generated from the Flashduty OpenAPI schema.
+type UpdateStatusPageChangeTimelineRequestI18nValue struct {
+	// Update description in this language (Markdown); overrides the update-level `description`.
+	Description string `json:"description,omitempty" toon:"description,omitempty"`
+}
+
+// UpdateStatusPageRequestCustomLinksItem is generated from the Flashduty OpenAPI schema.
+type UpdateStatusPageRequestCustomLinksItem struct {
+	// Per-language overrides of the link's label and URL, keyed by locale (`zh` Chinese, `en` English). An entry may set `key` (label) and `value` (URL); an omitted field falls back to the top-level `key` or `value`.
+	I18n map[string]UpdateStatusPageRequestCustomLinksItemI18nValue `json:"i18n,omitempty" toon:"i18n,omitempty"`
+	// Stable ID of the link, echoed back so a caller can match an entry across saves. Omit for a new link.
+	ID string `json:"id,omitempty" toon:"id,omitempty"`
+	// Link text shown on the page.
+	Key string `json:"key,omitempty" toon:"key,omitempty"`
+	// URL the link text points to, such as `https://www.example.com`.
+	Value string `json:"value,omitempty" toon:"value,omitempty"`
+}
+
+// UpdateStatusPageRequestI18nValue is generated from the Flashduty OpenAPI schema.
+type UpdateStatusPageRequestI18nValue struct {
+	// Page name in this language; overrides the page-level `name`. At most 255 characters.
+	Name *string `json:"name,omitempty" toon:"name,omitempty"`
+	// Footer content in this language; overrides the page-level `page_footer`.
+	PageFooter *string `json:"page_footer,omitempty" toon:"page_footer,omitempty"`
+	// Header content in this language; overrides the page-level `page_header`.
+	PageHeader *string `json:"page_header,omitempty" toon:"page_header,omitempty"`
+}
+
 // UpsertStatusPageComponentRequestComponentsItem is generated from the Flashduty OpenAPI schema.
 type UpsertStatusPageComponentRequestComponentsItem struct {
 	// Time the component became available, in Unix seconds, used as the start of its uptime history. Applies only on create, defaulting to the current time; ignored on update.
@@ -14233,6 +16684,8 @@ type UpsertStatusPageComponentRequestComponentsItem struct {
 	HideAll bool `json:"hide_all,omitempty" toon:"hide_all,omitempty"`
 	// When true, uptime data is hidden from summary responses.
 	HideUptime bool `json:"hide_uptime,omitempty" toon:"hide_uptime,omitempty"`
+	// Per-language overrides of the component's name and description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Sending it replaces the translations of the enabled languages and keeps those of disabled ones; omitting it on update keeps the stored translations, refreshing the active locale from `name` and `description` on a single-language page. An entry with neither field set is dropped.
+	I18n map[string]UpsertStatusPageComponentRequestComponentsItemI18nValue `json:"i18n,omitempty" toon:"i18n,omitempty"`
 	// Component display name; must be unique within the page.
 	Name string `json:"name" toon:"name"`
 	// Display order within its section; on update an omitted value resets to 0.
@@ -14249,6 +16702,8 @@ type UpsertStatusPageSectionRequestSectionsItem struct {
 	HideAll bool `json:"hide_all,omitempty" toon:"hide_all,omitempty"`
 	// When true, uptime data for all components in this section is hidden.
 	HideUptime bool `json:"hide_uptime,omitempty" toon:"hide_uptime,omitempty"`
+	// Per-language overrides of the section's name and description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Sending it replaces the translations of the enabled languages and keeps those of disabled ones; omitting it on update keeps the stored translations, refreshing the active locale from `name` and `description` on a single-language page. An entry with neither field set is dropped.
+	I18n map[string]UpsertStatusPageSectionRequestSectionsItemI18nValue `json:"i18n,omitempty" toon:"i18n,omitempty"`
 	// Section display name; must be unique within the page.
 	Name string `json:"name" toon:"name"`
 	// Display order of the section; on update an omitted value resets to 0.
@@ -14263,7 +16718,7 @@ type CreateIncidentRequestAssignedToNotify struct {
 	FollowPreference *bool `json:"follow_preference,omitempty" toon:"follow_preference,omitempty"`
 	// Channels to use when `follow_preference` is false: `sms`, `voice`, `email`, `push`, or an IM app channel prefixed `feishu_app:`, `dingtalk_app:`, `wecom_app:`, `slack_app:` or `teams_app:`.
 	PersonalChannels []string `json:"personal_channels,omitempty" toon:"personal_channels,omitempty"`
-	// Notification template ID (MongoDB ObjectID).
+	// Notification template ID (MongoDB ObjectID). Must exist in the account, otherwise the call fails with `InvalidParameter`.
 	TemplateID string `json:"template_id,omitempty" toon:"template_id,omitempty"`
 }
 
@@ -14275,14 +16730,38 @@ type CreateStatusPageChangeRequestUpdatesItemComponentChangesItem struct {
 	Status string `json:"status" toon:"status"`
 }
 
+// CreateStatusPageChangeRequestUpdatesItemI18nValue is generated from the Flashduty OpenAPI schema.
+type CreateStatusPageChangeRequestUpdatesItemI18nValue struct {
+	// Update description in this language (Markdown); overrides the update-level `description`.
+	Description string `json:"description,omitempty" toon:"description,omitempty"`
+}
+
 // CreateStatusPageDraftRequestDraftAffectedComponentsItem is generated from the Flashduty OpenAPI schema.
 type CreateStatusPageDraftRequestDraftAffectedComponentsItem struct {
 	// Component ID; must exist on the page.
 	ComponentID string `json:"component_id" toon:"component_id"`
 	// Component name for display; not validated.
 	Name string `json:"name,omitempty" toon:"name,omitempty"`
+	// Component name per language, keyed by `zh` / `en`; the console uses it in place of `name` for that language.
+	NameI18n map[string]string `json:"name_i18n,omitempty" toon:"name_i18n,omitempty"`
 	// Proposed component status; when set, it must be valid for `type` (`operational`/`degraded`/`partial_outage`/`full_outage` for incidents, `operational`/`under_maintenance` for maintenances).
 	Status string `json:"status,omitempty" toon:"status,omitempty"`
+}
+
+// CreateStatusPageDraftRequestDraftI18nValue is generated from the Flashduty OpenAPI schema.
+type CreateStatusPageDraftRequestDraftI18nValue struct {
+	// Draft message in this language (Markdown).
+	Message string `json:"message,omitempty" toon:"message,omitempty"`
+	// Draft name in this language, up to 255 characters.
+	Name string `json:"name,omitempty" toon:"name,omitempty"`
+}
+
+// CreateStatusPageRequestCustomLinksItemI18nValue is generated from the Flashduty OpenAPI schema.
+type CreateStatusPageRequestCustomLinksItemI18nValue struct {
+	// Link label in this language; falls back to the top-level `key`.
+	Key string `json:"key,omitempty" toon:"key,omitempty"`
+	// Link URL in this language; falls back to the top-level `value`.
+	Value string `json:"value,omitempty" toon:"value,omitempty"`
 }
 
 // PreviewTemplateResponseCardElementsItem is generated from the Flashduty OpenAPI schema.
@@ -14319,6 +16798,46 @@ type RuleConfigsCheckThresholdRecovery struct {
 	Mode string `json:"mode" toon:"mode"`
 	// Numeric result fields the recovery `condition` references as `$A.<field>`; same semantics as the query's `value_fields`. Omitted when empty.
 	ValueFields []string `json:"value_fields" toon:"value_fields"`
+}
+
+// StatusPageInfoResponseCustomLinksItemI18nValue is generated from the Flashduty OpenAPI schema.
+type StatusPageInfoResponseCustomLinksItemI18nValue struct {
+	// Link label in this language; falls back to the top-level `key`.
+	Key string `json:"key" toon:"key"`
+	// Link URL in this language; falls back to the top-level `value`.
+	Value string `json:"value" toon:"value"`
+}
+
+// StatusPageItemCustomLinksItemI18nValue is generated from the Flashduty OpenAPI schema.
+type StatusPageItemCustomLinksItemI18nValue struct {
+	// Link label in this language; falls back to the top-level `key`.
+	Key string `json:"key" toon:"key"`
+	// Link URL in this language; falls back to the top-level `value`.
+	Value string `json:"value" toon:"value"`
+}
+
+// UpdateStatusPageRequestCustomLinksItemI18nValue is generated from the Flashduty OpenAPI schema.
+type UpdateStatusPageRequestCustomLinksItemI18nValue struct {
+	// Link label in this language; falls back to the top-level `key`.
+	Key string `json:"key,omitempty" toon:"key,omitempty"`
+	// Link URL in this language; falls back to the top-level `value`.
+	Value string `json:"value,omitempty" toon:"value,omitempty"`
+}
+
+// UpsertStatusPageComponentRequestComponentsItemI18nValue is generated from the Flashduty OpenAPI schema.
+type UpsertStatusPageComponentRequestComponentsItemI18nValue struct {
+	// Description in this language; falls back to the top-level `description`.
+	Description string `json:"description,omitempty" toon:"description,omitempty"`
+	// Name in this language; falls back to the top-level `name`.
+	Name string `json:"name,omitempty" toon:"name,omitempty"`
+}
+
+// UpsertStatusPageSectionRequestSectionsItemI18nValue is generated from the Flashduty OpenAPI schema.
+type UpsertStatusPageSectionRequestSectionsItemI18nValue struct {
+	// Description in this language; falls back to the top-level `description`.
+	Description string `json:"description,omitempty" toon:"description,omitempty"`
+	// Name in this language; falls back to the top-level `name`.
+	Name string `json:"name,omitempty" toon:"name,omitempty"`
 }
 
 // PreviewTemplateResponseCardElementsItemActionsItem is generated from the Flashduty OpenAPI schema.
@@ -14369,6 +16888,12 @@ type StatusPagesChangeListRequest struct {
 	Type string `url:"type"`
 	// Event status filter. Required. Must be a status valid for the given `type` (`investigating`/`identified`/`monitoring`/`resolved` for `incident`; `scheduled`/`ongoing`/`completed` for `maintenance`).
 	Status string `url:"status"`
+}
+
+// StatusPagesDraftInfoRequest holds the query parameters for Get status page draft.
+type StatusPagesDraftInfoRequest struct {
+	// Draft ID returned by `POST /status-page/draft/create`.
+	DraftID string `url:"draft_id"`
 }
 
 // StatusPagesInfoRequest holds the query parameters for Get status page detail.

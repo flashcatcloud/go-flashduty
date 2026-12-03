@@ -524,3 +524,32 @@ func TestOneOfFieldTypedDifferentlyByArmBecomesAny(t *testing.T) {
 		t.Fatalf("agreeing field must keep its type; got:\n%s", src)
 	}
 }
+
+// An object with fixed properties keeps its struct even when
+// additionalProperties types the extra keys: a map of the extras' type would
+// reject a property of another type (a custom link's object-valued `i18n`
+// next to string extras failed to decode as map[string]string).
+func TestGoTypeOfPropertiesWinOverTypedAdditionalProperties(t *testing.T) {
+	g := newTestGen(nil)
+	link := map[string]any{
+		"type": "object",
+		"properties": map[string]any{
+			"key": map[string]any{"type": "string"},
+			"i18n": map[string]any{
+				"type":                 "object",
+				"additionalProperties": map[string]any{"type": "object", "properties": map[string]any{"key": map[string]any{"type": "string"}}},
+			},
+		},
+		"additionalProperties": map[string]any{"type": "string"},
+	}
+	if got := g.goTypeOf(link, "Link"); got != "Link" {
+		t.Fatalf("type = %s, want struct Link", got)
+	}
+	if !g.isStructSchema(link) {
+		t.Fatal("isStructSchema = false, want true to match goTypeOf")
+	}
+	extrasOnly := map[string]any{"type": "object", "additionalProperties": map[string]any{"type": "string"}}
+	if got := g.goTypeOf(extrasOnly, "Labels"); got != "map[string]string" {
+		t.Fatalf("type = %s, want map[string]string", got)
+	}
+}

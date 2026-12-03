@@ -45,6 +45,8 @@ type Gen struct {
 	reqCtx     bool            // true while resolving/emitting a request-side type
 
 	looseCount int // count of loose object/any fallbacks (R6 tracking)
+
+	methodLock map[string]string // operationId -> published Go method name
 }
 
 type service struct {
@@ -54,6 +56,7 @@ type service struct {
 }
 
 type op struct {
+	ID     string // operationId
 	Method string // Go method name
 	HTTP   string // HTTP verb: "POST" or "GET"
 	Path   string
@@ -126,6 +129,10 @@ func run() error {
 	g.detectEmpty()
 	g.reqGoNames = g.computeRequestReachable(asMap(spec["paths"]))
 
+	lockPath := filepath.Join(root, "internal", "cmd", "gen", "method_names.json")
+	if g.methodLock, err = loadMethodLock(lockPath); err != nil {
+		return err
+	}
 	services := g.collectServices(asMap(spec["paths"]))
 	seen := map[string]string{}
 	for _, svc := range services {
@@ -157,6 +164,9 @@ func run() error {
 		}
 	}
 	if err := writeGo(filepath.Join(root, "roundtrip_gen_test.go"), g.emitRoundtrip(services)); err != nil {
+		return err
+	}
+	if err := writeMethodLock(lockPath, services); err != nil {
 		return err
 	}
 
@@ -229,7 +239,7 @@ func (g *Gen) collectServices(paths map[string]any) []service {
 		for _, e := range entries {
 			opIDs = append(opIDs, str(e.op, "operationId"))
 		}
-		names := methodNames(tag, opIDs)
+		names := methodNames(tag, opIDs, g.methodLock)
 
 		svc := service{Name: serviceName(tag), Tag: tag}
 		for _, e := range entries {
@@ -242,6 +252,7 @@ func (g *Gen) collectServices(paths map[string]any) []service {
 				reqGo = g.requestType(o, hint)
 			}
 			svc.Ops = append(svc.Ops, op{
+				ID:     str(o, "operationId"),
 				Method: names[str(o, "operationId")],
 				HTTP:   e.method,
 				Path:   e.path,
@@ -981,15 +992,15 @@ func (g *Gen) goTypeOf(s map[string]any, hint string) string {
 	case "boolean":
 		return "bool"
 	case "object", "":
-		if ap, ok := s["additionalProperties"]; ok && ap != nil {
-			if apm := asMap(ap); apm != nil {
-				return "map[string]" + g.goTypeOf(apm, hint+"Value")
-			}
-			// additionalProperties:false (a bool) falls through to the
-			// properties / map[string]any handling below.
-		}
+		// Fixed properties win over additionalProperties, as for named schemas
+		// in emitModels: additionalProperties only types the keys outside
+		// `properties`, so a map of its value type would reject a property of
+		// another type (e.g. an object-valued key next to string extras).
 		if len(asMap(s["properties"])) > 0 {
 			return g.queue(hint, s)
+		}
+		if apm := asMap(s["additionalProperties"]); apm != nil {
+			return "map[string]" + g.goTypeOf(apm, hint+"Value")
 		}
 		// A typeless schema (no `type`, no $ref/allOf/oneOf/properties/
 		// additionalProperties — those are handled above) is "any JSON value":
@@ -1273,9 +1284,8 @@ func (g *Gen) isStructSchema(s map[string]any) bool {
 	case typeStr(s) == "string", typeStr(s) == "integer", typeStr(s) == "number", typeStr(s) == "boolean":
 		return false
 	case typeStr(s) == "object", typeStr(s) == "":
-		if ap, ok := s["additionalProperties"]; ok && ap != nil {
-			return false // map payload, mirrors goTypeOf's additionalProperties branch
-		}
+		// Mirrors goTypeOf: any fixed properties make a struct, whatever
+		// additionalProperties says.
 		return len(asMap(s["properties"])) > 0
 	default:
 		return false
@@ -1346,6 +1356,37 @@ func writeGo(path, src string) error {
 		return fmt.Errorf("format %s: %w", filepath.Base(path), err)
 	}
 	return os.WriteFile(path, formatted, 0o644)
+}
+
+// loadMethodLock reads the published method names. The file must exist: an
+// empty lock would recompute, and so could rename, every published method.
+func loadMethodLock(path string) (map[string]string, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	lock := map[string]string{}
+	if err := json.Unmarshal(data, &lock); err != nil {
+		return nil, fmt.Errorf("parse %s: %w", filepath.Base(path), err)
+	}
+	return lock, nil
+}
+
+// writeMethodLock records the method name of every generated operation, so a
+// later spec change cannot rename a published method. Operations no longer in
+// the spec drop out.
+func writeMethodLock(path string, svcs []service) error {
+	lock := map[string]string{}
+	for _, s := range svcs {
+		for _, o := range s.Ops {
+			lock[o.ID] = o.Method
+		}
+	}
+	data, err := json.MarshalIndent(lock, "", "  ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(path, append(data, '\n'), 0o644)
 }
 
 func loadSpec(path string) (map[string]any, error) {

@@ -124,16 +124,24 @@ func commonPrefixLen(opTokens [][]string) int {
 	}
 }
 
-var methodPrefixByTag = map[string][]string{
-	// Removing Agent endpoints must not rename the supported query methods.
-	"Monitors/Diagnostics": {"monit", "read"},
-	"On-call/Incidents":    {"incident"},
-	"On-call/Integrations": {"webhook", "history"},
+// methodPrefixByTag lists, per service, leading operationId tokens stripped
+// before the common-prefix rule; an operation drops the first prefix it has.
+// It only shapes the names of operations not yet in the method lock.
+var methodPrefixByTag = map[string][][]string{
+	"Monitors/Diagnostics":    {{"monit", "read"}},
+	"On-call/Incidents":       {{"incident"}},
+	"On-call/Integrations":    {{"webhook", "history"}},
+	"On-call/Changes":         {{"change", "read"}, {"change", "write"}},
+	"On-call/IM integrations": {{"datasource", "im"}},
 }
 
 // methodNames computes a unique Go method name for each operationId within a
-// service by stripping stable service-specific leading tokens, then deduping.
-func methodNames(tag string, opIDs []string) map[string]string {
+// service. An operationId in locked keeps its published name. Any other
+// operation strips stable service-specific leading tokens, then dedupes
+// against every name already taken. The computed names depend on the sibling
+// operations, so without the lock adding an operation could rename an
+// existing method.
+func methodNames(tag string, opIDs []string, locked map[string]string) map[string]string {
 	opTokens := make([][]string, len(opIDs))
 	for i, id := range opIDs {
 		opTokens[i] = tokens(id)
@@ -142,10 +150,24 @@ func methodNames(tag string, opIDs []string) map[string]string {
 
 	result := make(map[string]string, len(opIDs))
 	used := make(map[string]int)
+	for _, id := range opIDs {
+		// A locked name already taken in this service (an operation that
+		// moved here from another one) is computed like a new operation's.
+		if name, ok := locked[id]; ok && used[name] == 0 {
+			used[name] = 1
+			result[id] = name
+		}
+	}
 	for i, id := range opIDs {
+		if _, ok := result[id]; ok {
+			continue
+		}
 		toks := opTokens[i][n:]
-		if prefix, ok := methodPrefixByTag[tag]; ok && hasTokenPrefix(opTokens[i], prefix) {
-			toks = opTokens[i][len(prefix):]
+		for _, prefix := range methodPrefixByTag[tag] {
+			if hasTokenPrefix(opTokens[i], prefix) {
+				toks = opTokens[i][len(prefix):]
+				break
+			}
 		}
 		if len(toks) == 0 {
 			toks = opTokens[i]
@@ -154,13 +176,17 @@ func methodNames(tag string, opIDs []string) map[string]string {
 		if name == "" {
 			name = pascal(opTokens[i])
 		}
-		if c := used[name]; c > 0 {
-			// Defensive dedupe: fall back to the full operationId name.
+		if used[name] > 0 {
+			// Defensive dedupe: fall back to the full operationId name, then
+			// to the first free numeric suffix.
 			full := pascal(opTokens[i])
 			if used[full] == 0 {
 				name = full
 			} else {
-				name += itoa(c)
+				base := name
+				for c := 1; used[name] > 0; c++ {
+					name = base + itoa(c)
+				}
 			}
 		}
 		used[name]++

@@ -30,9 +30,10 @@ func WithBaseURL(raw string) Option {
 	}
 }
 
-// WithTimeout sets the overall timeout of JSON calls. Byte transfers (file
-// upload and download, session export and subscribe) ignore it — an overall
-// timeout also bounds reading the body — and are bounded by their ctx instead.
+// WithTimeout sets the HTTP client timeout. File uploads, file downloads and
+// session exports apply it as an inactivity limit rather than a total: they
+// fail once the body makes no progress, or the response does not arrive,
+// within d. Session subscribe streams are bounded by their ctx only.
 func WithTimeout(d time.Duration) Option {
 	return func(c *Client) { c.client.Timeout = d }
 }
@@ -43,8 +44,7 @@ func WithUserAgent(ua string) Option {
 }
 
 // WithHTTPClient supplies a custom *http.Client. Nil is ignored. Its Timeout
-// applies to JSON calls only; byte transfers use a copy without it (see
-// WithTimeout).
+// is applied as described in WithTimeout.
 func WithHTTPClient(hc *http.Client) Option {
 	return func(c *Client) {
 		if hc != nil {
