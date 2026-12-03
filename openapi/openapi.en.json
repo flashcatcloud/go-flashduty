@@ -3381,7 +3381,7 @@
           },
           "environment_id": {
             "type": "string",
-            "description": "BYOC runner ID. Required when `environment_kind=byoc` and rejected for other kinds. A personal rule can only use account-scope runners; a team rule can use account-scope runners or runners of its own team."
+            "description": "BYOC runner ID. Required when `environment_kind=byoc` and rejected for other kinds. A personal rule can use account-scope runners or its owner's own personal runners; a team rule can use account-scope runners or runners of its own team, never a personal runner."
           },
           "http_post_trigger_enabled": {
             "type": "boolean",

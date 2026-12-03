@@ -1625,7 +1625,7 @@ type AutomationRuleCreateRequest struct {
 	CronExpr string `json:"cron_expr" toon:"cron_expr"`
 	// Whether the rule's automatic triggers (schedule, HTTP POST, On-call incident, war room, RUM issue) are armed after creation. Defaults to `false`. Manual runs work either way.
 	Enabled bool `json:"enabled,omitempty" toon:"enabled,omitempty"`
-	// BYOC runner ID. Required when `environment_kind=byoc` and rejected for other kinds. A personal rule can only use account-scope runners; a team rule can use account-scope runners or runners of its own team.
+	// BYOC runner ID. Required when `environment_kind=byoc` and rejected for other kinds. A personal rule can use account-scope runners or its owner's own personal runners; a team rule can use account-scope runners or runners of its own team, never a personal runner.
 	EnvironmentID string `json:"environment_id,omitempty" toon:"environment_id,omitempty"`
 	// Runtime environment kind. Omit or send an empty value for automatic selection. One of: `cloud` (platform-hosted cloud sandbox), `byoc` (a self-hosted BYOC runner in the account, used with `environment_id`); automatic selection prefers an online BYOC runner and falls back to the cloud sandbox.
 	EnvironmentKind string `json:"environment_kind,omitempty" toon:"environment_kind,omitempty"`
