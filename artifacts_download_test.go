@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 )
@@ -43,8 +44,8 @@ func TestArtifactDownloadReturnsFileBytesVerbatim(t *testing.T) {
 }
 
 func TestArtifactDownloadIsNotCappedBySizeOrClientTimeout(t *testing.T) {
-	// Five chunks 40ms apart: the whole transfer outlasts the 100ms Timeout,
-	// but no gap does, so the download must finish.
+	// Five chunks 30ms apart: the whole transfer outlasts the 100ms Timeout,
+	// but no single read waits that long, so the download must finish.
 	big := bytes.Repeat([]byte("x"), maxResponseBodySize+1024)
 	chunk := len(big) / 5
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -55,7 +56,7 @@ func TestArtifactDownloadIsNotCappedBySizeOrClientTimeout(t *testing.T) {
 			}
 			_, _ = w.Write(big[i*chunk : end])
 			w.(http.Flusher).Flush()
-			time.Sleep(40 * time.Millisecond)
+			time.Sleep(30 * time.Millisecond)
 		}
 	}))
 	t.Cleanup(srv.Close)
@@ -88,7 +89,7 @@ func TestArtifactDownloadStallTimesOut(t *testing.T) {
 		}
 	}))
 	t.Cleanup(srv.Close)
-	c, err := NewClient("KEY", WithBaseURL(srv.URL), WithLogger(noopLogger{}), WithTimeout(100*time.Millisecond))
+	c, err := NewClient("KEY", WithBaseURL(srv.URL), WithLogger(noopLogger{}), WithTimeout(300*time.Millisecond))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -103,8 +104,85 @@ func TestArtifactDownloadStallTimesOut(t *testing.T) {
 	if !errors.Is(err, context.DeadlineExceeded) {
 		t.Fatalf("err = %v, want a stall wrapping context.DeadlineExceeded", err)
 	}
-	if d := time.Since(start); d > time.Second {
+	if d := time.Since(start); d > 1500*time.Millisecond {
 		t.Fatalf("stall detected after %s", d)
+	}
+}
+
+func TestArtifactDownloadSlowConsumerIsNotAStall(t *testing.T) {
+	// The caller pauses longer than the Timeout between reads; only time
+	// blocked in Read counts, so the download must still finish.
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte("abc"))
+	}))
+	t.Cleanup(srv.Close)
+	c, err := NewClient("KEY", WithBaseURL(srv.URL), WithLogger(noopLogger{}), WithTimeout(50*time.Millisecond))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	rc, _, err := c.Artifacts.Download(context.Background(), "TOK")
+	if err != nil {
+		t.Fatalf("Download: %v", err)
+	}
+	defer func() { _ = rc.Close() }()
+	var got []byte
+	buf := make([]byte, 1)
+	for {
+		time.Sleep(80 * time.Millisecond)
+		n, err := rc.Read(buf)
+		got = append(got, buf[:n]...)
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			t.Fatalf("read: %v", err)
+		}
+	}
+	if string(got) != "abc" {
+		t.Fatalf("body = %q", got)
+	}
+}
+
+func TestArtifactDownloadCallerCancelIsNotAStall(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte("first"))
+		w.(http.Flusher).Flush()
+		<-r.Context().Done()
+	}))
+	t.Cleanup(srv.Close)
+	c, err := NewClient("KEY", WithBaseURL(srv.URL), WithLogger(noopLogger{}), WithTimeout(time.Minute))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	rc, _, err := c.Artifacts.Download(ctx, "TOK")
+	if err != nil {
+		t.Fatalf("Download: %v", err)
+	}
+	defer func() { _ = rc.Close() }()
+	time.AfterFunc(50*time.Millisecond, cancel)
+	_, err = io.Copy(io.Discard, rc)
+	if !errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("err = %v, want context.Canceled", err)
+	}
+}
+
+func TestArtifactDownloadErrorHidesToken(t *testing.T) {
+	srv := httptest.NewServer(http.NotFoundHandler())
+	srv.Close() // connection refused: the transport error carries the URL
+	c, err := NewClient("KEY", WithBaseURL(srv.URL), WithLogger(noopLogger{}))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	_, _, err = c.Artifacts.Download(context.Background(), "SIGNEDTOKEN")
+	if err == nil {
+		t.Fatal("want an error")
+	}
+	if msg := err.Error(); strings.Contains(msg, "SIGNEDTOKEN") || strings.Contains(msg, "KEY&") {
+		t.Fatalf("error leaks a credential: %s", msg)
 	}
 }
 

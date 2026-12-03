@@ -41,8 +41,9 @@ func (s *SessionsService) Export(ctx context.Context, req *SessionExportRequest)
 // The client's Timeout bounds a whole exchange, body included, so a stream
 // longer than Timeout could never finish; the request is sent without it. With
 // idle > 0 the stream is bounded by inactivity instead: the wait for the
-// response and every gap between body reads, a stall failing with an error that
-// wraps context.DeadlineExceeded. With idle == 0 only ctx bounds it.
+// response and every body Read are each limited to idle, while time the caller
+// spends between reads does not count. A stall fails with an error that wraps
+// context.DeadlineExceeded. With idle == 0 only ctx bounds the stream.
 func (c *Client) openStream(ctx context.Context, method, path, accept string, req any, idle time.Duration) (io.ReadCloser, *Response, error) {
 	client := *c.client
 	client.Timeout = 0
@@ -72,6 +73,10 @@ func (c *Client) openStream(ctx context.Context, method, path, accept string, re
 		}
 		return nil, nil, fmt.Errorf("flashduty: request to %s failed: %v", sanitizeURL(httpReq.URL), sanitizeError(err))
 	}
+	// The response arrived; from here only time blocked in Read counts.
+	if body.timer != nil {
+		body.timer.Stop()
+	}
 	body.ReadCloser = httpResp.Body
 
 	resp := &Response{Response: httpResp, RequestID: httpResp.Header.Get("Flashcat-Request-Id")}
@@ -79,7 +84,7 @@ func (c *Client) openStream(ctx context.Context, method, path, accept string, re
 
 	if httpResp.StatusCode < 200 || httpResp.StatusCode >= 300 {
 		defer func() { _ = body.Close() }()
-		raw, _ := io.ReadAll(io.LimitReader(httpResp.Body, maxResponseBodySize))
+		raw, _ := io.ReadAll(io.LimitReader(body, maxResponseBodySize))
 		var env envelope
 		_ = json.Unmarshal(raw, &env)
 		if env.RequestID != "" {
@@ -98,9 +103,9 @@ func (c *Client) openStream(ctx context.Context, method, path, accept string, re
 	return body, resp, nil
 }
 
-// streamBody is a stream's response body. Every read that returns data pushes
-// the idle deadline forward; a read cut by that deadline reports the stall
-// rather than a bare context cancellation. Close releases the request context.
+// streamBody is a stream's response body. With an idle limit, each Read runs
+// under its own deadline; a Read cut by it reports the stall rather than a bare
+// context cancellation. Close releases the request context.
 type streamBody struct {
 	io.ReadCloser
 	cancel     context.CancelCauseFunc
@@ -111,10 +116,11 @@ type streamBody struct {
 }
 
 func (b *streamBody) Read(p []byte) (int, error) {
-	n, err := b.ReadCloser.Read(p)
-	if n > 0 && b.timer != nil {
+	if b.timer != nil {
 		b.timer.Reset(b.idle)
+		defer b.timer.Stop()
 	}
+	n, err := b.ReadCloser.Read(p)
 	if err != nil && err != io.EOF && b.stalled() {
 		err = b.errStalled
 	}
