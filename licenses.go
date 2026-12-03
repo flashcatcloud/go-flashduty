@@ -20,3 +20,17 @@ func (s *LicensesService) List(ctx context.Context) (*LicenseListResponse, *Resp
 	}
 	return out, resp, nil
 }
+
+// Get your License state.
+//
+// Report the caller's own On-call License state and request, and who to ask for a seat.
+//
+// API: POST /oncall/license/request/info (oncall-license-read-request-info).
+func (s *LicensesService) RequestInfo(ctx context.Context) (*LicenseRequestInfo, *Response, error) {
+	out := new(LicenseRequestInfo)
+	resp, err := s.client.do(ctx, "/oncall/license/request/info", nil, out)
+	if err != nil {
+		return nil, resp, err
+	}
+	return out, resp, nil
+}
