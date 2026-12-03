@@ -30,7 +30,9 @@ func WithBaseURL(raw string) Option {
 	}
 }
 
-// WithTimeout sets the HTTP client timeout.
+// WithTimeout sets the HTTP client timeout. File uploads apply it as an
+// inactivity limit rather than a total: an upload fails once its body makes no
+// progress, or its response does not arrive, within d.
 func WithTimeout(d time.Duration) Option {
 	return func(c *Client) { c.client.Timeout = d }
 }
