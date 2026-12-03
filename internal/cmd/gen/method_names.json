@@ -16,7 +16,6 @@
   "artifact-read-get-file-state": "ReadGetFileState",
   "artifact-read-list": "ReadList",
   "artifact-read-sign": "ReadSign",
-  "artifact-read-stream": "ReadStream",
   "artifact-write-delete": "WriteDelete",
   "artifact-write-publish": "WritePublish",
   "artifact-write-share-enable": "WriteShareEnable",

@@ -2,6 +2,7 @@ package flashduty
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/url"
 	"strings"
@@ -18,8 +19,15 @@ const (
 func sanitizeURL(u *url.URL) string {
 	sanitized := *u
 	q := sanitized.Query()
-	if q.Has("app_key") {
-		q.Set("app_key", "[REDACTED]")
+	redacted := false
+	// app_key is the credential; t is a signed download token (artifact stream).
+	for _, k := range []string{"app_key", "t"} {
+		if q.Has(k) {
+			q.Set(k, "[REDACTED]")
+			redacted = true
+		}
+	}
+	if redacted {
 		sanitized.RawQuery = q.Encode()
 	}
 	return sanitized.String()
@@ -147,6 +155,16 @@ func normalizeSensitiveBodyKey(key string) string {
 
 // sanitizeError removes a potential app_key-bearing URL from error messages.
 func sanitizeError(err error) string {
+	// Transport errors carry the full request URL; redact it the same way as
+	// a logged URL.
+	var ue *url.Error
+	if errors.As(err, &ue) {
+		if u, perr := url.Parse(ue.URL); perr == nil {
+			redacted := *ue
+			redacted.URL = sanitizeURL(u)
+			return redacted.Error()
+		}
+	}
 	errStr := err.Error()
 	idx := strings.Index(errStr, "app_key=")
 	if idx == -1 {

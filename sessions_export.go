@@ -4,9 +4,11 @@ import (
 	"bufio"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
+	"time"
 )
 
 // Export streams a session's full event transcript as newline-delimited JSON
@@ -28,31 +30,61 @@ import (
 // API: POST /safari/session/export (session-read-export).
 func (s *SessionsService) Export(ctx context.Context, req *SessionExportRequest) (io.ReadCloser, *Response, error) {
 	// The success body is a stream, not a JSON envelope; ask for NDJSON.
-	return s.client.openStream(ctx, s.client.client, "/safari/session/export", "application/x-ndjson", req)
+	return s.client.openStream(ctx, http.MethodPost, "/safari/session/export", "application/x-ndjson", req, s.client.client.Timeout)
 }
 
-// openStream POSTs req and returns the live success body for the caller to
+// openStream sends a request (POST with a JSON body, or GET with path already
+// carrying its query) and returns the live success body for the caller to
 // close. Error responses are JSON envelopes even on a streaming endpoint: the
-// (bounded) body is drained and closed and surfaced as a typed error. hc is the
-// http.Client to send with, so a long-lived stream can drop the overall timeout.
-func (c *Client) openStream(ctx context.Context, hc *http.Client, path, accept string, req any) (io.ReadCloser, *Response, error) {
-	httpReq, err := c.newRequest(ctx, http.MethodPost, path, req)
+// (bounded) body is drained and closed and surfaced as a typed error.
+//
+// The client's Timeout bounds a whole exchange, body included, so a stream
+// longer than Timeout could never finish; the request is sent without it. With
+// idle > 0 the stream is bounded by inactivity instead: the wait for the
+// response and every body Read are each limited to idle, while time the caller
+// spends between reads does not count. A stall fails with an error that wraps
+// context.DeadlineExceeded. With idle == 0 only ctx bounds the stream.
+func (c *Client) openStream(ctx context.Context, method, path, accept string, req any, idle time.Duration) (io.ReadCloser, *Response, error) {
+	client := *c.client
+	client.Timeout = 0
+	ctx, cancel := context.WithCancelCause(ctx)
+	httpReq, err := c.newRequest(ctx, method, path, req)
 	if err != nil {
+		cancel(nil)
 		return nil, nil, err
 	}
 	httpReq.Header.Set("Accept", accept)
 
-	httpResp, err := hc.Do(httpReq)
+	body := &streamBody{cancel: cancel}
+	if idle > 0 {
+		// Wrapping DeadlineExceeded keeps errors.Is and net.Error.Timeout
+		// matching, as they did for the client's own Timeout.
+		body.errStalled = fmt.Errorf("flashduty: stream from %s made no progress for %s: %w", sanitizeURL(httpReq.URL), idle, context.DeadlineExceeded)
+		body.timer = time.AfterFunc(idle, func() { cancel(body.errStalled) })
+		body.idle = idle
+		body.ctx = ctx
+	}
+
+	httpResp, err := client.Do(httpReq)
 	if err != nil {
+		_ = body.Close()
+		if body.stalled() {
+			return nil, nil, body.errStalled
+		}
 		return nil, nil, fmt.Errorf("flashduty: request to %s failed: %v", sanitizeURL(httpReq.URL), sanitizeError(err))
 	}
+	// The response arrived; from here only time blocked in Read counts.
+	if body.timer != nil {
+		body.timer.Stop()
+	}
+	body.ReadCloser = httpResp.Body
 
 	resp := &Response{Response: httpResp, RequestID: httpResp.Header.Get("Flashcat-Request-Id")}
 	resp.RateLimit = parseRateLimit(httpResp.Header)
 
 	if httpResp.StatusCode < 200 || httpResp.StatusCode >= 300 {
-		defer func() { _ = httpResp.Body.Close() }()
-		raw, _ := io.ReadAll(io.LimitReader(httpResp.Body, maxResponseBodySize))
+		defer func() { _ = body.Close() }()
+		raw, _ := io.ReadAll(io.LimitReader(body, maxResponseBodySize))
 		var env envelope
 		_ = json.Unmarshal(raw, &env)
 		if env.RequestID != "" {
@@ -68,7 +100,46 @@ func (c *Client) openStream(ctx context.Context, hc *http.Client, path, accept s
 	}
 
 	// 2xx: hand the live stream to the caller, who owns Close.
-	return httpResp.Body, resp, nil
+	return body, resp, nil
+}
+
+// streamBody is a stream's response body. With an idle limit, each Read runs
+// under its own deadline; a Read cut by it reports the stall rather than a bare
+// context cancellation. Close releases the request context.
+type streamBody struct {
+	io.ReadCloser
+	cancel     context.CancelCauseFunc
+	ctx        context.Context // set only with an idle limit
+	timer      *time.Timer
+	idle       time.Duration
+	errStalled error
+}
+
+func (b *streamBody) Read(p []byte) (int, error) {
+	if b.timer != nil {
+		b.timer.Reset(b.idle)
+		defer b.timer.Stop()
+	}
+	n, err := b.ReadCloser.Read(p)
+	if err != nil && err != io.EOF && b.stalled() {
+		err = b.errStalled
+	}
+	return n, err
+}
+
+func (b *streamBody) Close() error {
+	if b.timer != nil {
+		b.timer.Stop()
+	}
+	b.cancel(nil)
+	if b.ReadCloser == nil {
+		return nil
+	}
+	return b.ReadCloser.Close()
+}
+
+func (b *streamBody) stalled() bool {
+	return b.errStalled != nil && errors.Is(context.Cause(b.ctx), b.errStalled)
 }
 
 // NewExportScanner wraps an export stream in a bufio.Scanner configured to read
