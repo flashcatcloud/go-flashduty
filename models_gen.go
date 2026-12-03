@@ -2409,10 +2409,14 @@ type ChannelIntegrationCreateRequest struct {
 
 // ChannelIntegrationCreateResponse is generated from the Flashduty OpenAPI schema.
 type ChannelIntegrationCreateResponse struct {
+	// Console page of this integration. Empty when the console address is not configured.
+	DetailURL string `json:"detail_url" toon:"detail_url"`
 	// Created dedicated integration ID.
 	IntegrationID int64 `json:"integration_id" toon:"integration_id"`
 	// Integration key for alert ingestion.
 	IntegrationKey string `json:"integration_key" toon:"integration_key"`
+	// Push address for this integration: the URL your monitoring system sends events to, with the integration key filled in. Empty for integrations that do not receive pushes (pull, email and IM integrations). Treat it as a secret.
+	PushURL string `json:"push_url" toon:"push_url"`
 }
 
 // ChannelIntegrationIDRequest is generated from the Flashduty OpenAPI schema.
@@ -2431,6 +2435,8 @@ type ChannelIntegrationItem struct {
 	CreatedAt Timestamp `json:"created_at" toon:"created_at"`
 	// Integration description; empty when unset.
 	Description string `json:"description" toon:"description"`
+	// Console page of this integration. Empty when the console address is not configured.
+	DetailURL string `json:"detail_url" toon:"detail_url"`
 	// Compatibility identifier for earlier integrations; `0` when absent. Use `integration_id` for this API group.
 	ExclusiveDataSourceID int64 `json:"exclusive_data_source_id" toon:"exclusive_data_source_id"`
 	// Dedicated integration ID; use this ID for subsequent API calls.
@@ -2449,6 +2455,8 @@ type ChannelIntegrationItem struct {
 	PluginType string `json:"plugin_type" toon:"plugin_type"`
 	// Integration type display name, localized to the request language.
 	PluginTypeName string `json:"plugin_type_name" toon:"plugin_type_name"`
+	// Push address for this integration: the URL your monitoring system sends events to, with the integration key filled in. Empty for integrations that do not receive pushes (pull, email and IM integrations). Treat it as a secret.
+	PushURL string `json:"push_url" toon:"push_url"`
 	// Integration-type-specific configuration; saved secret values in responses are masked as `******`.
 	Settings map[string]any `json:"settings" toon:"settings"`
 	// Lifecycle status: `enabled` accepts alerts; `disabled` pauses ingestion.
@@ -2856,10 +2864,14 @@ type CreateIntegrationRequest struct {
 
 // CreateIntegrationResponse is generated from the Flashduty OpenAPI schema.
 type CreateIntegrationResponse struct {
+	// Console page of this integration. Empty when the console address is not configured.
+	DetailURL string `json:"detail_url" toon:"detail_url"`
 	// ID of the new integration.
 	IntegrationID int64 `json:"integration_id" toon:"integration_id"`
 	// Integration key for inbound pushes; also readable from `/integration/list` and `/integration/info`.
 	IntegrationKey string `json:"integration_key" toon:"integration_key"`
+	// Push address for this integration: the URL your monitoring system sends events to, with the integration key filled in. Empty for integrations that do not receive pushes (pull, email and IM integrations). Treat it as a secret.
+	PushURL string `json:"push_url" toon:"push_url"`
 	// Plugin test result, returned only when a test is performed.
 	Test *CreateIntegrationResponseTest `json:"test,omitempty" toon:"test,omitempty"`
 }
@@ -6624,6 +6636,8 @@ type IntegrationDetail struct {
 	CreatorID int64 `json:"creator_id" toon:"creator_id"`
 	// Free-form description.
 	Description string `json:"description" toon:"description"`
+	// Console page of this integration. Empty when the console address is not configured.
+	DetailURL string `json:"detail_url" toon:"detail_url"`
 	// Whether the current caller passes the integration object-permission check; write calls also require Integrations Manage.
 	Editable bool `json:"editable" toon:"editable"`
 	// Integration ID; pass it as `integration_id` to the other `/integration/*` endpoints.
@@ -6644,6 +6658,8 @@ type IntegrationDetail struct {
 	PluginType string `json:"plugin_type" toon:"plugin_type"`
 	// Display name of the integration type, in the language of the request.
 	PluginTypeName string `json:"plugin_type_name" toon:"plugin_type_name"`
+	// Push address for this integration: the URL your monitoring system sends events to, with the integration key filled in. Empty for integrations that do not receive pushes (pull, email and IM integrations). Treat it as a secret.
+	PushURL string `json:"push_url" toon:"push_url"`
 	// Source reference ID, normally `a_<account_id>` for an account-level integration; legacy `w_` references may also exist. Channel-owned `c_` integrations are excluded.
 	RefID string `json:"ref_id" toon:"ref_id"`
 	// Stored type-specific configuration. Each saved secret (passwords, app secrets, tokens, encryption keys, webhook endpoints, HTTP pull URL and body, headers, custom bodies) is returned as `******`; unset values stay empty.
@@ -6674,6 +6690,8 @@ type IntegrationItem struct {
 	DataSourceID int64 `json:"data_source_id" toon:"data_source_id"`
 	// Free-form description.
 	Description string `json:"description" toon:"description"`
+	// Console page of this integration. Empty when the console address is not configured.
+	DetailURL string `json:"detail_url" toon:"detail_url"`
 	// Whether the current caller passes the integration object-permission check; write calls also require Integrations Manage.
 	Editable bool `json:"editable" toon:"editable"`
 	// Legacy compatibility field; `0` for items returned by this public-integration list.
@@ -6696,6 +6714,8 @@ type IntegrationItem struct {
 	PluginType string `json:"plugin_type" toon:"plugin_type"`
 	// Display name of the integration type, in the language of the request.
 	PluginTypeName string `json:"plugin_type_name" toon:"plugin_type_name"`
+	// Push address for this integration: the URL your monitoring system sends events to, with the integration key filled in. Empty for integrations that do not receive pushes (pull, email and IM integrations). Treat it as a secret.
+	PushURL string `json:"push_url" toon:"push_url"`
 	// Source reference ID, normally `a_<account_id>` for an account-level integration; legacy `w_` references may also exist. Channel-owned `c_` integrations are excluded.
 	RefID string `json:"ref_id" toon:"ref_id"`
 	// Stored type-specific configuration. Each saved secret (passwords, app secrets, tokens, encryption keys, webhook endpoints, HTTP pull URL and body, headers, custom bodies) is returned as `******`; unset values stay empty.
