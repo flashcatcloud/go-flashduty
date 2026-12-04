@@ -35945,6 +35945,17 @@
             "type": "string",
             "description": "解密后的集成 Key，用于事件推送；未存储 Key 时为空字符串，与账户 `app_key` 不同。"
           },
+          "push_url": {
+            "type": "string",
+            "description": "该集成的推送地址：监控系统向它发送事件，已填入集成 Key。不接收推送的集成（拉取型、邮件、IM 等）为空。请按密钥保管。",
+            "example": "https://api.flashcat.cloud/event/push/alert/prometheus?integration_key=0123456789abcdef0123456789abcdef100"
+          },
+          "detail_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "该集成在控制台的详情页地址。未配置控制台地址时为空。",
+            "example": "https://console.flashcat.cloud/settings/source/alert/detail/prometheus/1234567"
+          },
           "settings": {
             "type": "object",
             "additionalProperties": true,
@@ -36135,6 +36146,17 @@
             "type": "string",
             "description": "解密后的集成 Key，用于事件推送；未存储 Key 时为空字符串，与账户 `app_key` 不同。"
           },
+          "push_url": {
+            "type": "string",
+            "description": "该集成的推送地址：监控系统向它发送事件，已填入集成 Key。不接收推送的集成（拉取型、邮件、IM 等）为空。请按密钥保管。",
+            "example": "https://api.flashcat.cloud/event/push/alert/prometheus?integration_key=0123456789abcdef0123456789abcdef100"
+          },
+          "detail_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "该集成在控制台的详情页地址。未配置控制台地址时为空。",
+            "example": "https://console.flashcat.cloud/settings/source/alert/detail/prometheus/1234567"
+          },
           "settings": {
             "type": "object",
             "additionalProperties": true,
@@ -36227,6 +36249,17 @@
             "type": "string",
             "description": "用于事件推送的集成 Key，也可通过 `/integration/list` 和 `/integration/info` 查询。",
             "example": "0123456789abcdef0123456789abcdef100"
+          },
+          "push_url": {
+            "type": "string",
+            "description": "该集成的推送地址：监控系统向它发送事件，已填入集成 Key。不接收推送的集成（拉取型、邮件、IM 等）为空。请按密钥保管。",
+            "example": "https://api.flashcat.cloud/event/push/alert/prometheus?integration_key=0123456789abcdef0123456789abcdef100"
+          },
+          "detail_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "该集成在控制台的详情页地址。未配置控制台地址时为空。",
+            "example": "https://console.flashcat.cloud/settings/source/alert/detail/prometheus/1234567"
           },
           "test": {
             "type": "object",
@@ -38939,6 +38972,17 @@
             "type": "string",
             "description": "用于告警接入的完整集成 Key，与管理接口的 App Key 不同。"
           },
+          "push_url": {
+            "type": "string",
+            "description": "该集成的推送地址：监控系统向它发送事件，已填入集成 Key。不接收推送的集成（拉取型、邮件、IM 等）为空。请按密钥保管。",
+            "example": "https://api.flashcat.cloud/event/push/alert/prometheus?integration_key=0123456789abcdef0123456789abcdef100"
+          },
+          "detail_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "该集成在控制台的详情页地址。未配置控制台地址时为空。",
+            "example": "https://console.flashcat.cloud/settings/source/alert/detail/prometheus/1234567"
+          },
           "exclusive_data_source_id": {
             "type": "integer",
             "format": "int64",
@@ -39170,6 +39214,17 @@
           "integration_key": {
             "type": "string",
             "description": "用于告警接入的集成 Key。"
+          },
+          "push_url": {
+            "type": "string",
+            "description": "该集成的推送地址：监控系统向它发送事件，已填入集成 Key。不接收推送的集成（拉取型、邮件、IM 等）为空。请按密钥保管。",
+            "example": "https://api.flashcat.cloud/event/push/alert/prometheus?integration_key=0123456789abcdef0123456789abcdef100"
+          },
+          "detail_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "该集成在控制台的详情页地址。未配置控制台地址时为空。",
+            "example": "https://console.flashcat.cloud/settings/source/alert/detail/prometheus/1234567"
           }
         }
       },

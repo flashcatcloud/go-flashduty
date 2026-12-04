@@ -35945,6 +35945,17 @@
             "type": "string",
             "description": "Decrypted integration key for inbound pushes. Empty when no key is stored; distinct from the account `app_key`."
           },
+          "push_url": {
+            "type": "string",
+            "description": "Push address for this integration: the URL your monitoring system sends events to, with the integration key filled in. Empty for integrations that do not receive pushes (pull, email and IM integrations). Treat it as a secret.",
+            "example": "https://api.flashcat.cloud/event/push/alert/prometheus?integration_key=0123456789abcdef0123456789abcdef100"
+          },
+          "detail_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Console page of this integration. Empty when the console address is not configured.",
+            "example": "https://console.flashcat.cloud/settings/source/alert/detail/prometheus/1234567"
+          },
           "settings": {
             "type": "object",
             "additionalProperties": true,
@@ -36135,6 +36146,17 @@
             "type": "string",
             "description": "Decrypted integration key for inbound pushes. Empty when no key is stored; distinct from the account `app_key`."
           },
+          "push_url": {
+            "type": "string",
+            "description": "Push address for this integration: the URL your monitoring system sends events to, with the integration key filled in. Empty for integrations that do not receive pushes (pull, email and IM integrations). Treat it as a secret.",
+            "example": "https://api.flashcat.cloud/event/push/alert/prometheus?integration_key=0123456789abcdef0123456789abcdef100"
+          },
+          "detail_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Console page of this integration. Empty when the console address is not configured.",
+            "example": "https://console.flashcat.cloud/settings/source/alert/detail/prometheus/1234567"
+          },
           "settings": {
             "type": "object",
             "additionalProperties": true,
@@ -36227,6 +36249,17 @@
             "type": "string",
             "description": "Integration key for inbound pushes; also readable from `/integration/list` and `/integration/info`.",
             "example": "0123456789abcdef0123456789abcdef100"
+          },
+          "push_url": {
+            "type": "string",
+            "description": "Push address for this integration: the URL your monitoring system sends events to, with the integration key filled in. Empty for integrations that do not receive pushes (pull, email and IM integrations). Treat it as a secret.",
+            "example": "https://api.flashcat.cloud/event/push/alert/prometheus?integration_key=0123456789abcdef0123456789abcdef100"
+          },
+          "detail_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Console page of this integration. Empty when the console address is not configured.",
+            "example": "https://console.flashcat.cloud/settings/source/alert/detail/prometheus/1234567"
           },
           "test": {
             "type": "object",
@@ -38939,6 +38972,17 @@
             "type": "string",
             "description": "Complete integration key for alert ingestion; separate from the management App Key."
           },
+          "push_url": {
+            "type": "string",
+            "description": "Push address for this integration: the URL your monitoring system sends events to, with the integration key filled in. Empty for integrations that do not receive pushes (pull, email and IM integrations). Treat it as a secret.",
+            "example": "https://api.flashcat.cloud/event/push/alert/prometheus?integration_key=0123456789abcdef0123456789abcdef100"
+          },
+          "detail_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Console page of this integration. Empty when the console address is not configured.",
+            "example": "https://console.flashcat.cloud/settings/source/alert/detail/prometheus/1234567"
+          },
           "exclusive_data_source_id": {
             "type": "integer",
             "format": "int64",
@@ -39170,6 +39214,17 @@
           "integration_key": {
             "type": "string",
             "description": "Integration key for alert ingestion."
+          },
+          "push_url": {
+            "type": "string",
+            "description": "Push address for this integration: the URL your monitoring system sends events to, with the integration key filled in. Empty for integrations that do not receive pushes (pull, email and IM integrations). Treat it as a secret.",
+            "example": "https://api.flashcat.cloud/event/push/alert/prometheus?integration_key=0123456789abcdef0123456789abcdef100"
+          },
+          "detail_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Console page of this integration. Empty when the console address is not configured.",
+            "example": "https://console.flashcat.cloud/settings/source/alert/detail/prometheus/1234567"
           }
         }
       },
