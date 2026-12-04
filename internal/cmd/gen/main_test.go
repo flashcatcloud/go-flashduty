@@ -553,3 +553,54 @@ func TestGoTypeOfPropertiesWinOverTypedAdditionalProperties(t *testing.T) {
 		t.Fatalf("type = %s, want map[string]string", got)
 	}
 }
+
+// Named map schemas referenced via $ref (like IncidentCardFooters) must get
+// `,omitzero` when nullable or marked x-flashduty-preserve-absence, so nil stays
+// absent while an explicit empty map serializes as `{}` instead of being dropped
+// by `,omitempty`.
+func TestEmitStructNamedMapRefPreserveAbsenceUsesOmitZero(t *testing.T) {
+	g := newTestGen(map[string]any{
+		"FooterConfig": map[string]any{
+			"type":     "object",
+			"required": []any{"mode"},
+			"properties": map[string]any{
+				"mode":       map[string]any{"type": "string"},
+				"pin_ai_sre": map[string]any{"type": "boolean", "x-flashduty-preserve-absence": true},
+			},
+		},
+		"Footers": map[string]any{
+			"type": "object",
+			"additionalProperties": map[string]any{
+				"$ref": "#/components/schemas/FooterConfig",
+			},
+		},
+	})
+	g.reqGoNames["TemplateUpdateLike"] = true
+	g.reqGoNames["FooterConfig"] = true
+
+	updateSchema := map[string]any{
+		"type": "object",
+		"properties": map[string]any{
+			"incident_card_footers": map[string]any{
+				"oneOf": []any{
+					map[string]any{"$ref": "#/components/schemas/Footers"},
+					map[string]any{"type": "null"},
+				},
+				"x-flashduty-preserve-absence": true,
+			},
+		},
+	}
+	unwrapNullableUnions(updateSchema)
+
+	updateSrc := g.emitStruct("TemplateUpdateLike", updateSchema)
+	wantMap := "IncidentCardFooters Footers `json:\"incident_card_footers,omitzero\" toon:\"incident_card_footers,omitempty\"`"
+	if !strings.Contains(updateSrc, wantMap) {
+		t.Fatalf("named map ref with preserve-absence must use omitzero;\nwant: %s\ngot:\n%s", wantMap, updateSrc)
+	}
+
+	cfgSrc := g.emitStruct("FooterConfig", asMap(g.schemas["FooterConfig"]))
+	wantBool := "PinAISre *bool `json:\"pin_ai_sre,omitempty\" toon:\"pin_ai_sre,omitempty\"`"
+	if !strings.Contains(cfgSrc, wantBool) {
+		t.Fatalf("preserve-absence bool must generate as *bool;\nwant: %s\ngot:\n%s", wantBool, cfgSrc)
+	}
+}

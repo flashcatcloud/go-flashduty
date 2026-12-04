@@ -12192,6 +12192,64 @@
           }
         }
       },
+      "IncidentCardFooterConfig": {
+        "type": "object",
+        "description": "单个 IM 应用的故障卡片底部展示配置。",
+        "required": [
+          "mode"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "latest",
+              "pinned_comment",
+              "hidden"
+            ],
+            "description": "故障卡片底部的展示模式。\n- `latest`：展示最新可见操作动态（默认）。\n- `pinned_comment`：优先固定命中所选来源（`pin_ai_sre` 和 `pin_comment_type_ids`）的最新 1 条评论；未命中前自动回退展示最新可见动态。\n- `hidden`：隐藏卡片底部的操作动态行，不影响系统风险横幅、操作按钮和群聊回复。"
+          },
+          "pin_ai_sre": {
+            "type": "boolean",
+            "x-flashduty-preserve-absence": true,
+            "description": "当 `mode` 为 `pinned_comment` 时，是否固定 AI SRE 发表的评论。显式传 `false` 表示不固定 AI SRE 评论。"
+          },
+          "pin_comment_type_ids": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{24}$",
+              "not": {
+                "const": "000000000000000000000000"
+              }
+            },
+            "description": "当 `mode` 为 `pinned_comment` 时，要固定的自定义评论类型 ID 列表（最多 10 个，须为当前账户下存在的非全零 24 位十六进制 ObjectID）。"
+          },
+          "keep_latest_activity": {
+            "type": "boolean",
+            "default": false,
+            "x-flashduty-preserve-absence": true,
+            "description": "当 `mode` 为 `pinned_comment` 时，是否在固定评论下方通过分隔线继续展示 1 行最新操作动态（与固定评论为同一条评论时自动去重）。默认为 `false`。"
+          }
+        }
+      },
+      "IncidentCardFooters": {
+        "type": "object",
+        "description": "按 IM 应用类型配置的故障卡片底部展示规则。仅支持 `feishu_app`、`dingtalk_app`、`slack_app`、`teams_app` 和 `zoom_app`（不支持 `wecom_app`）。",
+        "propertyNames": {
+          "type": "string",
+          "enum": [
+            "feishu_app",
+            "dingtalk_app",
+            "slack_app",
+            "teams_app",
+            "zoom_app"
+          ]
+        },
+        "additionalProperties": {
+          "$ref": "#/components/schemas/IncidentCardFooterConfig"
+        }
+      },
       "IncidentCommentTypeDisplay": {
         "description": "账户级评论类型的解析后展示信息，读取时根据当前类型定义填充。",
         "properties": {
@@ -18958,7 +19016,7 @@
           },
           "type": {
             "type": "string",
-            "description": "要预览的通道，其他取值返回 `InvalidParameter`。\n- `email`：邮件正文（HTML 模板）。\n- `sms`、`voice`：短信文本和语音电话话术。\n- `push`：移动 App 推送（内容固定，忽略 `content`）。\n- `dingtalk`、`wecom`、`feishu`、`zoom`、`telegram`、`slack`：机器人（Webhook）消息。\n- `feishu_app`、`dingtalk_app`、`wecom_app`、`slack_app`、`teams_app`：IM 应用卡片。",
+            "description": "要预览的通道，其他取值返回 `InvalidParameter`。\n- `email`：邮件正文（HTML 模板）。\n- `sms`、`voice`：短信文本和语音电话话术。\n- `push`：移动 App 推送（内容固定，忽略 `content`）。\n- `dingtalk`、`wecom`、`feishu`、`zoom`、`telegram`、`slack`：机器人（Webhook）消息。\n- `feishu_app`、`dingtalk_app`、`wecom_app`、`slack_app`、`teams_app`、`zoom_app`：IM 应用卡片。",
             "enum": [
               "email",
               "sms",
@@ -18974,17 +19032,37 @@
               "dingtalk_app",
               "wecom_app",
               "slack_app",
-              "teams_app"
+              "teams_app",
+              "zoom_app"
             ]
           },
           "incident_id": {
             "type": "string",
-            "description": "用于渲染的故障 ID（24 位十六进制，可通过 `/incident/list` 获取），须为账户内存在的故障，否则返回 `InvalidParameter`。不传时使用模拟故障。",
-            "pattern": "^[0-9a-fA-F]{24}$"
+            "description": "用于渲染的故障 ID（非全零 24 位十六进制，可通过 `/incident/list` 获取），须为账户内存在的故障，否则返回 `InvalidParameter`。不传或为空字符串（`\"\"`）时使用模拟故障。",
+            "pattern": "^(?:|[0-9a-fA-F]{24})$",
+            "not": {
+              "const": "000000000000000000000000"
+            }
           },
           "incident_card_hidden_fields": {
             "$ref": "#/components/schemas/IncidentCardHiddenFields",
             "description": "预览时按 IM 应用隐藏的故障卡片字段。"
+          },
+          "incident_card_footers": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IncidentCardFooters"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-flashduty-preserve-absence": true,
+            "description": "预览时按 IM 应用类型应用的故障卡片底部配置（支持 `feishu_app`、`dingtalk_app`、`slack_app`、`teams_app`、`zoom_app`；不支持 `wecom_app`）。"
+          },
+          "preview_stage": {
+            "type": "string",
+            "description": "内置模拟故障预览所使用的故障阶段；传入非空 `incident_id` 时忽略（真实故障预览接受并忽略任意字符串）。未传 `incident_id` 或为空时，支持传空字符串 `\"\"` 或以下 6 个模拟阶段（其他非空值返回 `InvalidParameter`）：\n- `triggered`：故障刚触发，尚未产生评论。\n- `acked`：故障已被认领。\n- `ai_comment`：AI SRE 发表了调查评论。\n- `normal_comment`：处理人在 AI SRE 之后发表了普通评论。\n- `typed_comment`：处理人发表了带自定义类型的评论。\n- `closed`：故障已关闭。"
           },
           "feishu_app_card_v2_table_enabled": {
             "type": "boolean",
@@ -19004,7 +19082,34 @@
         "required": [
           "type"
         ],
-        "description": "模板预览请求。"
+        "description": "模板预览请求。",
+        "if": {
+          "not": {
+            "required": [
+              "incident_id"
+            ],
+            "properties": {
+              "incident_id": {
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "preview_stage": {
+              "enum": [
+                "",
+                "triggered",
+                "acked",
+                "ai_comment",
+                "normal_comment",
+                "typed_comment",
+                "closed"
+              ]
+            }
+          }
+        }
       },
       "PreviewTemplateResponse": {
         "type": "object",
@@ -19023,7 +19128,7 @@
           },
           "card": {
             "type": "object",
-            "description": "渲染结果外层的消息框架，使用账户语言。仅 `email`、`feishu_app`、`dingtalk_app`、`wecom_app`、`slack_app`、`teams_app` 返回，其他类型省略。",
+            "description": "渲染结果外层的消息框架，使用账户语言。仅 `email`、`feishu_app`、`dingtalk_app`、`wecom_app`、`slack_app`、`teams_app`、`zoom_app` 返回，其他类型省略。",
             "required": [
               "title",
               "elements"
@@ -19048,13 +19153,19 @@
                         "template",
                         "markdown",
                         "divider",
-                        "actions"
+                        "actions",
+                        "footer_pinned",
+                        "footer_note"
                       ],
-                      "description": "元素类型。\n- `template`：渲染后的模板（`content`）所在位置。\n- `markdown`：通道 Markdown 格式的固定文本，见 `content`。\n- `divider`：分隔线。\n- `actions`：一排按钮，见 `actions`。"
+                      "description": "元素类型。\n- `template`：渲染后的模板（`content`）所在位置。\n- `markdown`：通道 Markdown 格式的固定文本，见 `content`。\n- `divider`：分隔线。\n- `actions`：一排按钮，见 `actions`。\n- `footer_pinned`：卡片底部的固定评论区块，包含 `content` 和可选 `label`。\n- `footer_note`：卡片底部的最新动态说明行，见 `content`。"
+                    },
+                    "label": {
+                      "type": "string",
+                      "description": "`footer_pinned` 元素的可选标签；其他类型省略。"
                     },
                     "content": {
                       "type": "string",
-                      "description": "`markdown` 元素的文本；其他类型省略。"
+                      "description": "`markdown`、`footer_pinned` 或 `footer_note` 元素的文本；其他类型省略。"
                     },
                     "actions": {
                       "type": "array",
@@ -28945,6 +29056,18 @@
           "incident_card_hidden_fields": {
             "$ref": "#/components/schemas/IncidentCardHiddenFields",
             "description": "按 IM 应用类型配置要隐藏的故障卡片字段。"
+          },
+          "incident_card_footers": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IncidentCardFooters"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-flashduty-preserve-absence": true,
+            "description": "按 IM 应用类型配置故障卡片底部展示规则（支持 `feishu_app`、`dingtalk_app`、`slack_app`、`teams_app`、`zoom_app`；不支持 `wecom_app`）。"
           }
         }
       },
@@ -29161,6 +29284,17 @@
           "incident_card_hidden_fields": {
             "$ref": "#/components/schemas/IncidentCardHiddenFields",
             "description": "按 IM 应用类型配置的故障卡片隐藏字段，未配置时为空对象。"
+          },
+          "incident_card_footers": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IncidentCardFooters"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "按 IM 应用类型配置的故障卡片底部展示规则（`feishu_app`、`dingtalk_app`、`slack_app`、`teams_app`、`zoom_app`）；未配置时省略或为空对象。"
           },
           "status": {
             "type": "string",
@@ -29500,6 +29634,18 @@
           "incident_card_hidden_fields": {
             "$ref": "#/components/schemas/IncidentCardHiddenFields",
             "description": "按 IM 应用类型配置要隐藏的故障卡片字段。传入时整体替换已存的值；不传则保持不变。"
+          },
+          "incident_card_footers": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IncidentCardFooters"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-flashduty-preserve-absence": true,
+            "description": "按 IM 应用类型配置故障卡片底部展示规则（支持 `feishu_app`、`dingtalk_app`、`slack_app`、`teams_app`、`zoom_app`；不支持 `wecom_app`）。不传或传 `null` 保持不变；传 `{}` 清空全部渠道配置；传非空对象时整体替换已存的配置。"
           }
         }
       },
@@ -82794,6 +82940,13 @@
                     "zoom_app_war_room_enabled": false,
                     "incident_card_closed_action_apps": [],
                     "incident_card_hidden_fields": {},
+                    "incident_card_footers": {
+                      "feishu_app": {
+                        "mode": "pinned_comment",
+                        "pin_ai_sre": true,
+                        "keep_latest_activity": false
+                      }
+                    },
                     "status": "enabled",
                     "creator_id": 80011,
                     "updated_by": 80011,
@@ -82907,6 +83060,7 @@
                         "zoom_app_war_room_enabled": false,
                         "incident_card_closed_action_apps": [],
                         "incident_card_hidden_fields": {},
+                        "incident_card_footers": {},
                         "status": "enabled",
                         "creator_id": 80011,
                         "updated_by": 80011,
@@ -82963,7 +83117,7 @@
           "On-call/通知模板"
         ],
         "x-mint": {
-          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **100 次/分钟**；**5 次/秒** |\n| 权限要求 | **模板查看**（`on-call`） 或 **模板管理**（`on-call`） |\n\n## 使用说明\n\n- 传 `incident_id` 时用该故障渲染（须为账户内存在的故障，否则返回 `InvalidParameter`），否则用模拟故障。`content` 为空时预览该通道的内置预设内容。\n- 模板错误不会返回 HTTP 错误：响应中 `success` 为 `false`，`message` 说明原因。\n- `card` 描述渲染结果外层的消息框架（邮件主题、IM 应用卡片的元素和按钮），仅 `email`、`feishu_app`、`dingtalk_app`、`wecom_app`、`slack_app`、`teams_app` 返回，其他类型省略。依赖集成的按钮（AI 分析、作战室）不会出现。\n- `incident_card_hidden_fields` 作用于 IM 应用卡片；不支持的应用类型或字段名返回 `InvalidParameter`。\n- 该接口不会发送消息，也不会保存任何内容。",
+          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **100 次/分钟**；**5 次/秒** |\n| 权限要求 | **模板查看**（`on-call`） 或 **模板管理**（`on-call`） |\n\n## 使用说明\n\n- 传 `incident_id` 时用该故障渲染（须为账户内存在的故障，否则返回 `InvalidParameter`），否则用模拟故障。`content` 为空时预览该通道的内置预设内容。\n- 模板错误不会返回 HTTP 错误：响应中 `success` 为 `false`，`message` 说明原因。\n- `card` 描述渲染结果外层的消息框架（邮件主题、IM 应用卡片的元素和按钮），仅 `email`、`feishu_app`、`dingtalk_app`、`wecom_app`、`slack_app`、`teams_app`、`zoom_app` 返回，其他类型省略。依赖集成的按钮（AI 分析、作战室）不会出现。\n- `incident_card_hidden_fields` 作用于 IM 应用卡片；不支持的应用类型或字段名返回 `InvalidParameter`。\n- `incident_card_footers` 作用于 `feishu_app`、`dingtalk_app`、`slack_app`、`teams_app` 和 `zoom_app` 卡片（传 `wecom_app` 返回 `InvalidParameter`）。`preview_stage` 仅在不传 `incident_id` 使用内置模拟故障时生效。\n- 该接口不会发送消息，也不会保存任何内容。",
           "href": "/zh/api-reference/on-call/notification-templates/template-read-preview",
           "metadata": {
             "sidebarTitle": "预览模板"
@@ -83083,7 +83237,7 @@
           "On-call/通知模板"
         ],
         "x-mint": {
-          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **300 次/分钟**；**20 次/秒** |\n| 权限要求 | **模板管理**（`on-call`） |\n\n## 使用说明\n\n- `template_name` 每次都必填且总会被写入。其他字段不传则保持原值；某个通道传空字符串表示清空，之后该通道的通知使用内置预设内容。\n- 请求中每个非空的通道模板都会用模拟故障试渲染一次，任一通道有语法错误整个请求返回 `InvalidParameter`。`wecom_markdown_v2_enabled` 为 `true` 时，`wecom` 渲染结果不得超过 4,096 字节。\n- `incident_card_hidden_fields` 和 `incident_card_closed_action_apps` 一旦传入，整体替换已存的值。\n- `template_id` 不存在时返回 `InvalidParameter`；新的 `template_name` 不能与其他模板重名。\n- 仅账户管理员、模板创建者或模板所属团队的成员可以调用，其他人返回 `AccessDenied`。\n- 每次调用都会记录到账户审计日志，请不要把敏感信息放在请求字段中。",
+          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **300 次/分钟**；**20 次/秒** |\n| 权限要求 | **模板管理**（`on-call`） |\n\n## 使用说明\n\n- `template_name` 每次都必填且总会被写入。其他字段不传则保持原值；某个通道传空字符串表示清空，之后该通道的通知使用内置预设内容。\n- 请求中每个非空的通道模板都会用模拟故障试渲染一次，任一通道有语法错误整个请求返回 `InvalidParameter`。`wecom_markdown_v2_enabled` 为 `true` 时，`wecom` 渲染结果不得超过 4,096 字节。\n- `incident_card_hidden_fields`、`incident_card_footers` 和 `incident_card_closed_action_apps` 一旦传入，整体替换已存的值。其中 `incident_card_footers` 不传或传 `null` 保持不变，传 `{}` 清空全部渠道配置（不支持 `wecom_app`）。\n- `template_id` 不存在时返回 `InvalidParameter`；新的 `template_name` 不能与其他模板重名。\n- 仅账户管理员、模板创建者或模板所属团队的成员可以调用，其他人返回 `AccessDenied`。\n- 每次调用都会记录到账户审计日志，请不要把敏感信息放在请求字段中。",
           "href": "/zh/api-reference/on-call/notification-templates/template-write-update",
           "metadata": {
             "sidebarTitle": "更新模板"

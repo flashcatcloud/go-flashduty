@@ -915,7 +915,7 @@ func (g *Gen) emitStruct(name string, s map[string]any) string {
 		case inReq && needsPointer && (isNullable(pv) || preserveAbsence):
 			jsonTag = k + ",omitempty"
 			toonTag = k + ",omitempty"
-		case inReq && !required[k] && ((preserveAbsence && strings.HasPrefix(gt, "[]")) || (isNullable(pv) && strings.HasPrefix(gt, "map["))):
+		case inReq && !required[k] && ((preserveAbsence && g.isSliceSchema(pv)) || ((isNullable(pv) || preserveAbsence) && g.isMapSchema(pv))):
 			// Preserve nil (omitted) versus an explicit empty container (clear).
 			// omitempty would drop both and silently keep the stored value.
 			jsonTag = k + ",omitzero"
@@ -1290,6 +1290,58 @@ func (g *Gen) isStructSchema(s map[string]any) bool {
 	default:
 		return false
 	}
+}
+
+// isSliceSchema reports whether property schema s is emitted as a Go slice type
+// (either an inline `[]T` or a `$ref` to a named array schema).
+func (g *Gen) isSliceSchema(s map[string]any) bool {
+	if s == nil {
+		return false
+	}
+	if raw, _ := s["x-flashduty-raw-json"].(bool); raw {
+		return false
+	}
+	if ref := refName(s); ref != "" {
+		if g.skip[ref] {
+			return false
+		}
+		return g.isSliceSchema(g.resolveObject(ref))
+	}
+	if len(asSlice(s["allOf"])) > 0 || len(asSlice(s["oneOf"])) > 0 || len(asSlice(s["anyOf"])) > 0 {
+		return false
+	}
+	return typeStr(s) == "array"
+}
+
+// isMapSchema reports whether property schema s is emitted as a Go map type
+// (either an inline `map[string]...` or a `$ref` to a named map schema).
+func (g *Gen) isMapSchema(s map[string]any) bool {
+	if s == nil {
+		return false
+	}
+	if raw, _ := s["x-flashduty-raw-json"].(bool); raw {
+		return false
+	}
+	if ref := refName(s); ref != "" {
+		if g.skip[ref] {
+			return false
+		}
+		return g.isMapSchema(g.resolveObject(ref))
+	}
+	if len(asSlice(s["allOf"])) > 0 || len(asSlice(s["oneOf"])) > 0 || len(asSlice(s["anyOf"])) > 0 {
+		return false
+	}
+	t := typeStr(s)
+	if t != "object" && t != "" {
+		return false
+	}
+	if len(asMap(s["properties"])) > 0 {
+		return false
+	}
+	if isObjectMap(s) || s["additionalProperties"] == true {
+		return true
+	}
+	return t == "object"
 }
 
 // isIntProp reports whether a property schema is a plain integer (used to detect

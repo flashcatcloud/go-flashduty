@@ -12192,6 +12192,64 @@
           }
         }
       },
+      "IncidentCardFooterConfig": {
+        "type": "object",
+        "description": "Footer display configuration for one IM app's incident cards.",
+        "required": [
+          "mode"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "latest",
+              "pinned_comment",
+              "hidden"
+            ],
+            "description": "How the incident card footer is displayed.\n- `latest`: show the latest visible incident activity (default).\n- `pinned_comment`: pin the latest matching comment from the configured sources (`pin_ai_sre` and `pin_comment_type_ids`), falling back to the latest visible activity until a matching comment arrives.\n- `hidden`: hide the activity line in the card footer while keeping system risk banners, action buttons, and chat replies."
+          },
+          "pin_ai_sre": {
+            "type": "boolean",
+            "x-flashduty-preserve-absence": true,
+            "description": "When `mode` is `pinned_comment`, whether AI SRE comments can be pinned. Send `false` explicitly to exclude AI SRE comments."
+          },
+          "pin_comment_type_ids": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{24}$",
+              "not": {
+                "const": "000000000000000000000000"
+              }
+            },
+            "description": "When `mode` is `pinned_comment`, up to 10 custom comment type IDs (non-zero 24-character hex ObjectIDs belonging to the account) whose comments can be pinned."
+          },
+          "keep_latest_activity": {
+            "type": "boolean",
+            "default": false,
+            "x-flashduty-preserve-absence": true,
+            "description": "When `mode` is `pinned_comment`, whether to show one latest activity line below a divider beneath the pinned comment (deduplicated when the latest activity is the pinned comment itself). Defaults to `false`."
+          }
+        }
+      },
+      "IncidentCardFooters": {
+        "type": "object",
+        "description": "Incident-card footer configuration keyed by IM app type. Supported keys: `feishu_app`, `dingtalk_app`, `slack_app`, `teams_app`, and `zoom_app` (`wecom_app` is not supported).",
+        "propertyNames": {
+          "type": "string",
+          "enum": [
+            "feishu_app",
+            "dingtalk_app",
+            "slack_app",
+            "teams_app",
+            "zoom_app"
+          ]
+        },
+        "additionalProperties": {
+          "$ref": "#/components/schemas/IncidentCardFooterConfig"
+        }
+      },
       "IncidentCommentTypeDisplay": {
         "description": "Resolved display of an account-level comment type, populated at read time from the current type definition.",
         "properties": {
@@ -18958,7 +19016,7 @@
           },
           "type": {
             "type": "string",
-            "description": "Channel to preview; other values return `InvalidParameter`.\n- `email`: email body (HTML template).\n- `sms`, `voice`: SMS text and voice call script.\n- `push`: mobile app push (fixed content; `content` is ignored).\n- `dingtalk`, `wecom`, `feishu`, `zoom`, `telegram`, `slack`: robot (webhook) messages.\n- `feishu_app`, `dingtalk_app`, `wecom_app`, `slack_app`, `teams_app`: IM app cards.",
+            "description": "Channel to preview; other values return `InvalidParameter`.\n- `email`: email body (HTML template).\n- `sms`, `voice`: SMS text and voice call script.\n- `push`: mobile app push (fixed content; `content` is ignored).\n- `dingtalk`, `wecom`, `feishu`, `zoom`, `telegram`, `slack`: robot (webhook) messages.\n- `feishu_app`, `dingtalk_app`, `wecom_app`, `slack_app`, `teams_app`, `zoom_app`: IM app cards.",
             "enum": [
               "email",
               "sms",
@@ -18974,17 +19032,37 @@
               "dingtalk_app",
               "wecom_app",
               "slack_app",
-              "teams_app"
+              "teams_app",
+              "zoom_app"
             ]
           },
           "incident_id": {
             "type": "string",
-            "description": "Incident whose data is rendered (24-character hex ID from `/incident/list`); must exist in the account, otherwise `InvalidParameter`. When omitted a mock incident is used.",
-            "pattern": "^[0-9a-fA-F]{24}$"
+            "description": "Incident whose data is rendered (non-zero 24-character hex ID from `/incident/list`); must exist in the account, otherwise `InvalidParameter`. When omitted or empty (`\"\"`), a mock incident is used.",
+            "pattern": "^(?:|[0-9a-fA-F]{24})$",
+            "not": {
+              "const": "000000000000000000000000"
+            }
           },
           "incident_card_hidden_fields": {
             "$ref": "#/components/schemas/IncidentCardHiddenFields",
             "description": "Incident card fields to hide per IM app when previewing."
+          },
+          "incident_card_footers": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IncidentCardFooters"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-flashduty-preserve-absence": true,
+            "description": "Incident card footer configuration per IM app type (`feishu_app`, `dingtalk_app`, `slack_app`, `teams_app`, `zoom_app`; `wecom_app` is not supported) when previewing."
+          },
+          "preview_stage": {
+            "type": "string",
+            "description": "Lifecycle stage used for the built-in mock incident preview; ignored when `incident_id` is non-empty (any string is accepted and ignored for real incidents). When `incident_id` is omitted or empty, pass `\"\"` or one of the six mock stages (any other non-empty value returns `InvalidParameter`):\n- `triggered`: incident just fired with no comments yet.\n- `acked`: incident acknowledged.\n- `ai_comment`: AI SRE posted an investigation comment.\n- `normal_comment`: a responder posted a regular comment after AI SRE.\n- `typed_comment`: a responder posted a custom-typed comment.\n- `closed`: incident closed."
           },
           "feishu_app_card_v2_table_enabled": {
             "type": "boolean",
@@ -19004,7 +19082,34 @@
         "required": [
           "type"
         ],
-        "description": "Template preview request."
+        "description": "Template preview request.",
+        "if": {
+          "not": {
+            "required": [
+              "incident_id"
+            ],
+            "properties": {
+              "incident_id": {
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "preview_stage": {
+              "enum": [
+                "",
+                "triggered",
+                "acked",
+                "ai_comment",
+                "normal_comment",
+                "typed_comment",
+                "closed"
+              ]
+            }
+          }
+        }
       },
       "PreviewTemplateResponse": {
         "type": "object",
@@ -19023,7 +19128,7 @@
           },
           "card": {
             "type": "object",
-            "description": "Message frame around the rendered template, in the account language. Returned for `email`, `feishu_app`, `dingtalk_app`, `wecom_app`, `slack_app` and `teams_app`; omitted otherwise.",
+            "description": "Message frame around the rendered template, in the account language. Returned for `email`, `feishu_app`, `dingtalk_app`, `wecom_app`, `slack_app`, `teams_app`, and `zoom_app`; omitted otherwise.",
             "required": [
               "title",
               "elements"
@@ -19048,13 +19153,19 @@
                         "template",
                         "markdown",
                         "divider",
-                        "actions"
+                        "actions",
+                        "footer_pinned",
+                        "footer_note"
                       ],
-                      "description": "Element kind.\n- `template`: where the rendered template (`content`) appears.\n- `markdown`: fixed text in the channel's Markdown, in `content`.\n- `divider`: a horizontal rule.\n- `actions`: a row of buttons, in `actions`."
+                      "description": "Element kind.\n- `template`: where the rendered template (`content`) appears.\n- `markdown`: fixed text in the channel's Markdown, in `content`.\n- `divider`: a horizontal rule.\n- `actions`: a row of buttons, in `actions`.\n- `footer_pinned`: pinned comment block in the card footer, with `content` and optional `label`.\n- `footer_note`: secondary latest-activity note in the card footer, in `content`."
+                    },
+                    "label": {
+                      "type": "string",
+                      "description": "Optional label of a `footer_pinned` element; omitted for other kinds."
                     },
                     "content": {
                       "type": "string",
-                      "description": "Markdown text of a `markdown` element; omitted for other kinds."
+                      "description": "Markdown text of a `markdown`, `footer_pinned`, or `footer_note` element; omitted for other kinds."
                     },
                     "actions": {
                       "type": "array",
@@ -28945,6 +29056,18 @@
           "incident_card_hidden_fields": {
             "$ref": "#/components/schemas/IncidentCardHiddenFields",
             "description": "Incident card fields to hide per IM app type."
+          },
+          "incident_card_footers": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IncidentCardFooters"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-flashduty-preserve-absence": true,
+            "description": "Incident card footer configuration per IM app type (`feishu_app`, `dingtalk_app`, `slack_app`, `teams_app`, `zoom_app`; `wecom_app` is not supported)."
           }
         }
       },
@@ -29161,6 +29284,17 @@
           "incident_card_hidden_fields": {
             "$ref": "#/components/schemas/IncidentCardHiddenFields",
             "description": "Incident card fields hidden per IM app type; an empty object when none are configured."
+          },
+          "incident_card_footers": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IncidentCardFooters"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Incident card footer configuration per IM app type (`feishu_app`, `dingtalk_app`, `slack_app`, `teams_app`, `zoom_app`); omitted or empty when none are configured."
           },
           "status": {
             "type": "string",
@@ -29500,6 +29634,18 @@
           "incident_card_hidden_fields": {
             "$ref": "#/components/schemas/IncidentCardHiddenFields",
             "description": "Incident card fields to hide per IM app type. When sent, replaces the stored value as a whole; omit to keep."
+          },
+          "incident_card_footers": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IncidentCardFooters"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-flashduty-preserve-absence": true,
+            "description": "Incident card footer configuration per IM app type (`feishu_app`, `dingtalk_app`, `slack_app`, `teams_app`, `zoom_app`; `wecom_app` is not supported). Omit or send `null` to keep the stored value; send `{}` to clear all channels; send a non-empty object to replace the stored configuration as a whole."
           }
         }
       },
@@ -82794,6 +82940,13 @@
                     "zoom_app_war_room_enabled": false,
                     "incident_card_closed_action_apps": [],
                     "incident_card_hidden_fields": {},
+                    "incident_card_footers": {
+                      "feishu_app": {
+                        "mode": "pinned_comment",
+                        "pin_ai_sre": true,
+                        "keep_latest_activity": false
+                      }
+                    },
                     "status": "enabled",
                     "creator_id": 80011,
                     "updated_by": 80011,
@@ -82907,6 +83060,7 @@
                         "zoom_app_war_room_enabled": false,
                         "incident_card_closed_action_apps": [],
                         "incident_card_hidden_fields": {},
+                        "incident_card_footers": {},
                         "status": "enabled",
                         "creator_id": 80011,
                         "updated_by": 80011,
@@ -82963,7 +83117,7 @@
           "On-call/Notification templates"
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **100 requests/minute**; **5 requests/second** per account |\n| Permissions | **Templates Read** (`on-call`) or **Templates Manage** (`on-call`) |\n\n## Usage\n\n- Renders against `incident_id` when given (it must exist in the account, otherwise `InvalidParameter`), or against a mock incident. Empty `content` previews the channel's built-in preset.\n- A template error is not an HTTP error: the response has `success: false` and `message` explains why.\n- `card` describes the message frame around the rendered template (email subject, IM app card elements and buttons) for `email`, `feishu_app`, `dingtalk_app`, `wecom_app`, `slack_app` and `teams_app`; it is omitted for other types. Buttons that need an integration (AI analysis, war room) are not shown.\n- `incident_card_hidden_fields` applies to IM app cards; unsupported app types or field names return `InvalidParameter`.\n- Nothing is sent or saved.",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **100 requests/minute**; **5 requests/second** per account |\n| Permissions | **Templates Read** (`on-call`) or **Templates Manage** (`on-call`) |\n\n## Usage\n\n- Renders against `incident_id` when given (it must exist in the account, otherwise `InvalidParameter`), or against a mock incident. Empty `content` previews the channel's built-in preset.\n- A template error is not an HTTP error: the response has `success: false` and `message` explains why.\n- `card` describes the message frame around the rendered template (email subject, IM app card elements and buttons) for `email`, `feishu_app`, `dingtalk_app`, `wecom_app`, `slack_app`, `teams_app`, and `zoom_app`; it is omitted for other types. Buttons that need an integration (AI analysis, war room) are not shown.\n- `incident_card_hidden_fields` applies to IM app cards; unsupported app types or field names return `InvalidParameter`.\n- `incident_card_footers` applies to `feishu_app`, `dingtalk_app`, `slack_app`, `teams_app`, and `zoom_app` cards (`wecom_app` returns `InvalidParameter`). `preview_stage` only affects the built-in mock incident when `incident_id` is omitted.\n- Nothing is sent or saved.",
           "href": "/en/api-reference/on-call/notification-templates/template-read-preview",
           "metadata": {
             "sidebarTitle": "Preview template"
@@ -83083,7 +83237,7 @@
           "On-call/Notification templates"
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | **Templates Manage** (`on-call`) |\n\n## Usage\n\n- `template_name` is required on every call and always written. Other fields left out keep their current values; a channel sent as an empty string is cleared, and notifications on that channel then use the built-in preset content.\n- Every non-empty channel source in the request is test-rendered against a mock incident; a template error fails the whole request with `InvalidParameter`. While `wecom_markdown_v2_enabled` is `true`, the rendered `wecom` content must be at most 4,096 bytes.\n- `incident_card_hidden_fields` and `incident_card_closed_action_apps`, when sent, replace the stored value as a whole.\n- An unknown `template_id` returns `InvalidParameter`; a new `template_name` must not be used by another template.\n- Only an account admin, the template creator, or a member of the template's owning team may call this; others get `AccessDenied`.\n- Every call is recorded in the account audit log. Don't put secrets in request fields.",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | **Templates Manage** (`on-call`) |\n\n## Usage\n\n- `template_name` is required on every call and always written. Other fields left out keep their current values; a channel sent as an empty string is cleared, and notifications on that channel then use the built-in preset content.\n- Every non-empty channel source in the request is test-rendered against a mock incident; a template error fails the whole request with `InvalidParameter`. While `wecom_markdown_v2_enabled` is `true`, the rendered `wecom` content must be at most 4,096 bytes.\n- `incident_card_hidden_fields`, `incident_card_footers`, and `incident_card_closed_action_apps`, when sent, replace the stored value as a whole. For `incident_card_footers`, omit or send `null` to keep the stored value, or send `{}` to clear all channels (`wecom_app` is not supported).\n- An unknown `template_id` returns `InvalidParameter`; a new `template_name` must not be used by another template.\n- Only an account admin, the template creator, or a member of the template's owning team may call this; others get `AccessDenied`.\n- Every call is recorded in the account audit log. Don't put secrets in request fields.",
           "href": "/en/api-reference/on-call/notification-templates/template-write-update",
           "metadata": {
             "sidebarTitle": "Update a template"
