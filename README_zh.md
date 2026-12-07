@@ -175,6 +175,18 @@ client, err := flashduty.NewClient("YOUR_APP_KEY",
 )
 ```
 
+### 按 OpenAPI 操作表调用任意接口
+
+`openapi` 包读取随模块提供的 OpenAPI 文件，列出每个操作的名字、读写属性和参数的 JSON Schema。`Client.Call` 用原始 JSON 请求体发送，超过 2^53 的整数不会丢位：
+
+```go
+op, _ := openapi.Lookup("incident_list")      // Access: openapi.Read
+path, body, err := op.Request(args)          // args 用 UseNumber 解码
+data, resp, err := client.Call(ctx, op.Method, path, body)
+```
+
+业务代码仍用强类型的 service；操作表供需要通用暴露全部接口的程序使用，例如 MCP server。
+
 ## 开发
 
 类型化服务层（`services_gen.go`、`models_gen.go`）由 `openapi/` 下随仓库保存的 OpenAPI 规范生成。不要手改生成文件；要改就改规范或 `internal/cmd/gen` 里的生成器。

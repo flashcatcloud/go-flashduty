@@ -44195,7 +44195,8 @@
           },
           "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **1,000 次/分钟**；**50 次/秒** |\n| 权限要求 | 无 —— 但对调用凭据有要求，见使用说明 |\n\n## 使用说明\n\n- 需要账户主体的凭据（如账户主体创建的 App Key）；使用成员凭据调用会返回 `401 Unauthorized`。成员可改用 `POST /member/info`。\n- `restrictions` 仅在配置过加入限制或访问限制时返回；`mp_plat`、`mp_account_id` 仅对通过云市场开通的账户返回。",
           "href": "/zh/api-reference/platform/account/account-read-info"
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/alert-event/list": {
@@ -44213,6 +44214,7 @@
             "sidebarTitle": "查询原始告警事件列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -44302,6 +44304,7 @@
             "sidebarTitle": "查询告警事件列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -44393,6 +44396,7 @@
             "sidebarTitle": "查询告警动态"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -44483,6 +44487,7 @@
             "sidebarTitle": "查看告警详情"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -44563,6 +44568,7 @@
             "sidebarTitle": "查询告警列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -44667,6 +44673,7 @@
             "sidebarTitle": "批量查询告警"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -44751,6 +44758,7 @@
             "sidebarTitle": "将告警合并到故障"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -44827,6 +44835,7 @@
             "sidebarTitle": "查看告警处理规则"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -44931,6 +44940,7 @@
             "sidebarTitle": "批量查询告警处理规则"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -45046,6 +45056,7 @@
             "sidebarTitle": "创建或更新告警处理规则"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -45142,6 +45153,7 @@
             "sidebarTitle": "查看事件类型列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -45228,6 +45240,7 @@
             "sidebarTitle": "检索审计日志"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -45329,6 +45342,7 @@
             "sidebarTitle": "创建服务日历"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -45414,6 +45428,7 @@
             "sidebarTitle": "删除服务日历"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -45487,6 +45502,7 @@
             "sidebarTitle": "删除日历事件"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -45561,6 +45577,7 @@
             "sidebarTitle": "查询日历事件列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -45686,6 +45703,7 @@
             "sidebarTitle": "创建或更新日历事件"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -45768,6 +45786,7 @@
             "sidebarTitle": "获取服务日历详情"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -45863,6 +45882,7 @@
             "sidebarTitle": "查询服务日历列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -45980,6 +46000,7 @@
             "sidebarTitle": "更新服务日历"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -46061,6 +46082,7 @@
             "sidebarTitle": "查询变更列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -46195,6 +46217,7 @@
             "sidebarTitle": "查询变更详情"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -46470,6 +46493,7 @@
             "sidebarTitle": "创建变更"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -46572,6 +46596,7 @@
             "sidebarTitle": "更新变更"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -46657,6 +46682,7 @@
             "sidebarTitle": "创建协作空间"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -46747,6 +46773,7 @@
             "sidebarTitle": "删除协作空间"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -46820,6 +46847,7 @@
             "sidebarTitle": "禁用协作空间"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -46893,6 +46921,7 @@
             "sidebarTitle": "启用协作空间"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -46966,6 +46995,7 @@
             "sidebarTitle": "创建分派策略"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -47061,6 +47091,7 @@
             "sidebarTitle": "删除分派策略"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -47135,6 +47166,7 @@
             "sidebarTitle": "禁用分派策略"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -47209,6 +47241,7 @@
             "sidebarTitle": "启用分派策略"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -47283,6 +47316,7 @@
             "sidebarTitle": "获取分派策略详情"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -47389,6 +47423,7 @@
             "sidebarTitle": "查询分派策略列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -47498,6 +47533,7 @@
             "sidebarTitle": "调整分派策略顺序"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "Success",
@@ -47573,6 +47609,7 @@
             "sidebarTitle": "更新分派策略"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -47666,6 +47703,7 @@
             "sidebarTitle": "获取协作空间详情"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -47744,6 +47782,7 @@
             "sidebarTitle": "批量获取协作空间"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -47828,6 +47867,7 @@
             "sidebarTitle": "创建抑制策略"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -47933,6 +47973,7 @@
             "sidebarTitle": "删除抑制策略"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -48007,6 +48048,7 @@
             "sidebarTitle": "禁用抑制策略"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -48081,6 +48123,7 @@
             "sidebarTitle": "启用抑制策略"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -48155,6 +48198,7 @@
             "sidebarTitle": "查询抑制策略列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -48269,6 +48313,7 @@
             "sidebarTitle": "更新抑制策略"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -48347,6 +48392,7 @@
             "sidebarTitle": "查询协作空间列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -48433,6 +48479,7 @@
             "sidebarTitle": "创建静默策略"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -48527,6 +48574,7 @@
             "sidebarTitle": "删除静默策略"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -48601,6 +48649,7 @@
             "sidebarTitle": "禁用静默策略"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -48675,6 +48724,7 @@
             "sidebarTitle": "启用静默策略"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -48749,6 +48799,7 @@
             "sidebarTitle": "查询静默策略列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -48855,6 +48906,7 @@
             "sidebarTitle": "更新静默策略"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -48945,6 +48997,7 @@
             "sidebarTitle": "创建排除规则"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -49035,6 +49088,7 @@
             "sidebarTitle": "删除排除规则"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -49109,6 +49163,7 @@
             "sidebarTitle": "禁用排除规则"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -49183,6 +49238,7 @@
             "sidebarTitle": "启用排除规则"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -49257,6 +49313,7 @@
             "sidebarTitle": "查询排除规则列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -49355,6 +49412,7 @@
             "sidebarTitle": "更新排除规则"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -49441,6 +49499,7 @@
             "sidebarTitle": "更新协作空间"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -49518,6 +49577,7 @@
             "sidebarTitle": "尝试关联 IM 人员"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -49607,6 +49667,7 @@
             "sidebarTitle": "查看开启作战室功能的集成"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -49706,6 +49767,7 @@
             "sidebarTitle": "查看富化规则"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -49797,6 +49859,7 @@
             "sidebarTitle": "批量查询富化规则"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -49885,6 +49948,7 @@
             "sidebarTitle": "创建映射 API"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -49969,6 +50033,7 @@
             "sidebarTitle": "删除映射 API"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -50042,6 +50107,7 @@
             "sidebarTitle": "查看映射 API 详情"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -50132,6 +50198,7 @@
             "sidebarTitle": "查询映射 API 列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -50225,6 +50292,7 @@
             "sidebarTitle": "更新映射 API"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -50300,6 +50368,7 @@
             "sidebarTitle": "删除映射数据"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -50377,6 +50446,7 @@
             "sidebarTitle": "下载映射数据 CSV"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功。返回 CSV 附件流，不是 JSON envelope。",
@@ -50437,6 +50507,7 @@
             "sidebarTitle": "查询映射数据列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -50531,6 +50602,7 @@
             "sidebarTitle": "清空映射数据"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -50604,6 +50676,7 @@
             "sidebarTitle": "通过 CSV 上传映射数据"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -50706,6 +50779,7 @@
             "sidebarTitle": "写入映射数据"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -50798,6 +50872,7 @@
             "sidebarTitle": "创建映射规则"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -50883,6 +50958,7 @@
             "sidebarTitle": "删除映射规则"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -50956,6 +51032,7 @@
             "sidebarTitle": "查看映射规则详情"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -51047,6 +51124,7 @@
             "sidebarTitle": "查询映射规则列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -51141,6 +51219,7 @@
             "sidebarTitle": "更新映射规则"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -51216,6 +51295,7 @@
             "sidebarTitle": "创建或替换富化规则"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -51308,6 +51388,7 @@
             "sidebarTitle": "创建自定义字段"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -51395,6 +51476,7 @@
             "sidebarTitle": "删除自定义字段"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -51502,6 +51584,7 @@
             "sidebarTitle": "查看自定义字段"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -51598,6 +51681,7 @@
             "sidebarTitle": "查看自定义字段列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -51700,6 +51784,7 @@
             "sidebarTitle": "变更自定义字段"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -51782,6 +51867,7 @@
             "sidebarTitle": "认领故障"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -51857,6 +51943,7 @@
             "sidebarTitle": "查询故障关联告警"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -51991,6 +52078,7 @@
             "sidebarTitle": "分派故障"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -52070,6 +52158,7 @@
             "sidebarTitle": "评论故障"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -52147,6 +52236,7 @@
             "sidebarTitle": "创建评论类型"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -52234,6 +52324,7 @@
             "sidebarTitle": "删除评论类型"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -52307,6 +52398,7 @@
             "sidebarTitle": "查询评论类型列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -52403,6 +52495,7 @@
             "sidebarTitle": "调整评论类型顺序"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -52479,6 +52572,7 @@
             "sidebarTitle": "更新评论类型"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -52553,6 +52647,7 @@
             "sidebarTitle": "创建故障"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -52668,6 +52763,7 @@
             "sidebarTitle": "执行自定义操作"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -52742,6 +52838,7 @@
             "sidebarTitle": "禁止故障合并"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -52817,6 +52914,7 @@
             "sidebarTitle": "获取故障时间线"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -52948,6 +53046,7 @@
             "sidebarTitle": "更新故障自定义字段"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -53023,6 +53122,7 @@
             "sidebarTitle": "获取故障详情"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -53175,6 +53275,7 @@
             "sidebarTitle": "查看故障摘要"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -53264,6 +53365,7 @@
             "sidebarTitle": "查询故障列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -53431,6 +53533,7 @@
             "sidebarTitle": "批量查询故障"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -53577,6 +53680,7 @@
             "sidebarTitle": "合并故障"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -53655,6 +53759,7 @@
             "sidebarTitle": "查询历史相似故障"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -53731,6 +53836,7 @@
             "sidebarTitle": "更新故障复盘基础信息"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -53810,6 +53916,7 @@
             "sidebarTitle": "重置故障复盘正文"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -53955,6 +54062,7 @@
             "sidebarTitle": "删除复盘报告"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -54027,6 +54135,7 @@
             "sidebarTitle": "更新故障复盘后续行动"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -54100,6 +54209,7 @@
             "sidebarTitle": "获取复盘报告"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -54212,6 +54322,7 @@
             "sidebarTitle": "初始化故障复盘"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -54329,6 +54440,7 @@
             "sidebarTitle": "查询复盘报告列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -54431,6 +54543,7 @@
             "sidebarTitle": "更新故障复盘状态"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -54504,6 +54617,7 @@
             "sidebarTitle": "删除故障复盘模板"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -54576,6 +54690,7 @@
             "sidebarTitle": "查看故障复盘模板详情"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -54657,6 +54772,7 @@
             "sidebarTitle": "查询故障复盘模板列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -54760,6 +54876,7 @@
             "sidebarTitle": "创建或更新故障复盘模板"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -54847,6 +54964,7 @@
             "sidebarTitle": "更新故障复盘标题"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -54920,6 +55038,7 @@
             "sidebarTitle": "删除故障"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -54995,6 +55114,7 @@
             "sidebarTitle": "重开故障"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -55071,6 +55191,7 @@
             "sidebarTitle": "更新故障信息"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -55146,6 +55267,7 @@
             "sidebarTitle": "恢复故障"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -55223,6 +55345,7 @@
             "sidebarTitle": "添加故障处理人员"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -55300,6 +55423,7 @@
             "sidebarTitle": "获取 ServiceDeskPlus 关联故障"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -55396,6 +55520,7 @@
             "sidebarTitle": "暂停故障通知"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -55472,6 +55597,7 @@
             "sidebarTitle": "取消认领故障"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -55547,6 +55673,7 @@
             "sidebarTitle": "恢复故障通知"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -55622,6 +55749,7 @@
             "sidebarTitle": "添加作战室成员"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -55701,6 +55829,7 @@
             "sidebarTitle": "创建战情室"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -55780,6 +55909,7 @@
             "sidebarTitle": "查看作战室默认观察者"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -55867,6 +55997,7 @@
             "sidebarTitle": "删除战情室"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -55940,6 +56071,7 @@
             "sidebarTitle": "获取战情室详情"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -56018,6 +56150,7 @@
             "sidebarTitle": "查询战情室列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -56105,6 +56238,7 @@
             "sidebarTitle": "重置跟进事项负责人"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -56216,6 +56350,7 @@
             "sidebarTitle": "完成跟进事项"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -56317,6 +56452,7 @@
             "sidebarTitle": "转化跟进事项为复盘后续行动"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -56421,6 +56557,7 @@
             "sidebarTitle": "创建跟进事项"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -56531,6 +56668,7 @@
             "sidebarTitle": "删除跟进事项"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -56605,6 +56743,7 @@
             "sidebarTitle": "查询跟进事项列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -56741,6 +56880,7 @@
             "sidebarTitle": "绑定跟进事项到复盘"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -56877,6 +57017,7 @@
             "sidebarTitle": "更新跟进事项"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -56978,6 +57119,7 @@
             "sidebarTitle": "查看账户级别洞察"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -57084,6 +57226,7 @@
             "sidebarTitle": "查看按 check/resource 聚合的 Top-K 告警"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -57179,6 +57322,7 @@
             "sidebarTitle": "查看协作空间洞察"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -57286,6 +57430,7 @@
             "sidebarTitle": "导出协作空间洞察"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -57354,6 +57499,7 @@
             "sidebarTitle": "导出洞察故障"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -57427,6 +57573,7 @@
             "sidebarTitle": "查询洞察故障列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -57561,6 +57708,7 @@
             "sidebarTitle": "查看处理人员洞察"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -57659,6 +57807,7 @@
             "sidebarTitle": "导出处理人员洞察"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -57727,6 +57876,7 @@
             "sidebarTitle": "查看团队洞察"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -57834,6 +57984,7 @@
             "sidebarTitle": "导出团队洞察"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -57902,6 +58053,7 @@
             "sidebarTitle": "删除成员"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -57975,6 +58127,7 @@
             "sidebarTitle": "获取当前成员信息"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -58070,6 +58223,7 @@
             "sidebarTitle": "重置成员信息"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -58148,6 +58302,7 @@
             "sidebarTitle": "邀请成员"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -58250,6 +58405,7 @@
             "sidebarTitle": "查询成员列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -58369,6 +58525,7 @@
             "sidebarTitle": "授予成员角色"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -58445,6 +58602,7 @@
             "sidebarTitle": "解除成员角色"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -58521,6 +58679,7 @@
             "sidebarTitle": "更新成员角色"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -58598,6 +58757,7 @@
             "sidebarTitle": "创建数据源"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -58702,6 +58862,7 @@
             "sidebarTitle": "删除数据源"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -58775,6 +58936,7 @@
             "sidebarTitle": "查看数据源详情"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -58870,6 +59032,7 @@
             "sidebarTitle": "查询数据源列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -58961,6 +59124,7 @@
             "sidebarTitle": "查询 SLS 日志库列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -59040,6 +59204,7 @@
             "sidebarTitle": "查询 SLS 项目列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -59336,7 +59501,8 @@
           "metadata": {
             "sidebarTitle": "调用数据源工具"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/monit/datasource/update": {
@@ -59354,6 +59520,7 @@
             "sidebarTitle": "更新数据源"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -59527,7 +59694,8 @@
           "metadata": {
             "sidebarTitle": "查询 Prometheus 标签值列表"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/monit/query/explore": {
@@ -59712,7 +59880,8 @@
           "metadata": {
             "sidebarTitle": "执行探索查询"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/monit/query/data": {
@@ -59730,6 +59899,7 @@
             "sidebarTitle": "查询结构化数据"
           }
         },
+        "x-flashduty-access": "read",
         "requestBody": {
           "required": true,
           "content": {
@@ -59853,6 +60023,7 @@
             "sidebarTitle": "查看规则审计快照"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -59935,6 +60106,7 @@
             "sidebarTitle": "查询规则变更历史"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -60027,6 +60199,7 @@
             "sidebarTitle": "按协作空间查询规则统计"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -60100,6 +60273,7 @@
             "sidebarTitle": "查看规则数量时序"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -60184,6 +60358,7 @@
             "sidebarTitle": "删除告警规则"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -60257,6 +60432,7 @@
             "sidebarTitle": "批量删除告警规则"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -60333,6 +60509,7 @@
             "sidebarTitle": "查询告警规则列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -60431,6 +60608,7 @@
             "sidebarTitle": "移动告警规则到文件夹"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -60517,6 +60695,7 @@
             "sidebarTitle": "批量更新规则字段"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -60606,6 +60785,7 @@
             "sidebarTitle": "获取告警规则详情 V2"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -60743,6 +60923,7 @@
             "sidebarTitle": "创建告警规则 V2"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -60907,6 +61088,7 @@
             "sidebarTitle": "更新告警规则 V2"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -61072,6 +61254,7 @@
             "sidebarTitle": "查询 On-call 许可列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -61189,6 +61372,7 @@
             "sidebarTitle": "查看自己的 License 状态"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -61262,6 +61446,7 @@
             "sidebarTitle": "批量获取人员信息"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -61364,6 +61549,7 @@
             "sidebarTitle": "删除角色"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -61437,6 +61623,7 @@
             "sidebarTitle": "禁用角色"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -61510,6 +61697,7 @@
             "sidebarTitle": "启用角色"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -61583,6 +61771,7 @@
             "sidebarTitle": "查看角色详情"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -61671,6 +61860,7 @@
             "sidebarTitle": "查看角色列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -61806,6 +61996,7 @@
             "sidebarTitle": "授予成员账户权限"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -61883,6 +62074,7 @@
             "sidebarTitle": "解除成员账户权限"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -61959,6 +62151,7 @@
             "sidebarTitle": "查看权限因子集合"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -62040,6 +62233,7 @@
             "sidebarTitle": "查看角色权限集合"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -62130,6 +62324,7 @@
             "sidebarTitle": "创建或更新角色"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -62211,6 +62406,7 @@
             "sidebarTitle": "获取路由规则详情"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -62330,6 +62526,7 @@
             "sidebarTitle": "查询路由规则列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -62441,6 +62638,7 @@
             "sidebarTitle": "创建或更新路由规则"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -62615,7 +62813,8 @@
           "metadata": {
             "sidebarTitle": "创建应用"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/application/delete": {
@@ -62688,7 +62887,8 @@
           "metadata": {
             "sidebarTitle": "删除应用"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/application/info": {
@@ -62814,7 +63014,8 @@
           "metadata": {
             "sidebarTitle": "查看应用详情"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/application/infos": {
@@ -62979,7 +63180,8 @@
           "metadata": {
             "sidebarTitle": "批量查询应用详情"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/application/list": {
@@ -63146,7 +63348,8 @@
           "metadata": {
             "sidebarTitle": "查询应用列表"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/application/remote-config/get": {
@@ -63250,7 +63453,8 @@
           "metadata": {
             "sidebarTitle": "查看远程配置详情"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/application/remote-config/history/list": {
@@ -63405,7 +63609,8 @@
           "metadata": {
             "sidebarTitle": "查询远程配置历史列表"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/application/remote-config/history/revert": {
@@ -63482,7 +63687,8 @@
           "metadata": {
             "sidebarTitle": "回滚远程配置版本"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/application/remote-config/preview": {
@@ -63565,7 +63771,8 @@
           "metadata": {
             "sidebarTitle": "预览远程配置"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/application/remote-config/update": {
@@ -63669,7 +63876,8 @@
           "metadata": {
             "sidebarTitle": "更新远程配置"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/application/update": {
@@ -63766,7 +63974,8 @@
           "metadata": {
             "sidebarTitle": "更新应用"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/application/webhook/test": {
@@ -63844,7 +64053,8 @@
           "metadata": {
             "sidebarTitle": "测试应用 Webhook"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/behavior-event/create": {
@@ -63965,7 +64175,8 @@
           "metadata": {
             "sidebarTitle": "创建行为事件"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/behavior-event/delete": {
@@ -64039,7 +64250,8 @@
           "metadata": {
             "sidebarTitle": "删除行为事件"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/behavior-event/hide": {
@@ -64113,7 +64325,8 @@
           "metadata": {
             "sidebarTitle": "隐藏行为事件"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/behavior-event/history": {
@@ -64238,7 +64451,8 @@
           "metadata": {
             "sidebarTitle": "查询行为事件修改记录"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/behavior-event/info": {
@@ -64360,7 +64574,8 @@
           "metadata": {
             "sidebarTitle": "查看行为事件详情"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/behavior-event/list": {
@@ -64476,7 +64691,8 @@
           "metadata": {
             "sidebarTitle": "查询行为事件列表"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/behavior-event/preview": {
@@ -64602,7 +64818,8 @@
           "metadata": {
             "sidebarTitle": "预览行为事件规则"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/behavior-event/raw-clicks": {
@@ -64699,7 +64916,8 @@
           "metadata": {
             "sidebarTitle": "查询自动采集的点击"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/behavior-event/unhide": {
@@ -64773,7 +64991,8 @@
           "metadata": {
             "sidebarTitle": "取消隐藏行为事件"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/behavior-event/update": {
@@ -64894,7 +65113,8 @@
           "metadata": {
             "sidebarTitle": "更新行为事件"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/dashboard/create": {
@@ -65394,7 +65614,8 @@
           "metadata": {
             "sidebarTitle": "创建仪表盘"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/dashboard/delete": {
@@ -65501,7 +65722,8 @@
           "metadata": {
             "sidebarTitle": "删除仪表盘"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/dashboard/get": {
@@ -65799,7 +66021,8 @@
           "metadata": {
             "sidebarTitle": "查看仪表盘详情"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/dashboard/list": {
@@ -65896,7 +66119,8 @@
           "metadata": {
             "sidebarTitle": "查询仪表盘列表"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/dashboard/restore": {
@@ -66195,7 +66419,8 @@
           "metadata": {
             "sidebarTitle": "恢复仪表盘"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/dashboard/revisions/get": {
@@ -66489,7 +66714,8 @@
           "metadata": {
             "sidebarTitle": "查看仪表盘版本详情"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/dashboard/revisions/list": {
@@ -66595,7 +66821,8 @@
           "metadata": {
             "sidebarTitle": "查询仪表盘版本历史"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/dashboard/trash/list": {
@@ -66690,7 +66917,8 @@
           "metadata": {
             "sidebarTitle": "查询回收站列表"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/dashboard/update": {
@@ -67214,7 +67442,8 @@
           "metadata": {
             "sidebarTitle": "更新仪表盘"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/data/query": {
@@ -67322,7 +67551,8 @@
           "metadata": {
             "sidebarTitle": "查询 RUM 数据"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/error-ingestion/rules/create": {
@@ -67421,7 +67651,8 @@
           "metadata": {
             "sidebarTitle": "创建错误采集规则"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/error-ingestion/rules/delete": {
@@ -67495,7 +67726,8 @@
           "metadata": {
             "sidebarTitle": "删除错误采集规则"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/error-ingestion/rules/disable": {
@@ -67569,7 +67801,8 @@
           "metadata": {
             "sidebarTitle": "禁用错误采集规则"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/error-ingestion/rules/enable": {
@@ -67643,7 +67876,8 @@
           "metadata": {
             "sidebarTitle": "启用错误采集规则"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/error-ingestion/rules/history/list": {
@@ -67775,7 +68009,8 @@
           "metadata": {
             "sidebarTitle": "查询错误采集规则历史"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/error-ingestion/rules/history/revert": {
@@ -67849,7 +68084,8 @@
           "metadata": {
             "sidebarTitle": "回滚错误采集规则到历史版本"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/error-ingestion/rules/list": {
@@ -67954,7 +68190,8 @@
           "metadata": {
             "sidebarTitle": "查询错误采集规则列表"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/error-ingestion/rules/update": {
@@ -68029,7 +68266,8 @@
           "metadata": {
             "sidebarTitle": "更新错误采集规则"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/facet/count": {
@@ -68121,7 +68359,8 @@
           "metadata": {
             "sidebarTitle": "查询分值分布"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/field/list": {
@@ -68221,7 +68460,8 @@
           "metadata": {
             "sidebarTitle": "查询字段列表"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/funnel/breakdown": {
@@ -68368,7 +68608,8 @@
           "metadata": {
             "sidebarTitle": "按维度拆分漏斗"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/funnel/create": {
@@ -68517,7 +68758,8 @@
           "metadata": {
             "sidebarTitle": "创建漏斗"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/funnel/delete": {
@@ -68591,7 +68833,8 @@
           "metadata": {
             "sidebarTitle": "删除漏斗"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/funnel/drivers": {
@@ -68770,7 +69013,8 @@
           "metadata": {
             "sidebarTitle": "查询漏斗流失驱动因素"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/funnel/info": {
@@ -68885,7 +69129,8 @@
           "metadata": {
             "sidebarTitle": "查看漏斗详情"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/funnel/list": {
@@ -69003,7 +69248,8 @@
           "metadata": {
             "sidebarTitle": "查询漏斗列表"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/funnel/paths": {
@@ -69108,7 +69354,8 @@
           "metadata": {
             "sidebarTitle": "查询页面路径流向"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/funnel/paths/sessions": {
@@ -69232,7 +69479,8 @@
           "metadata": {
             "sidebarTitle": "查询路径节点的示例会话"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/funnel/query": {
@@ -69449,7 +69697,8 @@
           "metadata": {
             "sidebarTitle": "查询漏斗转化"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/funnel/suggest": {
@@ -69543,7 +69792,8 @@
           "metadata": {
             "sidebarTitle": "推荐常见路径"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/funnel/trend": {
@@ -69675,7 +69925,8 @@
           "metadata": {
             "sidebarTitle": "查询漏斗每日转化率"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/funnel/update": {
@@ -69825,7 +70076,8 @@
           "metadata": {
             "sidebarTitle": "更新漏斗"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/heatmap/background": {
@@ -69910,7 +70162,8 @@
           "metadata": {
             "sidebarTitle": "查询热力图背景画面"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/heatmap/click-points": {
@@ -70003,7 +70256,8 @@
           "metadata": {
             "sidebarTitle": "查询热力图点击坐标"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/heatmap/elements": {
@@ -70102,7 +70356,8 @@
           "metadata": {
             "sidebarTitle": "查询热力图元素排行"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/heatmap/pages": {
@@ -70192,7 +70447,8 @@
           "metadata": {
             "sidebarTitle": "查询热力图页面列表"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/heatmap/scroll-map": {
@@ -70287,7 +70543,8 @@
           "metadata": {
             "sidebarTitle": "查询热力图滚动深度"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/issue/export": {
@@ -70380,7 +70637,8 @@
           "metadata": {
             "sidebarTitle": "导出 Issue 列表"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/issue/info": {
@@ -70491,7 +70749,8 @@
           "metadata": {
             "sidebarTitle": "查看 Issue 详情"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/issue/list": {
@@ -70657,7 +70916,8 @@
           "metadata": {
             "sidebarTitle": "查询 Issue 列表"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/issue/preset-severity/rules/create": {
@@ -70755,7 +71015,8 @@
           "metadata": {
             "sidebarTitle": "创建预设严重性规则"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/issue/preset-severity/rules/delete": {
@@ -70828,7 +71089,8 @@
           "metadata": {
             "sidebarTitle": "删除预设严重性规则"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/issue/preset-severity/rules/disable": {
@@ -70901,7 +71163,8 @@
           "metadata": {
             "sidebarTitle": "禁用预设严重性规则"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/issue/preset-severity/rules/enable": {
@@ -70974,7 +71237,8 @@
           "metadata": {
             "sidebarTitle": "启用预设严重性规则"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/issue/preset-severity/rules/history/list": {
@@ -71165,7 +71429,8 @@
           "metadata": {
             "sidebarTitle": "查询预设严重性规则历史列表"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/issue/preset-severity/rules/history/revert": {
@@ -71238,7 +71503,8 @@
           "metadata": {
             "sidebarTitle": "回滚预设严重性规则到历史版本"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/issue/preset-severity/rules/list": {
@@ -71363,7 +71629,8 @@
           "metadata": {
             "sidebarTitle": "查询预设严重性规则列表"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/issue/preset-severity/rules/reorder": {
@@ -71437,7 +71704,8 @@
           "metadata": {
             "sidebarTitle": "调整预设严重性规则顺序"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/issue/preset-severity/rules/update": {
@@ -71512,7 +71780,8 @@
           "metadata": {
             "sidebarTitle": "更新预设严重性规则"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/issue/update": {
@@ -71586,7 +71855,8 @@
           "metadata": {
             "sidebarTitle": "更新 Issue"
           }
-        }
+        },
+        "x-flashduty-access": "write"
       }
     },
     "/rum/journey/events": {
@@ -71698,7 +71968,8 @@
           "metadata": {
             "sidebarTitle": "查询会话关键事件"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/journey/paths": {
@@ -71796,7 +72067,8 @@
           "metadata": {
             "sidebarTitle": "查询用户页面流向"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/journey/paths/sessions": {
@@ -71902,7 +72174,8 @@
           "metadata": {
             "sidebarTitle": "查询流向会话列表"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/journey/sessions": {
@@ -72022,7 +72295,8 @@
           "metadata": {
             "sidebarTitle": "查询用户会话列表"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/journey/users": {
@@ -72112,7 +72386,8 @@
           "metadata": {
             "sidebarTitle": "查询用户"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/resource/info": {
@@ -72211,7 +72486,8 @@
           "metadata": {
             "sidebarTitle": "查看 RUM 资源信息"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/session-replay/metadata": {
@@ -72312,7 +72588,8 @@
           "metadata": {
             "sidebarTitle": "查看会话回放元数据"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/rum/session-replay/segments": {
@@ -72407,7 +72684,8 @@
           "metadata": {
             "sidebarTitle": "查询会话回放分段"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/safari/a2a-agent/create": {
@@ -72430,6 +72708,7 @@
             "sidebarTitle": "创建 A2A 智能体"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -72521,6 +72800,7 @@
             "sidebarTitle": "删除 A2A 智能体"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -72599,6 +72879,7 @@
             "sidebarTitle": "禁用 A2A 智能体"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -72677,6 +72958,7 @@
             "sidebarTitle": "启用 A2A 智能体"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -72755,6 +73037,7 @@
             "sidebarTitle": "查看 A2A 智能体详情"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -72856,6 +73139,7 @@
             "sidebarTitle": "查询 A2A 智能体列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -72964,6 +73248,7 @@
             "sidebarTitle": "更新 A2A 智能体"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -73043,6 +73328,7 @@
             "sidebarTitle": "从产物库移除产物"
           }
         },
+        "x-flashduty-access": "write",
         "requestBody": {
           "required": true,
           "content": {
@@ -73121,6 +73407,7 @@
             "sidebarTitle": "查询文件发布状态"
           }
         },
+        "x-flashduty-access": "read",
         "requestBody": {
           "required": true,
           "content": {
@@ -73211,6 +73498,7 @@
             "sidebarTitle": "获取产物详情"
           }
         },
+        "x-flashduty-access": "read",
         "requestBody": {
           "required": true,
           "content": {
@@ -73312,6 +73600,7 @@
             "sidebarTitle": "查询产物列表"
           }
         },
+        "x-flashduty-access": "read",
         "requestBody": {
           "required": true,
           "content": {
@@ -73438,6 +73727,7 @@
             "sidebarTitle": "发布文件为产物"
           }
         },
+        "x-flashduty-access": "write",
         "requestBody": {
           "required": true,
           "content": {
@@ -73521,6 +73811,7 @@
             "sidebarTitle": "开启公开分享"
           }
         },
+        "x-flashduty-access": "write",
         "requestBody": {
           "required": true,
           "content": {
@@ -73605,6 +73896,7 @@
             "sidebarTitle": "撤销公开分享"
           }
         },
+        "x-flashduty-access": "write",
         "requestBody": {
           "required": true,
           "content": {
@@ -73683,6 +73975,7 @@
             "sidebarTitle": "更新公开分享快照"
           }
         },
+        "x-flashduty-access": "write",
         "requestBody": {
           "required": true,
           "content": {
@@ -73767,6 +74060,7 @@
             "sidebarTitle": "更新产物"
           }
         },
+        "x-flashduty-access": "write",
         "requestBody": {
           "required": true,
           "content": {
@@ -73869,6 +74163,7 @@
             "sidebarTitle": "签发文件访问链接"
           }
         },
+        "x-flashduty-access": "read",
         "requestBody": {
           "required": true,
           "content": {
@@ -73956,6 +74251,7 @@
             "sidebarTitle": "下载或预览文件"
           }
         },
+        "x-flashduty-access": "read",
         "parameters": [
           {
             "name": "t",
@@ -74052,6 +74348,7 @@
             "sidebarTitle": "创建自动化规则"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -74300,6 +74597,7 @@
             "sidebarTitle": "删除自动化规则"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -74378,6 +74676,7 @@
             "sidebarTitle": "查看自动化规则"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -74565,6 +74864,7 @@
             "sidebarTitle": "列出自动化规则"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -74710,6 +75010,7 @@
             "sidebarTitle": "运行自动化规则"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -74809,6 +75110,7 @@
             "sidebarTitle": "更新自动化规则"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -75016,6 +75318,7 @@
             "sidebarTitle": "列出自动化运行历史"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -75124,6 +75427,7 @@
             "sidebarTitle": "列出自动化模板"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -75219,6 +75523,7 @@
             "sidebarTitle": "删除知识文件"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -75300,6 +75605,7 @@
             "sidebarTitle": "获取知识文件"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -75391,6 +75697,7 @@
             "sidebarTitle": "查询知识文件列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -75494,6 +75801,7 @@
             "sidebarTitle": "上传知识文件"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -75588,6 +75896,7 @@
             "sidebarTitle": "查看账户知识"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -75701,6 +76010,7 @@
             "sidebarTitle": "删除知识"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -75781,6 +76091,7 @@
             "sidebarTitle": "确保知识存在"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -75874,6 +76185,7 @@
             "sidebarTitle": "查询知识列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -75988,6 +76300,7 @@
             "sidebarTitle": "更新知识"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -76082,6 +76395,7 @@
             "sidebarTitle": "创建 MCP 服务器"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -76187,6 +76501,7 @@
             "sidebarTitle": "删除 MCP 服务器"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -76265,6 +76580,7 @@
             "sidebarTitle": "禁用 MCP 服务器"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -76343,6 +76659,7 @@
             "sidebarTitle": "启用 MCP 服务器"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -76421,6 +76738,7 @@
             "sidebarTitle": "查看 MCP 服务器详情"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -76519,6 +76837,7 @@
             "sidebarTitle": "查询 MCP 服务器列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -76624,6 +76943,7 @@
             "sidebarTitle": "更新 MCP 服务器"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -76723,6 +77043,7 @@
             "sidebarTitle": "删除会话"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -76801,6 +77122,7 @@
             "sidebarTitle": "导出会话记录"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "流式 NDJSON（application/x-ndjson）。每行一个 JSON 对象，以换行结束。第一行始终为 `session_meta` 信封，其后为会话事件。",
@@ -76865,6 +77187,7 @@
             "sidebarTitle": "查看会话详情"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -77016,6 +77339,7 @@
             "sidebarTitle": "查询会话列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -77143,6 +77467,7 @@
             "sidebarTitle": "删除技能"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -77221,6 +77546,7 @@
             "sidebarTitle": "禁用技能"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -77299,6 +77625,7 @@
             "sidebarTitle": "启用技能"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -77377,6 +77704,7 @@
             "sidebarTitle": "查看技能详情"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -77480,6 +77808,7 @@
             "sidebarTitle": "下载技能包"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "技能的 zip 压缩包。`Content-Disposition` 为 `attachment`，文件名为 `<技能名>.zip`。",
@@ -77543,6 +77872,7 @@
             "sidebarTitle": "查询技能列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -77651,6 +77981,7 @@
             "sidebarTitle": "更新技能"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -77753,6 +78084,7 @@
             "sidebarTitle": "上传技能"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -77850,6 +78182,7 @@
             "sidebarTitle": "查看成员值班状态"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -77941,6 +78274,7 @@
             "sidebarTitle": "创建值班表"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -78088,6 +78422,7 @@
             "sidebarTitle": "删除值班表"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -78163,6 +78498,7 @@
             "sidebarTitle": "获取值班表详情"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -78490,6 +78826,7 @@
             "sidebarTitle": "批量获取值班表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -78622,6 +78959,7 @@
             "sidebarTitle": "查询值班表列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -78792,6 +79130,7 @@
             "sidebarTitle": "预览值班表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -79076,6 +79415,7 @@
             "sidebarTitle": "查询我的值班表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -79253,6 +79593,7 @@
             "sidebarTitle": "更新值班表"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -79461,7 +79802,8 @@
           "metadata": {
             "sidebarTitle": "查询 Sourcemap 列表"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/sourcemap/stack/enrich": {
@@ -79564,7 +79906,8 @@
           "metadata": {
             "sidebarTitle": "丰富错误栈信息"
           }
-        }
+        },
+        "x-flashduty-access": "read"
       }
     },
     "/status-page/change/active/list": {
@@ -79582,6 +79925,7 @@
             "sidebarTitle": "查询状态页活跃事件列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -79705,6 +80049,7 @@
             "sidebarTitle": "创建状态页事件"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -79799,6 +80144,7 @@
             "sidebarTitle": "删除状态页事件"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -79873,6 +80219,7 @@
             "sidebarTitle": "获取状态页事件详情"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -80003,6 +80350,7 @@
             "sidebarTitle": "查询状态页事件列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -80178,6 +80526,7 @@
             "sidebarTitle": "创建事件时间线"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -80263,6 +80612,7 @@
             "sidebarTitle": "删除事件时间线"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -80338,6 +80688,7 @@
             "sidebarTitle": "更新事件时间线"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -80415,6 +80766,7 @@
             "sidebarTitle": "更新状态页事件"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -80490,6 +80842,7 @@
             "sidebarTitle": "删除状态页组件"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -80566,6 +80919,7 @@
             "sidebarTitle": "创建或更新状态页组件"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -80651,6 +81005,7 @@
             "sidebarTitle": "创建状态页"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -80738,6 +81093,7 @@
             "sidebarTitle": "删除状态页"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -80811,6 +81167,7 @@
             "sidebarTitle": "创建状态页草稿"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -80900,6 +81257,7 @@
             "sidebarTitle": "查看状态页草稿"
           }
         },
+        "x-flashduty-access": "read",
         "parameters": [
           {
             "name": "draft_id",
@@ -80996,6 +81354,7 @@
             "sidebarTitle": "获取状态页详情"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -81113,6 +81472,7 @@
             "sidebarTitle": "查询状态页列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -81219,6 +81579,7 @@
             "sidebarTitle": "迁移邮件订阅者"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -81296,6 +81657,7 @@
             "sidebarTitle": "迁移状态页结构"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -81372,6 +81734,7 @@
             "sidebarTitle": "取消状态页迁移"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -81445,6 +81808,7 @@
             "sidebarTitle": "获取迁移状态"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -81536,6 +81900,7 @@
             "sidebarTitle": "删除状态页区域"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -81612,6 +81977,7 @@
             "sidebarTitle": "创建或更新状态页区域"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -81696,6 +82062,7 @@
             "sidebarTitle": "导出订阅者"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功。CSV 附件，非 JSON 信封。",
@@ -81754,6 +82121,7 @@
             "sidebarTitle": "批量导入订阅者"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -81843,6 +82211,7 @@
             "sidebarTitle": "查询状态页订阅者列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -81968,6 +82337,7 @@
             "sidebarTitle": "删除状态页模板"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -82043,6 +82413,7 @@
             "sidebarTitle": "查询状态页模板列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -82138,6 +82509,7 @@
             "sidebarTitle": "创建或更新状态页模板"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -82220,6 +82592,7 @@
             "sidebarTitle": "更新状态页"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -82296,6 +82669,7 @@
             "sidebarTitle": "删除团队"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -82369,6 +82743,7 @@
             "sidebarTitle": "查看团队详情"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -82459,6 +82834,7 @@
             "sidebarTitle": "批量查看团队信息"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -82553,6 +82929,7 @@
             "sidebarTitle": "查看团队列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -82653,6 +83030,7 @@
             "sidebarTitle": "变更团队信息"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -82734,6 +83112,7 @@
             "sidebarTitle": "创建模板"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -82814,6 +83193,7 @@
             "sidebarTitle": "删除模板"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -82887,6 +83267,7 @@
             "sidebarTitle": "查看模板详情"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -83003,6 +83384,7 @@
             "sidebarTitle": "查询模板列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -83123,6 +83505,7 @@
             "sidebarTitle": "预览模板"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -83243,6 +83626,7 @@
             "sidebarTitle": "更新模板"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -83320,6 +83704,7 @@
             "sidebarTitle": "获取 Webhook 推送详情"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -83413,6 +83798,7 @@
             "sidebarTitle": "查询 Webhook 推送历史"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -83509,6 +83895,7 @@
             "sidebarTitle": "通知成员"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -83613,6 +84000,7 @@
             "sidebarTitle": "创建仪表盘"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -83892,6 +84280,7 @@
             "sidebarTitle": "查看仪表盘详情"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -84080,6 +84469,7 @@
             "sidebarTitle": "更新仪表盘"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -84363,6 +84753,7 @@
             "sidebarTitle": "移动仪表盘"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -84553,6 +84944,7 @@
             "sidebarTitle": "删除仪表盘"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -84630,6 +85022,7 @@
             "sidebarTitle": "恢复仪表盘"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -84817,6 +85210,7 @@
             "sidebarTitle": "查询仪表盘列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -84923,6 +85317,7 @@
             "sidebarTitle": "搜索仪表盘"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -85028,6 +85423,7 @@
             "sidebarTitle": "查询回收站仪表盘"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -85128,6 +85524,7 @@
             "sidebarTitle": "查询仪表盘版本列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -85218,6 +85615,7 @@
             "sidebarTitle": "查看仪表盘版本详情"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -85398,6 +85796,7 @@
             "sidebarTitle": "获取仪表盘大纲"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -85541,6 +85940,7 @@
             "sidebarTitle": "解析仪表盘变量"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -85662,6 +86062,7 @@
             "sidebarTitle": "预览草稿变量"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -85811,6 +86212,7 @@
             "sidebarTitle": "解析面板查询"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -85937,6 +86339,7 @@
             "sidebarTitle": "运行仪表盘面板"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -86098,6 +86501,7 @@
             "sidebarTitle": "预览草稿面板"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -86323,6 +86727,7 @@
             "sidebarTitle": "查询监控目录列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -86416,6 +86821,7 @@
             "sidebarTitle": "查询集成类型列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -86513,6 +86919,7 @@
             "sidebarTitle": "查询公共集成列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -86621,6 +87028,7 @@
             "sidebarTitle": "查看公共集成详情"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -86717,6 +87125,7 @@
             "sidebarTitle": "创建公共集成"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -86805,6 +87214,7 @@
             "sidebarTitle": "更新公共集成"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -86912,6 +87322,7 @@
             "sidebarTitle": "删除公共集成"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -86985,6 +87396,7 @@
             "sidebarTitle": "启用公共集成"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -87058,6 +87470,7 @@
             "sidebarTitle": "禁用公共集成"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -87131,6 +87544,7 @@
             "sidebarTitle": "轮换公共集成 Key"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -87206,6 +87620,7 @@
             "sidebarTitle": "获取监控目录健康摘要"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -87286,6 +87701,7 @@
             "sidebarTitle": "创建监控目录"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -87376,6 +87792,7 @@
             "sidebarTitle": "更新监控目录"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -87466,6 +87883,7 @@
             "sidebarTitle": "移动监控目录"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -87541,6 +87959,7 @@
             "sidebarTitle": "删除监控目录"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -87663,6 +88082,7 @@
             "sidebarTitle": "预览邮件转告警效果"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "Success",
@@ -87797,6 +88217,7 @@
             "sidebarTitle": "预览告警处理规则效果"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "Success",
@@ -87948,6 +88369,7 @@
             "sidebarTitle": "预览标签增强规则效果"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "Success",
@@ -88084,6 +88506,7 @@
             "sidebarTitle": "查询事件样本列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "Success",
@@ -88179,6 +88602,7 @@
             "sidebarTitle": "查询专属集成列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -88278,6 +88702,7 @@
             "sidebarTitle": "查看专属集成详情"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
@@ -88368,6 +88793,7 @@
             "sidebarTitle": "创建专属集成"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -88465,6 +88891,7 @@
             "sidebarTitle": "更新专属集成"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -88574,6 +89001,7 @@
             "sidebarTitle": "删除专属集成"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -88734,6 +89162,7 @@
             "sidebarTitle": "启用专属集成"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -88824,6 +89253,7 @@
             "sidebarTitle": "禁用专属集成"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -88914,6 +89344,7 @@
             "sidebarTitle": "轮换专属集成 Key"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "成功",
@@ -89011,6 +89442,7 @@
             "sidebarTitle": "查询自托管 Runner 列表"
           }
         },
+        "x-flashduty-access": "read",
         "requestBody": {
           "required": true,
           "content": {
@@ -89114,6 +89546,7 @@
             "sidebarTitle": "查询仓库触发器可选项"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "Success",
@@ -89518,6 +89951,7 @@
             "sidebarTitle": "查询仓库连接列表"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "Success",
@@ -89613,6 +90047,7 @@
             "sidebarTitle": "查询仓库触发器投递记录"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "Success",
@@ -89721,6 +90156,7 @@
             "sidebarTitle": "查询 Gitee 触发器投递记录"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "Success",
@@ -89825,6 +90261,7 @@
             "sidebarTitle": "重试创建 GitLab 触发器 webhook"
           }
         },
+        "x-flashduty-access": "write",
         "responses": {
           "200": {
             "description": "Success",
@@ -89901,6 +90338,7 @@
             "sidebarTitle": "查询投递到协作空间的共享集成路由"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "Success",
@@ -90033,6 +90471,7 @@
             "sidebarTitle": "查询已关联 IM 应用的成员"
           }
         },
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "Success",
