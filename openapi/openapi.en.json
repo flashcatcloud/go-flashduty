@@ -76738,7 +76738,7 @@
             "sidebarTitle": "Get MCP server detail"
           }
         },
-        "x-flashduty-access": "write",
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "Success",

@@ -76738,7 +76738,7 @@
             "sidebarTitle": "查看 MCP 服务器详情"
           }
         },
-        "x-flashduty-access": "write",
+        "x-flashduty-access": "read",
         "responses": {
           "200": {
             "description": "成功",
