@@ -44195,7 +44195,7 @@
               "",
               null
             ],
-            "description": "新建 AI SRE 会话使用的档位：`lite`、`pro` 或 `max`。传空字符串清除账户的选择，恢复部署默认档位；不传或传 `null` 保持当前值。"
+            "description": "新建 AI SRE 会话使用的档位：`lite`、`pro` 或 `max`。不传则保持当前值；传 `\"\"` 恢复部署默认档位。"
           },
           "mate_model": {
             "type": [
@@ -44209,7 +44209,7 @@
               "",
               null
             ],
-            "description": "Mate（IM 对话助手）使用的档位：`lite`、`pro` 或 `max`。传空字符串清除账户的选择，恢复部署默认档位；不传或传 `null` 保持当前值。"
+            "description": "Mate（IM 对话助手）使用的档位：`lite`、`pro` 或 `max`。不传则保持当前值；传 `\"\"` 恢复部署默认档位。"
           }
         }
       }
