@@ -6545,7 +6545,7 @@
               "object",
               "null"
             ],
-            "description": "按语言覆盖的事件标题与描述，键为语言（`zh` 中文、`en` 英文）；`zh-CN` 这类写法会被归一化。条目合并进已存储的翻译：传入的字段被替换，传空字符串表示清空，未传的字段保持原值。标题最长 255 个字符。不传或传 null 表示不改动翻译。",
+            "description": "按语言覆盖的事件标题与描述，键为语言（`zh` 中文、`en` 英文）；`zh-CN` 这类写法会被归一化。条目合并进已存储的翻译：传入的字段被替换，传空字符串表示清空，未传的字段保持原值。标题最长 255 个字符。不传或传 null 表示不改动翻译。 顶层非空的 `title` 或 `description` 还会作为该字段的译文写入此映射中缺失的每个已启用语言；若映射中没有任何语言带该字段，或已有译文与顶层值相同，则不写入。此处传入的语言按原样保存，空值也不例外。",
             "additionalProperties": {
               "type": "object",
               "properties": {
@@ -6641,7 +6641,7 @@
                     "object",
                     "null"
                   ],
-                  "description": "按语言覆盖本条更新的说明，键为语言（`zh` 中文、`en` 英文）；`zh-CN` 这类写法会被归一化。传入的语言替换其已存储文本，传空字符串表示清空，未传的语言保持原值。任一语言给出非空说明也会满足「事件必须带说明」的要求。",
+                  "description": "按语言覆盖本条更新的说明，键为语言（`zh` 中文、`en` 英文）；`zh-CN` 这类写法会被归一化。传入的语言替换其已存储文本，传空字符串表示清空，未传的语言保持原值。任一语言给出非空说明也会满足「事件必须带说明」的要求。 顶层非空的 `description` 还会作为该字段的译文写入此映射中缺失的每个已启用语言；若映射中没有任何语言带该字段，或已有译文与顶层值相同，则不写入。此处传入的语言按原样保存，空值也不例外。",
                   "additionalProperties": {
                     "type": "object",
                     "properties": {
@@ -6750,7 +6750,7 @@
               "object",
               "null"
             ],
-            "description": "按语言覆盖本条更新的说明，键为语言（`zh` 中文、`en` 英文）；`zh-CN` 这类写法会被归一化。传入的语言替换其已存储文本，传空字符串表示清空，未传的语言保持原值。任一语言给出非空说明也会满足「事件必须带说明」的要求。",
+            "description": "按语言覆盖本条更新的说明，键为语言（`zh` 中文、`en` 英文）；`zh-CN` 这类写法会被归一化。传入的语言替换其已存储文本，传空字符串表示清空，未传的语言保持原值。任一语言给出非空说明也会满足「事件必须带说明」的要求。 顶层非空的 `description` 还会作为该字段的译文写入此映射中缺失的每个已启用语言；若映射中没有任何语言带该字段，或已有译文与顶层值相同，则不写入。此处传入的语言按原样保存，空值也不例外。",
             "additionalProperties": {
               "type": "object",
               "properties": {
@@ -6957,7 +6957,7 @@
           },
           "i18n": {
             "type": "object",
-            "description": "按语言覆盖页面的静态文案，键为语言代码（`zh` 中文、`en` 英文），键名会从 `zh-CN` 之类的写法归一化。每项可设置 `name`、`page_header` 与 `page_footer`。只要有一种语言提供了 `name`，就可以省略顶层的 `name`，页面存储的名称取第一个有译文的已启用语言。",
+            "description": "按语言覆盖页面的静态文案，键为语言代码（`zh` 中文、`en` 英文），键名会从 `zh-CN` 之类的写法归一化。每项可设置 `name`、`page_header` 与 `page_footer`。只要有一种语言提供了 `name`，就可以省略顶层的 `name`，页面存储的名称取第一个有译文的已启用语言。 顶层非空的 `name`、`page_header` 或 `page_footer` 还会作为该字段的译文写入此映射中缺失的每个已启用语言；若映射中没有任何语言带该字段，或已有译文与顶层值相同，则不写入。此处传入的语言按原样保存，空值也不例外。",
             "additionalProperties": {
               "type": "object",
               "properties": {
@@ -7043,7 +7043,7 @@
                 },
                 "i18n": {
                   "type": "object",
-                  "description": "按语言覆盖链接文字与 URL，键为语言代码（`zh` 中文、`en` 英文）。每项可设置 `key`（链接文字）与 `value`（URL）；省略的字段回退到顶层 `key` 或 `value`。",
+                  "description": "按语言覆盖链接文字与 URL，键为语言代码（`zh` 中文、`en` 英文）。每项可设置 `key`（链接文字）与 `value`（URL）；省略的字段回退到顶层 `key` 或 `value`。 顶层非空的 `key` 或 `value` 还会作为该字段的译文写入此映射中缺失的每个已启用语言；若映射中没有任何语言带该字段，或已有译文与顶层值相同，则不写入。此处传入的语言按原样保存，空值也不例外。",
                   "additionalProperties": {
                     "type": "object",
                     "properties": {
@@ -7094,12 +7094,17 @@
           "page_url_name": {
             "description": "最终分配给状态页的 URL 安全路径。",
             "type": "string"
+          },
+          "urls": {
+            "$ref": "#/components/schemas/StatusPageURLs",
+            "description": "页面的公开访问地址。链接到页面时请使用这些地址，不要用 `url_name` 自行拼接。没有对应地址的键不返回。"
           }
         },
         "required": [
           "page_id",
           "page_name",
-          "page_url_name"
+          "page_url_name",
+          "urls"
         ],
         "type": "object"
       },
@@ -28043,6 +28048,10 @@
             "type": "string",
             "description": "指向状态页的自定义域名。未设置时不返回。"
           },
+          "urls": {
+            "$ref": "#/components/schemas/StatusPageURLs",
+            "description": "页面的公开访问地址。链接到页面时请使用这些地址，不要用 `url_name` 自行拼接。没有对应地址的键不返回。"
+          },
           "logo": {
             "type": "string",
             "description": "状态页 Logo 图片。未设置时不返回。"
@@ -28178,7 +28187,7 @@
           },
           "i18n": {
             "type": "object",
-            "description": "按语言给出的通知文案，键为语言（`zh` 中文、`en` 英文）；每种语言把变更状态映射到文案，状态键与 `messages` 相同。某语言某状态传空字符串表示清空该文案；未传的语言与状态保持原值。",
+            "description": "按语言给出的通知文案，键为语言（`zh` 中文、`en` 英文）；每种语言把变更状态映射到文案，状态键与 `messages` 相同。某语言某状态传空字符串表示清空该文案；未传的语言与状态保持原值。 顶层 `messages` 中非空的文案还会写入此映射中缺失的每个已启用语言；若映射中没有任何语言带该状态，或已有相同文案，则不写入。此处传入的语言按原样保存，空文案也不例外。",
             "additionalProperties": {
               "type": "object",
               "additionalProperties": {
@@ -28391,7 +28400,7 @@
           },
           "i18n": {
             "type": "object",
-            "description": "按语言覆盖的事件标题与描述，键为语言（`zh` 中文、`en` 英文）；`zh-CN` 这类写法会被归一化。条目合并进已存储的翻译：传入的字段被替换，传空字符串表示清空，未传的字段保持原值。标题最长 255 个字符。没有翻译时不返回。",
+            "description": "按语言覆盖的事件标题与描述，键为语言（`zh` 中文、`en` 英文）；`zh-CN` 这类写法会被归一化。条目合并进已存储的翻译：传入的字段被替换，传空字符串表示清空，未传的字段保持原值。标题最长 255 个字符。没有翻译时不返回。 顶层非空的 `title` 或 `description` 还会作为该字段的译文写入此映射中缺失的每个已启用语言；若映射中没有任何语言带该字段，或已有译文与顶层值相同，则不写入。此处传入的语言按原样保存，空值也不例外。",
             "additionalProperties": {
               "type": "object",
               "properties": {
@@ -28508,6 +28517,28 @@
           "email",
           "im"
         ],
+        "type": "object"
+      },
+      "StatusPageURLs": {
+        "description": "页面的公开访问地址。链接到页面时请使用这些地址，不要用 `url_name` 自行拼接。没有对应地址的键不返回。",
+        "properties": {
+          "custom_domain": {
+            "type": "string",
+            "description": "自定义域名的 HTTPS 地址。仅在该域名已通过验证并指向本页面时返回。"
+          },
+          "intl": {
+            "type": "string",
+            "description": "国际站地址，例如 `https://statuspage.flashduty.com/my-page`。配置了国际站与中国大陆站独立域名的部署上，公开页面返回。"
+          },
+          "cn": {
+            "type": "string",
+            "description": "中国大陆站地址，例如 `https://cn.statuspage.flashduty.com/my-page`。配置了国际站与中国大陆站独立域名的部署上，公开页面返回。"
+          },
+          "default": {
+            "type": "string",
+            "description": "部署单一域名下的地址。内部页面返回控制台链接（需登录）；公开页面仅在未配置国际站与中国大陆站独立域名的部署上返回。"
+          }
+        },
         "type": "object"
       },
       "StringMapPatch": {
@@ -30382,7 +30413,7 @@
               "object",
               "null"
             ],
-            "description": "按语言覆盖的事件标题与描述，键为语言（`zh` 中文、`en` 英文）；`zh-CN` 这类写法会被归一化。条目合并进已存储的翻译：传入的字段被替换，传空字符串表示清空，未传的字段保持原值。标题最长 255 个字符。不传或传 null 表示不改动翻译。",
+            "description": "按语言覆盖的事件标题与描述，键为语言（`zh` 中文、`en` 英文）；`zh-CN` 这类写法会被归一化。条目合并进已存储的翻译：传入的字段被替换，传空字符串表示清空，未传的字段保持原值。标题最长 255 个字符。不传或传 null 表示不改动翻译。 顶层非空的 `title` 或 `description` 还会作为该字段的译文写入此映射中缺失的每个已启用语言；若映射中没有任何语言带该字段，或已有译文与顶层值相同，则不写入。此处传入的语言按原样保存，空值也不例外。",
             "additionalProperties": {
               "type": "object",
               "properties": {
@@ -30451,7 +30482,7 @@
               "object",
               "null"
             ],
-            "description": "按语言覆盖本条更新的说明，键为语言（`zh` 中文、`en` 英文）；`zh-CN` 这类写法会被归一化。传入的语言替换其已存储文本，传空字符串表示清空，未传的语言保持原值。任一语言给出非空说明也会满足「事件必须带说明」的要求。",
+            "description": "按语言覆盖本条更新的说明，键为语言（`zh` 中文、`en` 英文）；`zh-CN` 这类写法会被归一化。传入的语言替换其已存储文本，传空字符串表示清空，未传的语言保持原值。任一语言给出非空说明也会满足「事件必须带说明」的要求。 顶层非空的 `description` 还会作为该字段的译文写入此映射中缺失的每个已启用语言；若映射中没有任何语言带该字段，或已有译文与顶层值相同，则不写入。此处传入的语言按原样保存，空值也不例外。",
             "additionalProperties": {
               "type": "object",
               "properties": {
@@ -30503,7 +30534,7 @@
               "object",
               "null"
             ],
-            "description": "按语言覆盖页面的静态文案，键为语言代码（`zh` 中文、`en` 英文），键名会从 `zh-CN` 之类的写法归一化。各项会合并进已存译文：提交的字段被替换、空字符串表示清除、未提交的字段保持原值。省略或传 null 表示不改动译文。",
+            "description": "按语言覆盖页面的静态文案，键为语言代码（`zh` 中文、`en` 英文），键名会从 `zh-CN` 之类的写法归一化。各项会合并进已存译文：提交的字段被替换、空字符串表示清除、未提交的字段保持原值。省略或传 null 表示不改动译文。 顶层非空的 `name`、`page_header` 或 `page_footer` 还会作为该字段的译文写入此映射中缺失的每个已启用语言；若映射中没有任何语言带该字段，或已有译文与顶层值相同，则不写入。此处传入的语言按原样保存，空值也不例外。",
             "additionalProperties": {
               "type": "object",
               "properties": {
@@ -30638,7 +30669,7 @@
                 },
                 "i18n": {
                   "type": "object",
-                  "description": "按语言覆盖链接文字与 URL，键为语言代码（`zh` 中文、`en` 英文）。每项可设置 `key`（链接文字）与 `value`（URL）；省略的字段回退到顶层 `key` 或 `value`。",
+                  "description": "按语言覆盖链接文字与 URL，键为语言代码（`zh` 中文、`en` 英文）。每项可设置 `key`（链接文字）与 `value`（URL）；省略的字段回退到顶层 `key` 或 `value`。 顶层非空的 `key` 或 `value` 还会作为该字段的译文写入此映射中缺失的每个已启用语言；若映射中没有任何语言带该字段，或已有译文与顶层值相同，则不写入。此处传入的语言按原样保存，空值也不例外。",
                   "additionalProperties": {
                     "type": "object",
                     "properties": {
@@ -30854,7 +30885,7 @@
                 },
                 "i18n": {
                   "type": "object",
-                  "description": "按语言覆盖组件名称与描述，键为语言代码（`zh` 中文、`en` 英文），键名会从 `zh-CN` 之类的写法归一化。提交时会替换已启用语言的译文、保留已停用语言的译文；更新时省略则保持不变，单语言页面会用 `name` 与 `description` 刷新当前语言。两个字段都为空的项会被丢弃。",
+                  "description": "按语言覆盖组件名称与描述，键为语言代码（`zh` 中文、`en` 英文），键名会从 `zh-CN` 之类的写法归一化。提交时会替换已启用语言的译文、保留已停用语言的译文；更新时省略则保持不变，单语言页面会用 `name` 与 `description` 刷新当前语言。两个字段都为空的项会被丢弃。 顶层非空的 `name` 或 `description` 还会作为该字段的译文写入此映射中缺失的每个已启用语言；若映射中没有任何语言带该字段，或已有译文与顶层值相同，则不写入。此处传入的语言按原样保存，空值也不例外。",
                   "additionalProperties": {
                     "type": "object",
                     "properties": {
@@ -30945,7 +30976,7 @@
                 },
                 "i18n": {
                   "type": "object",
-                  "description": "按语言覆盖分组名称与描述，键为语言代码（`zh` 中文、`en` 英文），键名会从 `zh-CN` 之类的写法归一化。提交时会替换已启用语言的译文、保留已停用语言的译文；更新时省略则保持不变，单语言页面会用 `name` 与 `description` 刷新当前语言。两个字段都为空的项会被丢弃。",
+                  "description": "按语言覆盖分组名称与描述，键为语言代码（`zh` 中文、`en` 英文），键名会从 `zh-CN` 之类的写法归一化。提交时会替换已启用语言的译文、保留已停用语言的译文；更新时省略则保持不变，单语言页面会用 `name` 与 `description` 刷新当前语言。两个字段都为空的项会被丢弃。 顶层非空的 `name` 或 `description` 还会作为该字段的译文写入此映射中缺失的每个已启用语言；若映射中没有任何语言带该字段，或已有译文与顶层值相同，则不写入。此处传入的语言按原样保存，空值也不例外。",
                   "additionalProperties": {
                     "type": "object",
                     "properties": {
@@ -81031,7 +81062,11 @@
                   "data": {
                     "page_id": 6294565612043,
                     "page_name": "My Status Page",
-                    "page_url_name": "my-status-page"
+                    "page_url_name": "my-status-page",
+                    "urls": {
+                      "intl": "https://statuspage.flashduty.com/my-status-page",
+                      "cn": "https://cn.statuspage.flashduty.com/my-status-page"
+                    }
                   }
                 }
               }
@@ -81383,6 +81418,11 @@
                     "url_name": "flashduty-statuspage",
                     "type": "public",
                     "custom_domain": "status.example.com",
+                    "urls": {
+                      "custom_domain": "https://status.example.com",
+                      "intl": "https://statuspage.flashduty.com/flashduty-statuspage",
+                      "cn": "https://cn.statuspage.flashduty.com/flashduty-statuspage"
+                    },
                     "logo": "https://cdn.example.com/logo.png",
                     "favicon": "https://cdn.example.com/favicon.png",
                     "page_header": "Welcome to our status page",
@@ -81503,6 +81543,11 @@
                         "url_name": "example-status",
                         "type": "public",
                         "custom_domain": "status.example.com",
+                        "urls": {
+                          "custom_domain": "https://status.example.com",
+                          "intl": "https://statuspage.flashduty.com/example-status",
+                          "cn": "https://cn.statuspage.flashduty.com/example-status"
+                        },
                         "logo_url": "https://www.example.com",
                         "page_header": "Example System Status",
                         "date_view": "calendar",

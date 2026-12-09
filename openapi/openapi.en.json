@@ -6545,7 +6545,7 @@
               "object",
               "null"
             ],
-            "description": "Per-language overrides of the event's title and description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Entries merge into the stored translations: a field sent is replaced, an empty string clears it, an omitted field keeps its value. At most 255 characters per title. Omit or pass null to leave the translations untouched.",
+            "description": "Per-language overrides of the event's title and description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Entries merge into the stored translations: a field sent is replaced, an empty string clears it, an omitted field keeps its value. At most 255 characters per title. Omit or pass null to leave the translations untouched. A non-empty top-level `title` or `description` is also stored as that field's translation for each enabled language missing from this map, unless the map has that field in no language or already has a translation equal to the top-level value. A language sent here keeps exactly what is sent, even an empty value.",
             "additionalProperties": {
               "type": "object",
               "properties": {
@@ -6641,7 +6641,7 @@
                     "object",
                     "null"
                   ],
-                  "description": "Per-language overrides of this update's description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. A locale sent replaces its stored text, an empty string clears it, and an omitted locale keeps its value. A locale with a non-empty description also satisfies the requirement that every event carry a description.",
+                  "description": "Per-language overrides of this update's description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. A locale sent replaces its stored text, an empty string clears it, and an omitted locale keeps its value. A locale with a non-empty description also satisfies the requirement that every event carry a description. A non-empty top-level `description` is also stored as that field's translation for each enabled language missing from this map, unless the map has that field in no language or already has a translation equal to the top-level value. A language sent here keeps exactly what is sent, even an empty value.",
                   "additionalProperties": {
                     "type": "object",
                     "properties": {
@@ -6750,7 +6750,7 @@
               "object",
               "null"
             ],
-            "description": "Per-language overrides of this update's description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. A locale sent replaces its stored text, an empty string clears it, and an omitted locale keeps its value. A locale with a non-empty description also satisfies the requirement that every event carry a description.",
+            "description": "Per-language overrides of this update's description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. A locale sent replaces its stored text, an empty string clears it, and an omitted locale keeps its value. A locale with a non-empty description also satisfies the requirement that every event carry a description. A non-empty top-level `description` is also stored as that field's translation for each enabled language missing from this map, unless the map has that field in no language or already has a translation equal to the top-level value. A language sent here keeps exactly what is sent, even an empty value.",
             "additionalProperties": {
               "type": "object",
               "properties": {
@@ -6957,7 +6957,7 @@
           },
           "i18n": {
             "type": "object",
-            "description": "Per-language overrides of the page's static copy, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. An entry may set `name`, `page_header` and `page_footer`. The top-level `name` may be omitted when a locale supplies one, and the stored page name is then taken from the first enabled locale that has a translation.",
+            "description": "Per-language overrides of the page's static copy, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. An entry may set `name`, `page_header` and `page_footer`. The top-level `name` may be omitted when a locale supplies one, and the stored page name is then taken from the first enabled locale that has a translation. A non-empty top-level `name`, `page_header` or `page_footer` is also stored as that field's translation for each enabled language missing from this map, unless the map has that field in no language or already has a translation equal to the top-level value. A language sent here keeps exactly what is sent, even an empty value.",
             "additionalProperties": {
               "type": "object",
               "properties": {
@@ -7043,7 +7043,7 @@
                 },
                 "i18n": {
                   "type": "object",
-                  "description": "Per-language overrides of the link's label and URL, keyed by locale (`zh` Chinese, `en` English). An entry may set `key` (label) and `value` (URL); an omitted field falls back to the top-level `key` or `value`.",
+                  "description": "Per-language overrides of the link's label and URL, keyed by locale (`zh` Chinese, `en` English). An entry may set `key` (label) and `value` (URL); an omitted field falls back to the top-level `key` or `value`. A non-empty top-level `key` or `value` is also stored as that field's translation for each enabled language missing from this map, unless the map has that field in no language or already has a translation equal to the top-level value. A language sent here keeps exactly what is sent, even an empty value.",
                   "additionalProperties": {
                     "type": "object",
                     "properties": {
@@ -7094,12 +7094,17 @@
           "page_url_name": {
             "description": "Final URL-safe slug assigned to the status page.",
             "type": "string"
+          },
+          "urls": {
+            "$ref": "#/components/schemas/StatusPageURLs",
+            "description": "Public addresses of the page. Use these to link to the page; do not build URLs from `url_name`. Keys with no address are omitted."
           }
         },
         "required": [
           "page_id",
           "page_name",
-          "page_url_name"
+          "page_url_name",
+          "urls"
         ],
         "type": "object"
       },
@@ -28043,6 +28048,10 @@
             "type": "string",
             "description": "Custom domain pointing to the status page. Omitted when not set."
           },
+          "urls": {
+            "$ref": "#/components/schemas/StatusPageURLs",
+            "description": "Public addresses of the page. Use these to link to the page; do not build URLs from `url_name`. Keys with no address are omitted."
+          },
           "logo": {
             "type": "string",
             "description": "Logo image of the status page. Omitted when not set."
@@ -28178,7 +28187,7 @@
           },
           "i18n": {
             "type": "object",
-            "description": "Per-language notification texts, keyed by locale (`zh` Chinese, `en` English); each locale maps a change status to its message, with the same status keys as `messages`. A status sent with an empty message clears the stored text for that locale and status; omitted locales and statuses keep their value.",
+            "description": "Per-language notification texts, keyed by locale (`zh` Chinese, `en` English); each locale maps a change status to its message, with the same status keys as `messages`. A status sent with an empty message clears the stored text for that locale and status; omitted locales and statuses keep their value. A non-empty top-level `messages` text is also stored for each enabled language missing from this map, unless the map has that status in no language or already has an equal text. A language sent here keeps exactly what is sent, even an empty message.",
             "additionalProperties": {
               "type": "object",
               "additionalProperties": {
@@ -28391,7 +28400,7 @@
           },
           "i18n": {
             "type": "object",
-            "description": "Per-language overrides of the event's title and description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Entries merge into the stored translations: a field sent is replaced, an empty string clears it, an omitted field keeps its value. At most 255 characters per title. Omitted when the event has no translations.",
+            "description": "Per-language overrides of the event's title and description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Entries merge into the stored translations: a field sent is replaced, an empty string clears it, an omitted field keeps its value. At most 255 characters per title. Omitted when the event has no translations. A non-empty top-level `title` or `description` is also stored as that field's translation for each enabled language missing from this map, unless the map has that field in no language or already has a translation equal to the top-level value. A language sent here keeps exactly what is sent, even an empty value.",
             "additionalProperties": {
               "type": "object",
               "properties": {
@@ -28508,6 +28517,28 @@
           "email",
           "im"
         ],
+        "type": "object"
+      },
+      "StatusPageURLs": {
+        "description": "Public addresses of the page. Use these to link to the page; do not build URLs from `url_name`. Keys with no address are omitted.",
+        "properties": {
+          "custom_domain": {
+            "type": "string",
+            "description": "HTTPS URL of the page's custom domain. Present only while the domain is verified and routed to this page."
+          },
+          "intl": {
+            "type": "string",
+            "description": "Address on the international host, for example `https://statuspage.flashduty.com/my-page`. Returned for public pages on deployments with separate international and mainland China hosts."
+          },
+          "cn": {
+            "type": "string",
+            "description": "Address on the mainland China host, for example `https://cn.statuspage.flashduty.com/my-page`. Returned for public pages on deployments with separate international and mainland China hosts."
+          },
+          "default": {
+            "type": "string",
+            "description": "Address on the deployment's single host. Returned for internal pages (the console link; sign-in required), and for public pages only on deployments without separate international and mainland China hosts."
+          }
+        },
         "type": "object"
       },
       "StringMapPatch": {
@@ -30382,7 +30413,7 @@
               "object",
               "null"
             ],
-            "description": "Per-language overrides of the event's title and description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Entries merge into the stored translations: a field sent is replaced, an empty string clears it, an omitted field keeps its value. At most 255 characters per title. Omit or pass null to leave the translations untouched.",
+            "description": "Per-language overrides of the event's title and description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Entries merge into the stored translations: a field sent is replaced, an empty string clears it, an omitted field keeps its value. At most 255 characters per title. Omit or pass null to leave the translations untouched. A non-empty top-level `title` or `description` is also stored as that field's translation for each enabled language missing from this map, unless the map has that field in no language or already has a translation equal to the top-level value. A language sent here keeps exactly what is sent, even an empty value.",
             "additionalProperties": {
               "type": "object",
               "properties": {
@@ -30451,7 +30482,7 @@
               "object",
               "null"
             ],
-            "description": "Per-language overrides of this update's description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. A locale sent replaces its stored text, an empty string clears it, and an omitted locale keeps its value. A locale with a non-empty description also satisfies the requirement that every event carry a description.",
+            "description": "Per-language overrides of this update's description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. A locale sent replaces its stored text, an empty string clears it, and an omitted locale keeps its value. A locale with a non-empty description also satisfies the requirement that every event carry a description. A non-empty top-level `description` is also stored as that field's translation for each enabled language missing from this map, unless the map has that field in no language or already has a translation equal to the top-level value. A language sent here keeps exactly what is sent, even an empty value.",
             "additionalProperties": {
               "type": "object",
               "properties": {
@@ -30503,7 +30534,7 @@
               "object",
               "null"
             ],
-            "description": "Per-language overrides of the page's static copy, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Entries merge into the stored translations: a field sent is replaced, an empty string clears it, an omitted field keeps its value. Omit or pass null to leave the translations untouched.",
+            "description": "Per-language overrides of the page's static copy, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Entries merge into the stored translations: a field sent is replaced, an empty string clears it, an omitted field keeps its value. Omit or pass null to leave the translations untouched. A non-empty top-level `name`, `page_header` or `page_footer` is also stored as that field's translation for each enabled language missing from this map, unless the map has that field in no language or already has a translation equal to the top-level value. A language sent here keeps exactly what is sent, even an empty value.",
             "additionalProperties": {
               "type": "object",
               "properties": {
@@ -30638,7 +30669,7 @@
                 },
                 "i18n": {
                   "type": "object",
-                  "description": "Per-language overrides of the link's label and URL, keyed by locale (`zh` Chinese, `en` English). An entry may set `key` (label) and `value` (URL); an omitted field falls back to the top-level `key` or `value`.",
+                  "description": "Per-language overrides of the link's label and URL, keyed by locale (`zh` Chinese, `en` English). An entry may set `key` (label) and `value` (URL); an omitted field falls back to the top-level `key` or `value`. A non-empty top-level `key` or `value` is also stored as that field's translation for each enabled language missing from this map, unless the map has that field in no language or already has a translation equal to the top-level value. A language sent here keeps exactly what is sent, even an empty value.",
                   "additionalProperties": {
                     "type": "object",
                     "properties": {
@@ -30854,7 +30885,7 @@
                 },
                 "i18n": {
                   "type": "object",
-                  "description": "Per-language overrides of the component's name and description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Sending it replaces the translations of the enabled languages and keeps those of disabled ones; omitting it on update keeps the stored translations, refreshing the active locale from `name` and `description` on a single-language page. An entry with neither field set is dropped.",
+                  "description": "Per-language overrides of the component's name and description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Sending it replaces the translations of the enabled languages and keeps those of disabled ones; omitting it on update keeps the stored translations, refreshing the active locale from `name` and `description` on a single-language page. An entry with neither field set is dropped. A non-empty top-level `name` or `description` is also stored as that field's translation for each enabled language missing from this map, unless the map has that field in no language or already has a translation equal to the top-level value. A language sent here keeps exactly what is sent, even an empty value.",
                   "additionalProperties": {
                     "type": "object",
                     "properties": {
@@ -30945,7 +30976,7 @@
                 },
                 "i18n": {
                   "type": "object",
-                  "description": "Per-language overrides of the section's name and description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Sending it replaces the translations of the enabled languages and keeps those of disabled ones; omitting it on update keeps the stored translations, refreshing the active locale from `name` and `description` on a single-language page. An entry with neither field set is dropped.",
+                  "description": "Per-language overrides of the section's name and description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Sending it replaces the translations of the enabled languages and keeps those of disabled ones; omitting it on update keeps the stored translations, refreshing the active locale from `name` and `description` on a single-language page. An entry with neither field set is dropped. A non-empty top-level `name` or `description` is also stored as that field's translation for each enabled language missing from this map, unless the map has that field in no language or already has a translation equal to the top-level value. A language sent here keeps exactly what is sent, even an empty value.",
                   "additionalProperties": {
                     "type": "object",
                     "properties": {
@@ -81031,7 +81062,11 @@
                   "data": {
                     "page_id": 6294565612043,
                     "page_name": "My Status Page",
-                    "page_url_name": "my-status-page"
+                    "page_url_name": "my-status-page",
+                    "urls": {
+                      "intl": "https://statuspage.flashduty.com/my-status-page",
+                      "cn": "https://cn.statuspage.flashduty.com/my-status-page"
+                    }
                   }
                 }
               }
@@ -81383,6 +81418,11 @@
                     "url_name": "flashduty-statuspage",
                     "type": "public",
                     "custom_domain": "status.example.com",
+                    "urls": {
+                      "custom_domain": "https://status.example.com",
+                      "intl": "https://statuspage.flashduty.com/flashduty-statuspage",
+                      "cn": "https://cn.statuspage.flashduty.com/flashduty-statuspage"
+                    },
                     "logo": "https://cdn.example.com/logo.png",
                     "favicon": "https://cdn.example.com/favicon.png",
                     "page_header": "Welcome to our status page",
@@ -81503,6 +81543,11 @@
                         "url_name": "example-status",
                         "type": "public",
                         "custom_domain": "status.example.com",
+                        "urls": {
+                          "custom_domain": "https://status.example.com",
+                          "intl": "https://statuspage.flashduty.com/example-status",
+                          "cn": "https://cn.statuspage.flashduty.com/example-status"
+                        },
                         "logo_url": "https://www.example.com",
                         "page_header": "Example System Status",
                         "date_view": "calendar",

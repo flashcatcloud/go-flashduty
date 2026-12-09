@@ -2956,7 +2956,7 @@ type CreateStatusPageChangeRequest struct {
 	Description string `json:"description,omitempty" toon:"description,omitempty"`
 	// ID of a draft created by `POST /status-page/draft/create` to publish with this event. The draft must be pending, target this `page_id` and `type`, and have no `change_id`; it is marked published once the event is created. Omit when not publishing a draft.
 	DraftID string `json:"draft_id,omitempty" toon:"draft_id,omitempty"`
-	// Per-language overrides of the event's title and description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Entries merge into the stored translations: a field sent is replaced, an empty string clears it, an omitted field keeps its value. At most 255 characters per title. Omit or pass null to leave the translations untouched.
+	// Per-language overrides of the event's title and description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Entries merge into the stored translations: a field sent is replaced, an empty string clears it, an omitted field keeps its value. At most 255 characters per title. Omit or pass null to leave the translations untouched. A non-empty top-level `title` or `description` is also stored as that field's translation for each enabled language missing from this map, unless the map has that field in no language or already has a translation equal to the top-level value. A language sent here keeps exactly what is sent, even an empty value.
 	I18n map[string]CreateStatusPageChangeRequestI18nValue `json:"i18n,omitzero" toon:"i18n,omitempty"`
 	// Mark the event as retrospective (a past event recorded afterwards). Requires at least 2 entries in `updates`.
 	IsRetrospective bool `json:"is_retrospective,omitempty" toon:"is_retrospective,omitempty"`
@@ -2992,7 +2992,7 @@ type CreateStatusPageChangeTimelineRequest struct {
 	Description string `json:"description" toon:"description"`
 	// ID of a pending draft created by `POST /status-page/draft/create` whose `change_id` is this event; it is marked published when the update is stored. Omit when not publishing a draft.
 	DraftID string `json:"draft_id,omitempty" toon:"draft_id,omitempty"`
-	// Per-language overrides of this update's description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. A locale sent replaces its stored text, an empty string clears it, and an omitted locale keeps its value. A locale with a non-empty description also satisfies the requirement that every event carry a description.
+	// Per-language overrides of this update's description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. A locale sent replaces its stored text, an empty string clears it, and an omitted locale keeps its value. A locale with a non-empty description also satisfies the requirement that every event carry a description. A non-empty top-level `description` is also stored as that field's translation for each enabled language missing from this map, unless the map has that field in no language or already has a translation equal to the top-level value. A language sent here keeps exactly what is sent, even an empty value.
 	I18n map[string]CreateStatusPageChangeTimelineRequestI18nValue `json:"i18n,omitzero" toon:"i18n,omitempty"`
 	// Status page ID; obtain it from `GET /status-page/list`.
 	PageID int64 `json:"page_id" toon:"page_id"`
@@ -3031,7 +3031,7 @@ type CreateStatusPageRequest struct {
 	DisplayUptimeMode string `json:"display_uptime_mode" toon:"display_uptime_mode"`
 	// Languages the page is published in: `zh` Chinese, `en` English. Values are normalized from forms such as `zh-CN` and stored in the fixed order `zh`, `en`; at least one is required and an unknown locale is rejected. Omit to enable both. Removing a language keeps its stored translations, so re-enabling it restores them.
 	EnabledLocales []string `json:"enabled_locales,omitempty" toon:"enabled_locales,omitempty"`
-	// Per-language overrides of the page's static copy, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. An entry may set `name`, `page_header` and `page_footer`. The top-level `name` may be omitted when a locale supplies one, and the stored page name is then taken from the first enabled locale that has a translation.
+	// Per-language overrides of the page's static copy, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. An entry may set `name`, `page_header` and `page_footer`. The top-level `name` may be omitted when a locale supplies one, and the stored page name is then taken from the first enabled locale that has a translation. A non-empty top-level `name`, `page_header` or `page_footer` is also stored as that field's translation for each enabled language missing from this map, unless the map has that field in no language or already has a translation equal to the top-level value. A language sent here keeps exactly what is sent, even an empty value.
 	I18n map[string]CreateStatusPageRequestI18nValue `json:"i18n,omitempty" toon:"i18n,omitempty"`
 	// Display name of the status page. Required unless `i18n` supplies a name for an enabled locale, in which case it defaults to that translation. At most 255 characters.
 	Name string `json:"name,omitempty" toon:"name,omitempty"`
@@ -3057,6 +3057,8 @@ type CreateStatusPageResponse struct {
 	PageName string `json:"page_name" toon:"page_name"`
 	// Final URL-safe slug assigned to the status page.
 	PageURLName string `json:"page_url_name" toon:"page_url_name"`
+	// Public addresses of the page. Use these to link to the page; do not build URLs from `url_name`. Keys with no address are omitted.
+	URLs StatusPageURLs `json:"urls" toon:"urls"`
 }
 
 // CreateWarRoomRequest is generated from the Flashduty OpenAPI schema.
@@ -14051,8 +14053,8 @@ type SessionTokenUsage struct {
 	ReasoningTokens int64 `json:"reasoning_tokens" toon:"reasoning_tokens"`
 }
 
-// SignedUrLs is generated from the Flashduty OpenAPI schema.
-type SignedUrLs struct {
+// SignedURLs is generated from the Flashduty OpenAPI schema.
+type SignedURLs struct {
 	// MIME type, derived from the file-name extension when the file was produced: `text/html` (.html/.htm), `text/markdown` (.md), `text/plain` (.txt/.log), `text/csv`, `text/yaml` (.yaml/.yml), `text/x-python`, `text/x-go`, `text/x-sh`, `application/json`, `application/xml`, `application/pdf`, `image/png`, `image/jpeg`, `image/gif`, `image/svg+xml`, `image/webp`, `application/zip`, `application/gzip` (.tar/.gz/.tgz); any other extension is `application/octet-stream`.
 	ContentType string `json:"content_type" toon:"content_type"`
 	// Relative URL (`/safari/artifact/stream?...`) that serves the file as an attachment. Prepend the API base `https://api.flashcat.cloud` before use; expires with `expires_in`.
@@ -14637,6 +14639,8 @@ type StatusPageInfoResponse struct {
 	Type string `json:"type" toon:"type"`
 	// URL-safe slug of the page, unique among the account's pages of the same type.
 	URLName string `json:"url_name" toon:"url_name"`
+	// Public addresses of the page. Use these to link to the page; do not build URLs from `url_name`. Keys with no address are omitted.
+	URLs StatusPageURLs `json:"urls" toon:"urls"`
 }
 
 // StatusPageItem is generated from the Flashduty OpenAPI schema.
@@ -14683,11 +14687,13 @@ type StatusPageItem struct {
 	Type string `json:"type" toon:"type"`
 	// URL-safe slug of the page, unique among the account's pages of the same type.
 	URLName string `json:"url_name" toon:"url_name"`
+	// Public addresses of the page. Use these to link to the page; do not build URLs from `url_name`. Keys with no address are omitted.
+	URLs StatusPageURLs `json:"urls" toon:"urls"`
 }
 
 // StatusPageMessageTemplate is generated from the Flashduty OpenAPI schema.
 type StatusPageMessageTemplate struct {
-	// Per-language notification texts, keyed by locale (`zh` Chinese, `en` English); each locale maps a change status to its message, with the same status keys as `messages`. A status sent with an empty message clears the stored text for that locale and status; omitted locales and statuses keep their value.
+	// Per-language notification texts, keyed by locale (`zh` Chinese, `en` English); each locale maps a change status to its message, with the same status keys as `messages`. A status sent with an empty message clears the stored text for that locale and status; omitted locales and statuses keep their value. A non-empty top-level `messages` text is also stored for each enabled language missing from this map, unless the map has that status in no language or already has an equal text. A language sent here keeps exactly what is sent, even an empty message.
 	I18n map[string]map[string]string `json:"i18n,omitempty" toon:"i18n,omitempty"`
 	// Notification text (Markdown) per event status. Keys are change statuses valid for the template's `type` (for example `investigating` or `resolved` for incidents); the value is the text used when the event reaches that status.
 	Messages map[string]string `json:"messages,omitempty" toon:"messages,omitempty"`
@@ -14763,7 +14769,7 @@ type StatusPageMigrationStartResponse struct {
 type StatusPagePreDefinedTemplate struct {
 	// Template body text (Markdown).
 	Description string `json:"description,omitempty" toon:"description,omitempty"`
-	// Per-language overrides of the event's title and description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Entries merge into the stored translations: a field sent is replaced, an empty string clears it, an omitted field keeps its value. At most 255 characters per title. Omitted when the event has no translations.
+	// Per-language overrides of the event's title and description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Entries merge into the stored translations: a field sent is replaced, an empty string clears it, an omitted field keeps its value. At most 255 characters per title. Omitted when the event has no translations. A non-empty top-level `title` or `description` is also stored as that field's translation for each enabled language missing from this map, unless the map has that field in no language or already has a translation equal to the top-level value. A language sent here keeps exactly what is sent, even an empty value.
 	I18n map[string]StatusPagePreDefinedTemplateI18nValue `json:"i18n,omitempty" toon:"i18n,omitempty"`
 	// Change status the template maps to. Incidents use `investigating`/`identified`/`monitoring`/`resolved`; maintenances use `scheduled`/`ongoing`/`completed`.
 	Status string `json:"status,omitempty" toon:"status,omitempty"`
@@ -14809,6 +14815,18 @@ type StatusPageSubscriptionItem struct {
 	Email bool `json:"email" toon:"email"`
 	// Whether IM subscription is enabled.
 	Im bool `json:"im" toon:"im"`
+}
+
+// StatusPageURLs is generated from the Flashduty OpenAPI schema.
+type StatusPageURLs struct {
+	// Address on the mainland China host, for example `https://cn.statuspage.flashduty.com/my-page`. Returned for public pages on deployments with separate international and mainland China hosts.
+	Cn string `json:"cn" toon:"cn"`
+	// HTTPS URL of the page's custom domain. Present only while the domain is verified and routed to this page.
+	CustomDomain string `json:"custom_domain" toon:"custom_domain"`
+	// Address on the deployment's single host. Returned for internal pages (the console link; sign-in required), and for public pages only on deployments without separate international and mainland China hosts.
+	Default string `json:"default" toon:"default"`
+	// Address on the international host, for example `https://statuspage.flashduty.com/my-page`. Returned for public pages on deployments with separate international and mainland China hosts.
+	Intl string `json:"intl" toon:"intl"`
 }
 
 // StringMapPatch is generated from the Flashduty OpenAPI schema.
@@ -15515,7 +15533,7 @@ type UpdateStatusPageChangeRequest struct {
 	ChangeID int64 `json:"change_id" toon:"change_id"`
 	// New event description (Markdown). Omit to keep the existing value; an empty string clears it.
 	Description *string `json:"description,omitempty" toon:"description,omitempty"`
-	// Per-language overrides of the event's title and description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Entries merge into the stored translations: a field sent is replaced, an empty string clears it, an omitted field keeps its value. At most 255 characters per title. Omit or pass null to leave the translations untouched.
+	// Per-language overrides of the event's title and description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Entries merge into the stored translations: a field sent is replaced, an empty string clears it, an omitted field keeps its value. At most 255 characters per title. Omit or pass null to leave the translations untouched. A non-empty top-level `title` or `description` is also stored as that field's translation for each enabled language missing from this map, unless the map has that field in no language or already has a translation equal to the top-level value. A language sent here keeps exactly what is sent, even an empty value.
 	I18n map[string]UpdateStatusPageChangeRequestI18nValue `json:"i18n,omitzero" toon:"i18n,omitempty"`
 	// Linked event IDs, replacing the current list. An omitted or empty array keeps the current list.
 	LinkedChanges []string `json:"linked_changes,omitempty" toon:"linked_changes,omitempty"`
@@ -15535,7 +15553,7 @@ type UpdateStatusPageChangeTimelineRequest struct {
 	ChangeID int64 `json:"change_id" toon:"change_id"`
 	// New update description (Markdown). Omit or pass an empty string to keep the current text; editing the latest entry also updates the event description.
 	Description string `json:"description,omitempty" toon:"description,omitempty"`
-	// Per-language overrides of this update's description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. A locale sent replaces its stored text, an empty string clears it, and an omitted locale keeps its value. A locale with a non-empty description also satisfies the requirement that every event carry a description.
+	// Per-language overrides of this update's description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. A locale sent replaces its stored text, an empty string clears it, and an omitted locale keeps its value. A locale with a non-empty description also satisfies the requirement that every event carry a description. A non-empty top-level `description` is also stored as that field's translation for each enabled language missing from this map, unless the map has that field in no language or already has a translation equal to the top-level value. A language sent here keeps exactly what is sent, even an empty value.
 	I18n map[string]UpdateStatusPageChangeTimelineRequestI18nValue `json:"i18n,omitzero" toon:"i18n,omitempty"`
 	// Status page ID; obtain it from `GET /status-page/list`.
 	PageID int64 `json:"page_id" toon:"page_id"`
@@ -15561,7 +15579,7 @@ type UpdateStatusPageRequest struct {
 	EnabledLocales []string `json:"enabled_locales,omitempty" toon:"enabled_locales,omitempty"`
 	// Favicon of the status page. Omit or pass null to keep the existing value.
 	Favicon *string `json:"favicon,omitempty" toon:"favicon,omitempty"`
-	// Per-language overrides of the page's static copy, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Entries merge into the stored translations: a field sent is replaced, an empty string clears it, an omitted field keeps its value. Omit or pass null to leave the translations untouched.
+	// Per-language overrides of the page's static copy, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Entries merge into the stored translations: a field sent is replaced, an empty string clears it, an omitted field keeps its value. Omit or pass null to leave the translations untouched. A non-empty top-level `name`, `page_header` or `page_footer` is also stored as that field's translation for each enabled language missing from this map, unless the map has that field in no language or already has a translation equal to the top-level value. A language sent here keeps exactly what is sent, even an empty value.
 	I18n map[string]UpdateStatusPageRequestI18nValue `json:"i18n,omitzero" toon:"i18n,omitempty"`
 	// Logo image of the status page. Omit or pass null to keep the existing value.
 	Logo *string `json:"logo,omitempty" toon:"logo,omitempty"`
@@ -16130,7 +16148,7 @@ type CreateStatusPageChangeRequestUpdatesItem struct {
 	ComponentChanges []CreateStatusPageChangeRequestUpdatesItemComponentChangesItem `json:"component_changes,omitempty" toon:"component_changes,omitempty"`
 	// Update description (Markdown).
 	Description *string `json:"description,omitempty" toon:"description,omitempty"`
-	// Per-language overrides of this update's description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. A locale sent replaces its stored text, an empty string clears it, and an omitted locale keeps its value. A locale with a non-empty description also satisfies the requirement that every event carry a description.
+	// Per-language overrides of this update's description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. A locale sent replaces its stored text, an empty string clears it, and an omitted locale keeps its value. A locale with a non-empty description also satisfies the requirement that every event carry a description. A non-empty top-level `description` is also stored as that field's translation for each enabled language missing from this map, unless the map has that field in no language or already has a translation equal to the top-level value. A language sent here keeps exactly what is sent, even an empty value.
 	I18n map[string]CreateStatusPageChangeRequestUpdatesItemI18nValue `json:"i18n,omitzero" toon:"i18n,omitempty"`
 	// Change status after this update. May be omitted (or null) when the overall status does not change. The first four values apply to incident-type changes, the last three to maintenance-type changes.
 	// | Value | Meaning |
@@ -16191,7 +16209,7 @@ type CreateStatusPageDraftRequestDraft struct {
 
 // CreateStatusPageRequestCustomLinksItem is generated from the Flashduty OpenAPI schema.
 type CreateStatusPageRequestCustomLinksItem struct {
-	// Per-language overrides of the link's label and URL, keyed by locale (`zh` Chinese, `en` English). An entry may set `key` (label) and `value` (URL); an omitted field falls back to the top-level `key` or `value`.
+	// Per-language overrides of the link's label and URL, keyed by locale (`zh` Chinese, `en` English). An entry may set `key` (label) and `value` (URL); an omitted field falls back to the top-level `key` or `value`. A non-empty top-level `key` or `value` is also stored as that field's translation for each enabled language missing from this map, unless the map has that field in no language or already has a translation equal to the top-level value. A language sent here keeps exactly what is sent, even an empty value.
 	I18n map[string]CreateStatusPageRequestCustomLinksItemI18nValue `json:"i18n,omitempty" toon:"i18n,omitempty"`
 	// Stable ID of the link, echoed back so a caller can match an entry across saves. Omit for a new link.
 	ID string `json:"id,omitempty" toon:"id,omitempty"`
@@ -16686,7 +16704,7 @@ type UpdateStatusPageChangeTimelineRequestI18nValue struct {
 
 // UpdateStatusPageRequestCustomLinksItem is generated from the Flashduty OpenAPI schema.
 type UpdateStatusPageRequestCustomLinksItem struct {
-	// Per-language overrides of the link's label and URL, keyed by locale (`zh` Chinese, `en` English). An entry may set `key` (label) and `value` (URL); an omitted field falls back to the top-level `key` or `value`.
+	// Per-language overrides of the link's label and URL, keyed by locale (`zh` Chinese, `en` English). An entry may set `key` (label) and `value` (URL); an omitted field falls back to the top-level `key` or `value`. A non-empty top-level `key` or `value` is also stored as that field's translation for each enabled language missing from this map, unless the map has that field in no language or already has a translation equal to the top-level value. A language sent here keeps exactly what is sent, even an empty value.
 	I18n map[string]UpdateStatusPageRequestCustomLinksItemI18nValue `json:"i18n,omitempty" toon:"i18n,omitempty"`
 	// Stable ID of the link, echoed back so a caller can match an entry across saves. Omit for a new link.
 	ID string `json:"id,omitempty" toon:"id,omitempty"`
@@ -16718,7 +16736,7 @@ type UpsertStatusPageComponentRequestComponentsItem struct {
 	HideAll bool `json:"hide_all,omitempty" toon:"hide_all,omitempty"`
 	// When true, uptime data is hidden from summary responses.
 	HideUptime bool `json:"hide_uptime,omitempty" toon:"hide_uptime,omitempty"`
-	// Per-language overrides of the component's name and description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Sending it replaces the translations of the enabled languages and keeps those of disabled ones; omitting it on update keeps the stored translations, refreshing the active locale from `name` and `description` on a single-language page. An entry with neither field set is dropped.
+	// Per-language overrides of the component's name and description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Sending it replaces the translations of the enabled languages and keeps those of disabled ones; omitting it on update keeps the stored translations, refreshing the active locale from `name` and `description` on a single-language page. An entry with neither field set is dropped. A non-empty top-level `name` or `description` is also stored as that field's translation for each enabled language missing from this map, unless the map has that field in no language or already has a translation equal to the top-level value. A language sent here keeps exactly what is sent, even an empty value.
 	I18n map[string]UpsertStatusPageComponentRequestComponentsItemI18nValue `json:"i18n,omitempty" toon:"i18n,omitempty"`
 	// Component display name; must be unique within the page.
 	Name string `json:"name" toon:"name"`
@@ -16736,7 +16754,7 @@ type UpsertStatusPageSectionRequestSectionsItem struct {
 	HideAll bool `json:"hide_all,omitempty" toon:"hide_all,omitempty"`
 	// When true, uptime data for all components in this section is hidden.
 	HideUptime bool `json:"hide_uptime,omitempty" toon:"hide_uptime,omitempty"`
-	// Per-language overrides of the section's name and description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Sending it replaces the translations of the enabled languages and keeps those of disabled ones; omitting it on update keeps the stored translations, refreshing the active locale from `name` and `description` on a single-language page. An entry with neither field set is dropped.
+	// Per-language overrides of the section's name and description, keyed by locale (`zh` Chinese, `en` English); keys are normalized from forms such as `zh-CN`. Sending it replaces the translations of the enabled languages and keeps those of disabled ones; omitting it on update keeps the stored translations, refreshing the active locale from `name` and `description` on a single-language page. An entry with neither field set is dropped. A non-empty top-level `name` or `description` is also stored as that field's translation for each enabled language missing from this map, unless the map has that field in no language or already has a translation equal to the top-level value. A language sent here keeps exactly what is sent, even an empty value.
 	I18n map[string]UpsertStatusPageSectionRequestSectionsItemI18nValue `json:"i18n,omitempty" toon:"i18n,omitempty"`
 	// Section display name; must be unique within the page.
 	Name string `json:"name" toon:"name"`
