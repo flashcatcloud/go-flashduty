@@ -7,6 +7,20 @@ import "context"
 // SessionsService handles the "AI SRE/Sessions" API resource.
 type SessionsService service
 
+// Get model tiers.
+//
+// Return the model tiers this deployment offers and the account's default and Mate tiers.
+//
+// API: POST /safari/model/get (model-read-get).
+func (s *SessionsService) ModelReadGet(ctx context.Context) (*ModelSettings, *Response, error) {
+	out := new(ModelSettings)
+	resp, err := s.client.do(ctx, "/safari/model/get", nil, out)
+	if err != nil {
+		return nil, resp, err
+	}
+	return out, resp, nil
+}
+
 // Get session detail.
 //
 // Fetch one session plus a backward-paged window of its most recent events.

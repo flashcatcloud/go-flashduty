@@ -26187,6 +26187,15 @@
             "type": "string",
             "description": "Agent app that owns the session."
           },
+          "model": {
+            "type": "string",
+            "enum": [
+              "lite",
+              "pro",
+              "max"
+            ],
+            "description": "Model tier the session uses: `lite`, `pro` or `max`. Bound when the session's first turn starts; omitted before that."
+          },
           "entry_kind": {
             "type": "string",
             "description": "Surface that created the session:\n- `web`: web console (also returned for subagent child sessions and for sessions that predate this field)\n- `im`: IM bot or IM H5 client\n- `api`: public API\n- `automation`: automation rule (unattended run)",
@@ -44113,6 +44122,62 @@
             "minItems": 1
           }
         }
+      },
+      "ModelGetRequest": {
+        "type": "object",
+        "description": "No request fields.",
+        "properties": {}
+      },
+      "ModelSettings": {
+        "type": "object",
+        "description": "Model tiers this deployment offers and the account's effective choices.",
+        "properties": {
+          "models": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "lite",
+                "pro",
+                "max"
+              ]
+            },
+            "description": "Model tiers this deployment offers, a subset of `lite`, `pro` and `max`. Fewer than two means there is no choice."
+          },
+          "default_model": {
+            "type": "string",
+            "enum": [
+              "lite",
+              "pro",
+              "max"
+            ],
+            "description": "Tier new AI SRE sessions use (`lite`, `pro` or `max`)."
+          },
+          "mate_model": {
+            "type": "string",
+            "enum": [
+              "lite",
+              "pro",
+              "max"
+            ],
+            "description": "Tier Mate (the IM chat assistant) uses (`lite`, `pro` or `max`)."
+          },
+          "mate": {
+            "type": "boolean",
+            "description": "Whether the account runs Mate."
+          },
+          "can_edit": {
+            "type": "boolean",
+            "description": "True when the caller is an account owner or admin."
+          }
+        },
+        "required": [
+          "models",
+          "default_model",
+          "mate_model",
+          "mate",
+          "can_edit"
+        ]
       }
     },
     "securitySchemes": {
@@ -77246,6 +77311,7 @@
                       "session_id": "sess_f8oDvqiG64uur6sBNsTc4u",
                       "session_name": "Investigate cloud-assistant first heartbeat",
                       "app_name": "ai-sre",
+                      "model": "pro",
                       "entry_kind": "web",
                       "person_id": "3790925372131",
                       "team_id": 0,
@@ -77400,6 +77466,7 @@
                         "session_id": "sess_f8oDvqiG64uur6sBNsTc4u",
                         "session_name": "Investigate cloud-assistant first heartbeat",
                         "app_name": "ai-sre",
+                        "model": "pro",
                         "entry_kind": "web",
                         "person_id": "3790925372131",
                         "creator_name": "Alice Chen",
@@ -77473,6 +77540,92 @@
                 "orderby": "updated_at",
                 "scope": "all"
               }
+            }
+          }
+        }
+      }
+    },
+    "/safari/model/get": {
+      "post": {
+        "operationId": "model-read-get",
+        "summary": "Get model tiers",
+        "description": "Return the model tiers this deployment offers and the account's default and Mate tiers.",
+        "tags": [
+          "AI SRE/Sessions"
+        ],
+        "security": [
+          {
+            "AppKeyAuth": []
+          }
+        ],
+        "x-mint": {
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **1,000 requests/minute**; **50 requests/second** per account |\n| Permissions | None — any valid `app_key` can call this operation |\n\n## Usage\n\n- With fewer than two `models` there is no choice; new sessions always use `default_model`.\n- `default_model` and `mate_model` are effective values: when the account's chosen tier is no longer offered, the deployment default is returned.\n- `can_edit` tells whether the caller is an account owner or admin; only they can change the account's tiers in the console.\n",
+          "href": "/en/api-reference/ai-sre/sessions/model-read-get",
+          "metadata": {
+            "sidebarTitle": "Get model tiers"
+          }
+        },
+        "x-flashduty-access": "read",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ModelSettings"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "request_id": "01HK8XQE3Z7JM2NTFQ5YJ8P9R4",
+                  "data": {
+                    "models": [
+                      "lite",
+                      "pro"
+                    ],
+                    "default_model": "lite",
+                    "mate_model": "lite",
+                    "mate": false,
+                    "can_edit": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelGetRequest"
+              },
+              "example": {}
             }
           }
         }

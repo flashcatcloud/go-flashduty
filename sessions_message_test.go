@@ -96,13 +96,13 @@ func TestSessionsWriteCreate(t *testing.T) {
 		}
 		var body SessionCreateRequest
 		_ = json.NewDecoder(r.Body).Decode(&body)
-		if body.AppName != "ai-sre" || body.EntryKind != "api" || body.TeamID != 7 {
+		if body.AppName != "ai-sre" || body.EntryKind != "api" || body.TeamID != 7 || body.Model != "pro" {
 			t.Errorf("body = %+v", body)
 		}
-		_, _ = io.WriteString(w, `{"request_id":"r1","data":{"session_id":"s9","app_name":"ai-sre","entry_kind":"api"}}`)
+		_, _ = io.WriteString(w, `{"request_id":"r1","data":{"session_id":"s9","app_name":"ai-sre","entry_kind":"api","model":"pro"}}`)
 	})
-	out, _, err := c.Sessions.WriteCreate(context.Background(), &SessionCreateRequest{AppName: "ai-sre", EntryKind: "api", TeamID: 7})
-	if err != nil || out.SessionID != "s9" {
+	out, _, err := c.Sessions.WriteCreate(context.Background(), &SessionCreateRequest{AppName: "ai-sre", EntryKind: "api", TeamID: 7, Model: "pro"})
+	if err != nil || out.SessionID != "s9" || out.Model != "pro" {
 		t.Fatalf("out = %+v, err = %v", out, err)
 	}
 }
