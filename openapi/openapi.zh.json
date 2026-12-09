@@ -26194,7 +26194,7 @@
               "pro",
               "max"
             ],
-            "description": "会话使用的模型档位：`lite`、`pro` 或 `max`。会话首轮开始时绑定；此前为空，不返回。"
+            "description": "会话使用的模型：`lite`、`pro` 或 `max`。会话首轮开始时绑定；此前为空，不返回。"
           },
           "entry_kind": {
             "type": "string",
@@ -44130,7 +44130,7 @@
       },
       "ModelSettings": {
         "type": "object",
-        "description": "当前部署提供的模型档位和账户生效的档位选择。",
+        "description": "当前部署提供的模型和账户生效的模型选择。",
         "properties": {
           "models": {
             "type": "array",
@@ -44142,7 +44142,7 @@
                 "max"
               ]
             },
-            "description": "当前部署提供的模型档位，取值为 `lite`、`pro`、`max` 中的若干个。少于两个时没有可选档位。"
+            "description": "当前部署提供的模型，取值为 `lite`、`pro`、`max` 中的若干个。少于两个时没有可选模型。"
           },
           "default_model": {
             "type": "string",
@@ -44151,7 +44151,7 @@
               "pro",
               "max"
             ],
-            "description": "新建 AI SRE 会话使用的档位（`lite`、`pro` 或 `max`）。"
+            "description": "新建 AI SRE 会话使用的模型（`lite`、`pro` 或 `max`）。"
           },
           "mate_model": {
             "type": "string",
@@ -44160,7 +44160,7 @@
               "pro",
               "max"
             ],
-            "description": "Mate（IM 对话助手）使用的档位（`lite`、`pro` 或 `max`）。"
+            "description": "Mate（IM 对话助手）使用的模型（`lite`、`pro` 或 `max`）。"
           },
           "mate": {
             "type": "boolean",
@@ -44181,7 +44181,7 @@
       },
       "ModelUpdateRequest": {
         "type": "object",
-        "description": "账户档位设置的部分更新，只修改传入的字段。",
+        "description": "账户模型设置的部分更新，只修改传入的字段。",
         "properties": {
           "default_model": {
             "type": [
@@ -44195,7 +44195,7 @@
               "",
               null
             ],
-            "description": "新建 AI SRE 会话使用的档位：`lite`、`pro` 或 `max`。不传则保持当前值；传 `\"\"` 恢复部署默认档位。"
+            "description": "新建 AI SRE 会话使用的模型：`lite`、`pro` 或 `max`。不传则保持当前值；传 `\"\"` 恢复部署默认模型。"
           },
           "mate_model": {
             "type": [
@@ -44209,7 +44209,7 @@
               "",
               null
             ],
-            "description": "Mate（IM 对话助手）使用的档位：`lite`、`pro` 或 `max`。不传则保持当前值；传 `\"\"` 恢复部署默认档位。"
+            "description": "Mate（IM 对话助手）使用的模型：`lite`、`pro` 或 `max`。不传则保持当前值；传 `\"\"` 恢复部署默认模型。"
           }
         }
       }
@@ -77582,8 +77582,8 @@
     "/safari/model/get": {
       "post": {
         "operationId": "model-read-get",
-        "summary": "查看模型档位",
-        "description": "返回当前部署提供的模型档位，以及账户的默认档位和 Mate 档位。",
+        "summary": "查看模型",
+        "description": "返回当前部署提供的模型，以及账户的默认模型和 Mate 模型。",
         "tags": [
           "AI SRE/会话"
         ],
@@ -77593,10 +77593,10 @@
           }
         ],
         "x-mint": {
-          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **1,000 次/分钟**；**50 次/秒** |\n| 权限要求 | 无 —— 持有有效的 `app_key` 即可调用 |\n\n## 使用说明\n\n- `models` 少于两个时没有可选档位，新会话固定使用 `default_model`。\n- `default_model` 和 `mate_model` 是生效值：账户选的档位不再提供时，返回部署默认档位。\n- `can_edit` 表示调用者是否为账户所有者或管理员；只有他们能调用 `POST /safari/model/update` 修改账户的档位。\n",
+          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **1,000 次/分钟**；**50 次/秒** |\n| 权限要求 | 无 —— 持有有效的 `app_key` 即可调用 |\n\n## 使用说明\n\n- `models` 少于两个时没有可选模型，新会话固定使用 `default_model`。\n- `default_model` 和 `mate_model` 是生效值：账户选的模型不再提供时，返回部署默认模型。\n- `can_edit` 表示调用者是否为账户所有者或管理员；只有他们能调用 `POST /safari/model/update` 修改账户的模型。\n",
           "href": "/zh/api-reference/ai-sre/sessions/model-read-get",
           "metadata": {
-            "sidebarTitle": "查看模型档位"
+            "sidebarTitle": "查看模型"
           }
         },
         "x-flashduty-access": "read",
@@ -77668,8 +77668,8 @@
     "/safari/model/update": {
       "post": {
         "operationId": "model-write-update",
-        "summary": "修改模型档位",
-        "description": "设置账户的默认档位和 Mate 档位，返回修改后的档位设置。",
+        "summary": "修改模型",
+        "description": "设置账户的默认模型和 Mate 模型，返回修改后的模型设置。",
         "tags": [
           "AI SRE/会话"
         ],
@@ -77679,10 +77679,10 @@
           }
         ],
         "x-mint": {
-          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **300 次/分钟**；**20 次/秒** |\n| 权限要求 | 账户所有者或管理员，其他成员返回 403 |\n\n## 使用说明\n\n- 只修改传入的字段：不传的字段保持当前值，传空字符串恢复部署默认档位。\n- 档位必须在 `POST /safari/model/get` 返回的 `models` 中，否则返回 `InvalidParameter`，例如 `model \"max\" is not available; choose one of: lite, pro`。\n- 新的默认档位只影响之后新建的会话；已绑定档位的会话保持不变。\n",
+          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **300 次/分钟**；**20 次/秒** |\n| 权限要求 | 账户所有者或管理员，其他成员返回 403 |\n\n## 使用说明\n\n- 只修改传入的字段：不传的字段保持当前值，传空字符串恢复部署默认模型。\n- 模型必须在 `POST /safari/model/get` 返回的 `models` 中，否则返回 `InvalidParameter`，例如 `model \"max\" is not available; choose one of: lite, pro`。\n- 新的默认模型只影响之后新建的会话；已绑定模型的会话保持不变。\n",
           "href": "/zh/api-reference/ai-sre/sessions/model-write-update",
           "metadata": {
-            "sidebarTitle": "修改模型档位"
+            "sidebarTitle": "修改模型"
           }
         },
         "x-flashduty-access": "write",

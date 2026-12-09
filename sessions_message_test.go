@@ -162,7 +162,7 @@ func TestModelUpdateRequestSendsOnlySetFields(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// An empty tier must reach the server (it restores the default); an unset
+	// An empty model must reach the server (it restores the default); an unset
 	// one must not (it keeps the current value).
 	if string(b) != `{"default_model":""}` {
 		t.Fatalf("body = %s", b)

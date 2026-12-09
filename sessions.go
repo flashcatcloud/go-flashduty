@@ -7,9 +7,9 @@ import "context"
 // SessionsService handles the "AI SRE/Sessions" API resource.
 type SessionsService service
 
-// Get model tiers.
+// Get models.
 //
-// Return the model tiers this deployment offers and the account's default and Mate tiers.
+// Return the models this deployment offers and the account's default and Mate models.
 //
 // API: POST /safari/model/get (model-read-get).
 func (s *SessionsService) ModelReadGet(ctx context.Context) (*ModelSettings, *Response, error) {
@@ -21,9 +21,9 @@ func (s *SessionsService) ModelReadGet(ctx context.Context) (*ModelSettings, *Re
 	return out, resp, nil
 }
 
-// Update model tiers.
+// Update models.
 //
-// Set the account's default and Mate tiers and return the updated tier settings.
+// Set the account's default and Mate models and return the updated model settings.
 //
 // API: POST /safari/model/update (model-write-update).
 func (s *SessionsService) ModelWriteUpdate(ctx context.Context, req *ModelUpdateRequest) (*ModelSettings, *Response, error) {

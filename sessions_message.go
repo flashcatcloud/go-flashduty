@@ -20,8 +20,8 @@ type SessionCreateRequest struct {
 	EntryKind string `json:"entry_kind,omitempty"`
 	// TeamID binds the session to a team (0 = account scope). Immutable.
 	TeamID int64 `json:"team_id,omitempty"`
-	// Model binds the session to a model tier: "lite", "pro" or "max". Empty
-	// leaves it to the first turn, which uses the account's default tier.
+	// Model binds the session to a model: "lite", "pro" or "max". Empty
+	// leaves it to the first turn, which uses the account's default model.
 	Model string `json:"model,omitempty"`
 }
 
@@ -30,7 +30,7 @@ type SessionCreateResponse struct {
 	SessionID string `json:"session_id"`
 	AppName   string `json:"app_name"`
 	EntryKind string `json:"entry_kind"`
-	// Model is the bound model tier; set when the request named one.
+	// Model is the bound model; set when the request named one.
 	Model string `json:"model,omitempty"`
 }
 
@@ -78,9 +78,9 @@ type SessionMessageRequest struct {
 	EnvironmentKind string `json:"environment_kind,omitempty"`
 	// EnvironmentID selects a specific environment of that kind.
 	EnvironmentID string `json:"environment_id,omitempty"`
-	// Model switches the session to a model tier ("lite", "pro" or "max")
-	// from this turn on. Empty keeps the session's current tier, or the
-	// account's default for a new session. Tiers the deployment does not
+	// Model switches the session to a model ("lite", "pro" or "max")
+	// from this turn on. Empty keeps the session's current model, or the
+	// account's default for a new session. Models the deployment does not
 	// offer are rejected with InvalidParameter; see ModelReadGet.
 	Model string `json:"model,omitempty"`
 }

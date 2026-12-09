@@ -8696,21 +8696,21 @@ type ModelGetRequest struct{}
 type ModelSettings struct {
 	// True when the caller is an account owner or admin.
 	CanEdit bool `json:"can_edit" toon:"can_edit"`
-	// Tier new AI SRE sessions use (`lite`, `pro` or `max`).
+	// Model new AI SRE sessions use (`lite`, `pro` or `max`).
 	DefaultModel string `json:"default_model" toon:"default_model"`
 	// Whether the account runs Mate.
 	Mate bool `json:"mate" toon:"mate"`
-	// Tier Mate (the IM chat assistant) uses (`lite`, `pro` or `max`).
+	// Model Mate (the IM chat assistant) uses (`lite`, `pro` or `max`).
 	MateModel string `json:"mate_model" toon:"mate_model"`
-	// Model tiers this deployment offers, a subset of `lite`, `pro` and `max`. Fewer than two means there is no choice.
+	// Models this deployment offers, a subset of `lite`, `pro` and `max`. Fewer than two means there is no choice.
 	Models []string `json:"models" toon:"models"`
 }
 
 // ModelUpdateRequest is generated from the Flashduty OpenAPI schema.
 type ModelUpdateRequest struct {
-	// Tier new AI SRE sessions use: `lite`, `pro` or `max`. Omit to keep the current value; pass `""` to restore the deployment default.
+	// Model new AI SRE sessions use: `lite`, `pro` or `max`. Omit to keep the current value; pass `""` to restore the deployment default.
 	DefaultModel *string `json:"default_model,omitempty" toon:"default_model,omitempty"`
-	// Tier Mate (the IM chat assistant) uses: `lite`, `pro` or `max`. Omit to keep the current value; pass `""` to restore the deployment default.
+	// Model Mate (the IM chat assistant) uses: `lite`, `pro` or `max`. Omit to keep the current value; pass `""` to restore the deployment default.
 	MateModel *string `json:"mate_model,omitempty" toon:"mate_model,omitempty"`
 }
 
@@ -13978,7 +13978,7 @@ type SessionItem struct {
 	IsRunning bool `json:"is_running" toon:"is_running"`
 	// Unix timestamp in milliseconds of the latest assistant-side event; user messages alone do not advance it. Omitted when 0.
 	LastEventAt TimestampMilli `json:"last_event_at" toon:"last_event_at"`
-	// Model tier the session uses: `lite`, `pro` or `max`. Bound when the session's first turn starts; omitted before that.
+	// Model the session uses: `lite`, `pro` or `max`. Bound when the session's first turn starts; omitted before that.
 	Model string `json:"model" toon:"model"`
 	// Parent session id for subagent (child) sessions; empty otherwise.
 	ParentSessionID string `json:"parent_session_id" toon:"parent_session_id"`

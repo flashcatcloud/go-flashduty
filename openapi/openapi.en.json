@@ -26194,7 +26194,7 @@
               "pro",
               "max"
             ],
-            "description": "Model tier the session uses: `lite`, `pro` or `max`. Bound when the session's first turn starts; omitted before that."
+            "description": "Model the session uses: `lite`, `pro` or `max`. Bound when the session's first turn starts; omitted before that."
           },
           "entry_kind": {
             "type": "string",
@@ -44130,7 +44130,7 @@
       },
       "ModelSettings": {
         "type": "object",
-        "description": "Model tiers this deployment offers and the account's effective choices.",
+        "description": "Models this deployment offers and the account's effective choices.",
         "properties": {
           "models": {
             "type": "array",
@@ -44142,7 +44142,7 @@
                 "max"
               ]
             },
-            "description": "Model tiers this deployment offers, a subset of `lite`, `pro` and `max`. Fewer than two means there is no choice."
+            "description": "Models this deployment offers, a subset of `lite`, `pro` and `max`. Fewer than two means there is no choice."
           },
           "default_model": {
             "type": "string",
@@ -44151,7 +44151,7 @@
               "pro",
               "max"
             ],
-            "description": "Tier new AI SRE sessions use (`lite`, `pro` or `max`)."
+            "description": "Model new AI SRE sessions use (`lite`, `pro` or `max`)."
           },
           "mate_model": {
             "type": "string",
@@ -44160,7 +44160,7 @@
               "pro",
               "max"
             ],
-            "description": "Tier Mate (the IM chat assistant) uses (`lite`, `pro` or `max`)."
+            "description": "Model Mate (the IM chat assistant) uses (`lite`, `pro` or `max`)."
           },
           "mate": {
             "type": "boolean",
@@ -44181,7 +44181,7 @@
       },
       "ModelUpdateRequest": {
         "type": "object",
-        "description": "Partial update of the account's tier settings. Only provided fields change.",
+        "description": "Partial update of the account's model settings. Only provided fields change.",
         "properties": {
           "default_model": {
             "type": [
@@ -44195,7 +44195,7 @@
               "",
               null
             ],
-            "description": "Tier new AI SRE sessions use: `lite`, `pro` or `max`. Omit to keep the current value; pass `\"\"` to restore the deployment default."
+            "description": "Model new AI SRE sessions use: `lite`, `pro` or `max`. Omit to keep the current value; pass `\"\"` to restore the deployment default."
           },
           "mate_model": {
             "type": [
@@ -44209,7 +44209,7 @@
               "",
               null
             ],
-            "description": "Tier Mate (the IM chat assistant) uses: `lite`, `pro` or `max`. Omit to keep the current value; pass `\"\"` to restore the deployment default."
+            "description": "Model Mate (the IM chat assistant) uses: `lite`, `pro` or `max`. Omit to keep the current value; pass `\"\"` to restore the deployment default."
           }
         }
       }
@@ -77582,8 +77582,8 @@
     "/safari/model/get": {
       "post": {
         "operationId": "model-read-get",
-        "summary": "Get model tiers",
-        "description": "Return the model tiers this deployment offers and the account's default and Mate tiers.",
+        "summary": "Get models",
+        "description": "Return the models this deployment offers and the account's default and Mate models.",
         "tags": [
           "AI SRE/Sessions"
         ],
@@ -77593,10 +77593,10 @@
           }
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **1,000 requests/minute**; **50 requests/second** per account |\n| Permissions | None — any valid `app_key` can call this operation |\n\n## Usage\n\n- With fewer than two `models` there is no choice; new sessions always use `default_model`.\n- `default_model` and `mate_model` are effective values: when the account's chosen tier is no longer offered, the deployment default is returned.\n- `can_edit` tells whether the caller is an account owner or admin; only they can change the account's tiers with `POST /safari/model/update`.\n",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **1,000 requests/minute**; **50 requests/second** per account |\n| Permissions | None — any valid `app_key` can call this operation |\n\n## Usage\n\n- With fewer than two `models` there is no choice; new sessions always use `default_model`.\n- `default_model` and `mate_model` are effective values: when the account's chosen model is no longer offered, the deployment default is returned.\n- `can_edit` tells whether the caller is an account owner or admin; only they can change the account's tiers with `POST /safari/model/update`.\n",
           "href": "/en/api-reference/ai-sre/sessions/model-read-get",
           "metadata": {
-            "sidebarTitle": "Get model tiers"
+            "sidebarTitle": "Get models"
           }
         },
         "x-flashduty-access": "read",
@@ -77668,8 +77668,8 @@
     "/safari/model/update": {
       "post": {
         "operationId": "model-write-update",
-        "summary": "Update model tiers",
-        "description": "Set the account's default and Mate tiers and return the updated tier settings.",
+        "summary": "Update models",
+        "description": "Set the account's default and Mate models and return the updated model settings.",
         "tags": [
           "AI SRE/Sessions"
         ],
@@ -77679,10 +77679,10 @@
           }
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | Account owner or admin; other members get 403 |\n\n## Usage\n\n- Only the fields you send change: an omitted field keeps its current value, and an empty string restores the deployment default.\n- A tier must be in the `models` returned by `POST /safari/model/get`; otherwise the call fails with `InvalidParameter`, for example `model \"max\" is not available; choose one of: lite, pro`.\n- A new default tier applies to sessions created afterwards; sessions already bound to a tier keep it.\n",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | Account owner or admin; other members get 403 |\n\n## Usage\n\n- Only the fields you send change: an omitted field keeps its current value, and an empty string restores the deployment default.\n- A model must be in the `models` returned by `POST /safari/model/get`; otherwise the call fails with `InvalidParameter`, for example `model \"max\" is not available; choose one of: lite, pro`.\n- A new default model applies to sessions created afterwards; sessions already bound to a tier keep it.\n",
           "href": "/en/api-reference/ai-sre/sessions/model-write-update",
           "metadata": {
-            "sidebarTitle": "Update model tiers"
+            "sidebarTitle": "Update models"
           }
         },
         "x-flashduty-access": "write",
