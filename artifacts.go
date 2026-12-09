@@ -54,8 +54,8 @@ func (s *ArtifactsService) ReadList(ctx context.Context, req *ArtifactListReques
 // Create short-lived signed URLs to download or preview a presented file.
 //
 // API: POST /safari/artifact/sign (artifact-read-sign).
-func (s *ArtifactsService) ReadSign(ctx context.Context, req *ArtifactSignRequest) (*SignedUrLs, *Response, error) {
-	out := new(SignedUrLs)
+func (s *ArtifactsService) ReadSign(ctx context.Context, req *ArtifactSignRequest) (*SignedURLs, *Response, error) {
+	out := new(SignedURLs)
 	resp, err := s.client.do(ctx, "/safari/artifact/sign", req, out)
 	if err != nil {
 		return nil, resp, err

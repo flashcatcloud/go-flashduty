@@ -2,6 +2,20 @@ package main
 
 import "testing"
 
+func TestPluralInitialismStaysWhole(t *testing.T) {
+	cases := map[string]string{
+		"StatusPageURLs":        "StatusPageURLs",
+		"urls":                  "URLs",
+		"AlertListByIDsRequest": "AlertListByIDsRequest",
+		"HTTPServer":            "HTTPServer",
+	}
+	for in, want := range cases {
+		if got := goName(in); got != want {
+			t.Errorf("goName(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
 func TestDiagnosticsNamesSurviveAgentRetirement(t *testing.T) {
 	names := methodNames("Monitors/Diagnostics", []string{"monit-read-query-data", "monit-read-query-diagnose"}, nil)
 	if names["monit-read-query-data"] != "QueryData" || names["monit-read-query-diagnose"] != "QueryDiagnose" {

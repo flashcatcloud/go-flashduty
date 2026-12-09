@@ -258,7 +258,7 @@ var exampleDataDecoders = map[string]func(json.RawMessage) error{
 	"POST /safari/artifact/gallery/share/revoke":      func(d json.RawMessage) error { var v any; return json.Unmarshal(d, &v) },
 	"POST /safari/artifact/gallery/share/sync":        func(d json.RawMessage) error { var v ArtifactShareState; return json.Unmarshal(d, &v) },
 	"POST /safari/artifact/gallery/update":            func(d json.RawMessage) error { var v PublishedArtifactItem; return json.Unmarshal(d, &v) },
-	"POST /safari/artifact/sign":                      func(d json.RawMessage) error { var v SignedUrLs; return json.Unmarshal(d, &v) },
+	"POST /safari/artifact/sign":                      func(d json.RawMessage) error { var v SignedURLs; return json.Unmarshal(d, &v) },
 	"POST /safari/automation/delivery/list":           func(d json.RawMessage) error { var v ListGiteeDeliveriesResponse; return json.Unmarshal(d, &v) },
 	"POST /safari/automation/rule/create":             func(d json.RawMessage) error { var v AutomationRuleItem; return json.Unmarshal(d, &v) },
 	"POST /safari/automation/rule/delete":             func(d json.RawMessage) error { var v any; return json.Unmarshal(d, &v) },

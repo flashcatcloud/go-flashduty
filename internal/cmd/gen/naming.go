@@ -6,7 +6,7 @@ import (
 
 // initialisms are tokens forced to a canonical capitalization in Go identifiers.
 var initialisms = map[string]string{
-	"id": "ID", "ids": "IDs", "api": "API", "url": "URL", "uri": "URI",
+	"id": "ID", "ids": "IDs", "api": "API", "url": "URL", "urls": "URLs", "uri": "URI",
 	"http": "HTTP", "https": "HTTPS", "json": "JSON", "html": "HTML",
 	"sls": "SLS", "csv": "CSV", "sms": "SMS", "md5": "MD5", "sha": "SHA",
 	"ip": "IP", "ai": "AI", "db": "DB", "os": "OS", "rum": "RUM", "mfa": "MFA",
@@ -50,8 +50,9 @@ func splitCamel(s string) []string {
 		case isLower(prev) && isUpper(cur):
 			// fooBar -> foo|Bar
 			boundary = true
-		case isUpper(prev) && isUpper(cur) && i+1 < n && isLower(runes[i+1]):
-			// HTTPServer -> HTTP|Server
+		case isUpper(prev) && isUpper(cur) && i+1 < n && isLower(runes[i+1]) && !isPluralS(runes, i+1):
+			// HTTPServer -> HTTP|Server; a plural initialism stays whole:
+			// URLsRequest -> URLs|Request.
 			boundary = true
 		}
 		if boundary {
@@ -61,6 +62,12 @@ func splitCamel(s string) []string {
 	}
 	words = append(words, strings.ToLower(string(runes[start:])))
 	return words
+}
+
+// isPluralS reports whether runes[j] is a lone plural "s" closing an uppercase
+// run: it ends the word or is followed by an uppercase letter.
+func isPluralS(runes []rune, j int) bool {
+	return runes[j] == 's' && (j+1 == len(runes) || (runes[j+1] >= 'A' && runes[j+1] <= 'Z'))
 }
 
 // pascalToken capitalizes a single word, honoring initialisms.
