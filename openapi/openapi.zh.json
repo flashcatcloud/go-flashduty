@@ -44178,6 +44178,32 @@
           "mate",
           "can_edit"
         ]
+      },
+      "ModelUpdateRequest": {
+        "type": "object",
+        "description": "账户的档位设置。两项都会写入，不传的一项恢复默认。",
+        "properties": {
+          "default_model": {
+            "type": "string",
+            "enum": [
+              "lite",
+              "pro",
+              "max",
+              ""
+            ],
+            "description": "新建 AI SRE 会话使用的档位：`lite`、`pro` 或 `max`。不传或传空字符串时恢复部署默认档位。"
+          },
+          "mate_model": {
+            "type": "string",
+            "enum": [
+              "lite",
+              "pro",
+              "max",
+              ""
+            ],
+            "description": "Mate（IM 对话助手）使用的档位：`lite`、`pro` 或 `max`。不传或传空字符串时恢复部署默认档位。"
+          }
+        }
       }
     },
     "securitySchemes": {
@@ -77559,7 +77585,7 @@
           }
         ],
         "x-mint": {
-          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **1,000 次/分钟**；**50 次/秒** |\n| 权限要求 | 无 —— 持有有效的 `app_key` 即可调用 |\n\n## 使用说明\n\n- `models` 少于两个时没有可选档位，新会话固定使用 `default_model`。\n- `default_model` 和 `mate_model` 是生效值：账户选的档位不再提供时，返回部署默认档位。\n- `can_edit` 表示调用者是否为账户所有者或管理员；只有他们能在控制台修改账户的档位。\n",
+          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **1,000 次/分钟**；**50 次/秒** |\n| 权限要求 | 无 —— 持有有效的 `app_key` 即可调用 |\n\n## 使用说明\n\n- `models` 少于两个时没有可选档位，新会话固定使用 `default_model`。\n- `default_model` 和 `mate_model` 是生效值：账户选的档位不再提供时，返回部署默认档位。\n- `can_edit` 表示调用者是否为账户所有者或管理员；只有他们能调用 `POST /safari/model/update` 修改账户的档位。\n",
           "href": "/zh/api-reference/ai-sre/sessions/model-read-get",
           "metadata": {
             "sidebarTitle": "查看模型档位"
@@ -77626,6 +77652,95 @@
                 "$ref": "#/components/schemas/ModelGetRequest"
               },
               "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/safari/model/update": {
+      "post": {
+        "operationId": "model-write-update",
+        "summary": "修改模型档位",
+        "description": "设置账户的默认档位和 Mate 档位，返回修改后的档位设置。",
+        "tags": [
+          "AI SRE/会话"
+        ],
+        "security": [
+          {
+            "AppKeyAuth": []
+          }
+        ],
+        "x-mint": {
+          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **300 次/分钟**；**20 次/秒** |\n| 权限要求 | 账户所有者或管理员，其他成员返回 403 |\n\n## 使用说明\n\n- 每次调用同时写入 `default_model` 和 `mate_model`：不传或传空字符串的一项恢复为部署默认档位。只改一项时，先用 `POST /safari/model/get` 取当前值，把另一项一并传入。\n- 档位必须在 `POST /safari/model/get` 返回的 `models` 中，否则返回 `InvalidParameter`，例如 `model \"max\" is not available; choose one of: lite, pro`。\n- 新的默认档位只影响之后新建的会话；已绑定档位的会话保持不变。\n",
+          "href": "/zh/api-reference/ai-sre/sessions/model-write-update",
+          "metadata": {
+            "sidebarTitle": "修改模型档位"
+          }
+        },
+        "x-flashduty-access": "write",
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ModelSettings"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "request_id": "01HK8XQE3Z7JM2NTFQ5YJ8P9R4",
+                  "data": {
+                    "models": [
+                      "lite",
+                      "pro"
+                    ],
+                    "default_model": "pro",
+                    "mate_model": "lite",
+                    "mate": false,
+                    "can_edit": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelUpdateRequest"
+              },
+              "example": {
+                "default_model": "pro",
+                "mate_model": "lite"
+              }
             }
           }
         }

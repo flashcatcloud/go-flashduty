@@ -8706,6 +8706,14 @@ type ModelSettings struct {
 	Models []string `json:"models" toon:"models"`
 }
 
+// ModelUpdateRequest is generated from the Flashduty OpenAPI schema.
+type ModelUpdateRequest struct {
+	// Tier new AI SRE sessions use: `lite`, `pro` or `max`. Omitted or empty resets it to the deployment default.
+	DefaultModel string `json:"default_model,omitempty" toon:"default_model,omitempty"`
+	// Tier Mate (the IM chat assistant) uses: `lite`, `pro` or `max`. Omitted or empty resets it to the deployment default.
+	MateModel string `json:"mate_model,omitempty" toon:"mate_model,omitempty"`
+}
+
 // NameMessage is generated from the Flashduty OpenAPI schema.
 type NameMessage struct {
 	// Outcome for this rule. On success it is empty for `/monit/rule/update/fields` and a localized success text (`Move successfully` / `移动成功`) for `/monit/rule/move`; on failure it carries the error message.

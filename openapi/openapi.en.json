@@ -44178,6 +44178,32 @@
           "mate",
           "can_edit"
         ]
+      },
+      "ModelUpdateRequest": {
+        "type": "object",
+        "description": "The account's tier settings. Both fields are written; an omitted field is reset to the default.",
+        "properties": {
+          "default_model": {
+            "type": "string",
+            "enum": [
+              "lite",
+              "pro",
+              "max",
+              ""
+            ],
+            "description": "Tier new AI SRE sessions use: `lite`, `pro` or `max`. Omitted or empty resets it to the deployment default."
+          },
+          "mate_model": {
+            "type": "string",
+            "enum": [
+              "lite",
+              "pro",
+              "max",
+              ""
+            ],
+            "description": "Tier Mate (the IM chat assistant) uses: `lite`, `pro` or `max`. Omitted or empty resets it to the deployment default."
+          }
+        }
       }
     },
     "securitySchemes": {
@@ -77559,7 +77585,7 @@
           }
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **1,000 requests/minute**; **50 requests/second** per account |\n| Permissions | None — any valid `app_key` can call this operation |\n\n## Usage\n\n- With fewer than two `models` there is no choice; new sessions always use `default_model`.\n- `default_model` and `mate_model` are effective values: when the account's chosen tier is no longer offered, the deployment default is returned.\n- `can_edit` tells whether the caller is an account owner or admin; only they can change the account's tiers in the console.\n",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **1,000 requests/minute**; **50 requests/second** per account |\n| Permissions | None — any valid `app_key` can call this operation |\n\n## Usage\n\n- With fewer than two `models` there is no choice; new sessions always use `default_model`.\n- `default_model` and `mate_model` are effective values: when the account's chosen tier is no longer offered, the deployment default is returned.\n- `can_edit` tells whether the caller is an account owner or admin; only they can change the account's tiers with `POST /safari/model/update`.\n",
           "href": "/en/api-reference/ai-sre/sessions/model-read-get",
           "metadata": {
             "sidebarTitle": "Get model tiers"
@@ -77626,6 +77652,95 @@
                 "$ref": "#/components/schemas/ModelGetRequest"
               },
               "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/safari/model/update": {
+      "post": {
+        "operationId": "model-write-update",
+        "summary": "Update model tiers",
+        "description": "Set the account's default and Mate tiers and return the updated tier settings.",
+        "tags": [
+          "AI SRE/Sessions"
+        ],
+        "security": [
+          {
+            "AppKeyAuth": []
+          }
+        ],
+        "x-mint": {
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | Account owner or admin; other members get 403 |\n\n## Usage\n\n- Every call writes both `default_model` and `mate_model`: a field that is omitted or empty is reset to the deployment default. To change one field only, read the current values with `POST /safari/model/get` and send the other one back.\n- A tier must be in the `models` returned by `POST /safari/model/get`; otherwise the call fails with `InvalidParameter`, for example `model \"max\" is not available; choose one of: lite, pro`.\n- A new default tier applies to sessions created afterwards; sessions already bound to a tier keep it.\n",
+          "href": "/en/api-reference/ai-sre/sessions/model-write-update",
+          "metadata": {
+            "sidebarTitle": "Update model tiers"
+          }
+        },
+        "x-flashduty-access": "write",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ModelSettings"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "request_id": "01HK8XQE3Z7JM2NTFQ5YJ8P9R4",
+                  "data": {
+                    "models": [
+                      "lite",
+                      "pro"
+                    ],
+                    "default_model": "pro",
+                    "mate_model": "lite",
+                    "mate": false,
+                    "can_edit": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelUpdateRequest"
+              },
+              "example": {
+                "default_model": "pro",
+                "mate_model": "lite"
+              }
             }
           }
         }

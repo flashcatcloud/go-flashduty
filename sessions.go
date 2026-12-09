@@ -21,6 +21,20 @@ func (s *SessionsService) ModelReadGet(ctx context.Context) (*ModelSettings, *Re
 	return out, resp, nil
 }
 
+// Update model tiers.
+//
+// Set the account's default and Mate tiers and return the updated tier settings.
+//
+// API: POST /safari/model/update (model-write-update).
+func (s *SessionsService) ModelWriteUpdate(ctx context.Context, req *ModelUpdateRequest) (*ModelSettings, *Response, error) {
+	out := new(ModelSettings)
+	resp, err := s.client.do(ctx, "/safari/model/update", req, out)
+	if err != nil {
+		return nil, resp, err
+	}
+	return out, resp, nil
+}
+
 // Get session detail.
 //
 // Fetch one session plus a backward-paged window of its most recent events.
