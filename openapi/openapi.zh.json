@@ -44181,27 +44181,35 @@
       },
       "ModelUpdateRequest": {
         "type": "object",
-        "description": "账户的档位设置。两项都会写入，不传的一项恢复默认。",
+        "description": "账户档位设置的部分更新，只修改传入的字段。",
         "properties": {
           "default_model": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "enum": [
               "lite",
               "pro",
               "max",
-              ""
+              "",
+              null
             ],
-            "description": "新建 AI SRE 会话使用的档位：`lite`、`pro` 或 `max`。不传或传空字符串时恢复部署默认档位。"
+            "description": "新建 AI SRE 会话使用的档位：`lite`、`pro` 或 `max`。传空字符串清除账户的选择，恢复部署默认档位；不传或传 `null` 保持当前值。"
           },
           "mate_model": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "enum": [
               "lite",
               "pro",
               "max",
-              ""
+              "",
+              null
             ],
-            "description": "Mate（IM 对话助手）使用的档位：`lite`、`pro` 或 `max`。不传或传空字符串时恢复部署默认档位。"
+            "description": "Mate（IM 对话助手）使用的档位：`lite`、`pro` 或 `max`。传空字符串清除账户的选择，恢复部署默认档位；不传或传 `null` 保持当前值。"
           }
         }
       }
@@ -77671,7 +77679,7 @@
           }
         ],
         "x-mint": {
-          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **300 次/分钟**；**20 次/秒** |\n| 权限要求 | 账户所有者或管理员，其他成员返回 403 |\n\n## 使用说明\n\n- 每次调用同时写入 `default_model` 和 `mate_model`：不传或传空字符串的一项恢复为部署默认档位。只改一项时，先用 `POST /safari/model/get` 取当前值，把另一项一并传入。\n- 档位必须在 `POST /safari/model/get` 返回的 `models` 中，否则返回 `InvalidParameter`，例如 `model \"max\" is not available; choose one of: lite, pro`。\n- 新的默认档位只影响之后新建的会话；已绑定档位的会话保持不变。\n",
+          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **300 次/分钟**；**20 次/秒** |\n| 权限要求 | 账户所有者或管理员，其他成员返回 403 |\n\n## 使用说明\n\n- 只修改传入的字段：不传的字段保持当前值，传空字符串恢复部署默认档位。\n- 档位必须在 `POST /safari/model/get` 返回的 `models` 中，否则返回 `InvalidParameter`，例如 `model \"max\" is not available; choose one of: lite, pro`。\n- 新的默认档位只影响之后新建的会话；已绑定档位的会话保持不变。\n",
           "href": "/zh/api-reference/ai-sre/sessions/model-write-update",
           "metadata": {
             "sidebarTitle": "修改模型档位"
@@ -77738,8 +77746,7 @@
                 "$ref": "#/components/schemas/ModelUpdateRequest"
               },
               "example": {
-                "default_model": "pro",
-                "mate_model": "lite"
+                "default_model": "pro"
               }
             }
           }

@@ -8708,10 +8708,10 @@ type ModelSettings struct {
 
 // ModelUpdateRequest is generated from the Flashduty OpenAPI schema.
 type ModelUpdateRequest struct {
-	// Tier new AI SRE sessions use: `lite`, `pro` or `max`. Omitted or empty resets it to the deployment default.
-	DefaultModel string `json:"default_model,omitempty" toon:"default_model,omitempty"`
-	// Tier Mate (the IM chat assistant) uses: `lite`, `pro` or `max`. Omitted or empty resets it to the deployment default.
-	MateModel string `json:"mate_model,omitempty" toon:"mate_model,omitempty"`
+	// Tier new AI SRE sessions use: `lite`, `pro` or `max`. An empty string clears the account's choice and restores the deployment default; omit or send `null` to keep the current value.
+	DefaultModel *string `json:"default_model,omitempty" toon:"default_model,omitempty"`
+	// Tier Mate (the IM chat assistant) uses: `lite`, `pro` or `max`. An empty string clears the account's choice and restores the deployment default; omit or send `null` to keep the current value.
+	MateModel *string `json:"mate_model,omitempty" toon:"mate_model,omitempty"`
 }
 
 // NameMessage is generated from the Flashduty OpenAPI schema.

@@ -44181,27 +44181,35 @@
       },
       "ModelUpdateRequest": {
         "type": "object",
-        "description": "The account's tier settings. Both fields are written; an omitted field is reset to the default.",
+        "description": "Partial update of the account's tier settings. Only provided fields change.",
         "properties": {
           "default_model": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "enum": [
               "lite",
               "pro",
               "max",
-              ""
+              "",
+              null
             ],
-            "description": "Tier new AI SRE sessions use: `lite`, `pro` or `max`. Omitted or empty resets it to the deployment default."
+            "description": "Tier new AI SRE sessions use: `lite`, `pro` or `max`. An empty string clears the account's choice and restores the deployment default; omit or send `null` to keep the current value."
           },
           "mate_model": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "enum": [
               "lite",
               "pro",
               "max",
-              ""
+              "",
+              null
             ],
-            "description": "Tier Mate (the IM chat assistant) uses: `lite`, `pro` or `max`. Omitted or empty resets it to the deployment default."
+            "description": "Tier Mate (the IM chat assistant) uses: `lite`, `pro` or `max`. An empty string clears the account's choice and restores the deployment default; omit or send `null` to keep the current value."
           }
         }
       }
@@ -77671,7 +77679,7 @@
           }
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | Account owner or admin; other members get 403 |\n\n## Usage\n\n- Every call writes both `default_model` and `mate_model`: a field that is omitted or empty is reset to the deployment default. To change one field only, read the current values with `POST /safari/model/get` and send the other one back.\n- A tier must be in the `models` returned by `POST /safari/model/get`; otherwise the call fails with `InvalidParameter`, for example `model \"max\" is not available; choose one of: lite, pro`.\n- A new default tier applies to sessions created afterwards; sessions already bound to a tier keep it.\n",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | Account owner or admin; other members get 403 |\n\n## Usage\n\n- Only the fields you send change: an omitted field keeps its current value, and an empty string restores the deployment default.\n- A tier must be in the `models` returned by `POST /safari/model/get`; otherwise the call fails with `InvalidParameter`, for example `model \"max\" is not available; choose one of: lite, pro`.\n- A new default tier applies to sessions created afterwards; sessions already bound to a tier keep it.\n",
           "href": "/en/api-reference/ai-sre/sessions/model-write-update",
           "metadata": {
             "sidebarTitle": "Update model tiers"
@@ -77738,8 +77746,7 @@
                 "$ref": "#/components/schemas/ModelUpdateRequest"
               },
               "example": {
-                "default_model": "pro",
-                "mate_model": "lite"
+                "default_model": "pro"
               }
             }
           }
