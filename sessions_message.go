@@ -23,6 +23,11 @@ type SessionCreateRequest struct {
 	// Model binds the session to a model: "lite", "pro" or "max". Empty
 	// leaves it to the first turn, which uses the account's default model.
 	Model string `json:"model,omitempty"`
+	// SubagentModel is the provider key every subagent of a new session
+	// binds, at any nesting depth; the agent then cannot pick a subagent's
+	// model itself. On an existing session it must repeat the key set at
+	// creation. Accounts not enabled for it are rejected with AccessDenied.
+	SubagentModel string `json:"subagent_model,omitempty"`
 }
 
 // SessionCreateResponse is the created session.
@@ -83,6 +88,11 @@ type SessionMessageRequest struct {
 	// account's default for a new session. Models the deployment does not
 	// offer are rejected with InvalidParameter; see ModelReadGet.
 	Model string `json:"model,omitempty"`
+	// SubagentModel is the provider key every subagent of a new session
+	// binds, at any nesting depth; the agent then cannot pick a subagent's
+	// model itself. On an existing session it must repeat the key set at
+	// creation. Accounts not enabled for it are rejected with AccessDenied.
+	SubagentModel string `json:"subagent_model,omitempty"`
 }
 
 // SessionMessagePart is one part of a message: text or a stored file.
