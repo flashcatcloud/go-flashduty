@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"strings"
+	"time"
 )
 
 // SessionSubscribeRequest opens a session event stream. The stream first
@@ -39,18 +40,30 @@ type SessionEventFrame struct {
 	ErrorCode        string          `json:"error_code,omitempty"`
 }
 
+// subscribeIdleTimeout bounds how long a subscription may deliver no bytes at
+// all. The server writes a ": ping" heartbeat comment every 15 seconds while
+// the session is quiet, so three missed heartbeats mean the connection is
+// gone even though no transport error has surfaced. A variable so tests can
+// shrink it.
+var subscribeIdleTimeout = 45 * time.Second
+
 // Subscribe opens POST /safari/session/subscribe and returns the live SSE
 // response body. The caller owns it and MUST Close it; read frames with
 // NewSessionFrameReader. The stream is unbounded in time (the server closes it
 // after an idle period), so the client Timeout does not apply: bound its
 // lifetime with ctx.
 //
+// A stream that delivers nothing, not even a heartbeat, for 45 seconds fails
+// with an error wrapping context.DeadlineExceeded. Heartbeats count as
+// activity, so a quiet but live session never trips it. Resubscribe with the
+// last seen (LastEventAt, LastEventID) to continue.
+//
 // On any non-2xx status the body is the usual JSON error envelope: Subscribe
 // reads and closes it and returns a typed error with a nil ReadCloser.
 //
 // API: POST /safari/session/subscribe.
 func (s *SessionsService) Subscribe(ctx context.Context, req *SessionSubscribeRequest) (io.ReadCloser, *Response, error) {
-	return s.client.openStream(ctx, http.MethodPost, "/safari/session/subscribe", "text/event-stream", req, 0)
+	return s.client.openStream(ctx, http.MethodPost, "/safari/session/subscribe", "text/event-stream", req, subscribeIdleTimeout)
 }
 
 // SessionStreamError is a server-reported error carried in-band on the stream
