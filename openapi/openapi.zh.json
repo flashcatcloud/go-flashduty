@@ -3370,6 +3370,15 @@
             "minLength": 1,
             "description": "每次运行发给 AI SRE Agent 的任务指令。去除首尾空格后不能为空。"
           },
+          "model": {
+            "type": "string",
+            "enum": [
+              "lite",
+              "pro",
+              "max"
+            ],
+            "description": "规则每次运行使用的模型：`lite`、`pro` 或 `max`，须在 `POST /safari/model/get` 返回的 `models` 中。不传则使用部署默认模型；AI SRE 在会话中创建的规则取该会话的模型。"
+          },
           "environment_kind": {
             "type": "string",
             "description": "运行环境类型。省略或空字符串表示自动选择。可选值：`cloud`（平台托管的云端沙箱）、`byoc`（账户内自托管的 BYOC 运行器，需配合 `environment_id`）；自动选择时优先使用在线的 BYOC 运行器，否则使用云端沙箱。",
@@ -3555,6 +3564,16 @@
           "prompt": {
             "type": "string",
             "description": "每次运行发给 AI SRE Agent 的任务指令。"
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "",
+              "lite",
+              "pro",
+              "max"
+            ],
+            "description": "规则每次运行使用的模型：`lite`、`pro` 或 `max`；`\"\"` 表示部署默认模型。"
           },
           "environment_kind": {
             "type": "string",
@@ -3986,6 +4005,20 @@
               "null"
             ],
             "description": "新的 Agent 任务指令。省略则保持不变。"
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "",
+              "lite",
+              "pro",
+              "max",
+              null
+            ],
+            "description": "新的运行模型：`lite`、`pro` 或 `max`，须在 `POST /safari/model/get` 返回的 `models` 中；传 `\"\"` 恢复部署默认模型。不传则保持当前模型。"
           },
           "environment_kind": {
             "type": [
@@ -22933,7 +22966,7 @@
             "type": "boolean"
           },
           "console_origin": {
-            "description": "用于拼接 `issue_url` 列的控制台地址，如 `https://console.flashcat.cloud`，末尾的 `/` 会被去掉；服务无法自行推断。不传时 `issue_url` 只包含路径 `/rum/error-tracking/issue/<issue_id>`。",
+            "description": "用于拼接 `issue_url` 列的控制台地址，如 `https://console.flashduty.com`，末尾的 `/` 会被去掉；服务无法自行推断。不传时 `issue_url` 只包含路径 `/rum/error-tracking/issue/<issue_id>`。",
             "type": "string"
           },
           "dql": {
@@ -26186,6 +26219,15 @@
           "app_name": {
             "type": "string",
             "description": "拥有该会话的智能体应用。"
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "lite",
+              "pro",
+              "max"
+            ],
+            "description": "会话使用的模型：`lite`、`pro` 或 `max`。会话首轮开始时绑定；此前为空，不返回。"
           },
           "entry_kind": {
             "type": "string",
@@ -44113,6 +44155,119 @@
             "minItems": 1
           }
         }
+      },
+      "ModelGetRequest": {
+        "type": "object",
+        "description": "无请求字段。",
+        "properties": {}
+      },
+      "ModelSettings": {
+        "type": "object",
+        "description": "当前部署提供的模型、调用者自己的模型，以及账户的 Mate 模型。",
+        "properties": {
+          "models": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "lite",
+                "pro",
+                "max"
+              ]
+            },
+            "description": "当前部署提供的模型，取值为 `lite`、`pro`、`max` 中的若干个。少于两个时没有可选模型。"
+          },
+          "my_model": {
+            "type": "string",
+            "enum": [
+              "lite",
+              "pro",
+              "max"
+            ],
+            "description": "调用者新建 AI SRE 会话时不传 `model` 所用的模型（`lite`、`pro` 或 `max`）：调用者上次的选择仍在提供时取该值，否则为部署默认模型。"
+          },
+          "mate_model": {
+            "type": "string",
+            "enum": [
+              "lite",
+              "pro",
+              "max"
+            ],
+            "description": "Mate（IM 对话助手）回复所用的模型（`lite`、`pro` 或 `max`）：账户的 Mate 设置仍在提供时取该值，否则为部署默认模型。"
+          },
+          "mate_task_model": {
+            "type": "string",
+            "enum": [
+              "lite",
+              "pro",
+              "max"
+            ],
+            "description": "Mate 派出任务时未指定模型所用的模型（`lite`、`pro` 或 `max`）：账户的设置仍在提供时取该值，否则为部署默认模型。"
+          },
+          "mate": {
+            "type": "boolean",
+            "description": "账户是否在运行 Mate。"
+          },
+          "can_edit": {
+            "type": "boolean",
+            "description": "调用者为账户所有者或管理员时为 true；只有他们能修改 `mate_model` 和 `mate_task_model`。"
+          }
+        },
+        "required": [
+          "models",
+          "my_model",
+          "mate_model",
+          "mate_task_model",
+          "mate",
+          "can_edit"
+        ]
+      },
+      "ModelUpdateRequest": {
+        "type": "object",
+        "description": "模型设置的部分更新，只修改传入的字段。",
+        "properties": {
+          "my_model": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "lite",
+              "pro",
+              "max",
+              null
+            ],
+            "description": "调用者自己的模型，用于调用者不传 `model` 新建的 AI SRE 会话：`lite`、`pro` 或 `max`。任何成员都可以设置。不传则保持当前值。"
+          },
+          "mate_model": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "lite",
+              "pro",
+              "max",
+              "",
+              null
+            ],
+            "description": "Mate（IM 对话助手）回复所用的模型：`lite`、`pro` 或 `max`。仅账户所有者或管理员可改。不传则保持当前值；传 `\"\"` 恢复部署默认模型。"
+          },
+          "mate_task_model": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "lite",
+              "pro",
+              "max",
+              "",
+              null
+            ],
+            "description": "Mate 派出任务时未指定模型所用的模型：`lite`、`pro` 或 `max`。仅账户所有者或管理员可改。不传则保持当前值；传 `\"\"` 恢复部署默认模型。"
+          }
+        }
       }
     },
     "securitySchemes": {
@@ -51562,7 +51717,7 @@
                           {
                             "kind": "custom_form",
                             "name": "Resolve incident",
-                            "href": "https://console.flashcat.cloud/forms/resolve"
+                            "href": "https://console.flashduty.com/forms/resolve"
                           }
                         ]
                       }
@@ -70589,7 +70744,7 @@
                 "application_ids": [
                   "eWbr4xk3ZRnLabRa6unqwD"
                 ],
-                "console_origin": "https://console.flashcat.cloud",
+                "console_origin": "https://console.flashduty.com",
                 "end_time": 1775961914595,
                 "export_fields": [
                   "issue_id",
@@ -73584,7 +73739,7 @@
                     "updated_at": 1785747910219,
                     "pinned_at": 1785750000000,
                     "share_enabled": true,
-                    "public_url": "https://console.flashcat.cloud/share/artifact/art_VnfrWic8UbB9q3EfYR4Gmg",
+                    "public_url": "https://console.flashduty.com/share/artifact/art_VnfrWic8UbB9q3EfYR4Gmg",
                     "shared_by": 2476001,
                     "shared_at": 1785747928665,
                     "share_file_id": "pf_SdhEA5fbZJGnHzwrNJMMSB"
@@ -73690,7 +73845,7 @@
                         "updated_at": 1785747910219,
                         "pinned_at": 1785750000000,
                         "share_enabled": true,
-                        "public_url": "https://console.flashcat.cloud/share/artifact/art_VnfrWic8UbB9q3EfYR4Gmg",
+                        "public_url": "https://console.flashduty.com/share/artifact/art_VnfrWic8UbB9q3EfYR4Gmg",
                         "shared_by": 2476001,
                         "shared_at": 1785747928665,
                         "share_file_id": "pf_SdhEA5fbZJGnHzwrNJMMSB"
@@ -73881,7 +74036,7 @@
                   "data": {
                     "artifact_id": "art_VnfrWic8UbB9q3EfYR4Gmg",
                     "share_enabled": true,
-                    "public_url": "https://console.flashcat.cloud/share/artifact/art_VnfrWic8UbB9q3EfYR4Gmg",
+                    "public_url": "https://console.flashduty.com/share/artifact/art_VnfrWic8UbB9q3EfYR4Gmg",
                     "shared_by": 2476001,
                     "shared_at": 1785747928665
                   }
@@ -74045,7 +74200,7 @@
                   "data": {
                     "artifact_id": "art_VnfrWic8UbB9q3EfYR4Gmg",
                     "share_enabled": true,
-                    "public_url": "https://console.flashcat.cloud/share/artifact/art_VnfrWic8UbB9q3EfYR4Gmg",
+                    "public_url": "https://console.flashduty.com/share/artifact/art_VnfrWic8UbB9q3EfYR4Gmg",
                     "shared_by": 2476001,
                     "shared_at": 1785829900000
                   }
@@ -74147,7 +74302,7 @@
                     "updated_at": 1785829000000,
                     "pinned_at": 1785750000000,
                     "share_enabled": true,
-                    "public_url": "https://console.flashcat.cloud/share/artifact/art_VnfrWic8UbB9q3EfYR4Gmg",
+                    "public_url": "https://console.flashduty.com/share/artifact/art_VnfrWic8UbB9q3EfYR4Gmg",
                     "shared_by": 2476001,
                     "shared_at": 1785747928665,
                     "share_file_id": "pf_SdhEA5fbZJGnHzwrNJMMSB"
@@ -74547,6 +74702,7 @@
                 "timezone": "Asia/Shanghai",
                 "schedule_trigger_enabled": true,
                 "prompt": "Summarize last week's alert noise and escalation load.",
+                "model": "pro",
                 "http_post_trigger_enabled": true,
                 "oncall_incident_trigger_enabled": true,
                 "oncall_incident_channel_ids": [
@@ -77246,6 +77402,7 @@
                       "session_id": "sess_f8oDvqiG64uur6sBNsTc4u",
                       "session_name": "Investigate cloud-assistant first heartbeat",
                       "app_name": "ai-sre",
+                      "model": "pro",
                       "entry_kind": "web",
                       "person_id": "3790925372131",
                       "team_id": 0,
@@ -77400,6 +77557,7 @@
                         "session_id": "sess_f8oDvqiG64uur6sBNsTc4u",
                         "session_name": "Investigate cloud-assistant first heartbeat",
                         "app_name": "ai-sre",
+                        "model": "pro",
                         "entry_kind": "web",
                         "person_id": "3790925372131",
                         "creator_name": "Alice Chen",
@@ -77472,6 +77630,182 @@
                 "limit": 2,
                 "orderby": "updated_at",
                 "scope": "all"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/safari/model/get": {
+      "post": {
+        "operationId": "model-read-get",
+        "summary": "查看模型",
+        "description": "返回当前部署提供的模型、调用者自己的模型，以及账户的 Mate 模型。",
+        "tags": [
+          "AI SRE/会话"
+        ],
+        "security": [
+          {
+            "AppKeyAuth": []
+          }
+        ],
+        "x-mint": {
+          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **1,000 次/分钟**；**50 次/秒** |\n| 权限要求 | 无 —— 持有有效的 `app_key` 即可调用 |\n\n## 使用说明\n\n- `models` 少于两个时没有可选模型，所有会话都使用部署默认模型。\n- `my_model`、`mate_model` 和 `mate_task_model` 是生效值：已选的模型不再提供时，返回部署默认模型。\n- `can_edit` 表示调用者是否为账户所有者或管理员；只有他们能调用 `POST /safari/model/update` 修改 `mate_model` 和 `mate_task_model`。\n",
+          "href": "/zh/api-reference/ai-sre/sessions/model-read-get",
+          "metadata": {
+            "sidebarTitle": "查看模型"
+          }
+        },
+        "x-flashduty-access": "read",
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ModelSettings"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "request_id": "01HK8XQE3Z7JM2NTFQ5YJ8P9R4",
+                  "data": {
+                    "models": [
+                      "lite",
+                      "pro"
+                    ],
+                    "my_model": "lite",
+                    "mate_model": "lite",
+                    "mate_task_model": "lite",
+                    "mate": false,
+                    "can_edit": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelGetRequest"
+              },
+              "example": {}
+            }
+          }
+        }
+      }
+    },
+    "/safari/model/update": {
+      "post": {
+        "operationId": "model-write-update",
+        "summary": "修改模型",
+        "description": "修改调用者自己的模型或账户的 Mate 模型，返回修改后的模型设置。",
+        "tags": [
+          "AI SRE/会话"
+        ],
+        "security": [
+          {
+            "AppKeyAuth": []
+          }
+        ],
+        "x-mint": {
+          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **300 次/分钟**；**20 次/秒** |\n| 权限要求 | `my_model` 任何成员可改；`mate_model` 和 `mate_task_model` 仅账户所有者或管理员可改，其他成员返回 403 |\n\n## 使用说明\n\n- 只修改传入的字段，不传的字段保持当前值。`mate_model` 和 `mate_task_model` 传空字符串恢复部署默认模型。\n- 模型必须在 `POST /safari/model/get` 返回的 `models` 中，否则返回 `InvalidParameter`，例如 `model \"max\" is not available; choose one of: lite, pro`。\n- `my_model` 只影响调用者之后不传 `model` 新建的会话；已绑定模型的会话保持不变。在控制台对话框里选择模型也会修改它。\n",
+          "href": "/zh/api-reference/ai-sre/sessions/model-write-update",
+          "metadata": {
+            "sidebarTitle": "修改模型"
+          }
+        },
+        "x-flashduty-access": "write",
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ModelSettings"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "request_id": "01HK8XQE3Z7JM2NTFQ5YJ8P9R4",
+                  "data": {
+                    "models": [
+                      "lite",
+                      "pro"
+                    ],
+                    "my_model": "pro",
+                    "mate_model": "lite",
+                    "mate_task_model": "lite",
+                    "mate": false,
+                    "can_edit": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelUpdateRequest"
+              },
+              "example": {
+                "my_model": "pro"
               }
             }
           }
@@ -89139,7 +89473,7 @@
                       {
                         "kind": "channel",
                         "name": "Payments",
-                        "href": "https://console.flashcat.cloud/channel/20001"
+                        "href": "https://console.flashduty.com/channel/20001"
                       }
                     ]
                   }

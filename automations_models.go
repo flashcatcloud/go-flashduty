@@ -21,6 +21,9 @@ type AutomationRuleUpdateRequest struct {
 	ScheduleTriggerEnabled *bool `json:"schedule_trigger_enabled,omitempty" toon:"schedule_trigger_enabled,omitempty"`
 	// New task prompt.
 	Prompt *string `json:"prompt,omitempty" toon:"prompt,omitempty"`
+	// New model for every run: lite, pro or max. A pointer to "" restores the
+	// deployment default; nil keeps the current model.
+	Model *string `json:"model,omitempty" toon:"model,omitempty"`
 	// Runtime environment kind. Omit or send an empty value for automatic selection.
 	EnvironmentKind *string `json:"environment_kind,omitempty" toon:"environment_kind,omitempty"`
 	// BYOC Runner ID.

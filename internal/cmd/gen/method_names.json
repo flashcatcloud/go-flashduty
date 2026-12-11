@@ -212,6 +212,8 @@
   "memberResetInfo": "MemberResetInfo",
   "memberRevokeRole": "MemberRevokeRole",
   "memberUpdateRole": "MemberUpdateRole",
+  "model-read-get": "ModelReadGet",
+  "model-write-update": "ModelWriteUpdate",
   "monit-dashboard-panel-read-preview": "PanelReadPreview",
   "monit-dashboard-panel-read-run": "PanelReadRun",
   "monit-dashboard-query-read-resolve": "QueryReadResolve",

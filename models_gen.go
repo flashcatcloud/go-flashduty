@@ -1640,6 +1640,8 @@ type AutomationRuleCreateRequest struct {
 	GitlabTriggers []ScmTriggerInput `json:"gitlab_triggers,omitempty" toon:"gitlab_triggers,omitempty"`
 	// Whether to create an enabled HTTP POST trigger. When `true`, the response carries `http_post_trigger_url` and the one-time `http_post_token`.
 	HTTPPostTriggerEnabled bool `json:"http_post_trigger_enabled,omitempty" toon:"http_post_trigger_enabled,omitempty"`
+	// Model every run of the rule uses: `lite`, `pro` or `max`, one of the `models` returned by `POST /safari/model/get`. Omit to use the deployment default; a rule created by AI SRE inside a session takes that session's model.
+	Model string `json:"model,omitempty" toon:"model,omitempty"`
 	// Display name of the rule, 1–255 characters; leading and trailing spaces are trimmed.
 	Name string `json:"name" toon:"name"`
 	// Channel IDs to watch; incidents in these channels can start a run. Each ID must be positive.
@@ -1716,6 +1718,8 @@ type AutomationRuleItem struct {
 	HTTPPostTriggerURL string `json:"http_post_trigger_url" toon:"http_post_trigger_url"`
 	// The rule's most recent run. Returned only by List Automation rules, and only when the rule has run at least once.
 	LastRun AutomationRuleItemLastRun `json:"last_run" toon:"last_run"`
+	// Model every run uses: `lite`, `pro` or `max`; `""` means the deployment default.
+	Model string `json:"model" toon:"model"`
 	// Display name of the rule.
 	Name string `json:"name" toon:"name"`
 	// Channel IDs the On-call incident trigger watches. Omitted when the rule has no such trigger.
@@ -8689,6 +8693,35 @@ type MigrateStatusPageStructureRequest struct {
 	URLName *string `json:"url_name,omitempty" toon:"url_name,omitempty"`
 }
 
+// ModelGetRequest is generated from the Flashduty OpenAPI schema.
+type ModelGetRequest struct{}
+
+// ModelSettings is generated from the Flashduty OpenAPI schema.
+type ModelSettings struct {
+	// True when the caller is an account owner or admin, who alone can change `mate_model` and `mate_task_model`.
+	CanEdit bool `json:"can_edit" toon:"can_edit"`
+	// Whether the account runs Mate.
+	Mate bool `json:"mate" toon:"mate"`
+	// Model Mate (the IM chat assistant) replies on (`lite`, `pro` or `max`): the account's Mate setting while it is offered, else the deployment default.
+	MateModel string `json:"mate_model" toon:"mate_model"`
+	// Model of the tasks Mate dispatches without naming one (`lite`, `pro` or `max`): the account's setting while it is offered, else the deployment default.
+	MateTaskModel string `json:"mate_task_model" toon:"mate_task_model"`
+	// Models this deployment offers, a subset of `lite`, `pro` and `max`. Fewer than two means there is no choice.
+	Models []string `json:"models" toon:"models"`
+	// Model the caller's new AI SRE sessions start on when they are created without `model` (`lite`, `pro` or `max`): the caller's last choice while it is offered, else the deployment default.
+	MyModel string `json:"my_model" toon:"my_model"`
+}
+
+// ModelUpdateRequest is generated from the Flashduty OpenAPI schema.
+type ModelUpdateRequest struct {
+	// Model Mate (the IM chat assistant) replies on: `lite`, `pro` or `max`. Account owner or admin only. Omit to keep the current value; pass `""` to restore the deployment default.
+	MateModel *string `json:"mate_model,omitempty" toon:"mate_model,omitempty"`
+	// Model of the tasks Mate dispatches without naming one: `lite`, `pro` or `max`. Account owner or admin only. Omit to keep the current value; pass `""` to restore the deployment default.
+	MateTaskModel *string `json:"mate_task_model,omitempty" toon:"mate_task_model,omitempty"`
+	// The caller's own model, used by AI SRE sessions the caller creates without `model`: `lite`, `pro` or `max`. Any member can set it. Omit to keep the current value.
+	MyModel *string `json:"my_model,omitempty" toon:"my_model,omitempty"`
+}
+
 // NameMessage is generated from the Flashduty OpenAPI schema.
 type NameMessage struct {
 	// Outcome for this rule. On success it is empty for `/monit/rule/update/fields` and a localized success text (`Move successfully` / `移动成功`) for `/monit/rule/move`; on failure it carries the error message.
@@ -12227,7 +12260,7 @@ type RUMIssueExportRequest struct {
 	Asc bool `json:"asc,omitempty" toon:"asc,omitempty"`
 	// When `true`, match by time-range overlap: export issues still active within the window (`last_seen_timestamp` >= `start_time`) even if created before it. Default `false` exports only issues created inside the window.
 	ByIntersection bool `json:"by_intersection,omitempty" toon:"by_intersection,omitempty"`
-	// Console origin used to build the `issue_url` column, e.g. `https://console.flashcat.cloud`; a trailing `/` is trimmed. The service cannot infer it. When omitted, `issue_url` holds only the path `/rum/error-tracking/issue/<issue_id>`.
+	// Console origin used to build the `issue_url` column, e.g. `https://console.flashduty.com`; a trailing `/` is trimmed. The service cannot infer it. When omitted, `issue_url` holds only the path `/rum/error-tracking/issue/<issue_id>`.
 	ConsoleOrigin string `json:"console_origin,omitempty" toon:"console_origin,omitempty"`
 	// DQL query for advanced filtering. Field names must be fields of the `issue` scope (see `POST /rum/field/list` with `scopes: ["issue"]`); a bare full-text term searches the error message. Cannot be used with `sql`. A value list in a filter (`field:(a OR b ...)`) may hold at most 100 values.
 	Dql string `json:"dql,omitempty" toon:"dql,omitempty"`
@@ -13953,6 +13986,8 @@ type SessionItem struct {
 	IsRunning bool `json:"is_running" toon:"is_running"`
 	// Unix timestamp in milliseconds of the latest assistant-side event; user messages alone do not advance it. Omitted when 0.
 	LastEventAt TimestampMilli `json:"last_event_at" toon:"last_event_at"`
+	// Model the session uses: `lite`, `pro` or `max`. Bound when the session's first turn starts; omitted before that.
+	Model string `json:"model" toon:"model"`
 	// Parent session id for subagent (child) sessions; empty otherwise.
 	ParentSessionID string `json:"parent_session_id" toon:"parent_session_id"`
 	// Creator person id.
