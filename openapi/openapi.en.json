@@ -26191,6 +26191,20 @@
               "$ref": "#/components/schemas/PendingUserMessage"
             },
             "description": "Human messages queued but not yet picked up by the agent, in execution order. Always an array — empty when nothing is queued."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "mate"
+            ],
+            "description": "\"mate\" when the session was opened as a Mate (`mode: \"mate\"` on session create or message); omitted for a classic session. A Mate answers from what it can read and runs investigations as tasks, each a session of its own."
+          },
+          "workers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionWorker"
+            },
+            "description": "Investigation tasks this Mate dispatched, the 32 most recently updated first; each is a session of its own (read it with this endpoint). Action tasks are not listed. Mate sessions only; omitted otherwise."
           }
         },
         "required": [
@@ -44268,6 +44282,43 @@
             "description": "Model of the tasks Mate dispatches without naming one: `lite`, `pro` or `max`. Account owner or admin only. Omit to keep the current value; pass `\"\"` to restore the deployment default."
           }
         }
+      },
+      "SessionWorker": {
+        "type": "object",
+        "description": "One task a Mate session dispatched.",
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "description": "Session ID of the task."
+          },
+          "title": {
+            "type": "string",
+            "description": "Task title the Mate gave it."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "idle",
+              "following",
+              "completed",
+              "stopped",
+              "failed"
+            ],
+            "description": "Task status: running, idle, following, completed, stopped or failed."
+          },
+          "updated_at": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Last update time, Unix milliseconds."
+          }
+        },
+        "required": [
+          "session_id",
+          "title",
+          "status",
+          "updated_at"
+        ]
       }
     },
     "securitySchemes": {

@@ -26191,6 +26191,20 @@
               "$ref": "#/components/schemas/PendingUserMessage"
             },
             "description": "已排队但尚未被智能体消费的用户消息，按执行顺序排列。始终返回数组；无排队消息时为空数组。"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "mate"
+            ],
+            "description": "会话以 Mate 方式打开时为 \"mate\"（创建会话或发消息时传 `mode: \"mate\"`）；普通会话不返回此字段。Mate 能读到的直接回答，需要排查的事派成任务，每个任务是一个独立会话。"
+          },
+          "workers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionWorker"
+            },
+            "description": "该 Mate 派出的排查任务，按最近更新排序，最多 32 个；每个任务是一个独立会话（用本接口读取）。不列出操作类任务。仅 Mate 会话返回。"
           }
         },
         "required": [
@@ -44268,6 +44282,43 @@
             "description": "Mate 派出任务时未指定模型所用的模型：`lite`、`pro` 或 `max`。仅账户所有者或管理员可改。不传则保持当前值；传 `\"\"` 恢复部署默认模型。"
           }
         }
+      },
+      "SessionWorker": {
+        "type": "object",
+        "description": "Mate 会话派出的一个任务。",
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "description": "任务的会话 ID。"
+          },
+          "title": {
+            "type": "string",
+            "description": "Mate 给任务起的标题。"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "idle",
+              "following",
+              "completed",
+              "stopped",
+              "failed"
+            ],
+            "description": "任务状态：running、idle、following、completed、stopped 或 failed。"
+          },
+          "updated_at": {
+            "type": "integer",
+            "format": "int64",
+            "description": "最后更新时间，Unix 毫秒。"
+          }
+        },
+        "required": [
+          "session_id",
+          "title",
+          "status",
+          "updated_at"
+        ]
       }
     },
     "securitySchemes": {
