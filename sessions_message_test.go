@@ -158,13 +158,13 @@ func TestSessionsUploadAttachmentValidatesInput(t *testing.T) {
 }
 
 func TestModelUpdateRequestSendsOnlySetFields(t *testing.T) {
-	b, err := json.Marshal(ModelUpdateRequest{DefaultModel: String("")})
+	b, err := json.Marshal(ModelUpdateRequest{MyModel: String("pro"), MateTaskModel: String("")})
 	if err != nil {
 		t.Fatal(err)
 	}
-	// An empty model must reach the server (it restores the default); an unset
-	// one must not (it keeps the current value).
-	if string(b) != `{"default_model":""}` {
+	// An empty Mate model must reach the server (it restores the default); an
+	// unset field must not (it keeps the current value).
+	if string(b) != `{"mate_task_model":"","my_model":"pro"}` {
 		t.Fatalf("body = %s", b)
 	}
 }

@@ -113,3 +113,25 @@ func TestAutomationRuleUpdateRequestIncidentFilters(t *testing.T) {
 		t.Fatalf("filters must be sent as groups, got %s", set)
 	}
 }
+
+func TestAutomationRuleUpdateRequestModel(t *testing.T) {
+	for _, tc := range []struct {
+		model *string
+		want  string
+	}{
+		{nil, ""},
+		{String(""), `"model":""`},
+		{String("pro"), `"model":"pro"`},
+	} {
+		b, err := json.Marshal(&AutomationRuleUpdateRequest{RuleID: "arule_1", Model: tc.model})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if tc.want == "" && strings.Contains(string(b), "model") {
+			t.Fatalf("nil model must be omitted, got %s", b)
+		}
+		if tc.want != "" && !strings.Contains(string(b), tc.want) {
+			t.Fatalf("want %s in %s", tc.want, b)
+		}
+	}
+}

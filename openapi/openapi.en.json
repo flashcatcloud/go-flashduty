@@ -3370,6 +3370,15 @@
             "minLength": 1,
             "description": "Task instruction sent to the AI SRE agent on every run. Must not be empty after trimming spaces."
           },
+          "model": {
+            "type": "string",
+            "enum": [
+              "lite",
+              "pro",
+              "max"
+            ],
+            "description": "Model every run of the rule uses: `lite`, `pro` or `max`, one of the `models` returned by `POST /safari/model/get`. Omit to use the deployment default; a rule created by AI SRE inside a session takes that session's model."
+          },
           "environment_kind": {
             "type": "string",
             "description": "Runtime environment kind. Omit or send an empty value for automatic selection. One of: `cloud` (platform-hosted cloud sandbox), `byoc` (a self-hosted BYOC runner in the account, used with `environment_id`); automatic selection prefers an online BYOC runner and falls back to the cloud sandbox.",
@@ -3555,6 +3564,16 @@
           "prompt": {
             "type": "string",
             "description": "Task instruction sent to the AI SRE agent on every run."
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "",
+              "lite",
+              "pro",
+              "max"
+            ],
+            "description": "Model every run uses: `lite`, `pro` or `max`; `\"\"` means the deployment default."
           },
           "environment_kind": {
             "type": "string",
@@ -3986,6 +4005,20 @@
               "null"
             ],
             "description": "New task instruction for the agent. Omit to keep the current one."
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "",
+              "lite",
+              "pro",
+              "max",
+              null
+            ],
+            "description": "New model for every run: `lite`, `pro` or `max`, one of the `models` returned by `POST /safari/model/get`; `\"\"` restores the deployment default. Omit to keep the current model."
           },
           "environment_kind": {
             "type": [
@@ -44130,7 +44163,7 @@
       },
       "ModelSettings": {
         "type": "object",
-        "description": "Models this deployment offers and the account's effective choices.",
+        "description": "Models this deployment offers, the caller's own model and the account's Mate models.",
         "properties": {
           "models": {
             "type": "array",
@@ -44144,14 +44177,14 @@
             },
             "description": "Models this deployment offers, a subset of `lite`, `pro` and `max`. Fewer than two means there is no choice."
           },
-          "default_model": {
+          "my_model": {
             "type": "string",
             "enum": [
               "lite",
               "pro",
               "max"
             ],
-            "description": "Model new AI SRE sessions use (`lite`, `pro` or `max`)."
+            "description": "Model the caller's new AI SRE sessions start on when they are created without `model` (`lite`, `pro` or `max`): the caller's last choice while it is offered, else the deployment default."
           },
           "mate_model": {
             "type": "string",
@@ -44160,7 +44193,16 @@
               "pro",
               "max"
             ],
-            "description": "Model Mate (the IM chat assistant) uses (`lite`, `pro` or `max`)."
+            "description": "Model Mate (the IM chat assistant) replies on (`lite`, `pro` or `max`): the account's Mate setting while it is offered, else the deployment default."
+          },
+          "mate_task_model": {
+            "type": "string",
+            "enum": [
+              "lite",
+              "pro",
+              "max"
+            ],
+            "description": "Model of the tasks Mate dispatches without naming one (`lite`, `pro` or `max`): the account's setting while it is offered, else the deployment default."
           },
           "mate": {
             "type": "boolean",
@@ -44168,22 +44210,23 @@
           },
           "can_edit": {
             "type": "boolean",
-            "description": "True when the caller is an account owner or admin."
+            "description": "True when the caller is an account owner or admin, who alone can change `mate_model` and `mate_task_model`."
           }
         },
         "required": [
           "models",
-          "default_model",
+          "my_model",
           "mate_model",
+          "mate_task_model",
           "mate",
           "can_edit"
         ]
       },
       "ModelUpdateRequest": {
         "type": "object",
-        "description": "Partial update of the account's model settings. Only provided fields change.",
+        "description": "Partial update of model settings. Only provided fields change.",
         "properties": {
-          "default_model": {
+          "my_model": {
             "type": [
               "string",
               "null"
@@ -44192,10 +44235,9 @@
               "lite",
               "pro",
               "max",
-              "",
               null
             ],
-            "description": "Model new AI SRE sessions use: `lite`, `pro` or `max`. Omit to keep the current value; pass an empty string to restore the deployment default."
+            "description": "The caller's own model, used by AI SRE sessions the caller creates without `model`: `lite`, `pro` or `max`. Any member can set it. Omit to keep the current value."
           },
           "mate_model": {
             "type": [
@@ -44209,7 +44251,21 @@
               "",
               null
             ],
-            "description": "Model Mate (the IM chat assistant) uses: `lite`, `pro` or `max`. Omit to keep the current value; pass an empty string to restore the deployment default."
+            "description": "Model Mate (the IM chat assistant) replies on: `lite`, `pro` or `max`. Account owner or admin only. Omit to keep the current value; pass `\"\"` to restore the deployment default."
+          },
+          "mate_task_model": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "lite",
+              "pro",
+              "max",
+              "",
+              null
+            ],
+            "description": "Model of the tasks Mate dispatches without naming one: `lite`, `pro` or `max`. Account owner or admin only. Omit to keep the current value; pass `\"\"` to restore the deployment default."
           }
         }
       }
@@ -74646,6 +74702,7 @@
                 "timezone": "Asia/Shanghai",
                 "schedule_trigger_enabled": true,
                 "prompt": "Summarize last week's alert noise and escalation load.",
+                "model": "pro",
                 "http_post_trigger_enabled": true,
                 "oncall_incident_trigger_enabled": true,
                 "oncall_incident_channel_ids": [
@@ -77583,7 +77640,7 @@
       "post": {
         "operationId": "model-read-get",
         "summary": "Get models",
-        "description": "Return the models this deployment offers and the account's default and Mate models.",
+        "description": "Return the models this deployment offers, the caller's own model and the account's Mate models.",
         "tags": [
           "AI SRE/Sessions"
         ],
@@ -77593,7 +77650,7 @@
           }
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **1,000 requests/minute**; **50 requests/second** per account |\n| Permissions | None — any valid `app_key` can call this operation |\n\n## Usage\n\n- With fewer than two `models` there is no choice; new sessions always use `default_model`.\n- `default_model` and `mate_model` are effective values: when the account's chosen model is no longer offered, the deployment default is returned.\n- `can_edit` tells whether the caller is an account owner or admin; only they can change the account's tiers with `POST /safari/model/update`.\n",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **1,000 requests/minute**; **50 requests/second** per account |\n| Permissions | None — any valid `app_key` can call this operation |\n\n## Usage\n\n- With fewer than two `models` there is no choice; every session uses the deployment default.\n- `my_model`, `mate_model` and `mate_task_model` are effective values: a choice that is no longer offered reads as the deployment default.\n- `can_edit` tells whether the caller is an account owner or admin; only they can change `mate_model` and `mate_task_model` with `POST /safari/model/update`.\n",
           "href": "/en/api-reference/ai-sre/sessions/model-read-get",
           "metadata": {
             "sidebarTitle": "Get models"
@@ -77627,8 +77684,9 @@
                       "lite",
                       "pro"
                     ],
-                    "default_model": "lite",
+                    "my_model": "lite",
                     "mate_model": "lite",
+                    "mate_task_model": "lite",
                     "mate": false,
                     "can_edit": true
                   }
@@ -77669,7 +77727,7 @@
       "post": {
         "operationId": "model-write-update",
         "summary": "Update models",
-        "description": "Set the account's default and Mate models and return the updated model settings.",
+        "description": "Change the caller's own model or the account's Mate models and return the updated model settings.",
         "tags": [
           "AI SRE/Sessions"
         ],
@@ -77679,7 +77737,7 @@
           }
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | Account owner or admin; other members get 403 |\n\n## Usage\n\n- Only the fields you send change: an omitted field keeps its current value, and an empty string restores the deployment default.\n- A model must be in the `models` returned by `POST /safari/model/get`; otherwise the call fails with `InvalidParameter`, for example `model \"max\" is not available; choose one of: lite, pro`.\n- A new default model applies to sessions created afterwards; sessions already bound to a tier keep it.\n",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | Any member for `my_model`; account owner or admin for `mate_model` and `mate_task_model` (others get 403) |\n\n## Usage\n\n- Only the fields you send change; an omitted field keeps its current value. For `mate_model` and `mate_task_model`, an empty string restores the deployment default.\n- A model must be in the `models` returned by `POST /safari/model/get`; otherwise the call fails with `InvalidParameter`, for example `model \"max\" is not available; choose one of: lite, pro`.\n- `my_model` applies to sessions the caller creates afterwards without `model`; sessions already bound to a model keep it. Picking a model in the console's chat box also sets it.\n",
           "href": "/en/api-reference/ai-sre/sessions/model-write-update",
           "metadata": {
             "sidebarTitle": "Update models"
@@ -77713,8 +77771,9 @@
                       "lite",
                       "pro"
                     ],
-                    "default_model": "pro",
+                    "my_model": "pro",
                     "mate_model": "lite",
+                    "mate_task_model": "lite",
                     "mate": false,
                     "can_edit": true
                   }
@@ -77746,7 +77805,7 @@
                 "$ref": "#/components/schemas/ModelUpdateRequest"
               },
               "example": {
-                "default_model": "pro"
+                "my_model": "pro"
               }
             }
           }

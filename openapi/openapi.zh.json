@@ -3370,6 +3370,15 @@
             "minLength": 1,
             "description": "每次运行发给 AI SRE Agent 的任务指令。去除首尾空格后不能为空。"
           },
+          "model": {
+            "type": "string",
+            "enum": [
+              "lite",
+              "pro",
+              "max"
+            ],
+            "description": "规则每次运行使用的模型：`lite`、`pro` 或 `max`，须在 `POST /safari/model/get` 返回的 `models` 中。不传则使用部署默认模型；AI SRE 在会话中创建的规则取该会话的模型。"
+          },
           "environment_kind": {
             "type": "string",
             "description": "运行环境类型。省略或空字符串表示自动选择。可选值：`cloud`（平台托管的云端沙箱）、`byoc`（账户内自托管的 BYOC 运行器，需配合 `environment_id`）；自动选择时优先使用在线的 BYOC 运行器，否则使用云端沙箱。",
@@ -3555,6 +3564,16 @@
           "prompt": {
             "type": "string",
             "description": "每次运行发给 AI SRE Agent 的任务指令。"
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "",
+              "lite",
+              "pro",
+              "max"
+            ],
+            "description": "规则每次运行使用的模型：`lite`、`pro` 或 `max`；`\"\"` 表示部署默认模型。"
           },
           "environment_kind": {
             "type": "string",
@@ -3986,6 +4005,20 @@
               "null"
             ],
             "description": "新的 Agent 任务指令。省略则保持不变。"
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "",
+              "lite",
+              "pro",
+              "max",
+              null
+            ],
+            "description": "新的运行模型：`lite`、`pro` 或 `max`，须在 `POST /safari/model/get` 返回的 `models` 中；传 `\"\"` 恢复部署默认模型。不传则保持当前模型。"
           },
           "environment_kind": {
             "type": [
@@ -44130,7 +44163,7 @@
       },
       "ModelSettings": {
         "type": "object",
-        "description": "当前部署提供的模型和账户生效的模型选择。",
+        "description": "当前部署提供的模型、调用者自己的模型，以及账户的 Mate 模型。",
         "properties": {
           "models": {
             "type": "array",
@@ -44144,14 +44177,14 @@
             },
             "description": "当前部署提供的模型，取值为 `lite`、`pro`、`max` 中的若干个。少于两个时没有可选模型。"
           },
-          "default_model": {
+          "my_model": {
             "type": "string",
             "enum": [
               "lite",
               "pro",
               "max"
             ],
-            "description": "新建 AI SRE 会话使用的模型（`lite`、`pro` 或 `max`）。"
+            "description": "调用者新建 AI SRE 会话时不传 `model` 所用的模型（`lite`、`pro` 或 `max`）：调用者上次的选择仍在提供时取该值，否则为部署默认模型。"
           },
           "mate_model": {
             "type": "string",
@@ -44160,7 +44193,16 @@
               "pro",
               "max"
             ],
-            "description": "Mate（IM 对话助手）使用的模型（`lite`、`pro` 或 `max`）。"
+            "description": "Mate（IM 对话助手）回复所用的模型（`lite`、`pro` 或 `max`）：账户的 Mate 设置仍在提供时取该值，否则为部署默认模型。"
+          },
+          "mate_task_model": {
+            "type": "string",
+            "enum": [
+              "lite",
+              "pro",
+              "max"
+            ],
+            "description": "Mate 派出任务时未指定模型所用的模型（`lite`、`pro` 或 `max`）：账户的设置仍在提供时取该值，否则为部署默认模型。"
           },
           "mate": {
             "type": "boolean",
@@ -44168,22 +44210,23 @@
           },
           "can_edit": {
             "type": "boolean",
-            "description": "调用者为账户所有者或管理员时为 true。"
+            "description": "调用者为账户所有者或管理员时为 true；只有他们能修改 `mate_model` 和 `mate_task_model`。"
           }
         },
         "required": [
           "models",
-          "default_model",
+          "my_model",
           "mate_model",
+          "mate_task_model",
           "mate",
           "can_edit"
         ]
       },
       "ModelUpdateRequest": {
         "type": "object",
-        "description": "账户模型设置的部分更新，只修改传入的字段。",
+        "description": "模型设置的部分更新，只修改传入的字段。",
         "properties": {
-          "default_model": {
+          "my_model": {
             "type": [
               "string",
               "null"
@@ -44192,10 +44235,9 @@
               "lite",
               "pro",
               "max",
-              "",
               null
             ],
-            "description": "新建 AI SRE 会话使用的模型：`lite`、`pro` 或 `max`。不传则保持当前值；传 `\"\"` 恢复部署默认模型。"
+            "description": "调用者自己的模型，用于调用者不传 `model` 新建的 AI SRE 会话：`lite`、`pro` 或 `max`。任何成员都可以设置。不传则保持当前值。"
           },
           "mate_model": {
             "type": [
@@ -44209,7 +44251,21 @@
               "",
               null
             ],
-            "description": "Mate（IM 对话助手）使用的模型：`lite`、`pro` 或 `max`。不传则保持当前值；传 `\"\"` 恢复部署默认模型。"
+            "description": "Mate（IM 对话助手）回复所用的模型：`lite`、`pro` 或 `max`。仅账户所有者或管理员可改。不传则保持当前值；传 `\"\"` 恢复部署默认模型。"
+          },
+          "mate_task_model": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "lite",
+              "pro",
+              "max",
+              "",
+              null
+            ],
+            "description": "Mate 派出任务时未指定模型所用的模型：`lite`、`pro` 或 `max`。仅账户所有者或管理员可改。不传则保持当前值；传 `\"\"` 恢复部署默认模型。"
           }
         }
       }
@@ -74646,6 +74702,7 @@
                 "timezone": "Asia/Shanghai",
                 "schedule_trigger_enabled": true,
                 "prompt": "Summarize last week's alert noise and escalation load.",
+                "model": "pro",
                 "http_post_trigger_enabled": true,
                 "oncall_incident_trigger_enabled": true,
                 "oncall_incident_channel_ids": [
@@ -77583,7 +77640,7 @@
       "post": {
         "operationId": "model-read-get",
         "summary": "查看模型",
-        "description": "返回当前部署提供的模型，以及账户的默认模型和 Mate 模型。",
+        "description": "返回当前部署提供的模型、调用者自己的模型，以及账户的 Mate 模型。",
         "tags": [
           "AI SRE/会话"
         ],
@@ -77593,7 +77650,7 @@
           }
         ],
         "x-mint": {
-          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **1,000 次/分钟**；**50 次/秒** |\n| 权限要求 | 无 —— 持有有效的 `app_key` 即可调用 |\n\n## 使用说明\n\n- `models` 少于两个时没有可选模型，新会话固定使用 `default_model`。\n- `default_model` 和 `mate_model` 是生效值：账户选的模型不再提供时，返回部署默认模型。\n- `can_edit` 表示调用者是否为账户所有者或管理员；只有他们能调用 `POST /safari/model/update` 修改账户的模型。\n",
+          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **1,000 次/分钟**；**50 次/秒** |\n| 权限要求 | 无 —— 持有有效的 `app_key` 即可调用 |\n\n## 使用说明\n\n- `models` 少于两个时没有可选模型，所有会话都使用部署默认模型。\n- `my_model`、`mate_model` 和 `mate_task_model` 是生效值：已选的模型不再提供时，返回部署默认模型。\n- `can_edit` 表示调用者是否为账户所有者或管理员；只有他们能调用 `POST /safari/model/update` 修改 `mate_model` 和 `mate_task_model`。\n",
           "href": "/zh/api-reference/ai-sre/sessions/model-read-get",
           "metadata": {
             "sidebarTitle": "查看模型"
@@ -77627,8 +77684,9 @@
                       "lite",
                       "pro"
                     ],
-                    "default_model": "lite",
+                    "my_model": "lite",
                     "mate_model": "lite",
+                    "mate_task_model": "lite",
                     "mate": false,
                     "can_edit": true
                   }
@@ -77669,7 +77727,7 @@
       "post": {
         "operationId": "model-write-update",
         "summary": "修改模型",
-        "description": "设置账户的默认模型和 Mate 模型，返回修改后的模型设置。",
+        "description": "修改调用者自己的模型或账户的 Mate 模型，返回修改后的模型设置。",
         "tags": [
           "AI SRE/会话"
         ],
@@ -77679,7 +77737,7 @@
           }
         ],
         "x-mint": {
-          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **300 次/分钟**；**20 次/秒** |\n| 权限要求 | 账户所有者或管理员，其他成员返回 403 |\n\n## 使用说明\n\n- 只修改传入的字段：不传的字段保持当前值，传空字符串恢复部署默认模型。\n- 模型必须在 `POST /safari/model/get` 返回的 `models` 中，否则返回 `InvalidParameter`，例如 `model \"max\" is not available; choose one of: lite, pro`。\n- 新的默认模型只影响之后新建的会话；已绑定模型的会话保持不变。\n",
+          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **300 次/分钟**；**20 次/秒** |\n| 权限要求 | `my_model` 任何成员可改；`mate_model` 和 `mate_task_model` 仅账户所有者或管理员可改，其他成员返回 403 |\n\n## 使用说明\n\n- 只修改传入的字段，不传的字段保持当前值。`mate_model` 和 `mate_task_model` 传空字符串恢复部署默认模型。\n- 模型必须在 `POST /safari/model/get` 返回的 `models` 中，否则返回 `InvalidParameter`，例如 `model \"max\" is not available; choose one of: lite, pro`。\n- `my_model` 只影响调用者之后不传 `model` 新建的会话；已绑定模型的会话保持不变。在控制台对话框里选择模型也会修改它。\n",
           "href": "/zh/api-reference/ai-sre/sessions/model-write-update",
           "metadata": {
             "sidebarTitle": "修改模型"
@@ -77713,8 +77771,9 @@
                       "lite",
                       "pro"
                     ],
-                    "default_model": "pro",
+                    "my_model": "pro",
                     "mate_model": "lite",
+                    "mate_task_model": "lite",
                     "mate": false,
                     "can_edit": true
                   }
@@ -77746,7 +77805,7 @@
                 "$ref": "#/components/schemas/ModelUpdateRequest"
               },
               "example": {
-                "default_model": "pro"
+                "my_model": "pro"
               }
             }
           }

@@ -1640,6 +1640,8 @@ type AutomationRuleCreateRequest struct {
 	GitlabTriggers []ScmTriggerInput `json:"gitlab_triggers,omitempty" toon:"gitlab_triggers,omitempty"`
 	// Whether to create an enabled HTTP POST trigger. When `true`, the response carries `http_post_trigger_url` and the one-time `http_post_token`.
 	HTTPPostTriggerEnabled bool `json:"http_post_trigger_enabled,omitempty" toon:"http_post_trigger_enabled,omitempty"`
+	// Model every run of the rule uses: `lite`, `pro` or `max`, one of the `models` returned by `POST /safari/model/get`. Omit to use the deployment default; a rule created by AI SRE inside a session takes that session's model.
+	Model string `json:"model,omitempty" toon:"model,omitempty"`
 	// Display name of the rule, 1–255 characters; leading and trailing spaces are trimmed.
 	Name string `json:"name" toon:"name"`
 	// Channel IDs to watch; incidents in these channels can start a run. Each ID must be positive.
@@ -1716,6 +1718,8 @@ type AutomationRuleItem struct {
 	HTTPPostTriggerURL string `json:"http_post_trigger_url" toon:"http_post_trigger_url"`
 	// The rule's most recent run. Returned only by List Automation rules, and only when the rule has run at least once.
 	LastRun AutomationRuleItemLastRun `json:"last_run" toon:"last_run"`
+	// Model every run uses: `lite`, `pro` or `max`; `""` means the deployment default.
+	Model string `json:"model" toon:"model"`
 	// Display name of the rule.
 	Name string `json:"name" toon:"name"`
 	// Channel IDs the On-call incident trigger watches. Omitted when the rule has no such trigger.
@@ -8694,24 +8698,28 @@ type ModelGetRequest struct{}
 
 // ModelSettings is generated from the Flashduty OpenAPI schema.
 type ModelSettings struct {
-	// True when the caller is an account owner or admin.
+	// True when the caller is an account owner or admin, who alone can change `mate_model` and `mate_task_model`.
 	CanEdit bool `json:"can_edit" toon:"can_edit"`
-	// Model new AI SRE sessions use (`lite`, `pro` or `max`).
-	DefaultModel string `json:"default_model" toon:"default_model"`
 	// Whether the account runs Mate.
 	Mate bool `json:"mate" toon:"mate"`
-	// Model Mate (the IM chat assistant) uses (`lite`, `pro` or `max`).
+	// Model Mate (the IM chat assistant) replies on (`lite`, `pro` or `max`): the account's Mate setting while it is offered, else the deployment default.
 	MateModel string `json:"mate_model" toon:"mate_model"`
+	// Model of the tasks Mate dispatches without naming one (`lite`, `pro` or `max`): the account's setting while it is offered, else the deployment default.
+	MateTaskModel string `json:"mate_task_model" toon:"mate_task_model"`
 	// Models this deployment offers, a subset of `lite`, `pro` and `max`. Fewer than two means there is no choice.
 	Models []string `json:"models" toon:"models"`
+	// Model the caller's new AI SRE sessions start on when they are created without `model` (`lite`, `pro` or `max`): the caller's last choice while it is offered, else the deployment default.
+	MyModel string `json:"my_model" toon:"my_model"`
 }
 
 // ModelUpdateRequest is generated from the Flashduty OpenAPI schema.
 type ModelUpdateRequest struct {
-	// Model new AI SRE sessions use: `lite`, `pro` or `max`. Omit to keep the current value; pass an empty string to restore the deployment default.
-	DefaultModel *string `json:"default_model,omitempty" toon:"default_model,omitempty"`
-	// Model Mate (the IM chat assistant) uses: `lite`, `pro` or `max`. Omit to keep the current value; pass an empty string to restore the deployment default.
+	// Model Mate (the IM chat assistant) replies on: `lite`, `pro` or `max`. Account owner or admin only. Omit to keep the current value; pass `""` to restore the deployment default.
 	MateModel *string `json:"mate_model,omitempty" toon:"mate_model,omitempty"`
+	// Model of the tasks Mate dispatches without naming one: `lite`, `pro` or `max`. Account owner or admin only. Omit to keep the current value; pass `""` to restore the deployment default.
+	MateTaskModel *string `json:"mate_task_model,omitempty" toon:"mate_task_model,omitempty"`
+	// The caller's own model, used by AI SRE sessions the caller creates without `model`: `lite`, `pro` or `max`. Any member can set it. Omit to keep the current value.
+	MyModel *string `json:"my_model,omitempty" toon:"my_model,omitempty"`
 }
 
 // NameMessage is generated from the Flashduty OpenAPI schema.

@@ -9,7 +9,7 @@ type SessionsService service
 
 // Get models.
 //
-// Return the models this deployment offers and the account's default and Mate models.
+// Return the models this deployment offers, the caller's own model and the account's Mate models.
 //
 // API: POST /safari/model/get (model-read-get).
 func (s *SessionsService) ModelReadGet(ctx context.Context) (*ModelSettings, *Response, error) {
@@ -23,7 +23,7 @@ func (s *SessionsService) ModelReadGet(ctx context.Context) (*ModelSettings, *Re
 
 // Update models.
 //
-// Set the account's default and Mate models and return the updated model settings.
+// Change the caller's own model or the account's Mate models and return the updated model settings.
 //
 // API: POST /safari/model/update (model-write-update).
 func (s *SessionsService) ModelWriteUpdate(ctx context.Context, req *ModelUpdateRequest) (*ModelSettings, *Response, error) {
