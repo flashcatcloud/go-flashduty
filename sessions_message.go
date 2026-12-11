@@ -24,6 +24,10 @@ type SessionCreateRequest struct {
 	// leaves it to the first turn, which starts on the caller's own model
 	// (ModelSettings.MyModel from ModelReadGet).
 	Model string `json:"model,omitempty"`
+	// Mode opens the session as "classic" (the default) or "mate": a Mate
+	// answers from what it can read and runs investigations as tasks, each a
+	// session of its own (SessionGetResponse.Workers). Fixed at creation.
+	Mode string `json:"mode,omitempty"`
 }
 
 // SessionCreateResponse is the created session.
@@ -85,6 +89,10 @@ type SessionMessageRequest struct {
 	// the deployment does not
 	// offer are rejected with InvalidParameter; see ModelReadGet.
 	Model string `json:"model,omitempty"`
+	// Mode opens a new session as "classic" (the default) or "mate"; see
+	// SessionCreateRequest.Mode. On an existing session it must match the
+	// mode the session was opened with.
+	Mode string `json:"mode,omitempty"`
 }
 
 // SessionMessagePart is one part of a message: text or a stored file.

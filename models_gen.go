@@ -13916,11 +13916,15 @@ type SessionGetResponse struct {
 	Events []EventItem `json:"events" toon:"events"`
 	// True when older events remain beyond this page.
 	HasMoreOlder bool `json:"has_more_older" toon:"has_more_older"`
+	// "mate" when the session was opened as a Mate (`mode: "mate"` on session create or message); omitted for a classic session. A Mate answers from what it can read and runs investigations as tasks, each a session of its own.
+	Mode string `json:"mode" toon:"mode"`
 	// Human messages queued but not yet picked up by the agent, in execution order. Always an array — empty when nothing is queued.
 	PendingMessages []PendingUserMessage `json:"pending_messages" toon:"pending_messages"`
 	// Opaque keyset cursor; pass back as search_after_ctx to fetch the next older page. Omitted when has_more_older is false.
 	SearchAfterCtx string      `json:"search_after_ctx" toon:"search_after_ctx"`
 	Session        SessionItem `json:"session" toon:"session"`
+	// Investigation tasks this Mate dispatched, newest first; each is a session of its own (read it with this endpoint). Action tasks are not listed. Mate sessions only; omitted otherwise.
+	Workers []SessionWorker `json:"workers" toon:"workers"`
 }
 
 // SessionItem is generated from the Flashduty OpenAPI schema.
@@ -14086,6 +14090,18 @@ type SessionTokenUsage struct {
 	OutputTokens int64 `json:"output_tokens" toon:"output_tokens"`
 	// Total reasoning/thinking tokens.
 	ReasoningTokens int64 `json:"reasoning_tokens" toon:"reasoning_tokens"`
+}
+
+// SessionWorker is generated from the Flashduty OpenAPI schema.
+type SessionWorker struct {
+	// Session ID of the task.
+	SessionID string `json:"session_id" toon:"session_id"`
+	// Task status: running, idle, following, completed, stopped or failed.
+	Status string `json:"status" toon:"status"`
+	// Task title the Mate gave it.
+	Title string `json:"title" toon:"title"`
+	// Last update time, Unix milliseconds.
+	UpdatedAt TimestampMilli `json:"updated_at" toon:"updated_at"`
 }
 
 // SignedURLs is generated from the Flashduty OpenAPI schema.

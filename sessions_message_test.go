@@ -168,3 +168,28 @@ func TestModelUpdateRequestSendsOnlySetFields(t *testing.T) {
 		t.Fatalf("body = %s", b)
 	}
 }
+
+func TestSessionRequestsSendModeOnlyWhenSet(t *testing.T) {
+	for _, tc := range []struct {
+		v    any
+		want string
+	}{
+		{SessionCreateRequest{AppName: "ai-sre", Mode: "mate"}, `{"app_name":"ai-sre","mode":"mate"}`},
+		{SessionCreateRequest{AppName: "ai-sre"}, `{"app_name":"ai-sre"}`},
+	} {
+		b, err := json.Marshal(tc.v)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(b) != tc.want {
+			t.Fatalf("body = %s, want %s", b, tc.want)
+		}
+	}
+	b, err := json.Marshal(SessionMessageRequest{Query: "q", Mode: "mate"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(b), `"mode":"mate"`) {
+		t.Fatalf("message body = %s", b)
+	}
+}
