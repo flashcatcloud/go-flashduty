@@ -147,3 +147,77 @@ func TestSessionsSubscribeOutlivesClientTimeoutAndHonorsCancel(t *testing.T) {
 		t.Fatal("reader did not return after context cancel")
 	}
 }
+
+func TestSessionsSubscribeSilentStreamFailsAfterIdle(t *testing.T) {
+	release := make(chan struct{})
+	c := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/event-stream")
+		_, _ = io.WriteString(w, `data: {"event_id":"e1","created_at":1,"type":"user"}`+"\n\n")
+		w.(http.Flusher).Flush()
+		// No frame and no heartbeat from here on.
+		select {
+		case <-r.Context().Done():
+		case <-release:
+		}
+	})
+	t.Cleanup(func() { close(release) })
+	setSubscribeIdleTimeout(t, 100*time.Millisecond)
+
+	rc, _, err := c.Sessions.Subscribe(context.Background(), &SessionSubscribeRequest{SessionID: "s1"})
+	if err != nil {
+		t.Fatalf("Subscribe: %v", err)
+	}
+	defer func() { _ = rc.Close() }()
+	fr := NewSessionFrameReader(rc)
+	if _, err := fr.Next(); err != nil {
+		t.Fatalf("first frame: %v", err)
+	}
+
+	errCh := make(chan error, 1)
+	go func() {
+		_, err := fr.Next()
+		errCh <- err
+	}()
+	select {
+	case err := <-errCh:
+		if !errors.Is(err, context.DeadlineExceeded) {
+			t.Fatalf("err = %v, want one wrapping context.DeadlineExceeded", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("reader kept waiting on a stream that sent nothing")
+	}
+}
+
+func TestSessionsSubscribeHeartbeatsKeepQuietStreamOpen(t *testing.T) {
+	c := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/event-stream")
+		// Heartbeats only, for three times the idle limit, then a frame.
+		for i := 0; i < 10; i++ {
+			_, _ = io.WriteString(w, ": ping\n\n")
+			w.(http.Flusher).Flush()
+			time.Sleep(30 * time.Millisecond)
+		}
+		_, _ = io.WriteString(w, `data: {"event_id":"e1","created_at":1,"type":"user"}`+"\n\n")
+	})
+	setSubscribeIdleTimeout(t, 100*time.Millisecond)
+
+	rc, _, err := c.Sessions.Subscribe(context.Background(), &SessionSubscribeRequest{SessionID: "s1"})
+	if err != nil {
+		t.Fatalf("Subscribe: %v", err)
+	}
+	defer func() { _ = rc.Close() }()
+	f, err := NewSessionFrameReader(rc).Next()
+	if err != nil {
+		t.Fatalf("Next: %v", err)
+	}
+	if f.EventID != "e1" {
+		t.Fatalf("frame = %+v", f)
+	}
+}
+
+func setSubscribeIdleTimeout(t *testing.T, d time.Duration) {
+	t.Helper()
+	old := subscribeIdleTimeout
+	subscribeIdleTimeout = d
+	t.Cleanup(func() { subscribeIdleTimeout = old })
+}
