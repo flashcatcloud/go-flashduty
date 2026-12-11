@@ -13923,7 +13923,7 @@ type SessionGetResponse struct {
 	// Opaque keyset cursor; pass back as search_after_ctx to fetch the next older page. Omitted when has_more_older is false.
 	SearchAfterCtx string      `json:"search_after_ctx" toon:"search_after_ctx"`
 	Session        SessionItem `json:"session" toon:"session"`
-	// Investigation tasks this Mate dispatched, newest first; each is a session of its own (read it with this endpoint). Action tasks are not listed. Mate sessions only; omitted otherwise.
+	// Investigation tasks this Mate dispatched, the 32 most recently updated first; each is a session of its own (read it with this endpoint). Action tasks are not listed. Mate sessions only; omitted otherwise.
 	Workers []SessionWorker `json:"workers" toon:"workers"`
 }
 

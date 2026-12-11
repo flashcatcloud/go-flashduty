@@ -26204,7 +26204,7 @@
             "items": {
               "$ref": "#/components/schemas/SessionWorker"
             },
-            "description": "该 Mate 派出的排查任务，最新的在前；每个任务是一个独立会话（用本接口读取）。不列出操作类任务。仅 Mate 会话返回。"
+            "description": "该 Mate 派出的排查任务，按最近更新排序，最多 32 个；每个任务是一个独立会话（用本接口读取）。不列出操作类任务。仅 Mate 会话返回。"
           }
         },
         "required": [

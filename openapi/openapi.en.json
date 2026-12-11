@@ -26204,7 +26204,7 @@
             "items": {
               "$ref": "#/components/schemas/SessionWorker"
             },
-            "description": "Investigation tasks this Mate dispatched, newest first; each is a session of its own (read it with this endpoint). Action tasks are not listed. Mate sessions only; omitted otherwise."
+            "description": "Investigation tasks this Mate dispatched, the 32 most recently updated first; each is a session of its own (read it with this endpoint). Action tasks are not listed. Mate sessions only; omitted otherwise."
           }
         },
         "required": [
