@@ -12260,7 +12260,7 @@ type RUMIssueExportRequest struct {
 	Asc bool `json:"asc,omitempty" toon:"asc,omitempty"`
 	// When `true`, match by time-range overlap: export issues still active within the window (`last_seen_timestamp` >= `start_time`) even if created before it. Default `false` exports only issues created inside the window.
 	ByIntersection bool `json:"by_intersection,omitempty" toon:"by_intersection,omitempty"`
-	// Console origin used to build the `issue_url` column, e.g. `https://console.flashcat.cloud`; a trailing `/` is trimmed. The service cannot infer it. When omitted, `issue_url` holds only the path `/rum/error-tracking/issue/<issue_id>`.
+	// Console origin used to build the `issue_url` column, e.g. `https://console.flashduty.com`; a trailing `/` is trimmed. The service cannot infer it. When omitted, `issue_url` holds only the path `/rum/error-tracking/issue/<issue_id>`.
 	ConsoleOrigin string `json:"console_origin,omitempty" toon:"console_origin,omitempty"`
 	// DQL query for advanced filtering. Field names must be fields of the `issue` scope (see `POST /rum/field/list` with `scopes: ["issue"]`); a bare full-text term searches the error message. Cannot be used with `sql`. A value list in a filter (`field:(a OR b ...)`) may hold at most 100 values.
 	Dql string `json:"dql,omitempty" toon:"dql,omitempty"`

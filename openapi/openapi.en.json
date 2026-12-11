@@ -22966,7 +22966,7 @@
             "type": "boolean"
           },
           "console_origin": {
-            "description": "Console origin used to build the `issue_url` column, e.g. `https://console.flashcat.cloud`; a trailing `/` is trimmed. The service cannot infer it. When omitted, `issue_url` holds only the path `/rum/error-tracking/issue/<issue_id>`.",
+            "description": "Console origin used to build the `issue_url` column, e.g. `https://console.flashduty.com`; a trailing `/` is trimmed. The service cannot infer it. When omitted, `issue_url` holds only the path `/rum/error-tracking/issue/<issue_id>`.",
             "type": "string"
           },
           "dql": {
@@ -51717,7 +51717,7 @@
                           {
                             "kind": "custom_form",
                             "name": "Resolve incident",
-                            "href": "https://console.flashcat.cloud/forms/resolve"
+                            "href": "https://console.flashduty.com/forms/resolve"
                           }
                         ]
                       }
@@ -70744,7 +70744,7 @@
                 "application_ids": [
                   "eWbr4xk3ZRnLabRa6unqwD"
                 ],
-                "console_origin": "https://console.flashcat.cloud",
+                "console_origin": "https://console.flashduty.com",
                 "end_time": 1775961914595,
                 "export_fields": [
                   "issue_id",
@@ -73739,7 +73739,7 @@
                     "updated_at": 1785747910219,
                     "pinned_at": 1785750000000,
                     "share_enabled": true,
-                    "public_url": "https://console.flashcat.cloud/share/artifact/art_VnfrWic8UbB9q3EfYR4Gmg",
+                    "public_url": "https://console.flashduty.com/share/artifact/art_VnfrWic8UbB9q3EfYR4Gmg",
                     "shared_by": 2476001,
                     "shared_at": 1785747928665,
                     "share_file_id": "pf_SdhEA5fbZJGnHzwrNJMMSB"
@@ -73845,7 +73845,7 @@
                         "updated_at": 1785747910219,
                         "pinned_at": 1785750000000,
                         "share_enabled": true,
-                        "public_url": "https://console.flashcat.cloud/share/artifact/art_VnfrWic8UbB9q3EfYR4Gmg",
+                        "public_url": "https://console.flashduty.com/share/artifact/art_VnfrWic8UbB9q3EfYR4Gmg",
                         "shared_by": 2476001,
                         "shared_at": 1785747928665,
                         "share_file_id": "pf_SdhEA5fbZJGnHzwrNJMMSB"
@@ -74036,7 +74036,7 @@
                   "data": {
                     "artifact_id": "art_VnfrWic8UbB9q3EfYR4Gmg",
                     "share_enabled": true,
-                    "public_url": "https://console.flashcat.cloud/share/artifact/art_VnfrWic8UbB9q3EfYR4Gmg",
+                    "public_url": "https://console.flashduty.com/share/artifact/art_VnfrWic8UbB9q3EfYR4Gmg",
                     "shared_by": 2476001,
                     "shared_at": 1785747928665
                   }
@@ -74200,7 +74200,7 @@
                   "data": {
                     "artifact_id": "art_VnfrWic8UbB9q3EfYR4Gmg",
                     "share_enabled": true,
-                    "public_url": "https://console.flashcat.cloud/share/artifact/art_VnfrWic8UbB9q3EfYR4Gmg",
+                    "public_url": "https://console.flashduty.com/share/artifact/art_VnfrWic8UbB9q3EfYR4Gmg",
                     "shared_by": 2476001,
                     "shared_at": 1785829900000
                   }
@@ -74302,7 +74302,7 @@
                     "updated_at": 1785829000000,
                     "pinned_at": 1785750000000,
                     "share_enabled": true,
-                    "public_url": "https://console.flashcat.cloud/share/artifact/art_VnfrWic8UbB9q3EfYR4Gmg",
+                    "public_url": "https://console.flashduty.com/share/artifact/art_VnfrWic8UbB9q3EfYR4Gmg",
                     "shared_by": 2476001,
                     "shared_at": 1785747928665,
                     "share_file_id": "pf_SdhEA5fbZJGnHzwrNJMMSB"
@@ -89473,7 +89473,7 @@
                       {
                         "kind": "channel",
                         "name": "Payments",
-                        "href": "https://console.flashcat.cloud/channel/20001"
+                        "href": "https://console.flashduty.com/channel/20001"
                       }
                     ]
                   }
