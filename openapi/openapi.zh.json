@@ -7103,7 +7103,7 @@
           },
           "subscription": {
             "$ref": "#/components/schemas/StatusPageSubscriptionItem",
-            "description": "订阅渠道开关，默认均为 `false`。公开页只能开启 `email`，内部页只能开启 `im`。"
+            "description": "订阅渠道开关，默认均为 `false`。公开页可开启 `email` 及 IM 渠道 `slack`、`teams`、`dingtalk`、`feishu`、`wecom`、`zoom`；内部页只能开启 `im`。"
           }
         },
         "required": [
@@ -9459,7 +9459,7 @@
       },
       "ErrorCode": {
         "type": "string",
-        "description": "错误码。所有失败响应都会把 `error.code` 设为下列稳定字符串之一，请以它而不是 HTTP 状态码做判断。\n\n| 错误码 | HTTP | 含义 |\n|---|---|---|\n| `OK` | 200 | 保留值，失败的请求不会返回。 |\n| `InvalidParameter` | 400 | 参数缺失、类型错误或未通过校验，`message` 通常会指出字段名。 |\n| `BadRequest` | 400 | 请求违反业务规则或与对象当前状态冲突，`message` 会说明原因。 |\n| `InvalidContentType` | 400 | 请求体没有以 `application/json` 发送。 |\n| `ResourceNotFound` | 400 | 引用的对象在本账户中不存在或已删除。注意 HTTP 状态码是 400 而不是 404。 |\n| `NoLicense` | 400 | 账户套餐不包含该功能、套餐配额已用完、套餐已过期或额度不足。 |\n| `ReferenceExist` | 400 | 对象仍被其他对象引用，无法删除。 |\n| `Unauthorized` | 401 | APP Key 缺失、无效或已删除。 |\n| `BalanceNotEnough` | 402 | 仅用于控制台计费流程，Open API 接口不会返回。 |\n| `AccessDenied` | 403 | APP Key 的权限范围或创建者角色不允许该操作或该对象。 |\n| `RouteNotFound` | 404 | 没有与该 HTTP 方法和路径匹配的接口。 |\n| `MethodNotAllowed` | 405 | 路径存在，但不支持该 HTTP 方法。 |\n| `UndonedOrderExist` | 409 | 仅用于控制台计费流程，Open API 接口不会返回。 |\n| `EntityTooLarge` | 413 | 请求体超出大小限制。 |\n| `RequestLocked` | 423 | 仅用于控制台登录保护，Open API 接口不会返回。 |\n| `RequestVerifyRequired` | 428 | 仅用于控制台验证码流程，Open API 接口不会返回。 |\n| `DangerousOperation` | 428 | 仅用于控制台高风险操作的 MFA 校验，Open API 接口不会返回。 |\n| `RequestTooFrequently` | 429 | 触发频率限制；请等待响应头 `Flashcat-Request-Rate-Limit-Delay` 给出的秒数后再重试。 |\n| `InternalError` | 500 | 服务端意外错误；请退避后重试，反馈问题时附上 `request_id`。 |\n| `ServiceUnavailable` | 503 | 后端依赖过载或不可用，请退避后重试。 |",
+        "description": "错误码。所有失败响应都会把 `error.code` 设为下列稳定字符串之一，请以它而不是 HTTP 状态码做判断。\n\n| 错误码 | HTTP | 含义 |\n|---|---|---|\n| `OK` | 200 | 保留值，失败的请求不会返回。 |\n| `InvalidParameter` | 400 | 参数缺失、类型错误或未通过校验，`message` 通常会指出字段名。 |\n| `BadRequest` | 400 | 请求违反业务规则或与对象当前状态冲突，`message` 会说明原因。 |\n| `InvalidContentType` | 400 | 请求体没有以 `application/json` 发送。 |\n| `ResourceNotFound` | 400 | 引用的对象在本账户中不存在或已删除。注意 HTTP 状态码是 400 而不是 404。 |\n| `NoLicense` | 400 | 账户套餐不包含该功能、套餐配额已用完、套餐已过期或额度不足。 |\n| `ReferenceExist` | 400 | 对象仍被其他对象引用，无法删除。 |\n| `Unauthorized` | 401 | APP Key 缺失、无效或已删除。 |\n| `BalanceNotEnough` | 402 | 仅用于控制台计费流程，Open API 接口不会返回。 |\n| `AccessDenied` | 403 | APP Key 的权限范围或创建者角色不允许该操作或该对象。 |\n| `RouteNotFound` | 404 | 没有与该 HTTP 方法和路径匹配的接口。 |\n| `MethodNotAllowed` | 405 | 路径存在，但不支持该 HTTP 方法。 |\n| `UndonedOrderExist` | 409 | 仅用于控制台计费流程，Open API 接口不会返回。 |\n| `Conflict` | 409 | 请求与资源当前状态冲突，例如静默规则被其他写入方并发修改、删除、禁用、过期，或出现重复的生效规则。 |\n| `EntityTooLarge` | 413 | 请求体超出大小限制。 |\n| `RequestLocked` | 423 | 仅用于控制台登录保护，Open API 接口不会返回。 |\n| `RequestVerifyRequired` | 428 | 仅用于控制台验证码流程，Open API 接口不会返回。 |\n| `DangerousOperation` | 428 | 仅用于控制台高风险操作的 MFA 校验，Open API 接口不会返回。 |\n| `RequestTooFrequently` | 429 | 触发频率限制；请等待响应头 `Flashcat-Request-Rate-Limit-Delay` 给出的秒数后再重试。 |\n| `InternalError` | 500 | 服务端意外错误；请退避后重试，反馈问题时附上 `request_id`。 |\n| `ServiceUnavailable` | 503 | 后端依赖过载或不可用，请退避后重试。 |",
         "enum": [
           "OK",
           "InvalidParameter",
@@ -9474,6 +9474,7 @@
           "RouteNotFound",
           "MethodNotAllowed",
           "UndonedOrderExist",
+          "Conflict",
           "EntityTooLarge",
           "RequestLocked",
           "RequestVerifyRequired",
@@ -11977,7 +11978,7 @@
               }
             },
             "maxItems": 5,
-            "description": "规则聚合（`p`）使用的字段组，最多 5 组。新告警与活跃故障在任意一组的所有字段上取值都相同时并入该故障。可用字段：`title`、`description`、`severity` 或 `labels.<name>`；每组不能为空。`p` 模式下 `equals` 与 `cases` 至少提供其一。"
+            "description": "规则分组（`p`）使用的键集合，最多 5 组。新告警只要与某个活跃故障在某组的所有键上取值相同，就会并入该故障。可用键：`title`、`description`、`severity`、`integration_id`，或 `labels.<name>`；每组不能为空。使用 `p` 时，`equals` 与 `cases` 至少提供一个。"
           },
           "cases": {
             "type": "array",
@@ -12005,7 +12006,7 @@
                   },
                   "minItems": 1,
                   "maxItems": 5,
-                  "description": "命中告警使用的聚合键。可选值：`title`、`description`、`severity` 或任意 `labels.<name>`。"
+                  "description": "命中告警的分组键。支持 `title`、`description`、`severity`、`integration_id`，或任意 `labels.<name>`。"
                 }
               }
             }
@@ -13663,6 +13664,15 @@
             "description": "按严重程度过滤：`Critical`、`Warning`、`Info` 或 `Ok`。最多 3 个。",
             "maxItems": 3
           },
+          "integration_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "maxItems": 100,
+            "description": "只保留包含这些集成来源告警的故障。最多 100 个，且每个 ID 必须为正整数；已弃用的 `data_source_ids` 会合并进该列表。"
+          },
           "incident_ids": {
             "type": "array",
             "items": {
@@ -14921,7 +14931,7 @@
               "im_app",
               "webhook"
             ],
-            "description": "群组的接入方式。\n| 取值 | 含义 |\n|---|---|\n| `im_app` | IM 应用集成中的一个群聊。 |\n| `webhook` | 群机器人或自定义 Webhook。 |"
+            "description": "群组的接入方式。\n| 取值 | 含义 |\n|---|---|\n| `im_app` | IM 应用集成中的一个群聊。 |\n| `webhook` | 群机器人。 |"
           },
           "integration_id": {
             "type": "integer",
@@ -14938,7 +14948,7 @@
           },
           "webhook_type": {
             "type": "string",
-            "description": "`webhook` 群组的机器人类型：`feishu`、`dingtalk`、`wecom`、`slack`、`telegram` 或 `zoom`；自定义 Webhook 为 `generic` 或不返回。"
+            "description": "`webhook` 群组的机器人类型：`feishu`、`dingtalk`、`wecom`、`slack`、`telegram` 或 `zoom`。"
           }
         }
       },
@@ -15590,6 +15600,15 @@
               "type": "string"
             },
             "description": "仅保留包含任一所列集成类型（插件 key，如 `prometheus`、`aliyun.cm`）告警的故障，命中任一值即匹配；省略则不按此过滤。"
+          },
+          "integration_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "maxItems": 100,
+            "description": "只保留包含这些集成来源告警的故障。最多 100 个，且每个 ID 必须为正整数。"
           },
           "p": {
             "type": "integer",
@@ -22961,6 +22980,15 @@
             "description": "为 `true` 时升序排列；默认降序。",
             "type": "boolean"
           },
+          "assignee_ids": {
+            "description": "按处理人的 Person ID 过滤。包含 `0` 可同时匹配无人处理的 Issue。",
+            "items": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "array"
+          },
           "by_intersection": {
             "description": "为 `true` 时按时间交集匹配：导出在时间窗口内仍有活动的 Issue（`last_seen_timestamp` 不早于 `start_time`），即使其创建于窗口之前；默认 `false` 仅导出创建于窗口内的 Issue。",
             "type": "boolean"
@@ -23130,6 +23158,11 @@
           "application_name": {
             "description": "Issue 所属应用的名称（查询时按 `application_id` 关联填充，反映应用的当前名称）。",
             "type": "string"
+          },
+          "assignee_id": {
+            "description": "处理该 Issue 的成员 Person ID；无人处理时为 `0`。",
+            "format": "int64",
+            "type": "integer"
           },
           "created_at": {
             "description": "Issue 创建时间（即首个错误事件的客户端时间），Unix 时间戳（毫秒）。",
@@ -23330,6 +23363,7 @@
           "resolved_at",
           "resolved_by",
           "resolve_mode",
+          "assignee_id",
           "created_at",
           "updated_at",
           "first_seen",
@@ -23353,6 +23387,15 @@
           "asc": {
             "description": "为 `true` 时升序排列；默认降序。",
             "type": "boolean"
+          },
+          "assignee_ids": {
+            "description": "按处理人的 Person ID 过滤。包含 `0` 可同时匹配无人处理的 Issue。",
+            "items": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "array"
           },
           "by_intersection": {
             "description": "为 `true` 时按时间交集匹配：返回在时间窗口内仍有活动的 Issue（`last_seen_timestamp` 不早于 `start_time`），即使其创建于窗口之前；默认 `false` 仅返回创建于窗口内的 Issue。",
@@ -23465,6 +23508,104 @@
         },
         "type": "object"
       },
+      "RumIssueNoteCreateRequest": {
+        "description": "为 Issue 写入备注的请求参数。",
+        "properties": {
+          "issue_id": {
+            "description": "要写入备注的 Issue ID，可通过 `POST /rum/issue/list` 获取。",
+            "type": "string"
+          },
+          "content": {
+            "description": "备注内容。存储前会去掉首尾空白，之后必须为 1–2,000 个字符。",
+            "type": "string"
+          }
+        },
+        "required": [
+          "issue_id"
+        ],
+        "type": "object"
+      },
+      "RumIssueNoteDeleteRequest": {
+        "description": "指定要删除的备注。",
+        "properties": {
+          "issue_id": {
+            "description": "备注所属的 Issue ID，可通过 `POST /rum/issue/list` 获取。",
+            "type": "string"
+          },
+          "note_id": {
+            "description": "要删除的备注 ID，可通过 `POST /rum/issue/note/list` 获取。",
+            "format": "int64",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "issue_id",
+          "note_id"
+        ],
+        "type": "object"
+      },
+      "RumIssueNoteItem": {
+        "description": "Issue 上的一条备注。备注只追加、不修改，只有作者本人可以删除，用于记录该 Issue 的处理过程。",
+        "properties": {
+          "note_id": {
+            "description": "备注 ID，在账户内唯一。删除备注时使用。",
+            "format": "int64",
+            "type": "integer"
+          },
+          "issue_id": {
+            "description": "备注所属的 Issue。",
+            "type": "string"
+          },
+          "content": {
+            "description": "存储的备注内容，已去掉首尾空白。1–2,000 个字符。",
+            "type": "string"
+          },
+          "created_by": {
+            "description": "写入备注的成员 Person ID，也是唯一有权限删除该备注的人。",
+            "format": "int64",
+            "type": "integer"
+          },
+          "created_at": {
+            "description": "备注写入时间，Unix 毫秒时间戳。",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "note_id",
+          "issue_id",
+          "content",
+          "created_by",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "RumIssueNoteListRequest": {
+        "description": "指定要查询备注的 Issue。",
+        "properties": {
+          "issue_id": {
+            "description": "要查询备注的 Issue ID，可通过 `POST /rum/issue/list` 获取。",
+            "type": "string"
+          }
+        },
+        "required": [
+          "issue_id"
+        ],
+        "type": "object"
+      },
+      "RumIssueNoteListResponse": {
+        "properties": {
+          "items": {
+            "description": "该 Issue 的备注，按时间倒序。最多返回最新 200 条。",
+            "items": {
+              "$ref": "#/components/schemas/RumIssueNoteItem"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
       "RumIssueUpdateRequest": {
         "description": "更新 Issue 的参数。",
         "properties": {
@@ -23501,6 +23642,14 @@
               "unknown"
             ],
             "type": "string"
+          },
+          "assignee_id": {
+            "description": "要设置的处理人。为账户内成员的 Person ID；传 `0` 表示清空处理人，不传则保持不变。",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
@@ -26276,7 +26425,7 @@
           },
           "automation": {
             "type": "object",
-            "description": "产生该会话的自动化规则。仅 `POST /safari/session/get` 返回，且只针对由自动化规则发起的会话。",
+            "description": "产生该会话的自动化规则。`POST /safari/session/list` 只带 `rule_id` 与 `rule_name`；`POST /safari/session/get` 会补全整个对象（`trigger_kind`、`can_edit`）。由非自动化规则创建的会话不带该字段。",
             "properties": {
               "rule_id": {
                 "type": "string",
@@ -26605,6 +26754,12 @@
               "archived",
               "all"
             ]
+          },
+          "since_ms": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "只保留在该 Unix 毫秒时间戳及之后更新过的会话。传 `0` 或不传表示不限下界。"
           }
         },
         "required": [
@@ -26671,7 +26826,7 @@
         "properties": {
           "download_url": {
             "type": "string",
-            "description": "以下载方式（attachment）返回文件的相对链接（`/safari/artifact/stream?...`）。使用前需拼接 API 域名 `https://api.flashcat.cloud`；有效期见 `expires_in`。"
+            "description": "以下载方式（attachment）返回文件的相对链接（`/safari/artifact/stream?...`）。使用前需拼接 API 域名 `https://api.flashduty.com`；有效期见 `expires_in`。"
           },
           "preview_url": {
             "type": "string",
@@ -28094,7 +28249,7 @@
           },
           "type": {
             "type": "string",
-            "description": "状态页可见性类型。`public` 为公开状态页，任何人可访问，订阅方式为邮件；`internal` 为内部状态页，仅账户成员可访问，订阅方式为 IM。",
+            "description": "状态页可见性类型。`public` 为公开状态页，任何人可访问，订阅方式为邮件或 IM 渠道；`internal` 为内部状态页，仅账户成员可访问，订阅方式为 IM。",
             "enum": [
               "public",
               "internal"
@@ -28567,6 +28722,30 @@
           "im": {
             "description": "是否开启 IM 订阅。",
             "type": "boolean"
+          },
+          "slack": {
+            "type": "boolean",
+            "description": "是否开启 Slack 订阅。"
+          },
+          "teams": {
+            "type": "boolean",
+            "description": "是否开启 Microsoft Teams 订阅。"
+          },
+          "dingtalk": {
+            "type": "boolean",
+            "description": "是否开启钉钉订阅。"
+          },
+          "feishu": {
+            "type": "boolean",
+            "description": "是否开启飞书订阅。"
+          },
+          "wecom": {
+            "type": "boolean",
+            "description": "是否开启企业微信订阅。"
+          },
+          "zoom": {
+            "type": "boolean",
+            "description": "是否开启 Zoom 订阅。"
           }
         },
         "required": [
@@ -28574,6 +28753,52 @@
           "im"
         ],
         "type": "object"
+      },
+      "StatusPageSubscriptionPatch": {
+        "type": "object",
+        "description": "订阅渠道开关的按字段更新。传入的字段覆盖已存的开关，省略的字段保持原值，因此旧版本客户端不会关掉它还不认识的渠道。",
+        "properties": {
+          "email": {
+            "type": "boolean",
+            "description": "是否开启邮件订阅，省略则保持原值。",
+            "x-flashduty-preserve-absence": true
+          },
+          "im": {
+            "type": "boolean",
+            "description": "是否开启 IM 订阅，省略则保持原值。",
+            "x-flashduty-preserve-absence": true
+          },
+          "slack": {
+            "type": "boolean",
+            "description": "是否开启 Slack 订阅，省略则保持原值。",
+            "x-flashduty-preserve-absence": true
+          },
+          "teams": {
+            "type": "boolean",
+            "description": "是否开启 Microsoft Teams 订阅，省略则保持原值。",
+            "x-flashduty-preserve-absence": true
+          },
+          "dingtalk": {
+            "type": "boolean",
+            "description": "是否开启钉钉订阅，省略则保持原值。",
+            "x-flashduty-preserve-absence": true
+          },
+          "feishu": {
+            "type": "boolean",
+            "description": "是否开启飞书订阅，省略则保持原值。",
+            "x-flashduty-preserve-absence": true
+          },
+          "wecom": {
+            "type": "boolean",
+            "description": "是否开启企业微信订阅，省略则保持原值。",
+            "x-flashduty-preserve-absence": true
+          },
+          "zoom": {
+            "type": "boolean",
+            "description": "是否开启 Zoom 订阅，省略则保持原值。",
+            "x-flashduty-preserve-absence": true
+          }
+        }
       },
       "StatusPageURLs": {
         "description": "页面的公开访问地址。链接到页面时请使用这些地址，不要用 `url_name` 自行拼接。没有对应地址的键不返回。",
@@ -30754,8 +30979,8 @@
             "description": "联系信息，例如 mailto 或网站 URL。省略或传 null 表示保持原值。"
           },
           "subscription": {
-            "$ref": "#/components/schemas/StatusPageSubscriptionItem",
-            "description": "订阅渠道开关。公开页只能开启 `email`，内部页只能开启 `im`。省略或传 null 时保持不变。"
+            "$ref": "#/components/schemas/StatusPageSubscriptionPatch",
+            "description": "按字段生效的订阅渠道开关。公开页可开启 `email` 及 IM 渠道 `slack`、`teams`、`dingtalk`、`feishu`、`wecom`、`zoom`；内部页只能开启 `im`。只传需要改动的开关，省略的开关保持原值；整个对象省略或传 null 时全部保持不变。"
           },
           "template_preference": {
             "type": [
@@ -44319,6 +44544,342 @@
           "status",
           "updated_at"
         ]
+      },
+      "InsightBreakdownRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/InsightFilter"
+          },
+          {
+            "type": "object",
+            "description": "结构分布请求：在 InsightFilter 之上指定要返回的分桶与对比窗口。",
+            "properties": {
+              "group_bys": {
+                "type": "array",
+                "maxItems": 10,
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "progress",
+                    "severity",
+                    "closed_by",
+                    "hours",
+                    "ack_bucket",
+                    "close_bucket",
+                    "dow_hour"
+                  ]
+                },
+                "description": "要返回的分桶，最多 10 个；传空或不传时返回除 `dow_hour` 之外的全部分桶。\n- `progress`：已触发 / 处理中 / 已关闭。\n- `severity`：critical / warning / info，其余计入 `Other`。\n- `closed_by`：auto / manually / timeout / unclosed。\n- `hours`：work / off / sleep，其余计入 `Other`。\n- `ack_bucket`：按确认 SLA 划分的时长分桶。\n- `close_bucket`：按关闭 SLA 划分的时长分桶。\n- `dow_hour`：按星期与小时统计的故障量。"
+              },
+              "compare_mode": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "prev_period",
+                  "prev_week",
+                  "prev_month",
+                  "prev_year"
+                ],
+                "description": "对比窗口，默认 `none` 只返回请求区间。\n- `none`：不对比。\n- `prev_period`：紧邻 `start_time` 之前、等长的区间。\n- `prev_week`：同一区间前移 7 天。\n- `prev_month`：同一区间前移一个自然月。\n- `prev_year`：同一区间前移一个自然年。"
+              },
+              "ack_sla_seconds": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0,
+                "description": "确认 SLA 秒数，供 `ack_bucket` 使用；传 0 或不传按 300 秒（5 分钟）。"
+              },
+              "close_sla_seconds": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0,
+                "description": "关闭 SLA 秒数，供 `close_bucket` 使用；传 0 或不传按 3600 秒（1 小时）。"
+              }
+            }
+          }
+        ]
+      },
+      "InsightBreakdownResponse": {
+        "type": "object",
+        "description": "所请求 `group_bys` 对应的分桶统计。某个数组只在对应取值被请求时出现，空数组表示没有故障。",
+        "properties": {
+          "compare_mode": {
+            "type": "string",
+            "description": "实际应用的对比窗口；未请求对比时没有该字段。"
+          },
+          "compare_range": {
+            "$ref": "#/components/schemas/InsightTimeRange"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/InsightBreakdownSummary"
+          },
+          "progress": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightBreakdownBucket"
+            },
+            "description": "按生命周期进度统计的故障；请求 `progress` 时返回。"
+          },
+          "severity": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightBreakdownBucket"
+            },
+            "description": "按严重程度统计的故障；请求 `severity` 时返回。"
+          },
+          "closed_by": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightBreakdownBucket"
+            },
+            "description": "按关闭方式统计的故障，含 `unclosed`；请求 `closed_by` 时返回。"
+          },
+          "hours": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightBreakdownBucket"
+            },
+            "description": "按值班时段类别统计的故障；请求 `hours` 时返回。"
+          },
+          "ack_stats": {
+            "$ref": "#/components/schemas/InsightDurationStats",
+            "description": "按确认 SLA 统计的时长分布；请求 `ack_bucket` 时返回。"
+          },
+          "close_stats": {
+            "$ref": "#/components/schemas/InsightDurationStats",
+            "description": "按关闭 SLA 统计的时长分布；请求 `close_bucket` 时返回。"
+          },
+          "heatmap": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightHeatmapCell"
+            },
+            "description": "按星期与小时统计的故障量；请求 `dow_hour` 时返回。"
+          }
+        }
+      },
+      "InsightTimeRange": {
+        "type": "object",
+        "description": "用于区间与对比的半开时间范围。",
+        "required": [
+          "start_time",
+          "end_time"
+        ],
+        "properties": {
+          "start_time": {
+            "type": "integer",
+            "format": "int64",
+            "description": "区间起点，Unix 时间戳（秒）。"
+          },
+          "end_time": {
+            "type": "integer",
+            "format": "int64",
+            "description": "区间终点，Unix 时间戳（秒）；不含该秒。"
+          }
+        }
+      },
+      "InsightBreakdownSummary": {
+        "type": "object",
+        "description": "整个请求区间的汇总，随每个非热力图分桶一起返回。",
+        "required": [
+          "total_incident_cnt",
+          "total_interruptions",
+          "sleep_interruptions",
+          "sleep_interruption_pct"
+        ],
+        "properties": {
+          "total_incident_cnt": {
+            "type": "integer",
+            "format": "int64",
+            "description": "过滤后区间内创建的故障数。"
+          },
+          "prev_incident_cnt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "对比窗口内的故障数；仅在请求对比时出现。"
+          },
+          "total_interruptions": {
+            "type": "integer",
+            "format": "int64",
+            "description": "打断已分派响应人的通知次数。"
+          },
+          "sleep_interruptions": {
+            "type": "integer",
+            "format": "int64",
+            "description": "落在响应人睡眠时段的打断次数。"
+          },
+          "sleep_interruption_pct": {
+            "type": "number",
+            "format": "double",
+            "description": "睡眠打断占 `total_interruptions` 的百分比，保留两位小数；没有打断时为 0。"
+          },
+          "prev_sleep_interruptions": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "对比窗口内的睡眠打断次数；仅在请求对比时出现。"
+          }
+        }
+      },
+      "InsightBreakdownBucket": {
+        "type": "object",
+        "description": "分类分桶的一项，带占总量的比例。",
+        "required": [
+          "key",
+          "count",
+          "share_pct"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "分桶取值，例如进度里的 `closed`、严重程度里的 `critical`。"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "该分桶内的故障数。"
+          },
+          "prev": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "对比窗口内同一分桶的故障数；仅在请求对比时出现。"
+          },
+          "share_pct": {
+            "type": "number",
+            "format": "double",
+            "description": "该分桶占 `total_incident_cnt` 的百分比，保留两位小数。"
+          }
+        }
+      },
+      "InsightDurationStats": {
+        "type": "object",
+        "description": "某一时长（确认或关闭）的分布与 SLA 达成情况。",
+        "required": [
+          "total_count",
+          "sla_met_count",
+          "sla_pct",
+          "sla_seconds",
+          "p50_seconds",
+          "p90_seconds",
+          "p95_seconds",
+          "mean_seconds",
+          "buckets"
+        ],
+        "properties": {
+          "total_count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "能测出该时长的故障数。"
+          },
+          "sla_met_count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "时长在 `sla_seconds` 以内的故障数。"
+          },
+          "sla_pct": {
+            "type": "number",
+            "format": "double",
+            "description": "SLA 内的故障占比（百分比），保留两位小数；`total_count` 为 0 时是 0。"
+          },
+          "sla_seconds": {
+            "type": "integer",
+            "format": "int64",
+            "description": "实际采用的 SLA 阈值（秒）：`ack_sla_seconds` 或 `close_sla_seconds` 取默认值后的结果。"
+          },
+          "p50_seconds": {
+            "type": "number",
+            "format": "double",
+            "description": "时长中位数（秒），在分桶边界间插值；`total_count` 为 0 时是 0。"
+          },
+          "p90_seconds": {
+            "type": "number",
+            "format": "double",
+            "description": "时长 90 分位（秒），在分桶边界间插值；`total_count` 为 0 时是 0。"
+          },
+          "p95_seconds": {
+            "type": "number",
+            "format": "double",
+            "description": "时长 95 分位（秒），在分桶边界间插值；`total_count` 为 0 时是 0。"
+          },
+          "mean_seconds": {
+            "type": "number",
+            "format": "double",
+            "description": "时长均值（秒），保留两位小数；`total_count` 为 0 时是 0。"
+          },
+          "buckets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightDurationBucket"
+            },
+            "description": "固定时长分桶，从 `0-30s` 到 `>72h`，始终是全部 14 项。"
+          }
+        }
+      },
+      "InsightDurationBucket": {
+        "type": "object",
+        "description": "SLA 分布中的一个固定时长分桶。",
+        "required": [
+          "key",
+          "min_sec",
+          "max_sec",
+          "count"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "分桶标签，取值为 `0-30s`、`30-60s`、`1-2m`、`2-5m`、`5-10m`、`10-15m`、`15-30m`、`30-60m`、`1-2h`、`2-4h`、`4-8h`、`8-24h`、`24-72h`、`>72h`。"
+          },
+          "min_sec": {
+            "type": "integer",
+            "format": "int64",
+            "description": "分桶下界（秒），不含；第一个分桶 `0-30s` 从 0 开始且含 0。"
+          },
+          "max_sec": {
+            "type": "integer",
+            "format": "int64",
+            "description": "分桶上界（秒），含；`>72h` 为 0 表示无上界。"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "落入该分桶的故障数。"
+          },
+          "prev_count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "对比窗口内该分桶的故障数；仅在请求对比时出现。"
+          }
+        }
+      },
+      "InsightHeatmapCell": {
+        "type": "object",
+        "description": "某个星期与小时格内的故障数。",
+        "required": [
+          "dow",
+          "hour",
+          "count"
+        ],
+        "properties": {
+          "dow": {
+            "type": "integer",
+            "description": "`time_zone` 下的星期：0 为周一，6 为周日。"
+          },
+          "hour": {
+            "type": "integer",
+            "description": "小时，0–23。"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "该格内创建的故障数。"
+          }
+        }
       }
     },
     "securitySchemes": {
@@ -70904,6 +71465,7 @@
                     "age": 5078684,
                     "application_id": "eWbr4xk3ZRnLabRa6unqwD",
                     "application_name": "Flashduty DEV",
+                    "assignee_id": 2476444212131,
                     "created_at": 1770883154944,
                     "error": {
                       "message": "Script error.",
@@ -71029,6 +71591,7 @@
                         "age": 5078684,
                         "application_id": "eWbr4xk3ZRnLabRa6unqwD",
                         "application_name": "Flashduty DEV",
+                        "assignee_id": 0,
                         "created_at": 1770883154944,
                         "error": {
                           "message": "Script error.",
@@ -71068,6 +71631,7 @@
                         "age": 48,
                         "application_id": "eWbr4xk3ZRnLabRa6unqwD",
                         "application_name": "Flashduty DEV",
+                        "assignee_id": 0,
                         "created_at": 1775189479566,
                         "error": {
                           "message": "API ERROR: We encountered an internal error | POST /api/access/logout",
@@ -71152,6 +71716,253 @@
           "href": "/zh/api-reference/rum/issues/rum-issue-read-list",
           "metadata": {
             "sidebarTitle": "查询 Issue 列表"
+          }
+        },
+        "x-flashduty-access": "read"
+      }
+    },
+    "/rum/issue/note/create": {
+      "post": {
+        "description": "为 Issue 添加一条记录处理过程的备注。",
+        "operationId": "rum-issue-note-write-create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "issue_id": "NHEacQHi2DhXqobr9qPQz9",
+                "content": "已在 iOS 17.4 复现：崩溃来自结算页读取了一个未定义的折扣对象。"
+              },
+              "schema": {
+                "$ref": "#/components/schemas/RumIssueNoteCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "note_id": 8412,
+                    "issue_id": "NHEacQHi2DhXqobr9qPQz9",
+                    "content": "已在 iOS 17.4 复现：崩溃来自结算页读取了一个未定义的折扣对象。",
+                    "created_by": 2476444212131,
+                    "created_at": 1775961914595
+                  },
+                  "request_id": "01HK8XQE3Z7JM2NTFQ5YJ8P9R4"
+                },
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SuccessEnvelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/RumIssueNoteItem"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "创建 Issue 备注",
+        "tags": [
+          "RUM/RUM 问题跟踪"
+        ],
+        "x-mint": {
+          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **300 次/分钟**；**20 次/秒** |\n| 权限要求 | 无 —— 持有有效的 `app_key` 即可调用 |\n\n## 使用说明\n\n- 备注归属于调用者本人；`content` 会被去掉首尾空白，长度必须为 1–2,000 个字符，否则返回 `InvalidParameter`。\n- 需要对该 Issue 所属应用有编辑权限；私有应用的 Issue 若调用者无编辑权限返回 `AccessDenied`；`issue_id` 不存在时返回 `InvalidParameter`（\"The specified issue does not exist\"）。\n- 备注只追加、不修改，且只有作者本人可以删除。可用 `POST /rum/issue/note/list` 读取。",
+          "href": "/zh/api-reference/rum/issues/rum-issue-note-write-create",
+          "metadata": {
+            "sidebarTitle": "创建 Issue 备注"
+          }
+        },
+        "x-flashduty-access": "write"
+      }
+    },
+    "/rum/issue/note/delete": {
+      "post": {
+        "description": "删除 Issue 上的一条备注。",
+        "operationId": "rum-issue-note-write-delete",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "issue_id": "NHEacQHi2DhXqobr9qPQz9",
+                "note_id": 8412
+              },
+              "schema": {
+                "$ref": "#/components/schemas/RumIssueNoteDeleteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {},
+                  "request_id": "01HK8XQE3Z7JM2NTFQ5YJ8P9R4"
+                },
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SuccessEnvelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/EmptyResponse"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "删除 Issue 备注",
+        "tags": [
+          "RUM/RUM 问题跟踪"
+        ],
+        "x-mint": {
+          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **300 次/分钟**；**20 次/秒** |\n| 权限要求 | 无 —— 持有有效的 `app_key` 即可调用 |\n\n## 使用说明\n\n- 只有备注的作者本人可以删除，其他人调用返回 `AccessDenied`（\"Only the author can delete this note\"）。\n- 备注不存在或已删除时返回 `InvalidParameter`（\"The specified note does not exist\"）。\n- 需要对该 Issue 所属应用有编辑权限。备注用于记录谁写了什么，删除后不会再出现在列表接口中。",
+          "href": "/zh/api-reference/rum/issues/rum-issue-note-write-delete",
+          "metadata": {
+            "sidebarTitle": "删除 Issue 备注"
+          }
+        },
+        "x-flashduty-access": "write"
+      }
+    },
+    "/rum/issue/note/list": {
+      "post": {
+        "description": "按时间倒序返回 Issue 的备注列表。",
+        "operationId": "rum-issue-note-read-list",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "issue_id": "NHEacQHi2DhXqobr9qPQz9"
+              },
+              "schema": {
+                "$ref": "#/components/schemas/RumIssueNoteListRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "items": [
+                      {
+                        "note_id": 8412,
+                        "issue_id": "NHEacQHi2DhXqobr9qPQz9",
+                        "content": "已在 iOS 17.4 复现：崩溃来自结算页读取了一个未定义的折扣对象。",
+                        "created_by": 2476444212131,
+                        "created_at": 1775961914595
+                      },
+                      {
+                        "note_id": 8411,
+                        "issue_id": "NHEacQHi2DhXqobr9qPQz9",
+                        "content": "回归出现在 1.4.2，1.4.1 正常，已转给结算页同学。",
+                        "created_by": 2477273692131,
+                        "created_at": 1775960001234
+                      }
+                    ]
+                  },
+                  "request_id": "01HK8XQE3Z7JM2NTFQ5YJ8P9R4"
+                },
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SuccessEnvelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/RumIssueNoteListResponse"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "查询 Issue 备注列表",
+        "tags": [
+          "RUM/RUM 问题跟踪"
+        ],
+        "x-mint": {
+          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **1,000 次/分钟**；**50 次/秒** |\n| 权限要求 | 无 —— 持有有效的 `app_key` 即可调用 |\n\n## 使用说明\n\n- 只返回最新的 200 条备注；历史更长的 Issue 不会返回更早的记录，也没有分页。\n- 需要对该 Issue 所属应用有读权限；私有应用的 Issue 若调用者无读权限返回 `AccessDenied`；`issue_id` 不存在时返回 `InvalidParameter`（\"The specified issue does not exist\"）。",
+          "href": "/zh/api-reference/rum/issues/rum-issue-note-read-list",
+          "metadata": {
+            "sidebarTitle": "查询 Issue 备注列表"
           }
         },
         "x-flashduty-access": "read"
@@ -74394,7 +75205,7 @@
           }
         ],
         "x-mint": {
-          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **1,000 次/分钟**；**50 次/秒** |\n| 权限要求 | 无 —— 持有有效的 `app_key` 即可调用 |\n\n## 使用说明\n\n- 账户内已发布产物的文件都可签发；其他会话文件需要调用者能访问来源会话（或提供有效的 `share_token`）。文件不存在和无权访问都返回 `ResourceNotFound`。\n- 两个链接在 `expires_in` 秒（300 秒）后过期，需重新签发获取新链接。\n- 返回的是相对链接：拼接 `https://api.flashcat.cloud` 后通过 `GET /safari/artifact/stream` 访问，且须以签发时的同一成员身份认证。令牌与账户和该成员绑定，其他人无法使用。\n",
+          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **1,000 次/分钟**；**50 次/秒** |\n| 权限要求 | 无 —— 持有有效的 `app_key` 即可调用 |\n\n## 使用说明\n\n- 账户内已发布产物的文件都可签发；其他会话文件需要调用者能访问来源会话（或提供有效的 `share_token`）。文件不存在和无权访问都返回 `ResourceNotFound`。\n- 两个链接在 `expires_in` 秒（300 秒）后过期，需重新签发获取新链接。\n- 返回的是相对链接：拼接 `https://api.flashduty.com` 后通过 `GET /safari/artifact/stream` 访问，且须以签发时的同一成员身份认证。令牌与账户和该成员绑定，其他人无法使用。\n",
           "href": "/zh/api-reference/ai-sre/artifacts/artifact-read-sign",
           "metadata": {
             "sidebarTitle": "签发文件访问链接"
@@ -74693,7 +75504,7 @@
                             }
                           ]
                         },
-                        "webhook_url": "https://api.flashcat.cloud/safari/automation/triggers/atrig_8fHq2mZ5vT1sKd7pN4wX9c/gitee",
+                        "webhook_url": "https://api.flashduty.com/safari/automation/triggers/atrig_8fHq2mZ5vT1sKd7pN4wX9c/gitee",
                         "plaintext_secret": "gts_q3Vn7cR1mT9xK2bL8pW4sY6dA5fH0jE2uG7kM1nP8rT"
                       }
                     ],
@@ -75021,7 +75832,7 @@
                             }
                           ]
                         },
-                        "webhook_url": "https://api.flashcat.cloud/safari/automation/triggers/atrig_8fHq2mZ5vT1sKd7pN4wX9c/gitee"
+                        "webhook_url": "https://api.flashduty.com/safari/automation/triggers/atrig_8fHq2mZ5vT1sKd7pN4wX9c/gitee"
                       }
                     ],
                     "gitlab_triggers": [
@@ -75456,7 +76267,7 @@
                             }
                           ]
                         },
-                        "webhook_url": "https://api.flashcat.cloud/safari/automation/triggers/atrig_8fHq2mZ5vT1sKd7pN4wX9c/gitee",
+                        "webhook_url": "https://api.flashduty.com/safari/automation/triggers/atrig_8fHq2mZ5vT1sKd7pN4wX9c/gitee",
                         "plaintext_secret": "gts_q3Vn7cR1mT9xK2bL8pW4sY6dA5fH0jE2uG7kM1nP8rT"
                       }
                     ],
@@ -90964,6 +91775,185 @@
           }
         }
       }
+    },
+    "/insight/breakdown": {
+      "post": {
+        "operationId": "insightBreakdown",
+        "summary": "查询故障结构分布",
+        "description": "按进度、严重程度、关闭方式、时段、SLA 与星期小时分桶统计故障量。",
+        "tags": [
+          "On-call/分析看板"
+        ],
+        "x-mint": {
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **1,000 次/分钟**；**50 次/秒**（按账号） |\n| Permissions | **Analytics Read**（`on-call`） |\n\n## Usage\n\n- `group_bys` 指定要返回的分桶：`progress`、`severity`、`closed_by`、`hours`、`ack_bucket`、`close_bucket`、`dow_hour`。传空数组返回前六个。每个取值只填自己的数组——`ack_bucket` → `ack_stats`、`close_bucket` → `close_stats`、`dow_hour` → `heatmap`——`summary` 随六个非热力图取值一起返回。\n- 故障按创建时间在 `time_zone` 内统计；时间跨度不得超过一年，且 `start_time` 必须小于 `end_time`。\n- 分桶取值：`progress` → `triggered`、`processing`、`closed`；`severity` → `critical`、`warning`、`info`，其余计入 `Other`；`closed_by` → `auto`、`manually`、`timeout`、`unclosed`；`hours` → `work`、`off`、`sleep`，其余计入 `Other`；`heatmap` 的 `dow` 为 0（周一）到 6（周日），`hour` 为 0–23。\n- `compare_mode` 非 `none` 时返回 `compare_range`，并给每个分桶填 `prev`、给汇总填 `prev_*`；对比窗口按同样的区间长度推算。\n- `ack_bucket` 与 `close_bucket` 按 `ack_sla_seconds` / `close_sla_seconds` 判定 SLA 达成，默认 300 秒与 3,600 秒。\n- 既非账号所有者也不是管理员的成员只能看到有权限的协作空间，其余协作空间被静默排除。\n",
+          "href": "/zh/api-reference/on-call/analytics/insight-breakdown",
+          "metadata": {
+            "sidebarTitle": "查询故障结构分布"
+          }
+        },
+        "x-flashduty-access": "read",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SuccessEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/InsightBreakdownResponse"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "request_id": "01HK8XQE3Z7JM2NTFQ5YJ8P9R4",
+                  "data": {
+                    "compare_mode": "prev_period",
+                    "compare_range": {
+                      "start_time": 1742860800,
+                      "end_time": 1743465600
+                    },
+                    "summary": {
+                      "total_incident_cnt": 128,
+                      "prev_incident_cnt": 141,
+                      "total_interruptions": 96,
+                      "sleep_interruptions": 12,
+                      "sleep_interruption_pct": 9.38,
+                      "prev_sleep_interruptions": 17
+                    },
+                    "progress": [
+                      {
+                        "key": "triggered",
+                        "count": 9,
+                        "prev": 14,
+                        "share_pct": 7.03
+                      },
+                      {
+                        "key": "processing",
+                        "count": 11,
+                        "prev": 12,
+                        "share_pct": 8.59
+                      },
+                      {
+                        "key": "closed",
+                        "count": 108,
+                        "prev": 115,
+                        "share_pct": 84.38
+                      }
+                    ],
+                    "severity": [
+                      {
+                        "key": "critical",
+                        "count": 37,
+                        "prev": 45,
+                        "share_pct": 28.91
+                      },
+                      {
+                        "key": "warning",
+                        "count": 71,
+                        "prev": 82,
+                        "share_pct": 55.47
+                      },
+                      {
+                        "key": "info",
+                        "count": 20,
+                        "prev": 14,
+                        "share_pct": 15.62
+                      }
+                    ],
+                    "ack_stats": {
+                      "total_count": 128,
+                      "sla_met_count": 103,
+                      "sla_pct": 80.47,
+                      "sla_seconds": 300,
+                      "p50_seconds": 64.5,
+                      "p90_seconds": 214.8,
+                      "p95_seconds": 286.3,
+                      "mean_seconds": 91.72,
+                      "buckets": [
+                        {
+                          "key": "0-30s",
+                          "min_sec": 0,
+                          "max_sec": 30,
+                          "count": 41,
+                          "prev_count": 33
+                        },
+                        {
+                          "key": "30-60s",
+                          "min_sec": 30,
+                          "max_sec": 60,
+                          "count": 22,
+                          "prev_count": 26
+                        },
+                        {
+                          "key": "1-2m",
+                          "min_sec": 60,
+                          "max_sec": 120,
+                          "count": 31,
+                          "prev_count": 36
+                        },
+                        {
+                          "key": "2-5m",
+                          "min_sec": 120,
+                          "max_sec": 300,
+                          "count": 9,
+                          "prev_count": 12
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InsightBreakdownRequest"
+              },
+              "example": {
+                "start_time": 1743465600,
+                "end_time": 1744070400,
+                "team_ids": [
+                  4295771902131
+                ],
+                "group_bys": [
+                  "progress",
+                  "severity",
+                  "ack_bucket"
+                ],
+                "compare_mode": "prev_period",
+                "ack_sla_seconds": 300
+              }
+            }
+          }
+        }
+      }
     }
   },
   "security": [
@@ -90974,7 +91964,7 @@
   "servers": [
     {
       "description": "Flashduty Open API",
-      "url": "https://api.flashcat.cloud"
+      "url": "https://api.flashduty.com"
     }
   ],
   "tags": [

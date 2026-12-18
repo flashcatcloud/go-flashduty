@@ -111,6 +111,7 @@ var exampleDataDecoders = map[string]func(json.RawMessage) error{
 	"POST /incident/work-item/update":                    func(d json.RawMessage) error { var v WorkItemMutationResult; return json.Unmarshal(d, &v) },
 	"POST /insight/account":                              func(d json.RawMessage) error { var v DimensionInsightResponse; return json.Unmarshal(d, &v) },
 	"POST /insight/alert/topk-by-label":                  func(d json.RawMessage) error { var v InsightAlertByLabelResponse; return json.Unmarshal(d, &v) },
+	"POST /insight/breakdown":                            func(d json.RawMessage) error { var v InsightBreakdownResponse; return json.Unmarshal(d, &v) },
 	"POST /insight/channel":                              func(d json.RawMessage) error { var v DimensionInsightResponse; return json.Unmarshal(d, &v) },
 	"POST /insight/incident/list":                        func(d json.RawMessage) error { var v InsightIncidentListResponse; return json.Unmarshal(d, &v) },
 	"POST /insight/responder":                            func(d json.RawMessage) error { var v ResponderInsightResponse; return json.Unmarshal(d, &v) },
@@ -228,6 +229,8 @@ var exampleDataDecoders = map[string]func(json.RawMessage) error{
 	"POST /rum/heatmap/scroll-map":                 func(d json.RawMessage) error { var v RUMHeatmapScrollResult; return json.Unmarshal(d, &v) },
 	"POST /rum/issue/info":                         func(d json.RawMessage) error { var v RUMIssueItem; return json.Unmarshal(d, &v) },
 	"POST /rum/issue/list":                         func(d json.RawMessage) error { var v RUMIssueListResponse; return json.Unmarshal(d, &v) },
+	"POST /rum/issue/note/create":                  func(d json.RawMessage) error { var v RUMIssueNoteItem; return json.Unmarshal(d, &v) },
+	"POST /rum/issue/note/list":                    func(d json.RawMessage) error { var v RUMIssueNoteListResponse; return json.Unmarshal(d, &v) },
 	"POST /rum/issue/preset-severity/rules/create": func(d json.RawMessage) error { var v RUMPresetSeverityRuleCreateResponse; return json.Unmarshal(d, &v) },
 	"POST /rum/issue/preset-severity/rules/history/list": func(d json.RawMessage) error {
 		var v RUMPresetSeverityRuleHistoryListResponse

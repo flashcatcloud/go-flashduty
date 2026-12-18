@@ -49,6 +49,7 @@ const (
 	ErrorCodeRouteNotFound         ErrorCode = "RouteNotFound"
 	ErrorCodeMethodNotAllowed      ErrorCode = "MethodNotAllowed"
 	ErrorCodeUndonedOrderExist     ErrorCode = "UndonedOrderExist"
+	ErrorCodeConflict              ErrorCode = "Conflict"
 	ErrorCodeEntityTooLarge        ErrorCode = "EntityTooLarge"
 	ErrorCodeRequestLocked         ErrorCode = "RequestLocked"
 	ErrorCodeRequestVerifyRequired ErrorCode = "RequestVerifyRequired"
@@ -2415,9 +2416,9 @@ type ChangeNotifyTarget struct {
 	// | Value | Meaning |
 	// |---|---|
 	// | `im_app` | A group chat of an IM application integration. |
-	// | `webhook` | A group robot or a custom webhook. |
+	// | `webhook` | A group robot. |
 	Type string `json:"type" toon:"type"`
-	// Robot type of a `webhook` target: `feishu`, `dingtalk`, `wecom`, `slack`, `telegram` or `zoom`; `generic` or omitted for a custom webhook.
+	// Robot type of a `webhook` target: `feishu`, `dingtalk`, `wecom`, `slack`, `telegram` or `zoom`.
 	WebhookType string `json:"webhook_type" toon:"webhook_type"`
 }
 
@@ -3045,7 +3046,7 @@ type CreateStatusPageRequest struct {
 	PageHeader string `json:"page_header,omitempty" toon:"page_header,omitempty"`
 	// Accepted for compatibility but not stored; it has no effect.
 	PageTitle string `json:"page_title,omitempty" toon:"page_title,omitempty"`
-	// Subscription channel toggles; both default to `false`. A public page can enable only `email` and an internal page only `im`.
+	// Subscription channel toggles; all default to `false`. A public page can enable `email` and the IM methods `slack`, `teams`, `dingtalk`, `feishu`, `wecom` and `zoom`; an internal page can enable only `im`.
 	Subscription StatusPageSubscriptionItem `json:"subscription,omitzero" toon:"subscription,omitempty"`
 	// Visibility type: `public` accessible to anyone, `internal` restricted to logged-in members of this account.
 	Type string `json:"type" toon:"type"`
@@ -6167,7 +6168,7 @@ type Group struct {
 	AllEqualsRequired bool `json:"all_equals_required,omitempty" toon:"all_equals_required,omitempty"`
 	// Per-filter grouping overrides.
 	Cases []GroupCasesItem `json:"cases,omitempty" toon:"cases,omitempty"`
-	// Key sets for rule-based (`p`) grouping, up to 5 sets. A new alert joins an active incident when every key of any one set has the same value on both. Keys: `title`, `description`, `severity`, or `labels.<name>`; each set must be non-empty. With `p`, at least one of `equals` or `cases` is required.
+	// Key sets for rule-based (`p`) grouping, up to 5 sets. A new alert joins an active incident when every key of any one set has the same value on both. Keys: `title`, `description`, `severity`, `integration_id`, or `labels.<name>`; each set must be non-empty. With `p`, at least one of `equals` or `cases` is required.
 	Equals [][]string `json:"equals,omitempty" toon:"equals,omitempty"`
 	// Fields used by intelligent (`i`) grouping, up to 10: `title`, `description`, `severity`, or `labels.<name>`. Empty uses `title`, `description`, `labels.service` and `labels.resource`.
 	IKeys []string `json:"i_keys,omitempty" toon:"i_keys,omitempty"`
@@ -6712,12 +6713,35 @@ type InsightAlertByLabelResponse struct {
 	Items []InsightAlertByLabelItem `json:"items" toon:"items"`
 }
 
-// InsightFilter is generated from the Flashduty OpenAPI schema.
-type InsightFilter struct {
+// InsightBreakdownBucket is generated from the Flashduty OpenAPI schema.
+type InsightBreakdownBucket struct {
+	// Incidents in this bucket.
+	Count int64 `json:"count" toon:"count"`
+	// Bucket key, for example `closed` for progress or `critical` for severity.
+	Key string `json:"key" toon:"key"`
+	// Incidents in the same bucket in the comparison window; present only when a comparison was requested.
+	Prev int64 `json:"prev" toon:"prev"`
+	// This bucket's share of `total_incident_cnt` in percent, rounded to two decimals.
+	SharePct float64 `json:"share_pct" toon:"share_pct"`
+}
+
+// InsightBreakdownRequest is generated from the Flashduty OpenAPI schema.
+type InsightBreakdownRequest struct {
+	// Acknowledgement SLA in seconds, used by `ack_bucket`; 0 or omitted means 300 (5 minutes).
+	AckSLASeconds int64 `json:"ack_sla_seconds,omitempty" toon:"ack_sla_seconds,omitempty"`
 	// Sort ascending when `true`, descending (default) otherwise. Used by the incident list and export; `/insight/alert/topk-by-label` has its own `asc`.
 	Asc bool `json:"asc,omitempty" toon:"asc,omitempty"`
 	// Filter by channel IDs. At most 100 entries.
 	ChannelIDs []int64 `json:"channel_ids,omitempty" toon:"channel_ids,omitempty"`
+	// Close SLA in seconds, used by `close_bucket`; 0 or omitted means 3600 (1 hour).
+	CloseSLASeconds int64 `json:"close_sla_seconds,omitempty" toon:"close_sla_seconds,omitempty"`
+	// Comparison window; the default `none` returns only the requested range.
+	// - `none`: no comparison.
+	// - `prev_period`: the equally long window immediately before `start_time`.
+	// - `prev_week`: the same range shifted back 7 days.
+	// - `prev_month`: the same range shifted back one calendar month.
+	// - `prev_year`: the same range shifted back one calendar year.
+	CompareMode string `json:"compare_mode,omitempty" toon:"compare_mode,omitempty"`
 	// Strip HTML markup from the description column when exporting.
 	DescriptionHTMLToText bool `json:"description_html_to_text,omitempty" toon:"description_html_to_text,omitempty"`
 	// End time, Unix seconds. Must be greater than `start_time`.
@@ -6726,10 +6750,21 @@ type InsightFilter struct {
 	ExportFields []string `json:"export_fields,omitempty" toon:"export_fields,omitempty"`
 	// Custom-field filters (exact match).
 	Fields map[string]any `json:"fields,omitempty" toon:"fields,omitempty"`
+	// Buckets to return, at most 10; an empty or omitted list returns every bucket except `dow_hour`.
+	// - `progress`: triggered / processing / closed.
+	// - `severity`: critical / warning / info, with `Other` for the rest.
+	// - `closed_by`: auto / manually / timeout / unclosed.
+	// - `hours`: work / off / sleep, with `Other` for the rest.
+	// - `ack_bucket`: acknowledgement-SLA duration buckets.
+	// - `close_bucket`: close-SLA duration buckets.
+	// - `dow_hour`: incident counts per day of week and hour.
+	GroupBys []string `json:"group_bys,omitempty" toon:"group_bys,omitempty"`
 	// Filter by incident IDs (24-character hex). Used only by the incident list and export. At most 100 entries.
 	IncidentIDs []string `json:"incident_ids,omitempty" toon:"incident_ids,omitempty"`
 	// Include incidents that have ever been muted. By default, they are excluded.
 	IncludeEverMuted bool `json:"include_ever_muted,omitempty" toon:"include_ever_muted,omitempty"`
+	// Keep only incidents holding an alert from any of these integrations. At most 100 entries, and every ID must be positive. The deprecated `data_source_ids` is folded into this list.
+	IntegrationIDs []int64 `json:"integration_ids,omitempty" toon:"integration_ids,omitempty"`
 	// Restrict results to the caller's teams (intersected with `team_ids` when both are set). When that intersection is empty, or the caller belongs to no team, the result is empty.
 	IsMyTeam bool `json:"is_my_team,omitempty" toon:"is_my_team,omitempty"`
 	// Label filters (exact match).
@@ -6758,6 +6793,138 @@ type InsightFilter struct {
 	TimeZone string `json:"time_zone,omitempty" toon:"time_zone,omitempty"`
 }
 
+// InsightBreakdownResponse is generated from the Flashduty OpenAPI schema.
+type InsightBreakdownResponse struct {
+	// Acknowledgement durations against the ack SLA; returned when `ack_bucket` was requested.
+	AckStats InsightDurationStats `json:"ack_stats" toon:"ack_stats"`
+	// Close durations against the close SLA; returned when `close_bucket` was requested.
+	CloseStats InsightDurationStats `json:"close_stats" toon:"close_stats"`
+	// Incidents by close reason, including `unclosed`; returned when `closed_by` was requested.
+	ClosedBy []InsightBreakdownBucket `json:"closed_by" toon:"closed_by"`
+	// Comparison window actually applied; absent when no comparison was requested.
+	CompareMode  string           `json:"compare_mode" toon:"compare_mode"`
+	CompareRange InsightTimeRange `json:"compare_range" toon:"compare_range"`
+	// Incident counts per day of week and hour; returned when `dow_hour` was requested.
+	Heatmap []InsightHeatmapCell `json:"heatmap" toon:"heatmap"`
+	// Incidents by on-call hour class; returned when `hours` was requested.
+	Hours []InsightBreakdownBucket `json:"hours" toon:"hours"`
+	// Incidents by lifecycle progress; returned when `progress` was requested.
+	Progress []InsightBreakdownBucket `json:"progress" toon:"progress"`
+	// Incidents by severity; returned when `severity` was requested.
+	Severity []InsightBreakdownBucket `json:"severity" toon:"severity"`
+	Summary  InsightBreakdownSummary  `json:"summary" toon:"summary"`
+}
+
+// InsightBreakdownSummary is generated from the Flashduty OpenAPI schema.
+type InsightBreakdownSummary struct {
+	// Incidents in the comparison window; present only when a comparison was requested.
+	PrevIncidentCnt int64 `json:"prev_incident_cnt" toon:"prev_incident_cnt"`
+	// Sleep interruptions in the comparison window; present only when a comparison was requested.
+	PrevSleepInterruptions int64 `json:"prev_sleep_interruptions" toon:"prev_sleep_interruptions"`
+	// Sleep interruptions as a percentage of `total_interruptions`, rounded to two decimals; 0 when there are none.
+	SleepInterruptionPct float64 `json:"sleep_interruption_pct" toon:"sleep_interruption_pct"`
+	// Interruptions that landed in the responder's sleep hours.
+	SleepInterruptions int64 `json:"sleep_interruptions" toon:"sleep_interruptions"`
+	// Incidents created in the range after the filters.
+	TotalIncidentCnt int64 `json:"total_incident_cnt" toon:"total_incident_cnt"`
+	// Notifications that interrupted an assigned responder.
+	TotalInterruptions int64 `json:"total_interruptions" toon:"total_interruptions"`
+}
+
+// InsightDurationBucket is generated from the Flashduty OpenAPI schema.
+type InsightDurationBucket struct {
+	// Incidents that fell in this bucket.
+	Count int64 `json:"count" toon:"count"`
+	// Bucket label, one of `0-30s`, `30-60s`, `1-2m`, `2-5m`, `5-10m`, `10-15m`, `15-30m`, `30-60m`, `1-2h`, `2-4h`, `4-8h`, `8-24h`, `24-72h`, `>72h`.
+	Key string `json:"key" toon:"key"`
+	// Upper bound of the bucket in seconds, inclusive; 0 on `>72h`, which is open-ended.
+	MaxSec int64 `json:"max_sec" toon:"max_sec"`
+	// Lower bound of the bucket in seconds, exclusive; the first bucket `0-30s` starts at 0 inclusive.
+	MinSec int64 `json:"min_sec" toon:"min_sec"`
+	// Incidents in this bucket in the comparison window; present only when a comparison was requested.
+	PrevCount int64 `json:"prev_count" toon:"prev_count"`
+}
+
+// InsightDurationStats is generated from the Flashduty OpenAPI schema.
+type InsightDurationStats struct {
+	// Fixed duration buckets, from `0-30s` to `>72h`, always all 14 entries.
+	Buckets []InsightDurationBucket `json:"buckets" toon:"buckets"`
+	// Mean duration in seconds, rounded to two decimals; 0 when `total_count` is 0.
+	MeanSeconds float64 `json:"mean_seconds" toon:"mean_seconds"`
+	// Median duration in seconds, interpolated between bucket bounds; 0 when `total_count` is 0.
+	P50Seconds float64 `json:"p50_seconds" toon:"p50_seconds"`
+	// 90th percentile duration in seconds, interpolated between bucket bounds; 0 when `total_count` is 0.
+	P90Seconds float64 `json:"p90_seconds" toon:"p90_seconds"`
+	// 95th percentile duration in seconds, interpolated between bucket bounds; 0 when `total_count` is 0.
+	P95Seconds float64 `json:"p95_seconds" toon:"p95_seconds"`
+	// Incidents whose duration was within `sla_seconds`.
+	SLAMetCount int64 `json:"sla_met_count" toon:"sla_met_count"`
+	// Share of incidents within the SLA in percent, rounded to two decimals; 0 when `total_count` is 0.
+	SLAPct float64 `json:"sla_pct" toon:"sla_pct"`
+	// SLA threshold applied, in seconds: `ack_sla_seconds` or `close_sla_seconds` after defaults.
+	SLASeconds int64 `json:"sla_seconds" toon:"sla_seconds"`
+	// Incidents the duration could be measured on.
+	TotalCount int64 `json:"total_count" toon:"total_count"`
+}
+
+// InsightFilter is generated from the Flashduty OpenAPI schema.
+type InsightFilter struct {
+	// Sort ascending when `true`, descending (default) otherwise. Used by the incident list and export; `/insight/alert/topk-by-label` has its own `asc`.
+	Asc bool `json:"asc,omitempty" toon:"asc,omitempty"`
+	// Filter by channel IDs. At most 100 entries.
+	ChannelIDs []int64 `json:"channel_ids,omitempty" toon:"channel_ids,omitempty"`
+	// Strip HTML markup from the description column when exporting.
+	DescriptionHTMLToText bool `json:"description_html_to_text,omitempty" toon:"description_html_to_text,omitempty"`
+	// End time, Unix seconds. Must be greater than `start_time`.
+	EndTime int64 `json:"end_time" toon:"end_time"`
+	// CSV column keys to include in the export, in the given order; unknown or duplicate keys are rejected. The valid key set differs per export endpoint — see each export operation's description. Only used by the export endpoints; at most 50 entries.
+	ExportFields []string `json:"export_fields,omitempty" toon:"export_fields,omitempty"`
+	// Custom-field filters (exact match).
+	Fields map[string]any `json:"fields,omitempty" toon:"fields,omitempty"`
+	// Filter by incident IDs (24-character hex). Used only by the incident list and export. At most 100 entries.
+	IncidentIDs []string `json:"incident_ids,omitempty" toon:"incident_ids,omitempty"`
+	// Include incidents that have ever been muted. By default, they are excluded.
+	IncludeEverMuted bool `json:"include_ever_muted,omitempty" toon:"include_ever_muted,omitempty"`
+	// Keep only incidents holding an alert from any of these integrations. At most 100 entries, and every ID must be positive. The deprecated `data_source_ids` is folded into this list.
+	IntegrationIDs []int64 `json:"integration_ids,omitempty" toon:"integration_ids,omitempty"`
+	// Restrict results to the caller's teams (intersected with `team_ids` when both are set). When that intersection is empty, or the caller belongs to no team, the result is empty.
+	IsMyTeam bool `json:"is_my_team,omitempty" toon:"is_my_team,omitempty"`
+	// Label filters (exact match).
+	Labels map[string]string `json:"labels,omitempty" toon:"labels,omitempty"`
+	// Sort field of the incident list; only `created_at` (incident creation time, the default). Used by `/insight/incident/list` and `/insight/incident/export`.
+	Orderby string `json:"orderby,omitempty" toon:"orderby,omitempty"`
+	// Substring match on the incident title (SQL `LIKE %query%`).
+	Query string `json:"query,omitempty" toon:"query,omitempty"`
+	// Filter by responder member IDs. Used by `/insight/responder` (which responders to return) and the incident list/export (incidents any of them responded to); ignored by the account/team/channel and top-K endpoints. At most 100 entries.
+	ResponderIDs []int64 `json:"responder_ids,omitempty" toon:"responder_ids,omitempty"`
+	// Lower bound (inclusive) on time-to-acknowledge, in seconds.
+	SecondsToAckFrom int64 `json:"seconds_to_ack_from,omitempty" toon:"seconds_to_ack_from,omitempty"`
+	// Upper bound (exclusive) on time-to-acknowledge, in seconds. Must be greater than `seconds_to_ack_from` when both are set: the incident list and export reject such a range with `InvalidParameter`, and other endpoints return an empty result.
+	SecondsToAckTo int64 `json:"seconds_to_ack_to,omitempty" toon:"seconds_to_ack_to,omitempty"`
+	// Lower bound (inclusive) on time-to-close, in seconds.
+	SecondsToCloseFrom int64 `json:"seconds_to_close_from,omitempty" toon:"seconds_to_close_from,omitempty"`
+	// Upper bound (exclusive) on time-to-close, in seconds. Must be greater than `seconds_to_close_from` when both are set: the incident list and export reject such a range with `InvalidParameter`, and other endpoints return an empty result.
+	SecondsToCloseTo int64 `json:"seconds_to_close_to,omitempty" toon:"seconds_to_close_to,omitempty"`
+	// Filter by severity: `Critical`, `Warning`, `Info`, or `Ok`. At most 3 entries.
+	Severities []string `json:"severities,omitempty" toon:"severities,omitempty"`
+	// Start time, Unix seconds. Must be greater than 0.
+	StartTime int64 `json:"start_time" toon:"start_time"`
+	// Filter by team IDs. At most 100 entries.
+	TeamIDs []int64 `json:"team_ids,omitempty" toon:"team_ids,omitempty"`
+	// IANA time zone (for example `Asia/Shanghai` or `UTC`) used to cut `aggregate_unit` buckets; abbreviations such as `EST` and `Etc/GMT±N` are rejected. Defaults to UTC. `/insight/incident/export` uses it to render times, falling back to the account time zone and then `Asia/Shanghai`.
+	TimeZone string `json:"time_zone,omitempty" toon:"time_zone,omitempty"`
+}
+
+// InsightHeatmapCell is generated from the Flashduty OpenAPI schema.
+type InsightHeatmapCell struct {
+	// Incidents created in this slot.
+	Count int64 `json:"count" toon:"count"`
+	// Day of week in `time_zone`: 0 is Monday and 6 is Sunday.
+	Dow int64 `json:"dow" toon:"dow"`
+	// Hour of day, 0–23.
+	Hour int64 `json:"hour" toon:"hour"`
+}
+
 // InsightIncidentListRequest is generated from the Flashduty OpenAPI schema.
 type InsightIncidentListRequest struct {
 	ListOptions
@@ -6777,6 +6944,8 @@ type InsightIncidentListRequest struct {
 	IncidentIDs []string `json:"incident_ids,omitempty" toon:"incident_ids,omitempty"`
 	// Include incidents that have ever been muted. By default, they are excluded.
 	IncludeEverMuted bool `json:"include_ever_muted,omitempty" toon:"include_ever_muted,omitempty"`
+	// Keep only incidents holding an alert from any of these integrations. At most 100 entries, and every ID must be positive. The deprecated `data_source_ids` is folded into this list.
+	IntegrationIDs []int64 `json:"integration_ids,omitempty" toon:"integration_ids,omitempty"`
 	// Restrict results to the caller's teams (intersected with `team_ids` when both are set). When that intersection is empty, or the caller belongs to no team, the result is empty.
 	IsMyTeam bool `json:"is_my_team,omitempty" toon:"is_my_team,omitempty"`
 	// Label filters (exact match).
@@ -6840,6 +7009,8 @@ type InsightQueryRequest struct {
 	IncidentIDs []string `json:"incident_ids,omitempty" toon:"incident_ids,omitempty"`
 	// Include incidents that have ever been muted. By default, they are excluded.
 	IncludeEverMuted bool `json:"include_ever_muted,omitempty" toon:"include_ever_muted,omitempty"`
+	// Keep only incidents holding an alert from any of these integrations. At most 100 entries, and every ID must be positive. The deprecated `data_source_ids` is folded into this list.
+	IntegrationIDs []int64 `json:"integration_ids,omitempty" toon:"integration_ids,omitempty"`
 	// Restrict results to the caller's teams (intersected with `team_ids` when both are set). When that intersection is empty, or the caller belongs to no team, the result is empty.
 	IsMyTeam bool `json:"is_my_team,omitempty" toon:"is_my_team,omitempty"`
 	// Label filters (exact match).
@@ -6870,6 +7041,14 @@ type InsightQueryRequest struct {
 	TimeZone string `json:"time_zone,omitempty" toon:"time_zone,omitempty"`
 }
 
+// InsightTimeRange is generated from the Flashduty OpenAPI schema.
+type InsightTimeRange struct {
+	// Range end, Unix timestamp in seconds; exclusive.
+	EndTime Timestamp `json:"end_time" toon:"end_time"`
+	// Range start, Unix timestamp in seconds.
+	StartTime Timestamp `json:"start_time" toon:"start_time"`
+}
+
 // InsightTopkAlertByLabelRequest is generated from the Flashduty OpenAPI schema.
 type InsightTopkAlertByLabelRequest struct {
 	// Split the range into time buckets; omit for a single bucket covering the whole range. Requires a range of at least 24 hours, and `day` allows at most 31 days.
@@ -6893,6 +7072,8 @@ type InsightTopkAlertByLabelRequest struct {
 	IncidentIDs []string `json:"incident_ids,omitempty" toon:"incident_ids,omitempty"`
 	// Include incidents that have ever been muted. By default, they are excluded.
 	IncludeEverMuted bool `json:"include_ever_muted,omitempty" toon:"include_ever_muted,omitempty"`
+	// Keep only incidents holding an alert from any of these integrations. At most 100 entries, and every ID must be positive. The deprecated `data_source_ids` is folded into this list.
+	IntegrationIDs []int64 `json:"integration_ids,omitempty" toon:"integration_ids,omitempty"`
 	// Restrict results to the caller's teams (intersected with `team_ids` when both are set). When that intersection is empty, or the caller belongs to no team, the result is empty.
 	IsMyTeam bool `json:"is_my_team,omitempty" toon:"is_my_team,omitempty"`
 	// Number of label values to return, between 1 and 100 (default 20). With `split_hours`, applied per hour bucket.
@@ -7629,6 +7810,8 @@ type ListIncidentsRequest struct {
 	IncidentIDs []string `json:"incident_ids,omitempty" toon:"incident_ids,omitempty"`
 	// Comma-separated severities to match, for example `Critical,Warning`. Values: `Critical` most severe, `Warning`, `Info` least severe.
 	IncidentSeverity string `json:"incident_severity,omitempty" toon:"incident_severity,omitempty"`
+	// Keep only incidents holding an alert from any of these integrations. At most 100 entries, and every ID must be positive.
+	IntegrationIDs []int64 `json:"integration_ids,omitempty" toon:"integration_ids,omitempty"`
 	// Keep only incidents holding an alert from any of these integration types (plugin keys, e.g. `prometheus`, `aliyun.cm`); any listed value matches. Omit to skip this filter.
 	IntegrationTypes []string `json:"integration_types,omitempty" toon:"integration_types,omitempty"`
 	// When true, restrict to incidents in channels the user personally owns.
@@ -12258,6 +12441,8 @@ type RUMIssueExportRequest struct {
 	ApplicationIDs []string `json:"application_ids,omitempty" toon:"application_ids,omitempty"`
 	// Sort ascending when `true`; descending by default.
 	Asc bool `json:"asc,omitempty" toon:"asc,omitempty"`
+	// Filter by assignee Person IDs. Include `0` to also match issues nobody handles.
+	AssigneeIDs []int64 `json:"assignee_ids,omitempty" toon:"assignee_ids,omitempty"`
 	// When `true`, match by time-range overlap: export issues still active within the window (`last_seen_timestamp` >= `start_time`) even if created before it. Default `false` exports only issues created inside the window.
 	ByIntersection bool `json:"by_intersection,omitempty" toon:"by_intersection,omitempty"`
 	// Console origin used to build the `issue_url` column, e.g. `https://console.flashduty.com`; a trailing `/` is trimmed. The service cannot infer it. When omitted, `issue_url` holds only the path `/rum/error-tracking/issue/<issue_id>`.
@@ -12361,6 +12546,8 @@ type RUMIssueItem struct {
 	ApplicationID string `json:"application_id" toon:"application_id"`
 	// Name of the owning application, resolved by `application_id` at query time (reflects the application's current name).
 	ApplicationName string `json:"application_name" toon:"application_name"`
+	// Person ID of the member handling the issue; `0` when nobody handles it.
+	AssigneeID int64 `json:"assignee_id" toon:"assignee_id"`
 	// Issue creation time (client time of the first error event), Unix timestamp in milliseconds.
 	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
 	// Representative error of this issue, taken from the error event that created it.
@@ -12415,6 +12602,8 @@ type RUMIssueListRequest struct {
 	ApplicationIDs []string `json:"application_ids,omitempty" toon:"application_ids,omitempty"`
 	// Sort ascending when `true`; descending by default.
 	Asc bool `json:"asc,omitempty" toon:"asc,omitempty"`
+	// Filter by assignee Person IDs. Include `0` to also match issues nobody handles.
+	AssigneeIDs []int64 `json:"assignee_ids,omitempty" toon:"assignee_ids,omitempty"`
 	// When `true`, match by time-range overlap: return issues still active within the window (`last_seen_timestamp` >= `start_time`) even if created before it. Default `false` returns only issues created inside the window.
 	ByIntersection bool `json:"by_intersection,omitempty" toon:"by_intersection,omitempty"`
 	// DQL query for advanced filtering. Field names must be fields of the `issue` scope (see `POST /rum/field/list` with `scopes: ["issue"]`); a bare full-text term searches the error message. Cannot be used with `sql`. A value list in a filter (`field:(a OR b ...)`) may hold at most 100 values.
@@ -12471,8 +12660,52 @@ type RUMIssueListResponse struct {
 	Total int64 `json:"total" toon:"total"`
 }
 
+// RUMIssueNoteCreateRequest is generated from the Flashduty OpenAPI schema.
+type RUMIssueNoteCreateRequest struct {
+	// Note text. Trimmed before it is stored; must then be 1–2,000 characters.
+	Content string `json:"content,omitempty" toon:"content,omitempty"`
+	// Issue to note. Get issue IDs via `POST /rum/issue/list`.
+	IssueID string `json:"issue_id" toon:"issue_id"`
+}
+
+// RUMIssueNoteDeleteRequest is generated from the Flashduty OpenAPI schema.
+type RUMIssueNoteDeleteRequest struct {
+	// Issue the note belongs to. Get issue IDs via `POST /rum/issue/list`.
+	IssueID string `json:"issue_id" toon:"issue_id"`
+	// Note to delete. Get note IDs via `POST /rum/issue/note/list`.
+	NoteID int64 `json:"note_id" toon:"note_id"`
+}
+
+// RUMIssueNoteItem is generated from the Flashduty OpenAPI schema.
+type RUMIssueNoteItem struct {
+	// Note text as stored, without leading or trailing whitespace. 1–2,000 characters.
+	Content string `json:"content" toon:"content"`
+	// When the note was written, Unix timestamp in milliseconds.
+	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
+	// Person ID of the member who wrote the note; the only member who can delete it.
+	CreatedBy int64 `json:"created_by" toon:"created_by"`
+	// Issue the note belongs to.
+	IssueID string `json:"issue_id" toon:"issue_id"`
+	// Note ID, unique within the account. Use it to delete the note.
+	NoteID int64 `json:"note_id" toon:"note_id"`
+}
+
+// RUMIssueNoteListRequest is generated from the Flashduty OpenAPI schema.
+type RUMIssueNoteListRequest struct {
+	// Issue whose notes to return. Get issue IDs via `POST /rum/issue/list`.
+	IssueID string `json:"issue_id" toon:"issue_id"`
+}
+
+// RUMIssueNoteListResponse is generated from the Flashduty OpenAPI schema.
+type RUMIssueNoteListResponse struct {
+	// Notes of the issue, newest first. At most the 200 newest notes are returned.
+	Items []RUMIssueNoteItem `json:"items" toon:"items"`
+}
+
 // RUMIssueUpdateRequest is generated from the Flashduty OpenAPI schema.
 type RUMIssueUpdateRequest struct {
+	// Assignee to set. Person ID of a member of the account; `0` clears the assignee. Omit to leave it unchanged.
+	AssigneeID *int64 `json:"assignee_id,omitempty" toon:"assignee_id,omitempty"`
 	// Issue ID to update. Get issue IDs via `POST /rum/issue/list`.
 	IssueID string `json:"issue_id" toon:"issue_id"`
 	// How the issue reacts when its error recurs after being resolved. Applied only together with `status: resolved`; defaults to `any` there when omitted, and is ignored with any other status.
@@ -13942,7 +14175,7 @@ type SessionItem struct {
 	AppName string `json:"app_name" toon:"app_name"`
 	// Unix timestamp in milliseconds when archived; 0 means not archived.
 	ArchivedAt TimestampMilli `json:"archived_at" toon:"archived_at"`
-	// Automation rule that produced this session. Returned by `POST /safari/session/get` only, for sessions started by an automation rule.
+	// Automation rule that produced this session. `POST /safari/session/list` stamps only `rule_id` and `rule_name`; `POST /safari/session/get` resolves the full object (`trigger_kind`, `can_edit`). Omitted for sessions that no automation rule started.
 	Automation       SessionItemAutomation `json:"automation" toon:"automation"`
 	BoundEnvironment EnvironmentBinding    `json:"bound_environment" toon:"bound_environment"`
 	// True when the caller can add a new turn to this session.
@@ -14063,6 +14296,8 @@ type SessionListRequest struct {
 	// - `personal`: the caller's own sessions with no team (`team_id` = 0)
 	// - `team`: sessions bound to teams the caller belongs to; empty when the caller is in no team
 	Scope string `json:"scope,omitempty" toon:"scope,omitempty"`
+	// Keep only sessions updated at or after this Unix timestamp in milliseconds. `0` or omitted means no lower bound.
+	SinceMs int64 `json:"since_ms,omitempty" toon:"since_ms,omitempty"`
 	// Archive filter:
 	// - `active` (default): sessions that are not archived
 	// - `archived`: archived sessions only
@@ -14108,7 +14343,7 @@ type SessionWorker struct {
 type SignedURLs struct {
 	// MIME type, derived from the file-name extension when the file was produced: `text/html` (.html/.htm), `text/markdown` (.md), `text/plain` (.txt/.log), `text/csv`, `text/yaml` (.yaml/.yml), `text/x-python`, `text/x-go`, `text/x-sh`, `application/json`, `application/xml`, `application/pdf`, `image/png`, `image/jpeg`, `image/gif`, `image/svg+xml`, `image/webp`, `application/zip`, `application/gzip` (.tar/.gz/.tgz); any other extension is `application/octet-stream`.
 	ContentType string `json:"content_type" toon:"content_type"`
-	// Relative URL (`/safari/artifact/stream?...`) that serves the file as an attachment. Prepend the API base `https://api.flashcat.cloud` before use; expires with `expires_in`.
+	// Relative URL (`/safari/artifact/stream?...`) that serves the file as an attachment. Prepend the API base `https://api.flashduty.com` before use; expires with `expires_in`.
 	DownloadURL string `json:"download_url" toon:"download_url"`
 	// Validity of both URLs in seconds. Always `300`.
 	ExpiresIn int64 `json:"expires_in" toon:"expires_in"`
@@ -14686,7 +14921,7 @@ type StatusPageInfoResponse struct {
 	Subscription StatusPageSubscriptionItem `json:"subscription" toon:"subscription"`
 	// Event template mode used when publishing events in the console: `message` (status descriptions: per-status texts) or `pre_defined` (full status updates: complete examples with title, status, and description). Omitted when never set; the console then uses `message`.
 	TemplatePreference string `json:"template_preference" toon:"template_preference"`
-	// Page visibility type. `public` pages are accessible to anyone and use email subscriptions; `internal` pages are restricted to account members and use IM subscriptions.
+	// Page visibility type. `public` pages are accessible to anyone and subscribe visitors over email or an IM channel; `internal` pages are restricted to account members and subscribe them over IM.
 	Type string `json:"type" toon:"type"`
 	// URL-safe slug of the page, unique among the account's pages of the same type.
 	URLName string `json:"url_name" toon:"url_name"`
@@ -14734,7 +14969,7 @@ type StatusPageItem struct {
 	Subscription StatusPageSubscriptionItem `json:"subscription" toon:"subscription"`
 	// Event template mode used when publishing events in the console: `message` (status descriptions: per-status texts) or `pre_defined` (full status updates: complete examples with title, status, and description). Omitted when never set; the console then uses `message`.
 	TemplatePreference string `json:"template_preference" toon:"template_preference"`
-	// Page visibility type. `public` pages are accessible to anyone and use email subscriptions; `internal` pages are restricted to account members and use IM subscriptions.
+	// Page visibility type. `public` pages are accessible to anyone and subscribe visitors over email or an IM channel; `internal` pages are restricted to account members and subscribe them over IM.
 	Type string `json:"type" toon:"type"`
 	// URL-safe slug of the page, unique among the account's pages of the same type.
 	URLName string `json:"url_name" toon:"url_name"`
@@ -14862,10 +15097,42 @@ type StatusPageSubscriberListResponse struct {
 
 // StatusPageSubscriptionItem is generated from the Flashduty OpenAPI schema.
 type StatusPageSubscriptionItem struct {
+	// Whether DingTalk subscription is enabled.
+	Dingtalk bool `json:"dingtalk,omitempty" toon:"dingtalk,omitempty"`
 	// Whether email subscription is enabled.
 	Email bool `json:"email" toon:"email"`
+	// Whether Feishu subscription is enabled.
+	Feishu bool `json:"feishu,omitempty" toon:"feishu,omitempty"`
 	// Whether IM subscription is enabled.
 	Im bool `json:"im" toon:"im"`
+	// Whether Slack subscription is enabled.
+	Slack bool `json:"slack,omitempty" toon:"slack,omitempty"`
+	// Whether Microsoft Teams subscription is enabled.
+	Teams bool `json:"teams,omitempty" toon:"teams,omitempty"`
+	// Whether WeCom subscription is enabled.
+	Wecom bool `json:"wecom,omitempty" toon:"wecom,omitempty"`
+	// Whether Zoom subscription is enabled.
+	Zoom bool `json:"zoom,omitempty" toon:"zoom,omitempty"`
+}
+
+// StatusPageSubscriptionPatch is generated from the Flashduty OpenAPI schema.
+type StatusPageSubscriptionPatch struct {
+	// Whether DingTalk subscription is enabled. Omit to keep the current value.
+	Dingtalk *bool `json:"dingtalk,omitempty" toon:"dingtalk,omitempty"`
+	// Whether email subscription is enabled. Omit to keep the current value.
+	Email *bool `json:"email,omitempty" toon:"email,omitempty"`
+	// Whether Feishu subscription is enabled. Omit to keep the current value.
+	Feishu *bool `json:"feishu,omitempty" toon:"feishu,omitempty"`
+	// Whether IM subscription is enabled. Omit to keep the current value.
+	Im *bool `json:"im,omitempty" toon:"im,omitempty"`
+	// Whether Slack subscription is enabled. Omit to keep the current value.
+	Slack *bool `json:"slack,omitempty" toon:"slack,omitempty"`
+	// Whether Microsoft Teams subscription is enabled. Omit to keep the current value.
+	Teams *bool `json:"teams,omitempty" toon:"teams,omitempty"`
+	// Whether WeCom subscription is enabled. Omit to keep the current value.
+	Wecom *bool `json:"wecom,omitempty" toon:"wecom,omitempty"`
+	// Whether Zoom subscription is enabled. Omit to keep the current value.
+	Zoom *bool `json:"zoom,omitempty" toon:"zoom,omitempty"`
 }
 
 // StatusPageURLs is generated from the Flashduty OpenAPI schema.
@@ -15646,8 +15913,8 @@ type UpdateStatusPageRequest struct {
 	PageID int64 `json:"page_id" toon:"page_id"`
 	// Accepted for compatibility but not stored; it has no effect.
 	PageTitle *string `json:"page_title,omitempty" toon:"page_title,omitempty"`
-	// Subscription channel toggles. A public page can enable only `email` and an internal page only `im`. Omit or pass null to keep the existing value.
-	Subscription StatusPageSubscriptionItem `json:"subscription,omitzero" toon:"subscription,omitempty"`
+	// Presence-aware subscription toggles. A public page can enable `email` and the IM methods `slack`, `teams`, `dingtalk`, `feishu`, `wecom` and `zoom`; an internal page can enable only `im`. Send only the toggles you mean to change: an omitted toggle keeps its stored value, and omitting the whole object or passing null keeps every toggle as it is.
+	Subscription StatusPageSubscriptionPatch `json:"subscription,omitzero" toon:"subscription,omitempty"`
 	// Event template mode used when publishing events in the console: `message` (status descriptions: per-status texts) or `pre_defined` (full status updates: complete examples with title, status, and description). Omit or pass null to keep the current value; the value is not validated.
 	TemplatePreference *string `json:"template_preference,omitempty" toon:"template_preference,omitempty"`
 	// URL-safe slug; normalized to lowercase with non-alphanumeric characters replaced by hyphens, and must be unique among the account's pages of the same type. Omit or pass null to keep the existing value.
@@ -16326,7 +16593,7 @@ type GiteeTriggerItemFilters struct{}
 
 // GroupCasesItem is generated from the Flashduty OpenAPI schema.
 type GroupCasesItem struct {
-	// Grouping keys for matching alerts. Supported values: `title`, `description`, `severity`, or any `labels.<name>`.
+	// Grouping keys for matching alerts. Supported values: `title`, `description`, `severity`, `integration_id`, or any `labels.<name>`.
 	Equals []string `json:"equals" toon:"equals"`
 	// AND-ed match conditions evaluated against stored alert fields.
 	If []FilterCondition `json:"if" toon:"if"`
