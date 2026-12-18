@@ -30,9 +30,10 @@ func WithBaseURL(raw string) Option {
 	}
 }
 
-// WithTimeout sets the HTTP client timeout. File uploads apply it as an
-// inactivity limit rather than a total: an upload fails once its body makes no
-// progress, or its response does not arrive, within d.
+// WithTimeout sets the HTTP client timeout. File uploads, file downloads and
+// session exports apply it as an inactivity limit rather than a total: they
+// fail once the body makes no progress, or the response does not arrive,
+// within d. Session subscribe streams are bounded by their ctx only.
 func WithTimeout(d time.Duration) Option {
 	return func(c *Client) { c.client.Timeout = d }
 }
@@ -42,7 +43,8 @@ func WithUserAgent(ua string) Option {
 	return func(c *Client) { c.UserAgent = ua }
 }
 
-// WithHTTPClient supplies a custom *http.Client. Nil is ignored.
+// WithHTTPClient supplies a custom *http.Client. Nil is ignored. Its Timeout
+// is applied as described in WithTimeout.
 func WithHTTPClient(hc *http.Client) Option {
 	return func(c *Client) {
 		if hc != nil {

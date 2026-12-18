@@ -7,6 +7,20 @@ import "context"
 // AnalyticsService handles the "On-call/Analytics" API resource.
 type AnalyticsService service
 
+// Get incident breakdown.
+//
+// Aggregate incidents into progress, severity, closed-by, hours, SLA and hour-of-week buckets.
+//
+// API: POST /insight/breakdown (insightBreakdown).
+func (s *AnalyticsService) Breakdown(ctx context.Context, req *InsightBreakdownRequest) (*InsightBreakdownResponse, *Response, error) {
+	out := new(InsightBreakdownResponse)
+	resp, err := s.client.do(ctx, "/insight/breakdown", req, out)
+	if err != nil {
+		return nil, resp, err
+	}
+	return out, resp, nil
+}
+
 // Get account-level insight.
 //
 // Return incident and alert metrics for the whole account, one row per time bucket.

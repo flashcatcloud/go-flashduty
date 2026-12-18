@@ -6,7 +6,7 @@ import (
 
 // initialisms are tokens forced to a canonical capitalization in Go identifiers.
 var initialisms = map[string]string{
-	"id": "ID", "ids": "IDs", "api": "API", "url": "URL", "uri": "URI",
+	"id": "ID", "ids": "IDs", "api": "API", "url": "URL", "urls": "URLs", "uri": "URI",
 	"http": "HTTP", "https": "HTTPS", "json": "JSON", "html": "HTML",
 	"sls": "SLS", "csv": "CSV", "sms": "SMS", "md5": "MD5", "sha": "SHA",
 	"ip": "IP", "ai": "AI", "db": "DB", "os": "OS", "rum": "RUM", "mfa": "MFA",
@@ -50,8 +50,9 @@ func splitCamel(s string) []string {
 		case isLower(prev) && isUpper(cur):
 			// fooBar -> foo|Bar
 			boundary = true
-		case isUpper(prev) && isUpper(cur) && i+1 < n && isLower(runes[i+1]):
-			// HTTPServer -> HTTP|Server
+		case isUpper(prev) && isUpper(cur) && i+1 < n && isLower(runes[i+1]) && !isPluralS(runes, i+1):
+			// HTTPServer -> HTTP|Server; a plural initialism stays whole:
+			// URLsRequest -> URLs|Request.
 			boundary = true
 		}
 		if boundary {
@@ -61,6 +62,12 @@ func splitCamel(s string) []string {
 	}
 	words = append(words, strings.ToLower(string(runes[start:])))
 	return words
+}
+
+// isPluralS reports whether runes[j] is a lone plural "s" closing an uppercase
+// run: it ends the word or is followed by an uppercase letter.
+func isPluralS(runes []rune, j int) bool {
+	return runes[j] == 's' && (j+1 == len(runes) || (runes[j+1] >= 'A' && runes[j+1] <= 'Z'))
 }
 
 // pascalToken capitalizes a single word, honoring initialisms.
@@ -126,18 +133,22 @@ func commonPrefixLen(opTokens [][]string) int {
 
 // methodPrefixByTag lists, per service, leading operationId tokens stripped
 // before the common-prefix rule; an operation drops the first prefix it has.
+// It only shapes the names of operations not yet in the method lock.
 var methodPrefixByTag = map[string][][]string{
-	// Removing Agent endpoints must not rename the supported query methods.
-	"Monitors/Diagnostics": {{"monit", "read"}},
-	"On-call/Incidents":    {{"incident"}},
-	"On-call/Integrations": {{"webhook", "history"}},
-	// Adding the write operations must not rename Changes.List.
-	"On-call/Changes": {{"change", "read"}, {"change", "write"}},
+	"Monitors/Diagnostics":    {{"monit", "read"}},
+	"On-call/Incidents":       {{"incident"}},
+	"On-call/Integrations":    {{"webhook", "history"}},
+	"On-call/Changes":         {{"change", "read"}, {"change", "write"}},
+	"On-call/IM integrations": {{"datasource", "im"}},
 }
 
 // methodNames computes a unique Go method name for each operationId within a
-// service by stripping stable service-specific leading tokens, then deduping.
-func methodNames(tag string, opIDs []string) map[string]string {
+// service. An operationId in locked keeps its published name. Any other
+// operation strips stable service-specific leading tokens, then dedupes
+// against every name already taken. The computed names depend on the sibling
+// operations, so without the lock adding an operation could rename an
+// existing method.
+func methodNames(tag string, opIDs []string, locked map[string]string) map[string]string {
 	opTokens := make([][]string, len(opIDs))
 	for i, id := range opIDs {
 		opTokens[i] = tokens(id)
@@ -146,7 +157,18 @@ func methodNames(tag string, opIDs []string) map[string]string {
 
 	result := make(map[string]string, len(opIDs))
 	used := make(map[string]int)
+	for _, id := range opIDs {
+		// A locked name already taken in this service (an operation that
+		// moved here from another one) is computed like a new operation's.
+		if name, ok := locked[id]; ok && used[name] == 0 {
+			used[name] = 1
+			result[id] = name
+		}
+	}
 	for i, id := range opIDs {
+		if _, ok := result[id]; ok {
+			continue
+		}
 		toks := opTokens[i][n:]
 		for _, prefix := range methodPrefixByTag[tag] {
 			if hasTokenPrefix(opTokens[i], prefix) {
@@ -161,13 +183,17 @@ func methodNames(tag string, opIDs []string) map[string]string {
 		if name == "" {
 			name = pascal(opTokens[i])
 		}
-		if c := used[name]; c > 0 {
-			// Defensive dedupe: fall back to the full operationId name.
+		if used[name] > 0 {
+			// Defensive dedupe: fall back to the full operationId name, then
+			// to the first free numeric suffix.
 			full := pascal(opTokens[i])
 			if used[full] == 0 {
 				name = full
 			} else {
-				name += itoa(c)
+				base := name
+				for c := 1; used[name] > 0; c++ {
+					name = base + itoa(c)
+				}
 			}
 		}
 		used[name]++

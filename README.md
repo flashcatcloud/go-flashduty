@@ -186,6 +186,18 @@ client, err := flashduty.NewClient("YOUR_APP_KEY",
 )
 ```
 
+### Calling any operation from the OpenAPI table
+
+Package `openapi` reads the vendored OpenAPI document and lists every operation with its name, read/write access, and the JSON Schema of its arguments. `Client.Call` sends one with a raw JSON body, so integers wider than 2^53 keep every digit:
+
+```go
+op, _ := openapi.Lookup("incident_list")      // Access: openapi.Read
+path, body, err := op.Request(args)          // args decoded with UseNumber
+data, resp, err := client.Call(ctx, op.Method, path, body)
+```
+
+The typed services remain the API for application code; the table is for programs that expose the whole API generically, such as an MCP server.
+
 ## Development
 
 The typed service layer (`services_gen.go`, `models_gen.go`) is generated from the OpenAPI spec vendored in `openapi/`. Don't edit the generated files; change the spec or the generator in `internal/cmd/gen`.

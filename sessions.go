@@ -7,6 +7,34 @@ import "context"
 // SessionsService handles the "AI SRE/Sessions" API resource.
 type SessionsService service
 
+// Get models.
+//
+// Return the models this deployment offers, the caller's own model and the account's Mate models.
+//
+// API: POST /safari/model/get (model-read-get).
+func (s *SessionsService) ModelReadGet(ctx context.Context) (*ModelSettings, *Response, error) {
+	out := new(ModelSettings)
+	resp, err := s.client.do(ctx, "/safari/model/get", nil, out)
+	if err != nil {
+		return nil, resp, err
+	}
+	return out, resp, nil
+}
+
+// Update models.
+//
+// Change the caller's own model or the account's Mate models and return the updated model settings.
+//
+// API: POST /safari/model/update (model-write-update).
+func (s *SessionsService) ModelWriteUpdate(ctx context.Context, req *ModelUpdateRequest) (*ModelSettings, *Response, error) {
+	out := new(ModelSettings)
+	resp, err := s.client.do(ctx, "/safari/model/update", req, out)
+	if err != nil {
+		return nil, resp, err
+	}
+	return out, resp, nil
+}
+
 // Get session detail.
 //
 // Fetch one session plus a backward-paged window of its most recent events.

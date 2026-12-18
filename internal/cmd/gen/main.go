@@ -45,6 +45,8 @@ type Gen struct {
 	reqCtx     bool            // true while resolving/emitting a request-side type
 
 	looseCount int // count of loose object/any fallbacks (R6 tracking)
+
+	methodLock map[string]string // operationId -> published Go method name
 }
 
 type service struct {
@@ -54,6 +56,7 @@ type service struct {
 }
 
 type op struct {
+	ID     string // operationId
 	Method string // Go method name
 	HTTP   string // HTTP verb: "POST" or "GET"
 	Path   string
@@ -126,6 +129,10 @@ func run() error {
 	g.detectEmpty()
 	g.reqGoNames = g.computeRequestReachable(asMap(spec["paths"]))
 
+	lockPath := filepath.Join(root, "internal", "cmd", "gen", "method_names.json")
+	if g.methodLock, err = loadMethodLock(lockPath); err != nil {
+		return err
+	}
 	services := g.collectServices(asMap(spec["paths"]))
 	seen := map[string]string{}
 	for _, svc := range services {
@@ -157,6 +164,9 @@ func run() error {
 		}
 	}
 	if err := writeGo(filepath.Join(root, "roundtrip_gen_test.go"), g.emitRoundtrip(services)); err != nil {
+		return err
+	}
+	if err := writeMethodLock(lockPath, services); err != nil {
 		return err
 	}
 
@@ -229,7 +239,7 @@ func (g *Gen) collectServices(paths map[string]any) []service {
 		for _, e := range entries {
 			opIDs = append(opIDs, str(e.op, "operationId"))
 		}
-		names := methodNames(tag, opIDs)
+		names := methodNames(tag, opIDs, g.methodLock)
 
 		svc := service{Name: serviceName(tag), Tag: tag}
 		for _, e := range entries {
@@ -242,6 +252,7 @@ func (g *Gen) collectServices(paths map[string]any) []service {
 				reqGo = g.requestType(o, hint)
 			}
 			svc.Ops = append(svc.Ops, op{
+				ID:     str(o, "operationId"),
 				Method: names[str(o, "operationId")],
 				HTTP:   e.method,
 				Path:   e.path,
@@ -264,6 +275,13 @@ func (g *Gen) collectServices(paths map[string]any) []service {
 // Response.Raw, and they generate as ordinary raw methods returning (*Response,
 // error).
 func isStreamingOp(o map[string]any) bool {
+	// The artifact stream returns a user's file verbatim: any content type (a
+	// JSON file would be decoded as the envelope and lost) and any size (Raw is
+	// capped at maxResponseBodySize). It gets a hand-written streaming method
+	// (see artifacts_download.go) even though the spec declares octet-stream.
+	if str(o, "operationId") == "artifact-read-stream" {
+		return true
+	}
 	resp := asMap(asMap(o["responses"])["200"])
 	content := asMap(resp["content"])
 	if len(content) == 0 {
@@ -897,7 +915,7 @@ func (g *Gen) emitStruct(name string, s map[string]any) string {
 		case inReq && needsPointer && (isNullable(pv) || preserveAbsence):
 			jsonTag = k + ",omitempty"
 			toonTag = k + ",omitempty"
-		case inReq && !required[k] && ((preserveAbsence && strings.HasPrefix(gt, "[]")) || (isNullable(pv) && strings.HasPrefix(gt, "map["))):
+		case inReq && !required[k] && ((preserveAbsence && g.isSliceSchema(pv)) || ((isNullable(pv) || preserveAbsence) && g.isMapSchema(pv))):
 			// Preserve nil (omitted) versus an explicit empty container (clear).
 			// omitempty would drop both and silently keep the stored value.
 			jsonTag = k + ",omitzero"
@@ -1274,6 +1292,58 @@ func (g *Gen) isStructSchema(s map[string]any) bool {
 	}
 }
 
+// isSliceSchema reports whether property schema s is emitted as a Go slice type
+// (either an inline `[]T` or a `$ref` to a named array schema).
+func (g *Gen) isSliceSchema(s map[string]any) bool {
+	if s == nil {
+		return false
+	}
+	if raw, _ := s["x-flashduty-raw-json"].(bool); raw {
+		return false
+	}
+	if ref := refName(s); ref != "" {
+		if g.skip[ref] {
+			return false
+		}
+		return g.isSliceSchema(g.resolveObject(ref))
+	}
+	if len(asSlice(s["allOf"])) > 0 || len(asSlice(s["oneOf"])) > 0 || len(asSlice(s["anyOf"])) > 0 {
+		return false
+	}
+	return typeStr(s) == "array"
+}
+
+// isMapSchema reports whether property schema s is emitted as a Go map type
+// (either an inline `map[string]...` or a `$ref` to a named map schema).
+func (g *Gen) isMapSchema(s map[string]any) bool {
+	if s == nil {
+		return false
+	}
+	if raw, _ := s["x-flashduty-raw-json"].(bool); raw {
+		return false
+	}
+	if ref := refName(s); ref != "" {
+		if g.skip[ref] {
+			return false
+		}
+		return g.isMapSchema(g.resolveObject(ref))
+	}
+	if len(asSlice(s["allOf"])) > 0 || len(asSlice(s["oneOf"])) > 0 || len(asSlice(s["anyOf"])) > 0 {
+		return false
+	}
+	t := typeStr(s)
+	if t != "object" && t != "" {
+		return false
+	}
+	if len(asMap(s["properties"])) > 0 {
+		return false
+	}
+	if isObjectMap(s) || s["additionalProperties"] == true {
+		return true
+	}
+	return t == "object"
+}
+
 // isIntProp reports whether a property schema is a plain integer (used to detect
 // the pagination input trio).
 func isIntProp(v any) bool {
@@ -1338,6 +1408,37 @@ func writeGo(path, src string) error {
 		return fmt.Errorf("format %s: %w", filepath.Base(path), err)
 	}
 	return os.WriteFile(path, formatted, 0o644)
+}
+
+// loadMethodLock reads the published method names. The file must exist: an
+// empty lock would recompute, and so could rename, every published method.
+func loadMethodLock(path string) (map[string]string, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	lock := map[string]string{}
+	if err := json.Unmarshal(data, &lock); err != nil {
+		return nil, fmt.Errorf("parse %s: %w", filepath.Base(path), err)
+	}
+	return lock, nil
+}
+
+// writeMethodLock records the method name of every generated operation, so a
+// later spec change cannot rename a published method. Operations no longer in
+// the spec drop out.
+func writeMethodLock(path string, svcs []service) error {
+	lock := map[string]string{}
+	for _, s := range svcs {
+		for _, o := range s.Ops {
+			lock[o.ID] = o.Method
+		}
+	}
+	data, err := json.MarshalIndent(lock, "", "  ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(path, append(data, '\n'), 0o644)
 }
 
 func loadSpec(path string) (map[string]any, error) {

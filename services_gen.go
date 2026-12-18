@@ -41,15 +41,19 @@ type genServices struct {
 	RolesPermissions         *RolesPermissionsService
 	Teams                    *TeamsService
 	Applications             *ApplicationsService
+	BehaviorEvents           *BehaviorEventsService
 	RumDashboards            *RumDashboardsService
 	DataQuery                *DataQueryService
 	ErrorIngestionRules      *ErrorIngestionRulesService
 	Facets                   *FacetsService
+	Funnels                  *FunnelsService
+	Heatmaps                 *HeatmapsService
 	IssuePresetSeverityRules *IssuePresetSeverityRulesService
 	Issues                   *IssuesService
 	Resources                *ResourcesService
 	SessionReplay            *SessionReplayService
 	Sourcemaps               *SourcemapsService
+	UserLookup               *UserLookupService
 }
 
 // initServices wires every service to the shared backref. Called by NewClient.
@@ -88,13 +92,17 @@ func (c *Client) initServices() {
 	c.RolesPermissions = (*RolesPermissionsService)(&c.common)
 	c.Teams = (*TeamsService)(&c.common)
 	c.Applications = (*ApplicationsService)(&c.common)
+	c.BehaviorEvents = (*BehaviorEventsService)(&c.common)
 	c.RumDashboards = (*RumDashboardsService)(&c.common)
 	c.DataQuery = (*DataQueryService)(&c.common)
 	c.ErrorIngestionRules = (*ErrorIngestionRulesService)(&c.common)
 	c.Facets = (*FacetsService)(&c.common)
+	c.Funnels = (*FunnelsService)(&c.common)
+	c.Heatmaps = (*HeatmapsService)(&c.common)
 	c.IssuePresetSeverityRules = (*IssuePresetSeverityRulesService)(&c.common)
 	c.Issues = (*IssuesService)(&c.common)
 	c.Resources = (*ResourcesService)(&c.common)
 	c.SessionReplay = (*SessionReplayService)(&c.common)
 	c.Sourcemaps = (*SourcemapsService)(&c.common)
+	c.UserLookup = (*UserLookupService)(&c.common)
 }

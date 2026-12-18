@@ -47,7 +47,7 @@ func TestRuleFoldersAppKeyRequests(t *testing.T) {
 					t.Errorf("list = %#v", out)
 				}
 			case "health":
-				out, _, e := client.RuleFolders.ReadHealth(ctx)
+				out, _, e := client.RuleFolders.ReadHealth(ctx, &FolderScopeRequest{Scope: "all"})
 				err = e
 				if e == nil && (len(out.Items) != 1 || out.Items[0].FolderID != 12 || !out.Items[0].HasIssue) {
 					t.Errorf("health = %#v", out)

@@ -54,24 +54,13 @@ func (s *ArtifactsService) ReadList(ctx context.Context, req *ArtifactListReques
 // Create short-lived signed URLs to download or preview a presented file.
 //
 // API: POST /safari/artifact/sign (artifact-read-sign).
-func (s *ArtifactsService) ReadSign(ctx context.Context, req *ArtifactSignRequest) (*SignedUrLs, *Response, error) {
-	out := new(SignedUrLs)
+func (s *ArtifactsService) ReadSign(ctx context.Context, req *ArtifactSignRequest) (*SignedURLs, *Response, error) {
+	out := new(SignedURLs)
 	resp, err := s.client.do(ctx, "/safari/artifact/sign", req, out)
 	if err != nil {
 		return nil, resp, err
 	}
 	return out, resp, nil
-}
-
-// Download or preview a file.
-//
-// Download or preview a file's bytes using a signed token.
-//
-// The success body is a file, not a JSON envelope: it is returned on Response.Raw.
-//
-// API: GET /safari/artifact/stream (artifact-read-stream).
-func (s *ArtifactsService) ReadStream(ctx context.Context, req *ArtifactsReadStreamRequest) (*Response, error) {
-	return s.client.doGet(ctx, "/safari/artifact/stream", req, nil)
 }
 
 // Remove artifact from gallery.
