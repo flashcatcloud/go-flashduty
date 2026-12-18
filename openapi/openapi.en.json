@@ -7103,7 +7103,7 @@
           },
           "subscription": {
             "$ref": "#/components/schemas/StatusPageSubscriptionItem",
-            "description": "Subscription channel toggles; both default to `false`. A public page can enable only `email` and an internal page only `im`."
+            "description": "Subscription channel toggles; all default to `false`. A public page can enable `email` and the IM methods `slack`, `teams`, `dingtalk`, `feishu`, `wecom` and `zoom`; an internal page can enable only `im`."
           }
         },
         "required": [
@@ -9459,7 +9459,7 @@
       },
       "ErrorCode": {
         "type": "string",
-        "description": "Error code. Every failed response sets `error.code` to one of these stable strings; branch on it rather than on the HTTP status.\n\n| Code | HTTP | Meaning |\n|---|---|---|\n| `OK` | 200 | Reserved; never returned on a failed request. |\n| `InvalidParameter` | 400 | A parameter is missing, has the wrong type, or failed validation; `message` usually names the field. |\n| `BadRequest` | 400 | The request breaks a business rule or conflicts with the current state of an object; `message` says which. |\n| `InvalidContentType` | 400 | The body is not sent as `application/json`. |\n| `ResourceNotFound` | 400 | The referenced object does not exist in this account or was deleted. Returned as HTTP 400, not 404. |\n| `NoLicense` | 400 | The account's plan does not include the feature, a plan quota is used up, the plan has expired, or credits are insufficient. |\n| `ReferenceExist` | 400 | The object is still referenced by other objects, so it cannot be deleted. |\n| `Unauthorized` | 401 | The APP Key is missing, invalid, or deleted. |\n| `BalanceNotEnough` | 402 | Console-only (billing); not returned by Open API operations. |\n| `AccessDenied` | 403 | The APP Key's permission scope or the creator's role does not allow this operation or object. |\n| `RouteNotFound` | 404 | No operation matches the HTTP method and path. |\n| `MethodNotAllowed` | 405 | The path exists but not for this HTTP method. |\n| `UndonedOrderExist` | 409 | Console-only (billing); not returned by Open API operations. |\n| `EntityTooLarge` | 413 | The request body exceeds the size limit. |\n| `RequestLocked` | 423 | Console-only (sign-in protection); not returned by Open API operations. |\n| `RequestVerifyRequired` | 428 | Console-only (verification code); not returned by Open API operations. |\n| `DangerousOperation` | 428 | Console-only (MFA for high-risk actions); not returned by Open API operations. |\n| `RequestTooFrequently` | 429 | A rate limit was hit; wait for the `Flashcat-Request-Rate-Limit-Delay` response header (seconds) before retrying. |\n| `InternalError` | 500 | Unexpected server error; retry with backoff and include `request_id` when reporting. |\n| `ServiceUnavailable` | 503 | A backend dependency is overloaded or unavailable; retry with backoff. |",
+        "description": "Error code. Every failed response sets `error.code` to one of these stable strings; branch on it rather than on the HTTP status.\n\n| Code | HTTP | Meaning |\n|---|---|---|\n| `OK` | 200 | Reserved; never returned on a failed request. |\n| `InvalidParameter` | 400 | A parameter is missing, has the wrong type, or failed validation; `message` usually names the field. |\n| `BadRequest` | 400 | The request breaks a business rule or conflicts with the current state of an object; `message` says which. |\n| `InvalidContentType` | 400 | The body is not sent as `application/json`. |\n| `ResourceNotFound` | 400 | The referenced object does not exist in this account or was deleted. Returned as HTTP 400, not 404. |\n| `NoLicense` | 400 | The account's plan does not include the feature, a plan quota is used up, the plan has expired, or credits are insufficient. |\n| `ReferenceExist` | 400 | The object is still referenced by other objects, so it cannot be deleted. |\n| `Unauthorized` | 401 | The APP Key is missing, invalid, or deleted. |\n| `BalanceNotEnough` | 402 | Console-only (billing); not returned by Open API operations. |\n| `AccessDenied` | 403 | The APP Key's permission scope or the creator's role does not allow this operation or object. |\n| `RouteNotFound` | 404 | No operation matches the HTTP method and path. |\n| `MethodNotAllowed` | 405 | The path exists but not for this HTTP method. |\n| `UndonedOrderExist` | 409 | Console-only (billing); not returned by Open API operations. |\n| `Conflict` | 409 | The request conflicts with the current state of the resource — for example a silence rule that another writer changed, deleted, disabled, expired or duplicated concurrently. |\n| `EntityTooLarge` | 413 | The request body exceeds the size limit. |\n| `RequestLocked` | 423 | Console-only (sign-in protection); not returned by Open API operations. |\n| `RequestVerifyRequired` | 428 | Console-only (verification code); not returned by Open API operations. |\n| `DangerousOperation` | 428 | Console-only (MFA for high-risk actions); not returned by Open API operations. |\n| `RequestTooFrequently` | 429 | A rate limit was hit; wait for the `Flashcat-Request-Rate-Limit-Delay` response header (seconds) before retrying. |\n| `InternalError` | 500 | Unexpected server error; retry with backoff and include `request_id` when reporting. |\n| `ServiceUnavailable` | 503 | A backend dependency is overloaded or unavailable; retry with backoff. |",
         "enum": [
           "OK",
           "InvalidParameter",
@@ -9474,6 +9474,7 @@
           "RouteNotFound",
           "MethodNotAllowed",
           "UndonedOrderExist",
+          "Conflict",
           "EntityTooLarge",
           "RequestLocked",
           "RequestVerifyRequired",
@@ -11977,7 +11978,7 @@
               }
             },
             "maxItems": 5,
-            "description": "Key sets for rule-based (`p`) grouping, up to 5 sets. A new alert joins an active incident when every key of any one set has the same value on both. Keys: `title`, `description`, `severity`, or `labels.<name>`; each set must be non-empty. With `p`, at least one of `equals` or `cases` is required."
+            "description": "Key sets for rule-based (`p`) grouping, up to 5 sets. A new alert joins an active incident when every key of any one set has the same value on both. Keys: `title`, `description`, `severity`, `integration_id`, or `labels.<name>`; each set must be non-empty. With `p`, at least one of `equals` or `cases` is required."
           },
           "cases": {
             "type": "array",
@@ -12005,7 +12006,7 @@
                   },
                   "minItems": 1,
                   "maxItems": 5,
-                  "description": "Grouping keys for matching alerts. Supported values: `title`, `description`, `severity`, or any `labels.<name>`."
+                  "description": "Grouping keys for matching alerts. Supported values: `title`, `description`, `severity`, `integration_id`, or any `labels.<name>`."
                 }
               }
             }
@@ -13663,6 +13664,15 @@
             "description": "Filter by severity: `Critical`, `Warning`, `Info`, or `Ok`. At most 3 entries.",
             "maxItems": 3
           },
+          "integration_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "maxItems": 100,
+            "description": "Keep only incidents holding an alert from any of these integrations. At most 100 entries, and every ID must be positive. The deprecated `data_source_ids` is folded into this list."
+          },
           "incident_ids": {
             "type": "array",
             "items": {
@@ -14921,7 +14931,7 @@
               "im_app",
               "webhook"
             ],
-            "description": "How the group is reached.\n| Value | Meaning |\n|---|---|\n| `im_app` | A group chat of an IM application integration. |\n| `webhook` | A group robot or a custom webhook. |"
+            "description": "How the group is reached.\n| Value | Meaning |\n|---|---|\n| `im_app` | A group chat of an IM application integration. |\n| `webhook` | A group robot. |"
           },
           "integration_id": {
             "type": "integer",
@@ -14938,7 +14948,7 @@
           },
           "webhook_type": {
             "type": "string",
-            "description": "Robot type of a `webhook` target: `feishu`, `dingtalk`, `wecom`, `slack`, `telegram` or `zoom`; `generic` or omitted for a custom webhook."
+            "description": "Robot type of a `webhook` target: `feishu`, `dingtalk`, `wecom`, `slack`, `telegram` or `zoom`."
           }
         }
       },
@@ -15590,6 +15600,15 @@
               "type": "string"
             },
             "description": "Keep only incidents holding an alert from any of these integration types (plugin keys, e.g. `prometheus`, `aliyun.cm`); any listed value matches. Omit to skip this filter."
+          },
+          "integration_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "maxItems": 100,
+            "description": "Keep only incidents holding an alert from any of these integrations. At most 100 entries, and every ID must be positive."
           },
           "p": {
             "type": "integer",
@@ -22961,6 +22980,15 @@
             "description": "Sort ascending when `true`; descending by default.",
             "type": "boolean"
           },
+          "assignee_ids": {
+            "description": "Filter by assignee Person IDs. Include `0` to also match issues nobody handles.",
+            "items": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "array"
+          },
           "by_intersection": {
             "description": "When `true`, match by time-range overlap: export issues still active within the window (`last_seen_timestamp` >= `start_time`) even if created before it. Default `false` exports only issues created inside the window.",
             "type": "boolean"
@@ -23130,6 +23158,11 @@
           "application_name": {
             "description": "Name of the owning application, resolved by `application_id` at query time (reflects the application's current name).",
             "type": "string"
+          },
+          "assignee_id": {
+            "description": "Person ID of the member handling the issue; `0` when nobody handles it.",
+            "format": "int64",
+            "type": "integer"
           },
           "created_at": {
             "description": "Issue creation time (client time of the first error event), Unix timestamp in milliseconds.",
@@ -23330,6 +23363,7 @@
           "resolved_at",
           "resolved_by",
           "resolve_mode",
+          "assignee_id",
           "created_at",
           "updated_at",
           "first_seen",
@@ -23353,6 +23387,15 @@
           "asc": {
             "description": "Sort ascending when `true`; descending by default.",
             "type": "boolean"
+          },
+          "assignee_ids": {
+            "description": "Filter by assignee Person IDs. Include `0` to also match issues nobody handles.",
+            "items": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "array"
           },
           "by_intersection": {
             "description": "When `true`, match by time-range overlap: return issues still active within the window (`last_seen_timestamp` >= `start_time`) even if created before it. Default `false` returns only issues created inside the window.",
@@ -23465,6 +23508,104 @@
         },
         "type": "object"
       },
+      "RumIssueNoteCreateRequest": {
+        "description": "Parameters for writing a note on an issue.",
+        "properties": {
+          "issue_id": {
+            "description": "Issue to note. Get issue IDs via `POST /rum/issue/list`.",
+            "type": "string"
+          },
+          "content": {
+            "description": "Note text. Trimmed before it is stored; must then be 1–2,000 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "issue_id"
+        ],
+        "type": "object"
+      },
+      "RumIssueNoteDeleteRequest": {
+        "description": "Request identifying the note to delete.",
+        "properties": {
+          "issue_id": {
+            "description": "Issue the note belongs to. Get issue IDs via `POST /rum/issue/list`.",
+            "type": "string"
+          },
+          "note_id": {
+            "description": "Note to delete. Get note IDs via `POST /rum/issue/note/list`.",
+            "format": "int64",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "issue_id",
+          "note_id"
+        ],
+        "type": "object"
+      },
+      "RumIssueNoteItem": {
+        "description": "A note written on a RUM issue. Notes are never edited, only deleted, so they keep serving as a record of how the issue was handled.",
+        "properties": {
+          "note_id": {
+            "description": "Note ID, unique within the account. Use it to delete the note.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "issue_id": {
+            "description": "Issue the note belongs to.",
+            "type": "string"
+          },
+          "content": {
+            "description": "Note text as stored, without leading or trailing whitespace. 1–2,000 characters.",
+            "type": "string"
+          },
+          "created_by": {
+            "description": "Person ID of the member who wrote the note; the only member who can delete it.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "created_at": {
+            "description": "When the note was written, Unix timestamp in milliseconds.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "note_id",
+          "issue_id",
+          "content",
+          "created_by",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "RumIssueNoteListRequest": {
+        "description": "Request identifying the issue whose notes to list.",
+        "properties": {
+          "issue_id": {
+            "description": "Issue whose notes to return. Get issue IDs via `POST /rum/issue/list`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "issue_id"
+        ],
+        "type": "object"
+      },
+      "RumIssueNoteListResponse": {
+        "properties": {
+          "items": {
+            "description": "Notes of the issue, newest first. At most the 200 newest notes are returned.",
+            "items": {
+              "$ref": "#/components/schemas/RumIssueNoteItem"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
       "RumIssueUpdateRequest": {
         "description": "Parameters for updating an issue.",
         "properties": {
@@ -23501,6 +23642,14 @@
               "unknown"
             ],
             "type": "string"
+          },
+          "assignee_id": {
+            "description": "Assignee to set. Person ID of a member of the account; `0` clears the assignee. Omit to leave it unchanged.",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "required": [
@@ -26276,7 +26425,7 @@
           },
           "automation": {
             "type": "object",
-            "description": "Automation rule that produced this session. Returned by `POST /safari/session/get` only, for sessions started by an automation rule.",
+            "description": "Automation rule that produced this session. `POST /safari/session/list` stamps only `rule_id` and `rule_name`; `POST /safari/session/get` resolves the full object (`trigger_kind`, `can_edit`). Omitted for sessions that no automation rule started.",
             "properties": {
               "rule_id": {
                 "type": "string",
@@ -26605,6 +26754,12 @@
               "archived",
               "all"
             ]
+          },
+          "since_ms": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "Keep only sessions updated at or after this Unix timestamp in milliseconds. `0` or omitted means no lower bound."
           }
         },
         "required": [
@@ -26671,7 +26826,7 @@
         "properties": {
           "download_url": {
             "type": "string",
-            "description": "Relative URL (`/safari/artifact/stream?...`) that serves the file as an attachment. Prepend the API base `https://api.flashcat.cloud` before use; expires with `expires_in`."
+            "description": "Relative URL (`/safari/artifact/stream?...`) that serves the file as an attachment. Prepend the API base `https://api.flashduty.com` before use; expires with `expires_in`."
           },
           "preview_url": {
             "type": "string",
@@ -28094,7 +28249,7 @@
           },
           "type": {
             "type": "string",
-            "description": "Page visibility type. `public` pages are accessible to anyone and use email subscriptions; `internal` pages are restricted to account members and use IM subscriptions.",
+            "description": "Page visibility type. `public` pages are accessible to anyone and subscribe visitors over email or an IM channel; `internal` pages are restricted to account members and subscribe them over IM.",
             "enum": [
               "public",
               "internal"
@@ -28567,6 +28722,30 @@
           "im": {
             "description": "Whether IM subscription is enabled.",
             "type": "boolean"
+          },
+          "slack": {
+            "type": "boolean",
+            "description": "Whether Slack subscription is enabled."
+          },
+          "teams": {
+            "type": "boolean",
+            "description": "Whether Microsoft Teams subscription is enabled."
+          },
+          "dingtalk": {
+            "type": "boolean",
+            "description": "Whether DingTalk subscription is enabled."
+          },
+          "feishu": {
+            "type": "boolean",
+            "description": "Whether Feishu subscription is enabled."
+          },
+          "wecom": {
+            "type": "boolean",
+            "description": "Whether WeCom subscription is enabled."
+          },
+          "zoom": {
+            "type": "boolean",
+            "description": "Whether Zoom subscription is enabled."
           }
         },
         "required": [
@@ -28574,6 +28753,52 @@
           "im"
         ],
         "type": "object"
+      },
+      "StatusPageSubscriptionPatch": {
+        "type": "object",
+        "description": "Presence-aware update of the subscription channel toggles. A field sent replaces the stored toggle; an omitted field keeps its value, so an older client cannot switch off a channel it does not know about.",
+        "properties": {
+          "email": {
+            "type": "boolean",
+            "description": "Whether email subscription is enabled. Omit to keep the current value.",
+            "x-flashduty-preserve-absence": true
+          },
+          "im": {
+            "type": "boolean",
+            "description": "Whether IM subscription is enabled. Omit to keep the current value.",
+            "x-flashduty-preserve-absence": true
+          },
+          "slack": {
+            "type": "boolean",
+            "description": "Whether Slack subscription is enabled. Omit to keep the current value.",
+            "x-flashduty-preserve-absence": true
+          },
+          "teams": {
+            "type": "boolean",
+            "description": "Whether Microsoft Teams subscription is enabled. Omit to keep the current value.",
+            "x-flashduty-preserve-absence": true
+          },
+          "dingtalk": {
+            "type": "boolean",
+            "description": "Whether DingTalk subscription is enabled. Omit to keep the current value.",
+            "x-flashduty-preserve-absence": true
+          },
+          "feishu": {
+            "type": "boolean",
+            "description": "Whether Feishu subscription is enabled. Omit to keep the current value.",
+            "x-flashduty-preserve-absence": true
+          },
+          "wecom": {
+            "type": "boolean",
+            "description": "Whether WeCom subscription is enabled. Omit to keep the current value.",
+            "x-flashduty-preserve-absence": true
+          },
+          "zoom": {
+            "type": "boolean",
+            "description": "Whether Zoom subscription is enabled. Omit to keep the current value.",
+            "x-flashduty-preserve-absence": true
+          }
+        }
       },
       "StatusPageURLs": {
         "description": "Public addresses of the page. Use these to link to the page; do not build URLs from `url_name`. Keys with no address are omitted.",
@@ -30754,8 +30979,8 @@
             "description": "Get-in-touch contact, such as a mailto or website URL. Omit or pass null to keep the existing value."
           },
           "subscription": {
-            "$ref": "#/components/schemas/StatusPageSubscriptionItem",
-            "description": "Subscription channel toggles. A public page can enable only `email` and an internal page only `im`. Omit or pass null to keep the existing value."
+            "$ref": "#/components/schemas/StatusPageSubscriptionPatch",
+            "description": "Presence-aware subscription toggles. A public page can enable `email` and the IM methods `slack`, `teams`, `dingtalk`, `feishu`, `wecom` and `zoom`; an internal page can enable only `im`. Send only the toggles you mean to change: an omitted toggle keeps its stored value, and omitting the whole object or passing null keeps every toggle as it is."
           },
           "template_preference": {
             "type": [
@@ -44319,6 +44544,342 @@
           "status",
           "updated_at"
         ]
+      },
+      "InsightBreakdownRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/InsightFilter"
+          },
+          {
+            "type": "object",
+            "description": "Breakdown request. Extends InsightFilter with the buckets to return and the comparison window.",
+            "properties": {
+              "group_bys": {
+                "type": "array",
+                "maxItems": 10,
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "progress",
+                    "severity",
+                    "closed_by",
+                    "hours",
+                    "ack_bucket",
+                    "close_bucket",
+                    "dow_hour"
+                  ]
+                },
+                "description": "Buckets to return, at most 10; an empty or omitted list returns every bucket except `dow_hour`.\n- `progress`: triggered / processing / closed.\n- `severity`: critical / warning / info, with `Other` for the rest.\n- `closed_by`: auto / manually / timeout / unclosed.\n- `hours`: work / off / sleep, with `Other` for the rest.\n- `ack_bucket`: acknowledgement-SLA duration buckets.\n- `close_bucket`: close-SLA duration buckets.\n- `dow_hour`: incident counts per day of week and hour."
+              },
+              "compare_mode": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "prev_period",
+                  "prev_week",
+                  "prev_month",
+                  "prev_year"
+                ],
+                "description": "Comparison window; the default `none` returns only the requested range.\n- `none`: no comparison.\n- `prev_period`: the equally long window immediately before `start_time`.\n- `prev_week`: the same range shifted back 7 days.\n- `prev_month`: the same range shifted back one calendar month.\n- `prev_year`: the same range shifted back one calendar year."
+              },
+              "ack_sla_seconds": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0,
+                "description": "Acknowledgement SLA in seconds, used by `ack_bucket`; 0 or omitted means 300 (5 minutes)."
+              },
+              "close_sla_seconds": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0,
+                "description": "Close SLA in seconds, used by `close_bucket`; 0 or omitted means 3600 (1 hour)."
+              }
+            }
+          }
+        ]
+      },
+      "InsightBreakdownResponse": {
+        "type": "object",
+        "description": "Bucket counts for the requested `group_bys`. Each array is present only when its key was requested and an empty array means zero incidents.",
+        "properties": {
+          "compare_mode": {
+            "type": "string",
+            "description": "Comparison window actually applied; absent when no comparison was requested."
+          },
+          "compare_range": {
+            "$ref": "#/components/schemas/InsightTimeRange"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/InsightBreakdownSummary"
+          },
+          "progress": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightBreakdownBucket"
+            },
+            "description": "Incidents by lifecycle progress; returned when `progress` was requested."
+          },
+          "severity": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightBreakdownBucket"
+            },
+            "description": "Incidents by severity; returned when `severity` was requested."
+          },
+          "closed_by": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightBreakdownBucket"
+            },
+            "description": "Incidents by close reason, including `unclosed`; returned when `closed_by` was requested."
+          },
+          "hours": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightBreakdownBucket"
+            },
+            "description": "Incidents by on-call hour class; returned when `hours` was requested."
+          },
+          "ack_stats": {
+            "$ref": "#/components/schemas/InsightDurationStats",
+            "description": "Acknowledgement durations against the ack SLA; returned when `ack_bucket` was requested."
+          },
+          "close_stats": {
+            "$ref": "#/components/schemas/InsightDurationStats",
+            "description": "Close durations against the close SLA; returned when `close_bucket` was requested."
+          },
+          "heatmap": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightHeatmapCell"
+            },
+            "description": "Incident counts per day of week and hour; returned when `dow_hour` was requested."
+          }
+        }
+      },
+      "InsightTimeRange": {
+        "type": "object",
+        "description": "A half-open time range used for spans and comparisons.",
+        "required": [
+          "start_time",
+          "end_time"
+        ],
+        "properties": {
+          "start_time": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Range start, Unix timestamp in seconds."
+          },
+          "end_time": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Range end, Unix timestamp in seconds; exclusive."
+          }
+        }
+      },
+      "InsightBreakdownSummary": {
+        "type": "object",
+        "description": "Totals for the whole requested range, returned with every non-heatmap group.",
+        "required": [
+          "total_incident_cnt",
+          "total_interruptions",
+          "sleep_interruptions",
+          "sleep_interruption_pct"
+        ],
+        "properties": {
+          "total_incident_cnt": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Incidents created in the range after the filters."
+          },
+          "prev_incident_cnt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Incidents in the comparison window; present only when a comparison was requested."
+          },
+          "total_interruptions": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Notifications that interrupted an assigned responder."
+          },
+          "sleep_interruptions": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Interruptions that landed in the responder's sleep hours."
+          },
+          "sleep_interruption_pct": {
+            "type": "number",
+            "format": "double",
+            "description": "Sleep interruptions as a percentage of `total_interruptions`, rounded to two decimals; 0 when there are none."
+          },
+          "prev_sleep_interruptions": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Sleep interruptions in the comparison window; present only when a comparison was requested."
+          }
+        }
+      },
+      "InsightBreakdownBucket": {
+        "type": "object",
+        "description": "One bucket of a categorical breakdown, with its share of the total.",
+        "required": [
+          "key",
+          "count",
+          "share_pct"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Bucket key, for example `closed` for progress or `critical` for severity."
+          },
+          "count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Incidents in this bucket."
+          },
+          "prev": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Incidents in the same bucket in the comparison window; present only when a comparison was requested."
+          },
+          "share_pct": {
+            "type": "number",
+            "format": "double",
+            "description": "This bucket's share of `total_incident_cnt` in percent, rounded to two decimals."
+          }
+        }
+      },
+      "InsightDurationStats": {
+        "type": "object",
+        "description": "Distribution of one duration (acknowledgement or close) with its SLA attainment.",
+        "required": [
+          "total_count",
+          "sla_met_count",
+          "sla_pct",
+          "sla_seconds",
+          "p50_seconds",
+          "p90_seconds",
+          "p95_seconds",
+          "mean_seconds",
+          "buckets"
+        ],
+        "properties": {
+          "total_count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Incidents the duration could be measured on."
+          },
+          "sla_met_count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Incidents whose duration was within `sla_seconds`."
+          },
+          "sla_pct": {
+            "type": "number",
+            "format": "double",
+            "description": "Share of incidents within the SLA in percent, rounded to two decimals; 0 when `total_count` is 0."
+          },
+          "sla_seconds": {
+            "type": "integer",
+            "format": "int64",
+            "description": "SLA threshold applied, in seconds: `ack_sla_seconds` or `close_sla_seconds` after defaults."
+          },
+          "p50_seconds": {
+            "type": "number",
+            "format": "double",
+            "description": "Median duration in seconds, interpolated between bucket bounds; 0 when `total_count` is 0."
+          },
+          "p90_seconds": {
+            "type": "number",
+            "format": "double",
+            "description": "90th percentile duration in seconds, interpolated between bucket bounds; 0 when `total_count` is 0."
+          },
+          "p95_seconds": {
+            "type": "number",
+            "format": "double",
+            "description": "95th percentile duration in seconds, interpolated between bucket bounds; 0 when `total_count` is 0."
+          },
+          "mean_seconds": {
+            "type": "number",
+            "format": "double",
+            "description": "Mean duration in seconds, rounded to two decimals; 0 when `total_count` is 0."
+          },
+          "buckets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsightDurationBucket"
+            },
+            "description": "Fixed duration buckets, from `0-30s` to `>72h`, always all 14 entries."
+          }
+        }
+      },
+      "InsightDurationBucket": {
+        "type": "object",
+        "description": "One fixed duration bucket of a SLA distribution.",
+        "required": [
+          "key",
+          "min_sec",
+          "max_sec",
+          "count"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Bucket label, one of `0-30s`, `30-60s`, `1-2m`, `2-5m`, `5-10m`, `10-15m`, `15-30m`, `30-60m`, `1-2h`, `2-4h`, `4-8h`, `8-24h`, `24-72h`, `>72h`."
+          },
+          "min_sec": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Lower bound of the bucket in seconds, exclusive; the first bucket `0-30s` starts at 0 inclusive."
+          },
+          "max_sec": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Upper bound of the bucket in seconds, inclusive; 0 on `>72h`, which is open-ended."
+          },
+          "count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Incidents that fell in this bucket."
+          },
+          "prev_count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Incidents in this bucket in the comparison window; present only when a comparison was requested."
+          }
+        }
+      },
+      "InsightHeatmapCell": {
+        "type": "object",
+        "description": "Incident count for one day-of-week and hour slot.",
+        "required": [
+          "dow",
+          "hour",
+          "count"
+        ],
+        "properties": {
+          "dow": {
+            "type": "integer",
+            "description": "Day of week in `time_zone`: 0 is Monday and 6 is Sunday."
+          },
+          "hour": {
+            "type": "integer",
+            "description": "Hour of day, 0–23."
+          },
+          "count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Incidents created in this slot."
+          }
+        }
       }
     },
     "securitySchemes": {
@@ -70904,6 +71465,7 @@
                     "age": 5078684,
                     "application_id": "eWbr4xk3ZRnLabRa6unqwD",
                     "application_name": "Flashduty DEV",
+                    "assignee_id": 2476444212131,
                     "created_at": 1770883154944,
                     "error": {
                       "message": "Script error.",
@@ -71029,6 +71591,7 @@
                         "age": 5078684,
                         "application_id": "eWbr4xk3ZRnLabRa6unqwD",
                         "application_name": "Flashduty DEV",
+                        "assignee_id": 0,
                         "created_at": 1770883154944,
                         "error": {
                           "message": "Script error.",
@@ -71068,6 +71631,7 @@
                         "age": 48,
                         "application_id": "eWbr4xk3ZRnLabRa6unqwD",
                         "application_name": "Flashduty DEV",
+                        "assignee_id": 0,
                         "created_at": 1775189479566,
                         "error": {
                           "message": "API ERROR: We encountered an internal error | POST /api/access/logout",
@@ -71152,6 +71716,253 @@
           "href": "/en/api-reference/rum/issues/rum-issue-read-list",
           "metadata": {
             "sidebarTitle": "List issues"
+          }
+        },
+        "x-flashduty-access": "read"
+      }
+    },
+    "/rum/issue/note/create": {
+      "post": {
+        "description": "Add a note recording how an issue is being handled.",
+        "operationId": "rum-issue-note-write-create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "issue_id": "NHEacQHi2DhXqobr9qPQz9",
+                "content": "Reproduced on iOS 17.4: the crash comes from the checkout screen reading an undefined discount object."
+              },
+              "schema": {
+                "$ref": "#/components/schemas/RumIssueNoteCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "note_id": 8412,
+                    "issue_id": "NHEacQHi2DhXqobr9qPQz9",
+                    "content": "Reproduced on iOS 17.4: the crash comes from the checkout screen reading an undefined discount object.",
+                    "created_by": 2476444212131,
+                    "created_at": 1775961914595
+                  },
+                  "request_id": "01HK8XQE3Z7JM2NTFQ5YJ8P9R4"
+                },
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SuccessEnvelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/RumIssueNoteItem"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "Create issue note",
+        "tags": [
+          "RUM/Issues"
+        ],
+        "x-mint": {
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | None — any valid `app_key` can call this operation |\n\n## Usage\n\n- The note is attributed to the calling member; `content` is trimmed and must be 1–2,000 characters, otherwise the call returns `InvalidParameter`.\n- Requires edit rights on the issue's application; an issue of a private application the caller cannot edit returns `AccessDenied`. An unknown `issue_id` returns `InvalidParameter` (\"The specified issue does not exist\").\n- Notes are append-only: they are never edited, and only their author can delete one. Use `POST /rum/issue/note/list` to read them back.",
+          "href": "/en/api-reference/rum/issues/rum-issue-note-write-create",
+          "metadata": {
+            "sidebarTitle": "Create issue note"
+          }
+        },
+        "x-flashduty-access": "write"
+      }
+    },
+    "/rum/issue/note/delete": {
+      "post": {
+        "description": "Delete a note written on an issue.",
+        "operationId": "rum-issue-note-write-delete",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "issue_id": "NHEacQHi2DhXqobr9qPQz9",
+                "note_id": 8412
+              },
+              "schema": {
+                "$ref": "#/components/schemas/RumIssueNoteDeleteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {},
+                  "request_id": "01HK8XQE3Z7JM2NTFQ5YJ8P9R4"
+                },
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SuccessEnvelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/EmptyResponse"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "Delete issue note",
+        "tags": [
+          "RUM/Issues"
+        ],
+        "x-mint": {
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | None — any valid `app_key` can call this operation |\n\n## Usage\n\n- Only the note's author can delete it; anyone else receives `AccessDenied` (\"Only the author can delete this note\").\n- A note that never existed, or was already deleted, returns `InvalidParameter` (\"The specified note does not exist\").\n- Requires edit rights on the issue's application. Notes are kept as a record of who wrote what, so deletion removes the note from later listings.",
+          "href": "/en/api-reference/rum/issues/rum-issue-note-write-delete",
+          "metadata": {
+            "sidebarTitle": "Delete issue note"
+          }
+        },
+        "x-flashduty-access": "write"
+      }
+    },
+    "/rum/issue/note/list": {
+      "post": {
+        "description": "Return an issue's notes, newest first.",
+        "operationId": "rum-issue-note-read-list",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "issue_id": "NHEacQHi2DhXqobr9qPQz9"
+              },
+              "schema": {
+                "$ref": "#/components/schemas/RumIssueNoteListRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "items": [
+                      {
+                        "note_id": 8412,
+                        "issue_id": "NHEacQHi2DhXqobr9qPQz9",
+                        "content": "Reproduced on iOS 17.4: the crash comes from the checkout screen reading an undefined discount object.",
+                        "created_by": 2476444212131,
+                        "created_at": 1775961914595
+                      },
+                      {
+                        "note_id": 8411,
+                        "issue_id": "NHEacQHi2DhXqobr9qPQz9",
+                        "content": "Regression appeared in 1.4.2; 1.4.1 is clean. Escalated to the checkout team.",
+                        "created_by": 2477273692131,
+                        "created_at": 1775960001234
+                      }
+                    ]
+                  },
+                  "request_id": "01HK8XQE3Z7JM2NTFQ5YJ8P9R4"
+                },
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SuccessEnvelope"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/RumIssueNoteListResponse"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "summary": "List issue notes",
+        "tags": [
+          "RUM/Issues"
+        ],
+        "x-mint": {
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **1,000 requests/minute**; **50 requests/second** per account |\n| Permissions | None — any valid `app_key` can call this operation |\n\n## Usage\n\n- Only the 200 newest notes are returned; an issue with a longer history does not list the older ones, and there is no pagination.\n- Requires read access to the issue's application; an issue of a private application the caller cannot read returns `AccessDenied`. An unknown `issue_id` returns `InvalidParameter` (\"The specified issue does not exist\").",
+          "href": "/en/api-reference/rum/issues/rum-issue-note-read-list",
+          "metadata": {
+            "sidebarTitle": "List issue notes"
           }
         },
         "x-flashduty-access": "read"
@@ -74394,7 +75205,7 @@
           }
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **1,000 requests/minute**; **50 requests/second** per account |\n| Permissions | None — any valid `app_key` can call this operation |\n\n## Usage\n\n- Works for any file of a live gallery artifact in the account; for other session files the caller needs access to the source session (or a valid `share_token`). A missing file and a file the caller cannot reach both fail with `ResourceNotFound`.\n- Both URLs expire after `expires_in` seconds (300). Sign again to get fresh URLs.\n- The URLs are relative: prepend `https://api.flashcat.cloud` and call them with `GET /safari/artifact/stream`, authenticated as the same member that signed them. The token is bound to the account and that member, so it does not work for anyone else.\n",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **1,000 requests/minute**; **50 requests/second** per account |\n| Permissions | None — any valid `app_key` can call this operation |\n\n## Usage\n\n- Works for any file of a live gallery artifact in the account; for other session files the caller needs access to the source session (or a valid `share_token`). A missing file and a file the caller cannot reach both fail with `ResourceNotFound`.\n- Both URLs expire after `expires_in` seconds (300). Sign again to get fresh URLs.\n- The URLs are relative: prepend `https://api.flashduty.com` and call them with `GET /safari/artifact/stream`, authenticated as the same member that signed them. The token is bound to the account and that member, so it does not work for anyone else.\n",
           "href": "/en/api-reference/ai-sre/artifacts/artifact-read-sign",
           "metadata": {
             "sidebarTitle": "Create signed file URLs"
@@ -74693,7 +75504,7 @@
                             }
                           ]
                         },
-                        "webhook_url": "https://api.flashcat.cloud/safari/automation/triggers/atrig_8fHq2mZ5vT1sKd7pN4wX9c/gitee",
+                        "webhook_url": "https://api.flashduty.com/safari/automation/triggers/atrig_8fHq2mZ5vT1sKd7pN4wX9c/gitee",
                         "plaintext_secret": "gts_q3Vn7cR1mT9xK2bL8pW4sY6dA5fH0jE2uG7kM1nP8rT"
                       }
                     ],
@@ -75021,7 +75832,7 @@
                             }
                           ]
                         },
-                        "webhook_url": "https://api.flashcat.cloud/safari/automation/triggers/atrig_8fHq2mZ5vT1sKd7pN4wX9c/gitee"
+                        "webhook_url": "https://api.flashduty.com/safari/automation/triggers/atrig_8fHq2mZ5vT1sKd7pN4wX9c/gitee"
                       }
                     ],
                     "gitlab_triggers": [
@@ -75456,7 +76267,7 @@
                             }
                           ]
                         },
-                        "webhook_url": "https://api.flashcat.cloud/safari/automation/triggers/atrig_8fHq2mZ5vT1sKd7pN4wX9c/gitee",
+                        "webhook_url": "https://api.flashduty.com/safari/automation/triggers/atrig_8fHq2mZ5vT1sKd7pN4wX9c/gitee",
                         "plaintext_secret": "gts_q3Vn7cR1mT9xK2bL8pW4sY6dA5fH0jE2uG7kM1nP8rT"
                       }
                     ],
@@ -90964,6 +91775,185 @@
           }
         }
       }
+    },
+    "/insight/breakdown": {
+      "post": {
+        "operationId": "insightBreakdown",
+        "summary": "Get incident breakdown",
+        "description": "Aggregate incidents into progress, severity, closed-by, hours, SLA and hour-of-week buckets.",
+        "tags": [
+          "On-call/Analytics"
+        ],
+        "x-mint": {
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **1,000 requests/minute**; **50 requests/second** per account |\n| Permissions | **Analytics Read** (`on-call`) |\n\n## Usage\n\n- `group_bys` selects the buckets to return: `progress`, `severity`, `closed_by`, `hours`, `ack_bucket`, `close_bucket`, `dow_hour`. An empty list returns the first six. Each key fills only its own array — `ack_bucket` → `ack_stats`, `close_bucket` → `close_stats`, `dow_hour` → `heatmap` — and `summary` accompanies the six non-heatmap keys.\n- Incidents are counted by creation time inside `time_zone`; the range must not exceed one year and `start_time` must be less than `end_time`.\n- Bucket keys: `progress` → `triggered`, `processing`, `closed`; `severity` → `critical`, `warning`, `info`, plus `Other` when counts fall outside those; `closed_by` → `auto`, `manually`, `timeout`, `unclosed`; `hours` → `work`, `off`, `sleep`, plus `Other`; `heatmap` cells use `dow` 0 (Monday) to 6 (Sunday) and `hour` 0–23.\n- Any `compare_mode` other than `none` adds `compare_range` and fills `prev` on every bucket plus the `prev_*` totals; the comparison window is computed from the same range and length.\n- `ack_bucket` and `close_bucket` score SLA attainment against `ack_sla_seconds` and `close_sla_seconds`, which default to 300 and 3,600 seconds.\n- Members who are neither the account owner nor an admin only see channels they can access; other channels are silently excluded.\n",
+          "href": "/en/api-reference/on-call/analytics/insight-breakdown",
+          "metadata": {
+            "sidebarTitle": "Get incident breakdown"
+          }
+        },
+        "x-flashduty-access": "read",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SuccessEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/InsightBreakdownResponse"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "request_id": "01HK8XQE3Z7JM2NTFQ5YJ8P9R4",
+                  "data": {
+                    "compare_mode": "prev_period",
+                    "compare_range": {
+                      "start_time": 1742860800,
+                      "end_time": 1743465600
+                    },
+                    "summary": {
+                      "total_incident_cnt": 128,
+                      "prev_incident_cnt": 141,
+                      "total_interruptions": 96,
+                      "sleep_interruptions": 12,
+                      "sleep_interruption_pct": 9.38,
+                      "prev_sleep_interruptions": 17
+                    },
+                    "progress": [
+                      {
+                        "key": "triggered",
+                        "count": 9,
+                        "prev": 14,
+                        "share_pct": 7.03
+                      },
+                      {
+                        "key": "processing",
+                        "count": 11,
+                        "prev": 12,
+                        "share_pct": 8.59
+                      },
+                      {
+                        "key": "closed",
+                        "count": 108,
+                        "prev": 115,
+                        "share_pct": 84.38
+                      }
+                    ],
+                    "severity": [
+                      {
+                        "key": "critical",
+                        "count": 37,
+                        "prev": 45,
+                        "share_pct": 28.91
+                      },
+                      {
+                        "key": "warning",
+                        "count": 71,
+                        "prev": 82,
+                        "share_pct": 55.47
+                      },
+                      {
+                        "key": "info",
+                        "count": 20,
+                        "prev": 14,
+                        "share_pct": 15.62
+                      }
+                    ],
+                    "ack_stats": {
+                      "total_count": 128,
+                      "sla_met_count": 103,
+                      "sla_pct": 80.47,
+                      "sla_seconds": 300,
+                      "p50_seconds": 64.5,
+                      "p90_seconds": 214.8,
+                      "p95_seconds": 286.3,
+                      "mean_seconds": 91.72,
+                      "buckets": [
+                        {
+                          "key": "0-30s",
+                          "min_sec": 0,
+                          "max_sec": 30,
+                          "count": 41,
+                          "prev_count": 33
+                        },
+                        {
+                          "key": "30-60s",
+                          "min_sec": 30,
+                          "max_sec": 60,
+                          "count": 22,
+                          "prev_count": 26
+                        },
+                        {
+                          "key": "1-2m",
+                          "min_sec": 60,
+                          "max_sec": 120,
+                          "count": 31,
+                          "prev_count": 36
+                        },
+                        {
+                          "key": "2-5m",
+                          "min_sec": 120,
+                          "max_sec": 300,
+                          "count": 9,
+                          "prev_count": 12
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InsightBreakdownRequest"
+              },
+              "example": {
+                "start_time": 1743465600,
+                "end_time": 1744070400,
+                "team_ids": [
+                  4295771902131
+                ],
+                "group_bys": [
+                  "progress",
+                  "severity",
+                  "ack_bucket"
+                ],
+                "compare_mode": "prev_period",
+                "ack_sla_seconds": 300
+              }
+            }
+          }
+        }
+      }
     }
   },
   "security": [
@@ -90974,7 +91964,7 @@
   "servers": [
     {
       "description": "Flashduty Open API",
-      "url": "https://api.flashcat.cloud"
+      "url": "https://api.flashduty.com"
     }
   ],
   "tags": [

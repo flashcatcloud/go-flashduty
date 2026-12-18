@@ -7,6 +7,43 @@ import "context"
 // IssuesService handles the "RUM/Issues" API resource.
 type IssuesService service
 
+// List issue notes.
+//
+// Return an issue's notes, newest first.
+//
+// API: POST /rum/issue/note/list (rum-issue-note-read-list).
+func (s *IssuesService) NoteReadList(ctx context.Context, req *RUMIssueNoteListRequest) (*RUMIssueNoteListResponse, *Response, error) {
+	out := new(RUMIssueNoteListResponse)
+	resp, err := s.client.do(ctx, "/rum/issue/note/list", req, out)
+	if err != nil {
+		return nil, resp, err
+	}
+	return out, resp, nil
+}
+
+// Create issue note.
+//
+// Add a note recording how an issue is being handled.
+//
+// API: POST /rum/issue/note/create (rum-issue-note-write-create).
+func (s *IssuesService) NoteWriteCreate(ctx context.Context, req *RUMIssueNoteCreateRequest) (*RUMIssueNoteItem, *Response, error) {
+	out := new(RUMIssueNoteItem)
+	resp, err := s.client.do(ctx, "/rum/issue/note/create", req, out)
+	if err != nil {
+		return nil, resp, err
+	}
+	return out, resp, nil
+}
+
+// Delete issue note.
+//
+// Delete a note written on an issue.
+//
+// API: POST /rum/issue/note/delete (rum-issue-note-write-delete).
+func (s *IssuesService) NoteWriteDelete(ctx context.Context, req *RUMIssueNoteDeleteRequest) (*Response, error) {
+	return s.client.do(ctx, "/rum/issue/note/delete", req, nil)
+}
+
 // Export issues as CSV.
 //
 // Export the issues matching the `POST /rum/issue/list` filters as a CSV file of at most 100 rows.
