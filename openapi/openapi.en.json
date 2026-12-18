@@ -39293,7 +39293,7 @@
             "type": "string",
             "format": "uri",
             "description": "Console page of this integration. Empty when the console address is not configured.",
-            "example": "https://console.flashcat.cloud/settings/source/alert/detail/prometheus/1234567"
+            "example": "https://console.flashcat.cloud/channel/source/alert/detail/prometheus/1234567"
           },
           "exclusive_data_source_id": {
             "type": "integer",
@@ -39536,7 +39536,7 @@
             "type": "string",
             "format": "uri",
             "description": "Console page of this integration. Empty when the console address is not configured.",
-            "example": "https://console.flashcat.cloud/settings/source/alert/detail/prometheus/1234567"
+            "example": "https://console.flashcat.cloud/channel/source/alert/detail/prometheus/1234567"
           }
         }
       },

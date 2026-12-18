@@ -39293,7 +39293,7 @@
             "type": "string",
             "format": "uri",
             "description": "该集成在控制台的详情页地址。未配置控制台地址时为空。",
-            "example": "https://console.flashcat.cloud/settings/source/alert/detail/prometheus/1234567"
+            "example": "https://console.flashcat.cloud/channel/source/alert/detail/prometheus/1234567"
           },
           "exclusive_data_source_id": {
             "type": "integer",
@@ -39536,7 +39536,7 @@
             "type": "string",
             "format": "uri",
             "description": "该集成在控制台的详情页地址。未配置控制台地址时为空。",
-            "example": "https://console.flashcat.cloud/settings/source/alert/detail/prometheus/1234567"
+            "example": "https://console.flashcat.cloud/channel/source/alert/detail/prometheus/1234567"
           }
         }
       },
