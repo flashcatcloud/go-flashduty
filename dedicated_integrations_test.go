@@ -104,7 +104,7 @@ func TestDedicatedIntegrationUpdatePreservesEmptySettings(t *testing.T) {
 }
 
 func TestDedicatedIntegrationResponsePreservesOwnershipAndConfiguration(t *testing.T) {
-	const item = `{"integration_id":10001,"channel_id":20001,"integration_key":"fixture-key","exclusive_data_source_id":0,"plugin_id":9,"plugin_type":"standard.alert","plugin_type_name":"Standard","category":"event.alert","name":"Primary","description":"","status":"enabled","created_at":1700000000,"updated_at":1700000001,"last_time":0,"last_source_time":0,"settings":{"password":"******"}}`
+	const item = `{"integration_id":10001,"channel_id":20001,"integration_key":"fixture-key","push_url":"https://api.example.test/event/push/alert/standard?integration_key=fixture-key","detail_url":"https://console.example.test/channel/source/alert/detail/standard/10001","exclusive_data_source_id":0,"plugin_id":9,"plugin_type":"standard.alert","plugin_type_name":"Standard","category":"event.alert","name":"Primary","description":"","status":"enabled","created_at":1700000000,"updated_at":1700000001,"last_time":0,"last_source_time":0,"settings":{"password":"******"}}`
 	c := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte(`{"data":{"items":[` + item + `],"total":1,"p":1,"limit":100}}`))
 	})
