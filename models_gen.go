@@ -1461,7 +1461,7 @@ type ArtifactShareEnableRequest struct {
 	// Artifact ID (`art_` prefix). Also the key of the public-share link.
 	ArtifactID string `json:"artifact_id" toon:"artifact_id"`
 	// Whether updating the artifact automatically syncs the public link; defaults to `true` when omitted.
-	AutoSync bool `json:"auto_sync,omitempty" toon:"auto_sync,omitempty"`
+	AutoSync *bool `json:"auto_sync,omitempty" toon:"auto_sync,omitempty"`
 	// Optional expiration duration in seconds relative to now; 0 or omitted means never expires (max 365 days).
 	ExpiresInSec int64 `json:"expires_in_sec,omitempty" toon:"expires_in_sec,omitempty"`
 	// Optional access password (4–32 characters). Omit for a passwordless public link.
@@ -1495,9 +1495,9 @@ type ArtifactShareUpdatePolicyRequest struct {
 	// Artifact ID (`art_` prefix).
 	ArtifactID string `json:"artifact_id" toon:"artifact_id"`
 	// Whether updating the artifact automatically syncs the public link; omitted keeps the existing setting. Changing this alone does not invalidate active viewer sessions.
-	AutoSync bool `json:"auto_sync,omitempty" toon:"auto_sync,omitempty"`
+	AutoSync *bool `json:"auto_sync,omitempty" toon:"auto_sync,omitempty"`
 	// New expiration duration in seconds relative to now; `0` clears expiration to permanent, omitted keeps the existing expiry.
-	ExpiresInSec int64 `json:"expires_in_sec,omitempty" toon:"expires_in_sec,omitempty"`
+	ExpiresInSec *int64 `json:"expires_in_sec,omitempty" toon:"expires_in_sec,omitempty"`
 	// New access password (4–32 characters); required when `password_action` is `set`.
 	Password string `json:"password,omitempty" toon:"password,omitempty"`
 	// Password action: `keep` (default), `set` (set or rotate password), or `clear` (remove password).
