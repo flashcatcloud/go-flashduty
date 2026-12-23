@@ -2876,6 +2876,23 @@
             "type": "integer",
             "format": "int64",
             "description": "Unix timestamp in milliseconds of the last share enable or snapshot sync."
+          },
+          "share_password_enabled": {
+            "type": "boolean",
+            "description": "Whether the public share requires an access password."
+          },
+          "share_expires_at": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Share expiration timestamp in Unix milliseconds; `0` means never expires."
+          },
+          "share_auto_sync": {
+            "type": "boolean",
+            "description": "Whether republishing the artifact automatically syncs the public share."
+          },
+          "share_password": {
+            "type": "string",
+            "description": "Plaintext access password (present only when password protection is enabled)."
           }
         },
         "required": [
@@ -3587,6 +3604,10 @@
           "environment_id": {
             "type": "string",
             "description": "BYOC runner ID when `environment_kind=byoc`; empty string otherwise."
+          },
+          "environment_name": {
+            "type": "string",
+            "description": "Display name of the runtime environment the rule pins, resolved from `environment_id` on single-rule responses (create, get, update); omitted on list rows and when the rule pins no environment."
           },
           "schedule_trigger_id": {
             "type": "string",
@@ -7024,7 +7045,7 @@
           },
           "custom_domain": {
             "type": "string",
-            "description": "Custom domain; allowed only for public pages and must not be used by another status page. Must be a valid public hostname (at least two labels, no IP literal). Rejected: the platform's console and API hosts (`flashcat.cloud`, `flashduty.com`, `flashcat.cn`, `console.flashcat.cloud`, `api.flashcat.cloud`, `console.flashduty.com`, `api.flashduty.com`); the deployment's own status page, account-domain, API and one-click-unsubscribe hosts, its DNS-01 zone, and their subdomains; and internal-use suffixes such as `localhost`, `.internal` and `.local`. Business subdomains of the corporate domains (for example `status.flashcat.cloud`) stay claimable.",
+            "description": "Custom domain; allowed only for public pages and must not be used by another status page. Must be a valid public hostname (at least two labels, no IP literal). Rejected: the platform's console and API hosts (`flashcat.cloud`, `flashduty.com`, `flashcat.cn`, `console.flashcat.cloud`, `api.flashcat.cloud`, `console.flashduty.com`, `api.flashduty.com`); the deployment's own status page, account-domain, API and one-click-unsubscribe hosts, its DNS-01 zone, and their subdomains; and internal-use suffixes such as `localhost`, `.internal` and `.local`. Business subdomains of the corporate domains (for example `status.flashduty.com`) stay claimable.",
             "maxLength": 255
           },
           "page_title": {
@@ -19446,6 +19467,23 @@
           "share_file_id": {
             "type": "string",
             "description": "Presented-file ID the public snapshot was materialized from. When `share_enabled` is true and `file_id` differs from `share_file_id`, the public snapshot is stale — call `/safari/artifact/gallery/share/sync` to refresh it."
+          },
+          "share_password_enabled": {
+            "type": "boolean",
+            "description": "Whether the public share requires an access password."
+          },
+          "share_expires_at": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Share expiration timestamp in Unix milliseconds; `0` means never expires."
+          },
+          "share_auto_sync": {
+            "type": "boolean",
+            "description": "Whether republishing the artifact automatically syncs the public share."
+          },
+          "share_password": {
+            "type": "string",
+            "description": "Plaintext access password (populated on detail lookup only for callers with `can_edit`)."
           }
         },
         "required": [
@@ -26340,20 +26378,6 @@
               "$ref": "#/components/schemas/PendingUserMessage"
             },
             "description": "Human messages queued but not yet picked up by the agent, in execution order. Always an array — empty when nothing is queued."
-          },
-          "mode": {
-            "type": "string",
-            "enum": [
-              "mate"
-            ],
-            "description": "\"mate\" when the session was opened as a Mate (`mode: \"mate\"` on session create or message); omitted for a classic session. A Mate answers from what it can read and runs investigations as tasks, each a session of its own."
-          },
-          "workers": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SessionWorker"
-            },
-            "description": "Investigation tasks this Mate dispatched, the 32 most recently updated first; each is a session of its own (read it with this endpoint). Action tasks are not listed. Mate sessions only; omitted otherwise."
           }
         },
         "required": [
@@ -42550,7 +42574,7 @@
           },
           "app_credentials_disabled": {
             "type": "boolean",
-            "description": "`true` when this Runner withholds every App credential — GitHub/GitLab tokens, the Kubernetes kubectl proxy token, and the github/gitlab skills; omitted otherwise."
+            "description": "`true` when every App credential — GitHub/GitLab tokens and the Kubernetes kubectl proxy token — is withheld from this Runner; omitted otherwise."
           }
         }
       },
@@ -44563,43 +44587,6 @@
           }
         }
       },
-      "SessionWorker": {
-        "type": "object",
-        "description": "One task a Mate session dispatched.",
-        "properties": {
-          "session_id": {
-            "type": "string",
-            "description": "Session ID of the task."
-          },
-          "title": {
-            "type": "string",
-            "description": "Task title the Mate gave it."
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "running",
-              "idle",
-              "following",
-              "completed",
-              "stopped",
-              "failed"
-            ],
-            "description": "Task status: running, idle, following, completed, stopped or failed."
-          },
-          "updated_at": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Last update time, Unix milliseconds."
-          }
-        },
-        "required": [
-          "session_id",
-          "title",
-          "status",
-          "updated_at"
-        ]
-      },
       "InsightBreakdownRequest": {
         "allOf": [
           {
@@ -44935,6 +44922,77 @@
             "description": "Incidents created in this slot."
           }
         }
+      },
+      "ArtifactShareEnableRequest": {
+        "type": "object",
+        "description": "Request body for enabling public sharing on an artifact.",
+        "properties": {
+          "artifact_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Artifact ID (`art_` prefix). Also the key of the public-share link."
+          },
+          "password": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 32,
+            "description": "Optional access password (4–32 characters). Omit for a passwordless public link."
+          },
+          "expires_in_sec": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 31536000,
+            "description": "Optional expiration duration in seconds relative to now; 0 or omitted means never expires (max 365 days)."
+          },
+          "auto_sync": {
+            "type": "boolean",
+            "description": "Whether updating the artifact automatically syncs the public link; defaults to `true` when omitted."
+          }
+        },
+        "required": [
+          "artifact_id"
+        ]
+      },
+      "ArtifactShareUpdatePolicyRequest": {
+        "type": "object",
+        "description": "Request body for updating password, expiration, or auto-sync settings on a live public share.",
+        "properties": {
+          "artifact_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Artifact ID (`art_` prefix)."
+          },
+          "password_action": {
+            "type": "string",
+            "enum": [
+              "keep",
+              "set",
+              "clear"
+            ],
+            "description": "Password action: `keep` (default), `set` (set or rotate password), or `clear` (remove password)."
+          },
+          "password": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 32,
+            "description": "New access password (4–32 characters); required when `password_action` is `set`."
+          },
+          "expires_in_sec": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 31536000,
+            "description": "New expiration duration in seconds relative to now; `0` clears expiration to permanent, omitted keeps the existing expiry."
+          },
+          "auto_sync": {
+            "type": "boolean",
+            "description": "Whether updating the artifact automatically syncs the public link; omitted keeps the existing setting. Changing this alone does not invalidate active viewer sessions."
+          }
+        },
+        "required": [
+          "artifact_id"
+        ]
       }
     },
     "securitySchemes": {
@@ -74908,7 +74966,7 @@
           }
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | None — any valid `app_key` can call this operation |\n\n## Usage\n\n- The public link is anonymous: anyone with it can view the content, and the link may be forwarded. The content is copied to public CDN objects, so viewing the link does not go through this API.\n- Requires `can_edit` on the artifact (the creator, any member of its owning team, or anyone who can manage its source session); otherwise the call fails with `AccessDenied`.\n- Idempotent: enabling an already-shared artifact returns the existing state unchanged, and re-enabling after a revoke brings the same link back, because the link is keyed by artifact ID.\n- On deployments where public sharing is not configured, the call fails with `InternalError`.\n- Sharing is a snapshot: later republishes do not update the public content until you call `/safari/artifact/gallery/share/sync`.\n- Every call is recorded in the account audit log.\n",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | None — any valid `app_key` can call this operation |\n\n## Usage\n\n- The public link is anonymous: anyone with it can view the content, and the link may be forwarded. The content is copied to public CDN objects, so viewing the link does not go through this API.\n- Requires `can_edit` on the artifact (the creator, any member of its owning team, or anyone who can manage its source session); otherwise the call fails with `AccessDenied`.\n- Idempotent: enabling an already-shared artifact returns the existing state unchanged, and re-enabling after a revoke brings the same link back, because the link is keyed by artifact ID.\n- On deployments where public sharing is not configured, the call fails with `InternalError`.\n- Auto-sync is enabled by default (`auto_sync=true`), so updating the artifact automatically updates the public link. Pass `auto_sync: false` (or turn it off via `/safari/artifact/gallery/share/update-policy`) to lock a snapshot and sync manually with `/safari/artifact/gallery/share/sync`.\n- Every call is recorded in the account audit log.\n",
           "href": "/en/api-reference/ai-sre/artifacts/artifact-write-share-enable",
           "metadata": {
             "sidebarTitle": "Enable public sharing"
@@ -74920,10 +74978,11 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ArtifactIdRequest"
+                "$ref": "#/components/schemas/ArtifactShareEnableRequest"
               },
               "example": {
-                "artifact_id": "art_VnfrWic8UbB9q3EfYR4Gmg"
+                "artifact_id": "art_VnfrWic8UbB9q3EfYR4Gmg",
+                "auto_sync": true
               }
             }
           }
@@ -82281,7 +82340,7 @@
           "On-call/Status pages"
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | **Status Pages Manage** (`on-call`) |\n\n## Usage\n\n- Page quota by On-call plan: public pages, 1 on Free and Standard and 5 on Professional; internal pages, Professional only, up to 20. Exceeding the quota returns `InvalidParameter`.\n- `url_name` is normalized to a lowercase slug and must be unique among the account's pages of the same type; `page_url_name` in the response is the final value.\n- Public pages support only email subscription and are the only type that can use `custom_domain`; internal pages support only IM subscription.\n- `custom_domain` must be a valid public hostname (at least two labels, no IP literal). Rejected: the platform's console and API hosts (`flashcat.cloud`, `flashduty.com`, `flashcat.cn`, `console.flashcat.cloud`, `api.flashcat.cloud`, `console.flashduty.com`, `api.flashduty.com`); the deployment's own status page, account-domain, API and one-click-unsubscribe hosts, its DNS-01 zone, and their subdomains; and internal-use suffixes such as `localhost`, `.internal` and `.local`. Business subdomains of the corporate domains (for example `status.flashcat.cloud`) stay claimable.\n- Every call is recorded in the account audit log. Don't put secrets in request fields.",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | **Status Pages Manage** (`on-call`) |\n\n## Usage\n\n- Page quota by On-call plan: public pages, 1 on Free and Standard and 5 on Professional; internal pages, Professional only, up to 20. Exceeding the quota returns `InvalidParameter`.\n- `url_name` is normalized to a lowercase slug and must be unique among the account's pages of the same type; `page_url_name` in the response is the final value.\n- Public pages support only email subscription and are the only type that can use `custom_domain`; internal pages support only IM subscription.\n- `custom_domain` must be a valid public hostname (at least two labels, no IP literal). Rejected: the platform's console and API hosts (`flashcat.cloud`, `flashduty.com`, `flashcat.cn`, `console.flashcat.cloud`, `api.flashcat.cloud`, `console.flashduty.com`, `api.flashduty.com`); the deployment's own status page, account-domain, API and one-click-unsubscribe hosts, its DNS-01 zone, and their subdomains; and internal-use suffixes such as `localhost`, `.internal` and `.local`. Business subdomains of the corporate domains (for example `status.flashduty.com`) stay claimable.\n- Every call is recorded in the account audit log. Don't put secrets in request fields.",
           "href": "/en/api-reference/on-call/status-pages/status-page-create",
           "metadata": {
             "sidebarTitle": "Create status page"
@@ -92006,6 +92065,93 @@
                 "ack_sla_seconds": 300
               }
             }
+          }
+        }
+      }
+    },
+    "/safari/artifact/gallery/share/update-policy": {
+      "post": {
+        "operationId": "artifact-write-share-update-policy",
+        "summary": "Update public share policy",
+        "description": "Update password protection, expiration, or auto-sync settings of an active public share without changing its link or content.",
+        "tags": [
+          "AI SRE/Artifacts"
+        ],
+        "security": [
+          {
+            "AppKeyAuth": []
+          }
+        ],
+        "x-mint": {
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | Requires `can_edit` on the artifact |\n\n## Usage\n\n- Fails with `InvalidParameter` when public sharing is not enabled.\n- Setting or clearing the password immediately invalidates existing visitor sessions; changing `auto_sync` alone does not affect active viewers.\n- Every call is recorded in the account audit log.\n",
+          "href": "/en/api-reference/ai-sre/artifacts/artifact-write-share-update-policy",
+          "metadata": {
+            "sidebarTitle": "Update public share policy"
+          }
+        },
+        "x-flashduty-access": "write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArtifactShareUpdatePolicyRequest"
+              },
+              "example": {
+                "artifact_id": "art_VnfrWic8UbB9q3EfYR4Gmg",
+                "password_action": "keep",
+                "auto_sync": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ArtifactShareState"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "request_id": "01HK8XQE3Z7JM2NTFQ5YJ8P9R4",
+                  "data": {
+                    "artifact_id": "art_VnfrWic8UbB9q3EfYR4Gmg",
+                    "share_enabled": true,
+                    "public_url": "https://console.flashduty.com/share/artifact/art_VnfrWic8UbB9q3EfYR4Gmg",
+                    "shared_by": 2476001,
+                    "shared_at": 1785829900000
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
           }
         }
       }
