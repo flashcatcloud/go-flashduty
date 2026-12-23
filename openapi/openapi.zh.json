@@ -44993,7 +44993,10 @@
             "description": "可选有效期（秒），0 或省略表示永久有效，最长 365 天。"
           },
           "auto_sync": {
-            "type": "boolean",
+            "type": [
+              "boolean",
+              "null"
+            ],
             "description": "更新产物时是否自动同步公开链接；省略时默认为 `true`。"
           }
         },
@@ -45026,14 +45029,20 @@
             "description": "新访问密码（4–32 个字符），`password_action` 为 `set` 时必填。"
           },
           "expires_in_sec": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int64",
             "minimum": 0,
             "maximum": 31536000,
             "description": "从当前时刻起算的新有效期（秒），`0` 表示改为永久有效，省略则保持原有效期。"
           },
           "auto_sync": {
-            "type": "boolean",
+            "type": [
+              "boolean",
+              "null"
+            ],
             "description": "是否开启更新产物时自动同步公开链接；省略则保持原设置。单独调整此项不会使已打开的访客凭证失效。"
           }
         },

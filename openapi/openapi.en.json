@@ -44993,7 +44993,10 @@
             "description": "Optional expiration duration in seconds relative to now; 0 or omitted means never expires (max 365 days)."
           },
           "auto_sync": {
-            "type": "boolean",
+            "type": [
+              "boolean",
+              "null"
+            ],
             "description": "Whether updating the artifact automatically syncs the public link; defaults to `true` when omitted."
           }
         },
@@ -45026,14 +45029,20 @@
             "description": "New access password (4–32 characters); required when `password_action` is `set`."
           },
           "expires_in_sec": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "format": "int64",
             "minimum": 0,
             "maximum": 31536000,
             "description": "New expiration duration in seconds relative to now; `0` clears expiration to permanent, omitted keeps the existing expiry."
           },
           "auto_sync": {
-            "type": "boolean",
+            "type": [
+              "boolean",
+              "null"
+            ],
             "description": "Whether updating the artifact automatically syncs the public link; omitted keeps the existing setting. Changing this alone does not invalidate active viewer sessions."
           }
         },
