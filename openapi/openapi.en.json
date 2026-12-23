@@ -2876,6 +2876,23 @@
             "type": "integer",
             "format": "int64",
             "description": "Unix timestamp in milliseconds of the last share enable or snapshot sync."
+          },
+          "share_password_enabled": {
+            "type": "boolean",
+            "description": "Whether the public share requires an access password."
+          },
+          "share_expires_at": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Share expiration timestamp in Unix milliseconds; `0` means never expires."
+          },
+          "share_auto_sync": {
+            "type": "boolean",
+            "description": "Whether republishing the artifact automatically syncs the public share."
+          },
+          "share_password": {
+            "type": "string",
+            "description": "Plaintext access password (present only when password protection is enabled)."
           }
         },
         "required": [
@@ -19446,6 +19463,23 @@
           "share_file_id": {
             "type": "string",
             "description": "Presented-file ID the public snapshot was materialized from. When `share_enabled` is true and `file_id` differs from `share_file_id`, the public snapshot is stale — call `/safari/artifact/gallery/share/sync` to refresh it."
+          },
+          "share_password_enabled": {
+            "type": "boolean",
+            "description": "Whether the public share requires an access password."
+          },
+          "share_expires_at": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Share expiration timestamp in Unix milliseconds; `0` means never expires."
+          },
+          "share_auto_sync": {
+            "type": "boolean",
+            "description": "Whether republishing the artifact automatically syncs the public share."
+          },
+          "share_password": {
+            "type": "string",
+            "description": "Plaintext access password (populated on detail lookup only for callers with `can_edit`)."
           }
         },
         "required": [
@@ -44935,6 +44969,77 @@
             "description": "Incidents created in this slot."
           }
         }
+      },
+      "ArtifactShareEnableRequest": {
+        "type": "object",
+        "description": "Request body for enabling public sharing on an artifact.",
+        "properties": {
+          "artifact_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Artifact ID (`art_` prefix). Also the key of the public-share link."
+          },
+          "password": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 32,
+            "description": "Optional access password (4–32 characters). Omit for a passwordless public link."
+          },
+          "expires_in_sec": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 31536000,
+            "description": "Optional expiration duration in seconds relative to now; 0 or omitted means never expires (max 365 days)."
+          },
+          "auto_sync": {
+            "type": "boolean",
+            "description": "Whether updating the artifact automatically syncs the public link; defaults to `true` when omitted."
+          }
+        },
+        "required": [
+          "artifact_id"
+        ]
+      },
+      "ArtifactShareUpdatePolicyRequest": {
+        "type": "object",
+        "description": "Request body for updating password, expiration, or auto-sync settings on a live public share.",
+        "properties": {
+          "artifact_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Artifact ID (`art_` prefix)."
+          },
+          "password_action": {
+            "type": "string",
+            "enum": [
+              "keep",
+              "set",
+              "clear"
+            ],
+            "description": "Password action: `keep` (default), `set` (set or rotate password), or `clear` (remove password)."
+          },
+          "password": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 32,
+            "description": "New access password (4–32 characters); required when `password_action` is `set`."
+          },
+          "expires_in_sec": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 31536000,
+            "description": "New expiration duration in seconds relative to now; `0` clears expiration to permanent, omitted keeps the existing expiry."
+          },
+          "auto_sync": {
+            "type": "boolean",
+            "description": "Whether updating the artifact automatically syncs the public link; omitted keeps the existing setting. Changing this alone does not invalidate active viewer sessions."
+          }
+        },
+        "required": [
+          "artifact_id"
+        ]
       }
     },
     "securitySchemes": {
@@ -74920,10 +75025,11 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ArtifactIdRequest"
+                "$ref": "#/components/schemas/ArtifactShareEnableRequest"
               },
               "example": {
-                "artifact_id": "art_VnfrWic8UbB9q3EfYR4Gmg"
+                "artifact_id": "art_VnfrWic8UbB9q3EfYR4Gmg",
+                "auto_sync": true
               }
             }
           }
@@ -92006,6 +92112,93 @@
                 "ack_sla_seconds": 300
               }
             }
+          }
+        }
+      }
+    },
+    "/safari/artifact/gallery/share/update-policy": {
+      "post": {
+        "operationId": "artifact-write-share-update-policy",
+        "summary": "Update public share policy",
+        "description": "Update password protection, expiration, or auto-sync settings of an active public share without changing its link or content.",
+        "tags": [
+          "AI SRE/Artifacts"
+        ],
+        "security": [
+          {
+            "AppKeyAuth": []
+          }
+        ],
+        "x-mint": {
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | Requires `can_edit` on the artifact |\n",
+          "href": "/en/api-reference/ai-sre/artifacts/artifact-write-share-update-policy",
+          "metadata": {
+            "sidebarTitle": "Update public share policy"
+          }
+        },
+        "x-flashduty-access": "write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArtifactShareUpdatePolicyRequest"
+              },
+              "example": {
+                "artifact_id": "art_VnfrWic8UbB9q3EfYR4Gmg",
+                "password_action": "keep",
+                "auto_sync": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/ArtifactShareState"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "request_id": "01HK8XQE3Z7JM2NTFQ5YJ8P9R4",
+                  "data": {
+                    "artifact_id": "art_VnfrWic8UbB9q3EfYR4Gmg",
+                    "share_enabled": true,
+                    "public_url": "https://console.flashduty.com/share/artifact/art_VnfrWic8UbB9q3EfYR4Gmg",
+                    "shared_by": 2476001,
+                    "shared_at": 1785829900000
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
           }
         }
       }

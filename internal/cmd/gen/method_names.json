@@ -21,6 +21,7 @@
   "artifact-write-share-enable": "WriteShareEnable",
   "artifact-write-share-revoke": "WriteShareRevoke",
   "artifact-write-share-sync": "WriteShareSync",
+  "artifact-write-share-update-policy": "WriteShareUpdatePolicy",
   "artifact-write-update": "WriteUpdate",
   "audit-read-operation-list": "OperationList",
   "audit-read-search": "Search",

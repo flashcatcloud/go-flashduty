@@ -1456,18 +1456,52 @@ type ArtifactPublishResponse struct {
 	Title string `json:"title" toon:"title"`
 }
 
+// ArtifactShareEnableRequest is generated from the Flashduty OpenAPI schema.
+type ArtifactShareEnableRequest struct {
+	// Artifact ID (`art_` prefix). Also the key of the public-share link.
+	ArtifactID string `json:"artifact_id" toon:"artifact_id"`
+	// Whether updating the artifact automatically syncs the public link; defaults to `true` when omitted.
+	AutoSync bool `json:"auto_sync,omitempty" toon:"auto_sync,omitempty"`
+	// Optional expiration duration in seconds relative to now; 0 or omitted means never expires (max 365 days).
+	ExpiresInSec int64 `json:"expires_in_sec,omitempty" toon:"expires_in_sec,omitempty"`
+	// Optional access password (4–32 characters). Omit for a passwordless public link.
+	Password string `json:"password,omitempty" toon:"password,omitempty"`
+}
+
 // ArtifactShareState is generated from the Flashduty OpenAPI schema.
 type ArtifactShareState struct {
 	// Artifact ID (`art_` prefix). Also the key of the public-share link.
 	ArtifactID string `json:"artifact_id" toon:"artifact_id"`
 	// Anonymous public link, `<console origin>/share/artifact/<artifact_id>`. Anyone with the link can view the content without signing in. The link is the same on every enable.
 	PublicURL string `json:"public_url" toon:"public_url"`
+	// Whether republishing the artifact automatically syncs the public share.
+	ShareAutoSync bool `json:"share_auto_sync" toon:"share_auto_sync"`
 	// Always `true` in this response.
 	ShareEnabled bool `json:"share_enabled" toon:"share_enabled"`
+	// Share expiration timestamp in Unix milliseconds; `0` means never expires.
+	ShareExpiresAt TimestampMilli `json:"share_expires_at" toon:"share_expires_at"`
+	// Plaintext access password (present only when password protection is enabled).
+	SharePassword string `json:"share_password" toon:"share_password"`
+	// Whether the public share requires an access password.
+	SharePasswordEnabled bool `json:"share_password_enabled" toon:"share_password_enabled"`
 	// Unix timestamp in milliseconds of the last share enable or snapshot sync.
 	SharedAt TimestampMilli `json:"shared_at" toon:"shared_at"`
 	// Person ID of the member who enabled sharing. A snapshot sync keeps the original value.
 	SharedBy int64 `json:"shared_by" toon:"shared_by"`
+}
+
+// ArtifactShareUpdatePolicyRequest is generated from the Flashduty OpenAPI schema.
+type ArtifactShareUpdatePolicyRequest struct {
+	// Artifact ID (`art_` prefix).
+	ArtifactID string `json:"artifact_id" toon:"artifact_id"`
+	// Whether updating the artifact automatically syncs the public link; omitted keeps the existing setting. Changing this alone does not invalidate active viewer sessions.
+	AutoSync bool `json:"auto_sync,omitempty" toon:"auto_sync,omitempty"`
+	// New expiration duration in seconds relative to now; `0` clears expiration to permanent, omitted keeps the existing expiry.
+	ExpiresInSec int64 `json:"expires_in_sec,omitempty" toon:"expires_in_sec,omitempty"`
+	// New access password (4–32 characters); required when `password_action` is `set`.
+	Password string `json:"password,omitempty" toon:"password,omitempty"`
+	// Password action: `keep` (default), `set` (set or rotate password), or `clear` (remove password).
+	PasswordAction string `json:"password_action,omitempty" toon:"password_action,omitempty"`
 }
 
 // ArtifactSignRequest is generated from the Flashduty OpenAPI schema.
@@ -9479,10 +9513,18 @@ type PublishedArtifactItem struct {
 	SessionID string `json:"session_id" toon:"session_id"`
 	// Source session's title. Omitted when the session has been deleted.
 	SessionTitle string `json:"session_title" toon:"session_title"`
+	// Whether republishing the artifact automatically syncs the public share.
+	ShareAutoSync bool `json:"share_auto_sync" toon:"share_auto_sync"`
 	// Whether anonymous public sharing is on. Omitted when false.
 	ShareEnabled bool `json:"share_enabled" toon:"share_enabled"`
+	// Share expiration timestamp in Unix milliseconds; `0` means never expires.
+	ShareExpiresAt TimestampMilli `json:"share_expires_at" toon:"share_expires_at"`
 	// Presented-file ID the public snapshot was materialized from. When `share_enabled` is true and `file_id` differs from `share_file_id`, the public snapshot is stale — call `/safari/artifact/gallery/share/sync` to refresh it.
 	ShareFileID string `json:"share_file_id" toon:"share_file_id"`
+	// Plaintext access password (populated on detail lookup only for callers with `can_edit`).
+	SharePassword string `json:"share_password" toon:"share_password"`
+	// Whether the public share requires an access password.
+	SharePasswordEnabled bool `json:"share_password_enabled" toon:"share_password_enabled"`
 	// Unix timestamp in milliseconds of the last share enable or snapshot sync. Present only while shared.
 	SharedAt TimestampMilli `json:"shared_at" toon:"shared_at"`
 	// Person ID of the member who enabled sharing; a later snapshot sync does not change it. Present only while shared.

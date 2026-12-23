@@ -96,7 +96,7 @@ func (s *ArtifactsService) WritePublish(ctx context.Context, req *ArtifactPublis
 // Turn on anonymous public sharing for an artifact and return its public link.
 //
 // API: POST /safari/artifact/gallery/share/enable (artifact-write-share-enable).
-func (s *ArtifactsService) WriteShareEnable(ctx context.Context, req *ArtifactIDRequest) (*ArtifactShareState, *Response, error) {
+func (s *ArtifactsService) WriteShareEnable(ctx context.Context, req *ArtifactShareEnableRequest) (*ArtifactShareState, *Response, error) {
 	out := new(ArtifactShareState)
 	resp, err := s.client.do(ctx, "/safari/artifact/gallery/share/enable", req, out)
 	if err != nil {
@@ -127,6 +127,20 @@ func (s *ArtifactsService) WriteShareRevoke(ctx context.Context, req *ArtifactID
 func (s *ArtifactsService) WriteShareSync(ctx context.Context, req *ArtifactIDRequest) (*ArtifactShareState, *Response, error) {
 	out := new(ArtifactShareState)
 	resp, err := s.client.do(ctx, "/safari/artifact/gallery/share/sync", req, out)
+	if err != nil {
+		return nil, resp, err
+	}
+	return out, resp, nil
+}
+
+// Update public share policy.
+//
+// Update password protection, expiration, or auto-sync settings of an active public share without changing its link or content.
+//
+// API: POST /safari/artifact/gallery/share/update-policy (artifact-write-share-update-policy).
+func (s *ArtifactsService) WriteShareUpdatePolicy(ctx context.Context, req *ArtifactShareUpdatePolicyRequest) (*ArtifactShareState, *Response, error) {
+	out := new(ArtifactShareState)
+	resp, err := s.client.do(ctx, "/safari/artifact/gallery/share/update-policy", req, out)
 	if err != nil {
 		return nil, resp, err
 	}
