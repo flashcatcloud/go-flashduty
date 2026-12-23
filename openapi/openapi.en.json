@@ -3605,10 +3605,6 @@
             "type": "string",
             "description": "BYOC runner ID when `environment_kind=byoc`; empty string otherwise."
           },
-          "environment_name": {
-            "type": "string",
-            "description": "Display name of the runtime environment the rule pins, resolved from `environment_id` on single-rule responses (create, get, update); omitted on list rows and when the rule pins no environment."
-          },
           "schedule_trigger_id": {
             "type": "string",
             "description": "Schedule trigger ID. Omitted if the rule has no schedule trigger."
@@ -7045,7 +7041,7 @@
           },
           "custom_domain": {
             "type": "string",
-            "description": "Custom domain; allowed only for public pages and must not be used by another status page. Must be a valid public hostname (at least two labels, no IP literal). Rejected: the platform's console and API hosts (`flashcat.cloud`, `flashduty.com`, `flashcat.cn`, `console.flashcat.cloud`, `api.flashcat.cloud`, `console.flashduty.com`, `api.flashduty.com`); the deployment's own status page, account-domain, API and one-click-unsubscribe hosts, its DNS-01 zone, and their subdomains; and internal-use suffixes such as `localhost`, `.internal` and `.local`. Business subdomains of the corporate domains (for example `status.flashduty.com`) stay claimable.",
+            "description": "Custom domain; allowed only for public pages and must not be used by another status page. Must be a valid public hostname (at least two labels, no IP literal). Rejected: the platform's console and API hosts (`flashcat.cloud`, `flashduty.com`, `flashcat.cn`, `console.flashcat.cloud`, `api.flashcat.cloud`, `console.flashduty.com`, `api.flashduty.com`); the deployment's own status page, account-domain, API and one-click-unsubscribe hosts, its DNS-01 zone, and their subdomains; and internal-use suffixes such as `localhost`, `.internal` and `.local`. Business subdomains of the corporate domains (for example `status.flashcat.cloud`) stay claimable.",
             "maxLength": 255
           },
           "page_title": {
@@ -26378,6 +26374,20 @@
               "$ref": "#/components/schemas/PendingUserMessage"
             },
             "description": "Human messages queued but not yet picked up by the agent, in execution order. Always an array — empty when nothing is queued."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "mate"
+            ],
+            "description": "\"mate\" when the session was opened as a Mate (`mode: \"mate\"` on session create or message); omitted for a classic session. A Mate answers from what it can read and runs investigations as tasks, each a session of its own."
+          },
+          "workers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionWorker"
+            },
+            "description": "Investigation tasks this Mate dispatched, the 32 most recently updated first; each is a session of its own (read it with this endpoint). Action tasks are not listed. Mate sessions only; omitted otherwise."
           }
         },
         "required": [
@@ -42574,7 +42584,7 @@
           },
           "app_credentials_disabled": {
             "type": "boolean",
-            "description": "`true` when every App credential — GitHub/GitLab tokens and the Kubernetes kubectl proxy token — is withheld from this Runner; omitted otherwise."
+            "description": "`true` when this Runner withholds every App credential — GitHub/GitLab tokens, the Kubernetes kubectl proxy token, and the github/gitlab skills; omitted otherwise."
           }
         }
       },
@@ -44586,6 +44596,43 @@
             "description": "Model of the tasks Mate dispatches without naming one: `lite`, `pro` or `max`. Account owner or admin only. Omit to keep the current value; pass `\"\"` to restore the deployment default."
           }
         }
+      },
+      "SessionWorker": {
+        "type": "object",
+        "description": "One task a Mate session dispatched.",
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "description": "Session ID of the task."
+          },
+          "title": {
+            "type": "string",
+            "description": "Task title the Mate gave it."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "idle",
+              "following",
+              "completed",
+              "stopped",
+              "failed"
+            ],
+            "description": "Task status: running, idle, following, completed, stopped or failed."
+          },
+          "updated_at": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Last update time, Unix milliseconds."
+          }
+        },
+        "required": [
+          "session_id",
+          "title",
+          "status",
+          "updated_at"
+        ]
       },
       "InsightBreakdownRequest": {
         "allOf": [
@@ -74966,7 +75013,7 @@
           }
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | None — any valid `app_key` can call this operation |\n\n## Usage\n\n- The public link is anonymous: anyone with it can view the content, and the link may be forwarded. The content is copied to public CDN objects, so viewing the link does not go through this API.\n- Requires `can_edit` on the artifact (the creator, any member of its owning team, or anyone who can manage its source session); otherwise the call fails with `AccessDenied`.\n- Idempotent: enabling an already-shared artifact returns the existing state unchanged, and re-enabling after a revoke brings the same link back, because the link is keyed by artifact ID.\n- On deployments where public sharing is not configured, the call fails with `InternalError`.\n- Auto-sync is enabled by default (`auto_sync=true`), so updating the artifact automatically updates the public link. Pass `auto_sync: false` (or turn it off via `/safari/artifact/gallery/share/update-policy`) to lock a snapshot and sync manually with `/safari/artifact/gallery/share/sync`.\n- Every call is recorded in the account audit log.\n",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | None — any valid `app_key` can call this operation |\n\n## Usage\n\n- The public link is anonymous: anyone with it can view the content, and the link may be forwarded. The content is copied to public CDN objects, so viewing the link does not go through this API.\n- Requires `can_edit` on the artifact (the creator, any member of its owning team, or anyone who can manage its source session); otherwise the call fails with `AccessDenied`.\n- Idempotent: enabling an already-shared artifact returns the existing state unchanged, and re-enabling after a revoke brings the same link back, because the link is keyed by artifact ID.\n- On deployments where public sharing is not configured, the call fails with `InternalError`.\n- Sharing is a snapshot: later republishes do not update the public content until you call `/safari/artifact/gallery/share/sync`.\n- Every call is recorded in the account audit log.\n",
           "href": "/en/api-reference/ai-sre/artifacts/artifact-write-share-enable",
           "metadata": {
             "sidebarTitle": "Enable public sharing"
@@ -82340,7 +82387,7 @@
           "On-call/Status pages"
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | **Status Pages Manage** (`on-call`) |\n\n## Usage\n\n- Page quota by On-call plan: public pages, 1 on Free and Standard and 5 on Professional; internal pages, Professional only, up to 20. Exceeding the quota returns `InvalidParameter`.\n- `url_name` is normalized to a lowercase slug and must be unique among the account's pages of the same type; `page_url_name` in the response is the final value.\n- Public pages support only email subscription and are the only type that can use `custom_domain`; internal pages support only IM subscription.\n- `custom_domain` must be a valid public hostname (at least two labels, no IP literal). Rejected: the platform's console and API hosts (`flashcat.cloud`, `flashduty.com`, `flashcat.cn`, `console.flashcat.cloud`, `api.flashcat.cloud`, `console.flashduty.com`, `api.flashduty.com`); the deployment's own status page, account-domain, API and one-click-unsubscribe hosts, its DNS-01 zone, and their subdomains; and internal-use suffixes such as `localhost`, `.internal` and `.local`. Business subdomains of the corporate domains (for example `status.flashduty.com`) stay claimable.\n- Every call is recorded in the account audit log. Don't put secrets in request fields.",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | **Status Pages Manage** (`on-call`) |\n\n## Usage\n\n- Page quota by On-call plan: public pages, 1 on Free and Standard and 5 on Professional; internal pages, Professional only, up to 20. Exceeding the quota returns `InvalidParameter`.\n- `url_name` is normalized to a lowercase slug and must be unique among the account's pages of the same type; `page_url_name` in the response is the final value.\n- Public pages support only email subscription and are the only type that can use `custom_domain`; internal pages support only IM subscription.\n- `custom_domain` must be a valid public hostname (at least two labels, no IP literal). Rejected: the platform's console and API hosts (`flashcat.cloud`, `flashduty.com`, `flashcat.cn`, `console.flashcat.cloud`, `api.flashcat.cloud`, `console.flashduty.com`, `api.flashduty.com`); the deployment's own status page, account-domain, API and one-click-unsubscribe hosts, its DNS-01 zone, and their subdomains; and internal-use suffixes such as `localhost`, `.internal` and `.local`. Business subdomains of the corporate domains (for example `status.flashcat.cloud`) stay claimable.\n- Every call is recorded in the account audit log. Don't put secrets in request fields.",
           "href": "/en/api-reference/on-call/status-pages/status-page-create",
           "metadata": {
             "sidebarTitle": "Create status page"
@@ -92083,7 +92130,7 @@
           }
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | Requires `can_edit` on the artifact |\n\n## Usage\n\n- Fails with `InvalidParameter` when public sharing is not enabled.\n- Setting or clearing the password immediately invalidates existing visitor sessions; changing `auto_sync` alone does not affect active viewers.\n- Every call is recorded in the account audit log.\n",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | Requires `can_edit` on the artifact |\n",
           "href": "/en/api-reference/ai-sre/artifacts/artifact-write-share-update-policy",
           "metadata": {
             "sidebarTitle": "Update public share policy"
