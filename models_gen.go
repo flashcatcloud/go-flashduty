@@ -1733,6 +1733,8 @@ type AutomationRuleItem struct {
 	EnvironmentID string `json:"environment_id" toon:"environment_id"`
 	// Runtime environment kind. Omit or send an empty value for automatic selection. One of: `cloud` (platform-hosted cloud sandbox), `byoc` (self-hosted BYOC runner in the account); an empty value means automatic selection (prefers an online BYOC runner, falls back to the cloud sandbox).
 	EnvironmentKind string `json:"environment_kind" toon:"environment_kind"`
+	// Display name of the runtime environment the rule pins, resolved from `environment_id` on single-rule responses (create, get, update); omitted on list rows and when the rule pins no environment.
+	EnvironmentName string `json:"environment_name" toon:"environment_name"`
 	// Read-only description of where the rule runs.
 	ExecutionLocation AutomationRuleItemExecutionLocation `json:"execution_location" toon:"execution_location"`
 	// Where runs started by the schedule, HTTP POST, On-call incident, RUM issue, and manual triggers execute: `web_console` (a web console session) or `im` (the IM chat the rule was created from). War room runs always execute in the war room's group chat. Fixed at creation.
@@ -3072,7 +3074,7 @@ type CreateStatusPageDraftRequest struct {
 type CreateStatusPageRequest struct {
 	// Get-in-touch contact, such as a mailto or website URL.
 	ContactInfo string `json:"contact_info,omitempty" toon:"contact_info,omitempty"`
-	// Custom domain; allowed only for public pages and must not be used by another status page. Must be a valid public hostname (at least two labels, no IP literal). Rejected: the platform's console and API hosts (`flashcat.cloud`, `flashduty.com`, `flashcat.cn`, `console.flashcat.cloud`, `api.flashcat.cloud`, `console.flashduty.com`, `api.flashduty.com`); the deployment's own status page, account-domain, API and one-click-unsubscribe hosts, its DNS-01 zone, and their subdomains; and internal-use suffixes such as `localhost`, `.internal` and `.local`. Business subdomains of the corporate domains (for example `status.flashcat.cloud`) stay claimable.
+	// Custom domain; allowed only for public pages and must not be used by another status page. Must be a valid public hostname (at least two labels, no IP literal). Rejected: the platform's console and API hosts (`flashcat.cloud`, `flashduty.com`, `flashcat.cn`, `console.flashcat.cloud`, `api.flashcat.cloud`, `console.flashduty.com`, `api.flashduty.com`); the deployment's own status page, account-domain, API and one-click-unsubscribe hosts, its DNS-01 zone, and their subdomains; and internal-use suffixes such as `localhost`, `.internal` and `.local`. Business subdomains of the corporate domains (for example `status.flashduty.com`) stay claimable.
 	CustomDomain string `json:"custom_domain,omitempty" toon:"custom_domain,omitempty"`
 	// Custom navigation links shown on the status page.
 	CustomLinks []CreateStatusPageRequestCustomLinksItem `json:"custom_links,omitempty" toon:"custom_links,omitempty"`
@@ -14063,7 +14065,7 @@ type ScheduleUpsertRequest struct {
 
 // SelfHostedEnvironmentItem is generated from the Flashduty OpenAPI schema.
 type SelfHostedEnvironmentItem struct {
-	// `true` when this Runner withholds every App credential — GitHub/GitLab tokens, the Kubernetes kubectl proxy token, and the github/gitlab skills; omitted otherwise.
+	// `true` when every App credential — GitHub/GitLab tokens and the Kubernetes kubectl proxy token — is withheld from this Runner; omitted otherwise.
 	AppCredentialsDisabled bool `json:"app_credentials_disabled" toon:"app_credentials_disabled"`
 	// CPU architecture reported by the Runner, such as `amd64` or `arm64`.
 	Arch string `json:"arch" toon:"arch"`
@@ -14211,15 +14213,11 @@ type SessionGetResponse struct {
 	Events []EventItem `json:"events" toon:"events"`
 	// True when older events remain beyond this page.
 	HasMoreOlder bool `json:"has_more_older" toon:"has_more_older"`
-	// "mate" when the session was opened as a Mate (`mode: "mate"` on session create or message); omitted for a classic session. A Mate answers from what it can read and runs investigations as tasks, each a session of its own.
-	Mode string `json:"mode" toon:"mode"`
 	// Human messages queued but not yet picked up by the agent, in execution order. Always an array — empty when nothing is queued.
 	PendingMessages []PendingUserMessage `json:"pending_messages" toon:"pending_messages"`
 	// Opaque keyset cursor; pass back as search_after_ctx to fetch the next older page. Omitted when has_more_older is false.
 	SearchAfterCtx string      `json:"search_after_ctx" toon:"search_after_ctx"`
 	Session        SessionItem `json:"session" toon:"session"`
-	// Investigation tasks this Mate dispatched, the 32 most recently updated first; each is a session of its own (read it with this endpoint). Action tasks are not listed. Mate sessions only; omitted otherwise.
-	Workers []SessionWorker `json:"workers" toon:"workers"`
 }
 
 // SessionItem is generated from the Flashduty OpenAPI schema.
@@ -14387,18 +14385,6 @@ type SessionTokenUsage struct {
 	OutputTokens int64 `json:"output_tokens" toon:"output_tokens"`
 	// Total reasoning/thinking tokens.
 	ReasoningTokens int64 `json:"reasoning_tokens" toon:"reasoning_tokens"`
-}
-
-// SessionWorker is generated from the Flashduty OpenAPI schema.
-type SessionWorker struct {
-	// Session ID of the task.
-	SessionID string `json:"session_id" toon:"session_id"`
-	// Task status: running, idle, following, completed, stopped or failed.
-	Status string `json:"status" toon:"status"`
-	// Task title the Mate gave it.
-	Title string `json:"title" toon:"title"`
-	// Last update time, Unix milliseconds.
-	UpdatedAt TimestampMilli `json:"updated_at" toon:"updated_at"`
 }
 
 // SignedURLs is generated from the Flashduty OpenAPI schema.

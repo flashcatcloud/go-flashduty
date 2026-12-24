@@ -3605,6 +3605,10 @@
             "type": "string",
             "description": "`environment_kind=byoc` 时为 BYOC 运行器 ID；其他情况下为空字符串。"
           },
+          "environment_name": {
+            "type": "string",
+            "description": "规则所固定运行时环境的显示名称，仅在单规则响应（create、get、update）中根据 `environment_id` 解析；列表行或规则未固定环境时省略。"
+          },
           "schedule_trigger_id": {
             "type": "string",
             "description": "定时触发器 ID；规则没有定时触发器时省略。"
@@ -7041,7 +7045,7 @@
           },
           "custom_domain": {
             "type": "string",
-            "description": "自定义域名，仅公开页可设置，且不能被其他状态页占用。必须是合法公网主机名（至少两级标签、不能是 IP）。会被拒绝的包括：平台自有的控制台与 API 主机（`flashcat.cloud`、`flashduty.com`、`flashcat.cn`、`console.flashcat.cloud`、`api.flashcat.cloud`、`console.flashduty.com`、`api.flashduty.com`）；部署自身的状态页域名、账户域名、API 与一键退订域名、DNS-01 区域，以及它们的子域；`localhost`、`.internal`、`.local` 等内部用途后缀。企业域名的业务子域（如 `status.flashcat.cloud`）仍然可以设置。",
+            "description": "自定义域名，仅公开页可设置，且不能被其他状态页占用。必须是合法公网主机名（至少两级标签、不能是 IP）。会被拒绝的包括：平台自有的控制台与 API 主机（`flashcat.cloud`、`flashduty.com`、`flashcat.cn`、`console.flashcat.cloud`、`api.flashcat.cloud`、`console.flashduty.com`、`api.flashduty.com`）；部署自身的状态页域名、账户域名、API 与一键退订域名、DNS-01 区域，以及它们的子域；`localhost`、`.internal`、`.local` 等内部用途后缀。企业域名的业务子域（如 `status.flashduty.com`）仍然可以设置。",
             "maxLength": 255
           },
           "page_title": {
@@ -26374,20 +26378,6 @@
               "$ref": "#/components/schemas/PendingUserMessage"
             },
             "description": "已排队但尚未被智能体消费的用户消息，按执行顺序排列。始终返回数组；无排队消息时为空数组。"
-          },
-          "mode": {
-            "type": "string",
-            "enum": [
-              "mate"
-            ],
-            "description": "会话以 Mate 方式打开时为 \"mate\"（创建会话或发消息时传 `mode: \"mate\"`）；普通会话不返回此字段。Mate 能读到的直接回答，需要排查的事派成任务，每个任务是一个独立会话。"
-          },
-          "workers": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SessionWorker"
-            },
-            "description": "该 Mate 派出的排查任务，按最近更新排序，最多 32 个；每个任务是一个独立会话（用本接口读取）。不列出操作类任务。仅 Mate 会话返回。"
           }
         },
         "required": [
@@ -42584,7 +42574,7 @@
           },
           "app_credentials_disabled": {
             "type": "boolean",
-            "description": "该 Runner 不下发任何 App 凭据（GitHub/GitLab token、Kubernetes kubectl 代理 token，以及 github/gitlab 技能）时为 `true`；否则不返回。"
+            "description": "该 Runner 不下发任何 App 凭据（GitHub/GitLab token 与 Kubernetes kubectl 代理 token）时为 `true`；否则不返回。"
           }
         }
       },
@@ -44596,43 +44586,6 @@
             "description": "Mate 派出任务时未指定模型所用的模型：`lite`、`pro` 或 `max`。仅账户所有者或管理员可改。不传则保持当前值；传 `\"\"` 恢复部署默认模型。"
           }
         }
-      },
-      "SessionWorker": {
-        "type": "object",
-        "description": "Mate 会话派出的一个任务。",
-        "properties": {
-          "session_id": {
-            "type": "string",
-            "description": "任务的会话 ID。"
-          },
-          "title": {
-            "type": "string",
-            "description": "Mate 给任务起的标题。"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "running",
-              "idle",
-              "following",
-              "completed",
-              "stopped",
-              "failed"
-            ],
-            "description": "任务状态：running、idle、following、completed、stopped 或 failed。"
-          },
-          "updated_at": {
-            "type": "integer",
-            "format": "int64",
-            "description": "最后更新时间，Unix 毫秒。"
-          }
-        },
-        "required": [
-          "session_id",
-          "title",
-          "status",
-          "updated_at"
-        ]
       },
       "InsightBreakdownRequest": {
         "allOf": [
@@ -82396,7 +82349,7 @@
           "On-call/状态页"
         ],
         "x-mint": {
-          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **300 次/分钟**；**20 次/秒** |\n| 权限要求 | **状态页面管理**（`on-call`） |\n\n## 使用说明\n\n- 状态页数量受 On-call 套餐限制：公开页免费版和标准版 1 个、专业版 5 个；内部页仅专业版可用，最多 20 个。超出返回 `InvalidParameter`。\n- `url_name` 会被规范化为小写 slug，且在账户内同类型状态页中必须唯一；响应中的 `page_url_name` 为最终值。\n- 公开页只支持邮件订阅，且只有公开页可设置 `custom_domain`；内部页只支持 IM 订阅。\n- `custom_domain` 必须是合法的公网主机名（至少两级，不能是 IP 字面量）。会被拒绝的包括：平台自有的控制台与 API 主机（`flashcat.cloud`、`flashduty.com`、`flashcat.cn`、`console.flashcat.cloud`、`api.flashcat.cloud`、`console.flashduty.com`、`api.flashduty.com`）；部署自身的状态页域名、账户域名、API 与一键退订域名、DNS-01 区域，以及它们的子域；`localhost`、`.internal`、`.local` 等内部用途后缀。企业域名的业务子域（如 `status.flashcat.cloud`）仍然可以设置。\n- 每次调用都会记录到账户审计日志，请勿在请求字段中写入敏感信息。",
+          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **300 次/分钟**；**20 次/秒** |\n| 权限要求 | **状态页面管理**（`on-call`） |\n\n## 使用说明\n\n- 状态页数量受 On-call 套餐限制：公开页免费版和标准版 1 个、专业版 5 个；内部页仅专业版可用，最多 20 个。超出返回 `InvalidParameter`。\n- `url_name` 会被规范化为小写 slug，且在账户内同类型状态页中必须唯一；响应中的 `page_url_name` 为最终值。\n- 公开页只支持邮件订阅，且只有公开页可设置 `custom_domain`；内部页只支持 IM 订阅。\n- `custom_domain` 必须是合法的公网主机名（至少两级，不能是 IP 字面量）。会被拒绝的包括：平台自有的控制台与 API 主机（`flashcat.cloud`、`flashduty.com`、`flashcat.cn`、`console.flashcat.cloud`、`api.flashcat.cloud`、`console.flashduty.com`、`api.flashduty.com`）；部署自身的状态页域名、账户域名、API 与一键退订域名、DNS-01 区域，以及它们的子域；`localhost`、`.internal`、`.local` 等内部用途后缀。企业域名的业务子域（如 `status.flashduty.com`）仍然可以设置。\n- 每次调用都会记录到账户审计日志，请勿在请求字段中写入敏感信息。",
           "href": "/zh/api-reference/on-call/status-pages/status-page-create",
           "metadata": {
             "sidebarTitle": "创建状态页"
@@ -92139,7 +92092,7 @@
           }
         ],
         "x-mint": {
-          "content": "## 限制\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个 `app_key` **300 次/分钟**；**20 次/秒** |\n| 权限要求 | 需对产物具备 `can_edit` 权限 |\n",
+          "content": "## 限制\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个 `app_key` **300 次/分钟**；**20 次/秒** |\n| 权限要求 | 无 —— 持有有效的 `app_key` 且对产物具备 `can_edit` 权限即可调用 |\n\n## 使用说明\n\n- 仅适用于已开启公开分享的产物；未开启时返回 `InvalidParameter`。\n- 设置或清除密码会立即使旧访客凭证失效；仅修改 `auto_sync` 不会影响当前已打开页面的访客。\n- 每次调用都会记录到账户审计日志。\n",
           "href": "/zh/api-reference/ai-sre/artifacts/artifact-write-share-update-policy",
           "metadata": {
             "sidebarTitle": "更新公开分享设置"
