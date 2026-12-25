@@ -308,6 +308,14 @@ func needsHandWrittenOperation(o map[string]any) bool {
 			return true
 		}
 	}
+	// Native Prometheus HTTP API endpoints return {status, data, errorType, error}
+	// directly instead of the Flashduty {request_id, error, data} envelope, so
+	// they use hand-written methods (o11y_prometheus.go / data_sources_prometheus.go).
+	if sch := schemaOf(asMap(asMap(o["responses"])["200"])); sch != nil {
+		if strings.HasPrefix(refName(sch), "O11yProm") {
+			return true
+		}
+	}
 	rawSecurity, ok := o["security"]
 	if !ok {
 		return false

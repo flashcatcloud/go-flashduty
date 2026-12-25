@@ -131,6 +131,15 @@ func (e IncidentFeedType) String() string { return string(e) }
 // InsightIncidentExportRequest is an alias for InsightFilter.
 type InsightIncidentExportRequest = InsightFilter
 
+// O11yAlertSeriesPoint is a list response payload.
+type O11yAlertSeriesPoint []float64
+
+// O11yLogSeriesPoint is a list response payload.
+type O11yLogSeriesPoint []any
+
+// O11yTraceSeriesPoint is a list response payload.
+type O11yTraceSeriesPoint []float64
+
 // OrFilterGroup is a list response payload.
 type OrFilterGroup [][]FilterCondition
 
@@ -3292,8 +3301,8 @@ type DsMongoDBConfig struct {
 	Username string `json:"username,omitempty" toon:"username,omitempty"`
 }
 
-// DsMySqlConfig is generated from the Flashduty OpenAPI schema.
-type DsMySqlConfig struct {
+// DsMySQLConfig is generated from the Flashduty OpenAPI schema.
+type DsMySQLConfig struct {
 	// Maximum idle connections.
 	IdleConns int64 `json:"idle_conns,omitempty" toon:"idle_conns,omitempty"`
 	// Connection maximum lifetime in seconds.
@@ -3357,7 +3366,7 @@ type DsPayload struct {
 	// Settings for `type_ident` `mongodb_mongos` (diagnostic-only); same fields as `mongodb_mongod`.
 	MongodbMongos *DsMongoDBConfig `json:"mongodb_mongos,omitempty" toon:"mongodb_mongos,omitempty"`
 	// Settings for `type_ident` `mysql`.
-	Mysql DsMySqlConfig `json:"mysql,omitzero" toon:"mysql,omitempty"`
+	Mysql DsMySQLConfig `json:"mysql,omitzero" toon:"mysql,omitempty"`
 	// Settings for `type_ident` `oracle`.
 	Oracle DsOracleConfig `json:"oracle,omitzero" toon:"oracle,omitempty"`
 	// Settings for `type_ident` `postgres`.
@@ -4242,8 +4251,8 @@ type DashboardRuntimeError struct {
 	Reason string `json:"reason" toon:"reason"`
 }
 
-// DashboardSqlVariableQuery is generated from the Flashduty OpenAPI schema.
-type DashboardSqlVariableQuery struct {
+// DashboardSQLVariableQuery is generated from the Flashduty OpenAPI schema.
+type DashboardSQLVariableQuery struct {
 	// Named query arguments; defaults to an empty object.
 	Args map[string]string `json:"args" toon:"args"`
 	// SQL statement whose result supplies the candidates. SQL variable queries run only on MySQL datasources, and MySQL queries do not support variable references.
@@ -9007,6 +9016,12038 @@ type NotifyRobot struct {
 	Token string `json:"token" toon:"token"`
 }
 
+// O11yAlertAggregate is generated from the Flashduty OpenAPI schema.
+type O11yAlertAggregate struct {
+	// Target field name for numeric or cardinality aggregations; empty for count.
+	Field string `json:"field,omitempty" toon:"field,omitempty"`
+	// Aggregation function (for example count, avg, sum, min, max, p95, p99).
+	Fn string `json:"fn" toon:"fn"`
+}
+
+// O11yAlertApplyItem is generated from the Flashduty OpenAPI schema.
+type O11yAlertApplyItem struct {
+	// Action taken: create, update, unchanged, delete, or none.
+	Action string `json:"action" toon:"action"`
+	// Number of currently firing instances.
+	ActiveAlerts int64 `json:"active_alerts" toon:"active_alerts"`
+	// Existing objects with the same name on create conflict.
+	Candidates []O11yAlertConflictCandidate `json:"candidates" toon:"candidates"`
+	// Field-level differences for updates.
+	Diff []O11yAlertFieldDiff `json:"diff" toon:"diff"`
+	// Number of active alerts that this action will close.
+	EndsActiveAlerts int64 `json:"ends_active_alerts" toon:"ends_active_alerts"`
+	// Target folder path.
+	Folder string `json:"folder" toon:"folder"`
+	// Target folder ID.
+	FolderID int64 `json:"folder_id" toon:"folder_id"`
+	// Informational hints.
+	Hints []O11yAlertHint `json:"hints" toon:"hints"`
+	// Matched or newly created object UUID.
+	ID string `json:"id" toon:"id"`
+	// 0-based index of the input document.
+	Index int64 `json:"index" toon:"index"`
+	// Document kind: alert_rule, recording_rule_group, or slo.
+	Kind string `json:"kind" toon:"kind"`
+	// Matching strategy (`id`).
+	MatchedBy string `json:"matched_by" toon:"matched_by"`
+	// Error message when status is failed.
+	Message string `json:"message" toon:"message"`
+	// Object name.
+	Name string `json:"name" toon:"name"`
+	// Error reason code when status is failed.
+	Reason string `json:"reason" toon:"reason"`
+	// Item result: ok or failed.
+	Status string `json:"status" toon:"status"`
+	// Current version (or new version after saving).
+	Version int64 `json:"version" toon:"version"`
+	// Field-level validation violations.
+	Violations []O11yAlertViolation `json:"violations" toon:"violations"`
+	// Warnings for this item.
+	Warnings []O11yAlertImporterWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yAlertApplySummary is generated from the Flashduty OpenAPI schema.
+type O11yAlertApplySummary struct {
+	// Number of objects created (or to be created in dry_run).
+	Create int64 `json:"create" toon:"create"`
+	// Number of objects deleted (or to be deleted in dry_run).
+	Delete int64 `json:"delete" toon:"delete"`
+	// Number of failed items.
+	Failed int64 `json:"failed" toon:"failed"`
+	// Number of unchanged objects.
+	Unchanged int64 `json:"unchanged" toon:"unchanged"`
+	// Number of objects updated (or to be updated in dry_run).
+	Update int64 `json:"update" toon:"update"`
+}
+
+// O11yAlertBatchDeleteDoc is generated from the Flashduty OpenAPI schema.
+type O11yAlertBatchDeleteDoc struct {
+	// Object UUID.
+	ID *string `json:"id,omitempty" toon:"id,omitempty"`
+	// Object kind: alert_rule, recording_rule_group, or slo.
+	Kind *string `json:"kind,omitempty" toon:"kind,omitempty"`
+	// Current positive version of the object for optimistic locking.
+	Version *int64 `json:"version,omitempty" toon:"version,omitempty"`
+}
+
+// O11yAlertBatchDeleteRequest is generated from the Flashduty OpenAPI schema.
+type O11yAlertBatchDeleteRequest struct {
+	// Explicit list of `{kind, id, version}` objects to delete.
+	Documents []O11yAlertBatchDeleteDoc `json:"documents" toon:"documents"`
+	// When true, validates without deleting.
+	DryRun *bool `json:"dry_run,omitempty" toon:"dry_run,omitempty"`
+}
+
+// O11yAlertBatchDeleteResponse is generated from the Flashduty OpenAPI schema.
+type O11yAlertBatchDeleteResponse struct {
+	// Whether any object was deleted (or would be deleted).
+	Changed bool `json:"changed" toon:"changed"`
+	// Whether this call was a dry run.
+	DryRun bool `json:"dry_run" toon:"dry_run"`
+	// Per-document results.
+	Items []O11yAlertApplyItem `json:"items" toon:"items"`
+	// Aggregated counts.
+	Summary O11yAlertApplySummary `json:"summary" toon:"summary"`
+}
+
+// O11yAlertCloseInstanceResponse is generated from the Flashduty OpenAPI schema.
+type O11yAlertCloseInstanceResponse struct {
+	// Alert instance identifier.
+	AlertKey string `json:"alert_key" toon:"alert_key"`
+	// True if an active lifecycle was closed by this call.
+	Closed bool `json:"closed" toon:"closed"`
+	// Whether the alert condition still holds.
+	ConditionMet bool `json:"condition_met" toon:"condition_met"`
+	// Guidance shown when condition_met is true.
+	Hint string `json:"hint" toon:"hint"`
+	// Closed lifecycle UUID.
+	LifecycleID string `json:"lifecycle_id" toon:"lifecycle_id"`
+}
+
+// O11yAlertConflictCandidate is generated from the Flashduty OpenAPI schema.
+type O11yAlertConflictCandidate struct {
+	// Folder path of the existing object.
+	Folder string `json:"folder" toon:"folder"`
+	// Folder ID containing the existing object.
+	FolderID int64 `json:"folder_id" toon:"folder_id"`
+	// Existing object UUID.
+	ID string `json:"id" toon:"id"`
+	// Existing object name.
+	Name string `json:"name" toon:"name"`
+	// Current version of the existing object.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yAlertEndedLifecycleBrief is generated from the Flashduty OpenAPI schema.
+type O11yAlertEndedLifecycleBrief struct {
+	// Alert instance identifier.
+	AlertKey string `json:"alert_key" toon:"alert_key"`
+	// Close reason.
+	CloseReason string `json:"close_reason" toon:"close_reason"`
+	// Lifecycle end time. Unix timestamp in milliseconds.
+	EndedAt TimestampMilli `json:"ended_at" toon:"ended_at"`
+	// Lifecycle UUID.
+	LifecycleID string `json:"lifecycle_id" toon:"lifecycle_id"`
+	// Alert rule UUID.
+	RuleID string `json:"rule_id" toon:"rule_id"`
+	// Alert rule name (empty if deleted).
+	RuleName string `json:"rule_name" toon:"rule_name"`
+	// Severity level.
+	Severity string `json:"severity" toon:"severity"`
+	// Lifecycle start time. Unix timestamp in milliseconds.
+	StartedAt TimestampMilli `json:"started_at" toon:"started_at"`
+	// Rendered alert title.
+	Title string `json:"title" toon:"title"`
+}
+
+// O11yAlertEventRecord is generated from the Flashduty OpenAPI schema.
+type O11yAlertEventRecord struct {
+	// Close reason for close events.
+	CloseReason string `json:"close_reason" toon:"close_reason"`
+	// Member ID that closed the alert (0 if automatic).
+	ClosedBy int64 `json:"closed_by" toon:"closed_by"`
+	// Evaluation time. Unix timestamp in milliseconds.
+	EvaluatedAt TimestampMilli `json:"evaluated_at" toon:"evaluated_at"`
+	// Event UUID.
+	EventID string `json:"event_id" toon:"event_id"`
+	// Event status.
+	EventStatus string `json:"event_status" toon:"event_status"`
+	// Event kind.
+	Kind string `json:"kind" toon:"kind"`
+	// Lifecycle UUID.
+	LifecycleID string `json:"lifecycle_id" toon:"lifecycle_id"`
+	// Severity level.
+	Severity string `json:"severity" toon:"severity"`
+	// Matched threshold.
+	Threshold float64 `json:"threshold" toon:"threshold"`
+	// Observed value as string.
+	Value string `json:"value" toon:"value"`
+}
+
+// O11yAlertExportRequest is generated from the Flashduty OpenAPI schema.
+type O11yAlertExportRequest struct {
+	// Optional recording rule group UUIDs to export (up to 1000).
+	GroupIDs []string `json:"group_ids,omitempty" toon:"group_ids,omitempty"`
+	// Filter exported kinds; defaults to all.
+	Kinds []string `json:"kinds,omitempty" toon:"kinds,omitempty"`
+	// When true, strips IDs and delivery targets and writes folder paths for cross-account use.
+	Portable *bool `json:"portable,omitempty" toon:"portable,omitempty"`
+	// Optional alert rule UUIDs to export (up to 1000).
+	RuleIDs []string `json:"rule_ids,omitempty" toon:"rule_ids,omitempty"`
+	// Optional SLO UUIDs to export (up to 1000).
+	SLOIDs []string `json:"slo_ids,omitempty" toon:"slo_ids,omitempty"`
+}
+
+// O11yAlertExportResponse is generated from the Flashduty OpenAPI schema.
+type O11yAlertExportResponse struct {
+	// Exported documents sorted by folder path, name, and kind.
+	Documents []map[string]any `json:"documents" toon:"documents"`
+	// Requested IDs not found in the account.
+	Missing []string `json:"missing" toon:"missing"`
+	// Warnings (for example missing folder in portable export).
+	Warnings []O11yAlertWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yAlertFieldDiff is generated from the Flashduty OpenAPI schema.
+type O11yAlertFieldDiff struct {
+	// Changed field path.
+	Field string `json:"field" toon:"field"`
+	// New JSON value.
+	New any `json:"new" toon:"new"`
+	// Previous JSON value.
+	Old any `json:"old" toon:"old"`
+}
+
+// O11yAlertFiringBrief is generated from the Flashduty OpenAPI schema.
+type O11yAlertFiringBrief struct {
+	// Alert instance identifier.
+	AlertKey string `json:"alert_key" toon:"alert_key"`
+	// Alert rule UUID.
+	RuleID string `json:"rule_id" toon:"rule_id"`
+	// Alert rule name (empty if deleted).
+	RuleName string `json:"rule_name" toon:"rule_name"`
+	// Severity level.
+	Severity string `json:"severity" toon:"severity"`
+	// Lifecycle start time. Unix timestamp in milliseconds.
+	StartedAt TimestampMilli `json:"started_at" toon:"started_at"`
+	// Rendered alert title.
+	Title string `json:"title" toon:"title"`
+}
+
+// O11yAlertFolderHealthItem is generated from the Flashduty OpenAPI schema.
+type O11yAlertFolderHealthItem struct {
+	// Failing rule count including subfolders.
+	FailingRules int64 `json:"failing_rules" toon:"failing_rules"`
+	// Firing rule count including subfolders.
+	FiringRules int64 `json:"firing_rules" toon:"firing_rules"`
+	// Folder ID.
+	FolderID int64 `json:"folder_id" toon:"folder_id"`
+	// Highest active alert severity.
+	HighestSeverity string `json:"highest_severity" toon:"highest_severity"`
+	// Health level: critical (failing/limited rules or Critical alerts) or warning (Warning/Info alerts only).
+	Level string `json:"level" toon:"level"`
+	// Limited rule count including subfolders.
+	LimitedRules int64 `json:"limited_rules" toon:"limited_rules"`
+}
+
+// O11yAlertFolderHealthRequest is generated from the Flashduty OpenAPI schema.
+type O11yAlertFolderHealthRequest struct {
+	// Folder scope: all (default) or mine.
+	View *string `json:"view,omitempty" toon:"view,omitempty"`
+}
+
+// O11yAlertFolderHealthResponse is generated from the Flashduty OpenAPI schema.
+type O11yAlertFolderHealthResponse struct {
+	// Folders with issues (including rollup from subfolders).
+	Items []O11yAlertFolderHealthItem `json:"items" toon:"items"`
+	// True if `view=mine` could not resolve team membership.
+	TeamLookupFailed bool `json:"team_lookup_failed" toon:"team_lookup_failed"`
+	// Optional warnings.
+	Warnings []O11yAlertWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yAlertHint is generated from the Flashduty OpenAPI schema.
+type O11yAlertHint struct {
+	// Stable hint or error code.
+	Code string `json:"code" toon:"code"`
+	// Human-readable message.
+	Message string `json:"message" toon:"message"`
+}
+
+// O11yAlertImportMissingMetrics is generated from the Flashduty OpenAPI schema.
+type O11yAlertImportMissingMetrics struct {
+	// 0-based document index.
+	Index int64 `json:"index" toon:"index"`
+	// Document kind.
+	Kind string `json:"kind" toon:"kind"`
+	// Recorded metrics read by this rule but missing after import.
+	Metrics []string `json:"metrics" toon:"metrics"`
+	// Object name.
+	Name string `json:"name" toon:"name"`
+	// Recording rule output name (empty for alert rules).
+	Record string `json:"record" toon:"record"`
+}
+
+// O11yAlertImportPreflight is generated from the Flashduty OpenAPI schema.
+type O11yAlertImportPreflight struct {
+	// Estimated monthly samples from enabled groups only.
+	EnabledMonthlyPoints int64 `json:"enabled_monthly_points" toon:"enabled_monthly_points"`
+	// Rules referencing missing recorded metrics.
+	MissingMetrics []O11yAlertImportMissingMetrics `json:"missing_metrics" toon:"missing_metrics"`
+	// Checks skipped during preflight.
+	NotChecked []string `json:"not_checked" toon:"not_checked"`
+	// Skipped output metrics conflicting with existing sources.
+	RecordConflicts []O11yAlertImportRecordConflict `json:"record_conflicts" toon:"record_conflicts"`
+	// Trial estimates for recording rule groups.
+	RecordingGroups []O11yAlertImportPreflightGroup `json:"recording_groups" toon:"recording_groups"`
+	// Total estimated monthly samples.
+	TotalMonthlyPoints int64 `json:"total_monthly_points" toon:"total_monthly_points"`
+	// Total estimated series across valid groups.
+	TotalSeries int64 `json:"total_series" toon:"total_series"`
+	// Number of recording rules whose trial failed.
+	TrialFailed int64 `json:"trial_failed" toon:"trial_failed"`
+}
+
+// O11yAlertImportPreflightGroup is generated from the Flashduty OpenAPI schema.
+type O11yAlertImportPreflightGroup struct {
+	// Planned action.
+	Action string `json:"action" toon:"action"`
+	// Whether the group will be enabled after import.
+	Enabled bool `json:"enabled" toon:"enabled"`
+	// Group UUID when updating an existing group.
+	GroupID string `json:"group_id" toon:"group_id"`
+	// 0-based document index.
+	Index int64 `json:"index" toon:"index"`
+	// Group name.
+	Name string `json:"name" toon:"name"`
+	// Trial result or null if trial was not run.
+	Trial *O11yRecordingTrialResult `json:"trial" toon:"trial"`
+}
+
+// O11yAlertImportRecordConflict is generated from the Flashduty OpenAPI schema.
+type O11yAlertImportRecordConflict struct {
+	// Conflict detail.
+	Detail string `json:"detail" toon:"detail"`
+	// Group name.
+	Group string `json:"group" toon:"group"`
+	// 0-based document index.
+	Index int64 `json:"index" toon:"index"`
+	// Existing metric source: collected or derived.
+	MetricSource string `json:"metric_source" toon:"metric_source"`
+	// Conflicting output metric name.
+	Record string `json:"record" toon:"record"`
+}
+
+// O11yAlertImportTarget is generated from the Flashduty OpenAPI schema.
+type O11yAlertImportTarget struct {
+	// Target existing object UUID to update.
+	ID *string `json:"id,omitempty" toon:"id,omitempty"`
+	// 0-based index of the translated item from dry_run.
+	Index *int64 `json:"index,omitempty" toon:"index,omitempty"`
+	// Current positive version of the target object.
+	Version *int64 `json:"version,omitempty" toon:"version,omitempty"`
+}
+
+// O11yAlertImporterWarning is generated from the Flashduty OpenAPI schema.
+type O11yAlertImporterWarning struct {
+	// Stable warning code.
+	Code string `json:"code" toon:"code"`
+	// Human-readable warning message.
+	Message string `json:"message" toon:"message"`
+}
+
+// O11yAlertInstance is generated from the Flashduty OpenAPI schema.
+type O11yAlertInstance struct {
+	// Stable unique identifier of the alert instance.
+	AlertKey string `json:"alert_key" toon:"alert_key"`
+	// Delivery channel IDs.
+	ChannelIDs []int64 `json:"channel_ids" toon:"channel_ids"`
+	// Reason the lifecycle closed (empty while firing).
+	CloseReason string `json:"close_reason" toon:"close_reason"`
+	// Whether the latest evaluation still meets the condition.
+	ConditionMet bool `json:"condition_met" toon:"condition_met"`
+	// Dimension labels identifying this alert instance.
+	Dims map[string]string `json:"dims" toon:"dims"`
+	// Lifecycle end time (0 while firing). Unix timestamp in milliseconds.
+	EndedAt TimestampMilli `json:"ended_at" toon:"ended_at"`
+	// Total hits in the current or latest lifecycle.
+	HitCount int64 `json:"hit_count" toon:"hit_count"`
+	// Last evaluation time that matched the condition. Unix timestamp in milliseconds.
+	LastHitAt TimestampMilli `json:"last_hit_at" toon:"last_hit_at"`
+	// Last evaluation time this instance appeared in results. Unix timestamp in milliseconds.
+	LastSeenAt TimestampMilli `json:"last_seen_at" toon:"last_seen_at"`
+	// Current or latest lifecycle UUID.
+	LifecycleID string `json:"lifecycle_id" toon:"lifecycle_id"`
+	// On-call integration ID receiving events.
+	OncallIntegrationID int64 `json:"oncall_integration_id" toon:"oncall_integration_id"`
+	// Per-query values for multi-query formula rules.
+	QueryValues map[string]string `json:"query_values" toon:"query_values"`
+	// Alert rule UUID.
+	RuleID string `json:"rule_id" toon:"rule_id"`
+	// Current or latest severity: Critical, Warning, or Info.
+	Severity string `json:"severity" toon:"severity"`
+	// Lifecycle start time. Unix timestamp in milliseconds.
+	StartedAt TimestampMilli `json:"started_at" toon:"started_at"`
+	// Instance status: firing or ok.
+	Status string `json:"status" toon:"status"`
+	// Matched threshold value, or null for thresholdless rules.
+	Threshold float64 `json:"threshold" toon:"threshold"`
+	// Latest observed value formatted as string (supports NaN, +Inf, -Inf).
+	Value string `json:"value" toon:"value"`
+}
+
+// O11yAlertInstanceDetail is generated from the Flashduty OpenAPI schema.
+type O11yAlertInstanceDetail struct {
+	// Alert instance identifier.
+	AlertKey string `json:"alert_key" toon:"alert_key"`
+	// Rendered annotations.
+	Annotations map[string]string `json:"annotations" toon:"annotations"`
+	// Channel IDs.
+	ChannelIDs []int64 `json:"channel_ids" toon:"channel_ids"`
+	// Close reason.
+	CloseReason string `json:"close_reason" toon:"close_reason"`
+	// Whether the condition still holds.
+	ConditionMet bool `json:"condition_met" toon:"condition_met"`
+	// Instance dimension labels.
+	Dims map[string]string `json:"dims" toon:"dims"`
+	// Lifecycle end time (0 while firing). Unix timestamp in milliseconds.
+	EndedAt TimestampMilli `json:"ended_at" toon:"ended_at"`
+	// Recent events (up to 50, newest first).
+	Events []O11yAlertEventRecord `json:"events" toon:"events"`
+	// Hit count.
+	HitCount int64 `json:"hit_count" toon:"hit_count"`
+	// Last hit time. Unix timestamp in milliseconds.
+	LastHitAt TimestampMilli `json:"last_hit_at" toon:"last_hit_at"`
+	// Last seen time. Unix timestamp in milliseconds.
+	LastSeenAt TimestampMilli `json:"last_seen_at" toon:"last_seen_at"`
+	// Current or latest lifecycle UUID.
+	LifecycleID string `json:"lifecycle_id" toon:"lifecycle_id"`
+	// Recent lifecycles (up to 20, newest first).
+	Lifecycles []O11yAlertLifecycle `json:"lifecycles" toon:"lifecycles"`
+	// Investigation links.
+	Links []O11yAlertInvestigateLink `json:"links" toon:"links"`
+	// True if active instance has not reappeared since the rule's query/condition changed.
+	MissingSinceRuleChange bool `json:"missing_since_rule_change" toon:"missing_since_rule_change"`
+	// On-call integration ID.
+	OncallIntegrationID int64 `json:"oncall_integration_id" toon:"oncall_integration_id"`
+	// Rule query text.
+	Query string `json:"query" toon:"query"`
+	// Per-query values.
+	QueryValues map[string]string `json:"query_values" toon:"query_values"`
+	// Last time the rule's query or condition changed (0 if never). Unix timestamp in milliseconds.
+	RuleChangedAt TimestampMilli `json:"rule_changed_at" toon:"rule_changed_at"`
+	// Alert rule UUID.
+	RuleID string `json:"rule_id" toon:"rule_id"`
+	// Latest sample for log/SQL rules, or null.
+	Sample *O11yAlertSample `json:"sample" toon:"sample"`
+	// Severity level: Critical, Warning, or Info.
+	Severity string `json:"severity" toon:"severity"`
+	// Lifecycle start time. Unix timestamp in milliseconds.
+	StartedAt TimestampMilli `json:"started_at" toon:"started_at"`
+	// Instance status: firing or ok.
+	Status string `json:"status" toon:"status"`
+	// Matched threshold.
+	Threshold float64 `json:"threshold" toon:"threshold"`
+	// Rendered alert title.
+	Title string `json:"title" toon:"title"`
+	// Latest observed value as string.
+	Value string `json:"value" toon:"value"`
+	// Optional warnings.
+	Warnings []O11yAlertWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yAlertInstanceListRequest is generated from the Flashduty OpenAPI schema.
+type O11yAlertInstanceListRequest struct {
+	// Pagination cursor from previous `next_cursor`.
+	Cursor *string `json:"cursor,omitempty" toon:"cursor,omitempty"`
+	// Page size (1 to 1000, default 100).
+	Limit *int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// Optional alert rule UUID filter.
+	RuleID *string `json:"rule_id,omitempty" toon:"rule_id,omitempty"`
+	// Optional severity filter: Critical, Warning, or Info.
+	Severity *string `json:"severity,omitempty" toon:"severity,omitempty"`
+	// Optional status filter: firing or ok.
+	Status *string `json:"status,omitempty" toon:"status,omitempty"`
+}
+
+// O11yAlertInstanceListResponse is generated from the Flashduty OpenAPI schema.
+type O11yAlertInstanceListResponse struct {
+	// Alert instances ordered by `alert_key`.
+	Items []O11yAlertListedInstance `json:"items" toon:"items"`
+	// Cursor for the next page (empty when exhausted).
+	NextCursor string `json:"next_cursor" toon:"next_cursor"`
+	// Optional warnings.
+	Warnings []O11yAlertWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yAlertInstanceSeriesRequest is generated from the Flashduty OpenAPI schema.
+type O11yAlertInstanceSeriesRequest struct {
+	// Alert instance identifier.
+	AlertKey string `json:"alert_key" toon:"alert_key"`
+	// Range end (Unix timestamp in milliseconds or RFC 3339 / relative time string).
+	End int64 `json:"end" toon:"end"`
+	// Optional maximum number of points.
+	MaxPoints *int64 `json:"max_points,omitempty" toon:"max_points,omitempty"`
+	// Range start (Unix timestamp in milliseconds or RFC 3339 / relative time string).
+	Start int64 `json:"start" toon:"start"`
+	// Optional IANA timezone.
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yAlertInstanceSeriesResponse is generated from the Flashduty OpenAPI schema.
+type O11yAlertInstanceSeriesResponse struct {
+	// Alert instance identifier.
+	AlertKey string `json:"alert_key" toon:"alert_key"`
+	// Span count basis: pre_sampling, stored, or weighted (when applicable).
+	CountBasis string `json:"count_basis" toon:"count_basis"`
+	// Earliest completed timestamp when partial is true. Unix timestamp in milliseconds, or null when absent.
+	CoveredFrom TimestampMilli `json:"covered_from" toon:"covered_from"`
+	// Rule data delay in seconds.
+	DataDelaySeconds int64 `json:"data_delay_seconds" toon:"data_delay_seconds"`
+	// Requested range end. Unix timestamp in milliseconds.
+	End TimestampMilli `json:"end" toon:"end"`
+	// Rule evaluation interval in seconds.
+	EvalStep int64 `json:"eval_step" toon:"eval_step"`
+	// True if result is incomplete.
+	Partial bool `json:"partial" toon:"partial"`
+	// Reason pushdown was skipped when false.
+	PushdownReason string `json:"pushdown_reason" toon:"pushdown_reason"`
+	// Whether instance dimensions were pushed down to the query.
+	PushedDown bool `json:"pushed_down" toon:"pushed_down"`
+	// Alert rule UUID.
+	RuleID string `json:"rule_id" toon:"rule_id"`
+	// Rule type: metric, log, trace, service, or sql.
+	RuleType string `json:"rule_type" toon:"rule_type"`
+	// Returned series lines.
+	Series []O11yAlertSeriesLine `json:"series" toon:"series"`
+	// Requested range start. Unix timestamp in milliseconds.
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Point interval in seconds.
+	Step int64 `json:"step" toon:"step"`
+	// True if step was widened to fit max_points.
+	StepAdjusted bool `json:"step_adjusted" toon:"step_adjusted"`
+	// Reason step was adjusted.
+	StepAdjustedReason string `json:"step_adjusted_reason" toon:"step_adjusted_reason"`
+	// Resolved timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Warnings when partial or adjusted.
+	Warnings []O11yAlertWarning `json:"warnings" toon:"warnings"`
+	// Rule evaluation window in seconds.
+	Window int64 `json:"window" toon:"window"`
+}
+
+// O11yAlertInvestigateLink is generated from the Flashduty OpenAPI schema.
+type O11yAlertInvestigateLink struct {
+	// For SQL rules, true when the link is narrowed to this instance's group.
+	GroupFiltered bool `json:"group_filtered" toon:"group_filtered"`
+	// Query identifier when multiple queries exist.
+	Query string `json:"query" toon:"query"`
+	// Target explorer type (for example metric, log, trace, sql).
+	Type string `json:"type" toon:"type"`
+	// Relative or console navigation URL.
+	URL string `json:"url" toon:"url"`
+}
+
+// O11yAlertKeyRequest is generated from the Flashduty OpenAPI schema.
+type O11yAlertKeyRequest struct {
+	// Alert instance identifier.
+	AlertKey *string `json:"alert_key,omitempty" toon:"alert_key,omitempty"`
+}
+
+// O11yAlertLevelSpec is generated from the Flashduty OpenAPI schema.
+type O11yAlertLevelSpec struct {
+	// Alert severity level: Critical, Warning, or Info.
+	Severity string `json:"severity" toon:"severity"`
+	// Threshold value for this severity level, or null for thresholdless rules.
+	Threshold *float64 `json:"threshold,omitempty" toon:"threshold,omitempty"`
+}
+
+// O11yAlertLifecycle is generated from the Flashduty OpenAPI schema.
+type O11yAlertLifecycle struct {
+	// Rendered annotations.
+	Annotations map[string]string `json:"annotations" toon:"annotations"`
+	// Close reason.
+	CloseReason string `json:"close_reason" toon:"close_reason"`
+	// Lifecycle end time (0 while firing). Unix timestamp in milliseconds.
+	EndedAt TimestampMilli `json:"ended_at" toon:"ended_at"`
+	// Hit count during this lifecycle.
+	HitCount int64 `json:"hit_count" toon:"hit_count"`
+	// Last hit time. Unix timestamp in milliseconds.
+	LastHitAt TimestampMilli `json:"last_hit_at" toon:"last_hit_at"`
+	// Lifecycle UUID.
+	LifecycleID string `json:"lifecycle_id" toon:"lifecycle_id"`
+	// Severity level.
+	Severity string `json:"severity" toon:"severity"`
+	// Lifecycle start time. Unix timestamp in milliseconds.
+	StartedAt TimestampMilli `json:"started_at" toon:"started_at"`
+	// Rendered title.
+	Title string `json:"title" toon:"title"`
+}
+
+// O11yAlertListedInstance is generated from the Flashduty OpenAPI schema.
+type O11yAlertListedInstance struct {
+	// Stable unique identifier of the alert instance.
+	AlertKey string `json:"alert_key" toon:"alert_key"`
+	// Channel IDs.
+	ChannelIDs []int64 `json:"channel_ids" toon:"channel_ids"`
+	// Close reason.
+	CloseReason string `json:"close_reason" toon:"close_reason"`
+	// Whether condition is currently met.
+	ConditionMet bool `json:"condition_met" toon:"condition_met"`
+	// Dimension labels.
+	Dims map[string]string `json:"dims" toon:"dims"`
+	// Lifecycle end time (0 while firing). Unix timestamp in milliseconds.
+	EndedAt TimestampMilli `json:"ended_at" toon:"ended_at"`
+	// Total hits.
+	HitCount int64 `json:"hit_count" toon:"hit_count"`
+	// Last hit time. Unix timestamp in milliseconds.
+	LastHitAt TimestampMilli `json:"last_hit_at" toon:"last_hit_at"`
+	// Last seen time. Unix timestamp in milliseconds.
+	LastSeenAt TimestampMilli `json:"last_seen_at" toon:"last_seen_at"`
+	// Current or latest lifecycle UUID.
+	LifecycleID string `json:"lifecycle_id" toon:"lifecycle_id"`
+	// On-call integration ID.
+	OncallIntegrationID int64 `json:"oncall_integration_id" toon:"oncall_integration_id"`
+	// Per-query values.
+	QueryValues map[string]string `json:"query_values" toon:"query_values"`
+	// Alert rule UUID.
+	RuleID string `json:"rule_id" toon:"rule_id"`
+	// Severity: Critical, Warning, or Info.
+	Severity string `json:"severity" toon:"severity"`
+	// Lifecycle start time. Unix timestamp in milliseconds.
+	StartedAt TimestampMilli `json:"started_at" toon:"started_at"`
+	// Instance status: firing or ok.
+	Status string `json:"status" toon:"status"`
+	// Matched threshold value.
+	Threshold float64 `json:"threshold" toon:"threshold"`
+	// Rendered alert title.
+	Title string `json:"title" toon:"title"`
+	// Latest observed value as string.
+	Value string `json:"value" toon:"value"`
+}
+
+// O11yAlertListedRule is generated from the Flashduty OpenAPI schema.
+type O11yAlertListedRule struct {
+	// Annotations.
+	Annotations map[string]string `json:"annotations" toon:"annotations"`
+	// Delivery channel IDs.
+	ChannelIDs []int64 `json:"channel_ids" toon:"channel_ids"`
+	// Creation time. Unix timestamp in milliseconds.
+	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
+	// Creator member ID.
+	CreatedBy int64 `json:"created_by" toon:"created_by"`
+	// Whether the rule is enabled.
+	Enabled bool `json:"enabled" toon:"enabled"`
+	// Folder ID.
+	FolderID int64 `json:"folder_id" toon:"folder_id"`
+	// Alert rule UUID.
+	ID string `json:"id" toon:"id"`
+	// Document kind (`alert_rule`).
+	Kind string `json:"kind" toon:"kind"`
+	// Static labels.
+	Labels map[string]string `json:"labels" toon:"labels"`
+	// Log rule configuration.
+	Log O11yAlertLogConfig `json:"log" toon:"log"`
+	// Managing SLO UUID when applicable.
+	ManagedBySLO string `json:"managed_by_slo" toon:"managed_by_slo"`
+	// Metric rule configuration.
+	Metric O11yAlertMetricConfig `json:"metric" toon:"metric"`
+	// Alert rule name.
+	Name string `json:"name" toon:"name"`
+	// Available query language upgrades.
+	QueryLanguageUpgrades []O11yAlertQueryLanguageUpgrade `json:"query_language_upgrades" toon:"query_language_upgrades"`
+	// Recovery configuration.
+	Recovery O11yAlertRecovery `json:"recovery" toon:"recovery"`
+	// Evaluation schedule.
+	Schedule O11yAlertSchedule `json:"schedule" toon:"schedule"`
+	// Service RED rule configuration.
+	Service O11yAlertServiceConfig `json:"service" toon:"service"`
+	// SLO rule configuration.
+	SLO O11yAlertSLOConfig `json:"slo" toon:"slo"`
+	// SQL rule configuration.
+	SQL O11yAlertSQLConfig `json:"sql" toon:"sql"`
+	// Rule firing statistics.
+	Stats O11yAlertRuleStats `json:"stats" toon:"stats"`
+	// Latest rule evaluation status.
+	Status O11yAlertRuleStatus `json:"status" toon:"status"`
+	// Trace rule configuration.
+	Trace O11yAlertLogConfig `json:"trace" toon:"trace"`
+	// Trigger configuration.
+	Trigger O11yAlertTrigger `json:"trigger" toon:"trigger"`
+	// Rule type: metric, log, trace, service, sql, or slo.
+	Type string `json:"type" toon:"type"`
+	// Last update time. Unix timestamp in milliseconds.
+	UpdatedAt TimestampMilli `json:"updated_at" toon:"updated_at"`
+	// Last updater member ID.
+	UpdatedBy int64 `json:"updated_by" toon:"updated_by"`
+	// Rule version.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yAlertLogConfig is generated from the Flashduty OpenAPI schema.
+type O11yAlertLogConfig struct {
+	// Formula combining query results when multiple queries or shift functions are used.
+	Formula string `json:"formula,omitempty" toon:"formula,omitempty"`
+	// Fields to group results by.
+	GroupBy []string `json:"group_by,omitempty" toon:"group_by,omitempty"`
+	// Severity threshold levels.
+	Levels []O11yAlertLevelSpec `json:"levels" toon:"levels"`
+	// Comparison operator: `>`, `>=`, `<`, `<=`, `==`, `!=`, or empty string for thresholdless rules.
+	Op string `json:"op,omitempty" toon:"op,omitempty"`
+	// 1 to 4 named searches.
+	Queries []O11yAlertLogQuery `json:"queries" toon:"queries"`
+	// Search query language version (for example `search/v1`).
+	QueryLanguage string `json:"query_language,omitempty" toon:"query_language,omitempty"`
+	// Optional recovery threshold.
+	RecoveryThreshold *float64 `json:"recovery_threshold,omitempty" toon:"recovery_threshold,omitempty"`
+	// Extra attribute fields captured in log rule samples (log rules only).
+	SampleFields []string `json:"sample_fields,omitempty" toon:"sample_fields,omitempty"`
+	// Evaluation lookback window in seconds (60 to 86400).
+	Window int64 `json:"window" toon:"window"`
+}
+
+// O11yAlertLogQuery is generated from the Flashduty OpenAPI schema.
+type O11yAlertLogQuery struct {
+	// Aggregation specification for this query.
+	Aggregate O11yAlertAggregate `json:"aggregate" toon:"aggregate"`
+	// Short query identifier referenced in formula (for example `a`, `b`).
+	Name string `json:"name" toon:"name"`
+	// Search query in log or span query syntax.
+	Query string `json:"query" toon:"query"`
+}
+
+// O11yAlertMetricConfig is generated from the Flashduty OpenAPI schema.
+type O11yAlertMetricConfig struct {
+	// PromQL expression returning an instant vector.
+	Expr string `json:"expr" toon:"expr"`
+	// Severity threshold levels, ordered Critical first.
+	Levels []O11yAlertLevelSpec `json:"levels" toon:"levels"`
+	// Comparison operator: `>`, `>=`, `<`, `<=`, `==`, `!=`, or empty string for thresholdless rules.
+	Op string `json:"op,omitempty" toon:"op,omitempty"`
+	// PromQL query language version (for example `promql/v1`).
+	QueryLanguage string `json:"query_language,omitempty" toon:"query_language,omitempty"`
+	// Optional recovery threshold; null tracks the lowest trigger threshold.
+	RecoveryThreshold *float64 `json:"recovery_threshold,omitempty" toon:"recovery_threshold,omitempty"`
+}
+
+// O11yAlertObjectCount is generated from the Flashduty OpenAPI schema.
+type O11yAlertObjectCount struct {
+	// Object data source identifier.
+	DataSource string `json:"data_source" toon:"data_source"`
+	// Total firing alerts on this object.
+	FiringCount int64 `json:"firing_count" toon:"firing_count"`
+	// Highest firing severity (empty if none).
+	HighestSeverity string `json:"highest_severity" toon:"highest_severity"`
+	// Object identity labels.
+	Identity map[string]string `json:"identity" toon:"identity"`
+	// Counts keyed by severity (`Critical`, `Warning`, `Info`).
+	SeverityCounts map[string]int64 `json:"severity_counts" toon:"severity_counts"`
+}
+
+// O11yAlertObjectEndedGroup is generated from the Flashduty OpenAPI schema.
+type O11yAlertObjectEndedGroup struct {
+	// Recently ended lifecycles (up to 100).
+	Items []O11yAlertEndedLifecycleBrief `json:"items" toon:"items"`
+	// Total ended lifecycles in the 30-day window.
+	Total int64 `json:"total" toon:"total"`
+}
+
+// O11yAlertObjectFiringGroup is generated from the Flashduty OpenAPI schema.
+type O11yAlertObjectFiringGroup struct {
+	// Currently firing alerts (up to 100).
+	Items []O11yAlertFiringBrief `json:"items" toon:"items"`
+	// Total firing alerts.
+	Total int64 `json:"total" toon:"total"`
+}
+
+// O11yAlertObjectFiringItem is generated from the Flashduty OpenAPI schema.
+type O11yAlertObjectFiringItem struct {
+	// Object data source identifier.
+	DataSource string `json:"data_source" toon:"data_source"`
+	// Number of firing alert instances on this object.
+	FiringCount int64 `json:"firing_count" toon:"firing_count"`
+	// Highest firing severity.
+	HighestSeverity string `json:"highest_severity" toon:"highest_severity"`
+	// Object identity labels.
+	Identity map[string]string `json:"identity" toon:"identity"`
+	// Recognized object name.
+	Name string `json:"name" toon:"name"`
+}
+
+// O11yAlertObjectFiringListRequest is generated from the Flashduty OpenAPI schema.
+type O11yAlertObjectFiringListRequest struct {
+	// Infrastructure object type (for example host, k8s_pod, k8s_node).
+	ObjectType string `json:"object_type" toon:"object_type"`
+}
+
+// O11yAlertObjectFiringListResponse is generated from the Flashduty OpenAPI schema.
+type O11yAlertObjectFiringListResponse struct {
+	// Objects with firing alerts sorted by severity, count, and name (max 1000).
+	Items []O11yAlertObjectFiringItem `json:"items" toon:"items"`
+	// Total matching objects.
+	Total int64 `json:"total" toon:"total"`
+	// True if total exceeded 1000.
+	Truncated bool `json:"truncated" toon:"truncated"`
+	// Optional warnings.
+	Warnings []O11yAlertWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yAlertObjectInstancesRequest is generated from the Flashduty OpenAPI schema.
+type O11yAlertObjectInstancesRequest struct {
+	// Object data source identifier.
+	DataSource string `json:"data_source" toon:"data_source"`
+	// Object identity labels.
+	Identity map[string]string `json:"identity" toon:"identity"`
+	// Infrastructure object type.
+	ObjectType string `json:"object_type" toon:"object_type"`
+}
+
+// O11yAlertObjectInstancesResponse is generated from the Flashduty OpenAPI schema.
+type O11yAlertObjectInstancesResponse struct {
+	// Ended alert lifecycles over the last 30 days.
+	Ended O11yAlertObjectEndedGroup `json:"ended" toon:"ended"`
+	// Firing alert instances.
+	Firing O11yAlertObjectFiringGroup `json:"firing" toon:"firing"`
+	// Start of the 30-day history window. Unix timestamp in milliseconds.
+	HistoryFrom TimestampMilli `json:"history_from" toon:"history_from"`
+	// True if more than 5000 candidate instances existed in the 30-day window.
+	Truncated bool `json:"truncated" toon:"truncated"`
+	// Optional warnings.
+	Warnings []O11yAlertWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yAlertObjectRef is generated from the Flashduty OpenAPI schema.
+type O11yAlertObjectRef struct {
+	// Object data source identifier.
+	DataSource string `json:"data_source" toon:"data_source"`
+	// Object identity label map.
+	Identity map[string]string `json:"identity" toon:"identity"`
+}
+
+// O11yAlertObjectSummaryRequest is generated from the Flashduty OpenAPI schema.
+type O11yAlertObjectSummaryRequest struct {
+	// Infrastructure object type.
+	ObjectType string `json:"object_type" toon:"object_type"`
+	// Objects to count firing alerts for (up to 1000).
+	Objects []O11yAlertObjectRef `json:"objects" toon:"objects"`
+}
+
+// O11yAlertObjectSummaryResponse is generated from the Flashduty OpenAPI schema.
+type O11yAlertObjectSummaryResponse struct {
+	// Per-object firing alert counts.
+	Items []O11yAlertObjectCount `json:"items" toon:"items"`
+	// Optional warnings.
+	Warnings []O11yAlertWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yAlertPreviewGroup is generated from the Flashduty OpenAPI schema.
+type O11yAlertPreviewGroup struct {
+	// Group dimension labels.
+	Labels map[string]string `json:"labels" toon:"labels"`
+	// Evaluated points over the range.
+	Points []O11yAlertSeriesPoint `json:"points" toon:"points"`
+	// Per-query points (including shift offsets like `a@7d`) for formula rules.
+	QueryPoints map[string][]O11yAlertSeriesPoint `json:"query_points" toon:"query_points"`
+	// Summary value across the range formatted as string.
+	Value string `json:"value" toon:"value"`
+}
+
+// O11yAlertPreviewLevel is generated from the Flashduty OpenAPI schema.
+type O11yAlertPreviewLevel struct {
+	// Severity level: Critical, Warning, or Info.
+	Severity string `json:"severity" toon:"severity"`
+	// Threshold value, or null for thresholdless rules.
+	Threshold float64 `json:"threshold" toon:"threshold"`
+}
+
+// O11yAlertPreviewReplay is generated from the Flashduty OpenAPI schema.
+type O11yAlertPreviewReplay struct {
+	// Simulated alert lifecycles (capped at 500).
+	Alerts []O11yAlertReplayAlert `json:"alerts" toon:"alerts"`
+	// Whether alerts list was truncated.
+	AlertsTruncated bool `json:"alerts_truncated" toon:"alerts_truncated"`
+	// New alerts deferred due to per-round firing cap.
+	Deferred int64 `json:"deferred" toon:"deferred"`
+	// New alerts dropped due to active instance limit.
+	Dropped int64 `json:"dropped" toon:"dropped"`
+	// Present when replay could not be performed.
+	Error O11yAlertReplayError `json:"error" toon:"error"`
+	// Evaluation interval in seconds.
+	EvalStep int64 `json:"eval_step" toon:"eval_step"`
+	// Evaluation rounds where the query failed.
+	FailedRounds []int64 `json:"failed_rounds" toon:"failed_rounds"`
+	// Total number of simulated alert firings.
+	Fired int64 `json:"fired" toon:"fired"`
+	// First replayed evaluation round. Unix timestamp in milliseconds.
+	FirstRound TimestampMilli `json:"first_round" toon:"first_round"`
+	// Number of groups replayed.
+	Groups int64 `json:"groups" toon:"groups"`
+	// Whether groups were truncated by limits.
+	GroupsTruncated bool `json:"groups_truncated" toon:"groups_truncated"`
+	// Last replayed evaluation round. Unix timestamp in milliseconds.
+	LastRound TimestampMilli `json:"last_round" toon:"last_round"`
+	// Maximum groups allowed in replay.
+	MaxGroups int64 `json:"max_groups" toon:"max_groups"`
+	// Notes describing differences between replay and live evaluation.
+	Notes []string `json:"notes" toon:"notes"`
+	// Extrapolated firings per week.
+	PerWeek float64 `json:"per_week" toon:"per_week"`
+	// Number of evaluation rounds replayed.
+	Rounds int64 `json:"rounds" toon:"rounds"`
+}
+
+// O11yAlertQueryLanguageUpgrade is generated from the Flashduty OpenAPI schema.
+type O11yAlertQueryLanguageUpgrade struct {
+	// Latest supported query language version.
+	Latest string `json:"latest" toon:"latest"`
+	// JSON pointer path of the query field.
+	Path string `json:"path" toon:"path"`
+	// Stored query language version.
+	QueryLanguage string `json:"query_language" toon:"query_language"`
+}
+
+// O11yAlertRecovery is generated from the Flashduty OpenAPI schema.
+type O11yAlertRecovery struct {
+	// Number of consecutive non-holding evaluations required to recover.
+	ConsecutiveEvaluations int64 `json:"consecutive_evaluations" toon:"consecutive_evaluations"`
+	// Seconds of missing data after which an active alert closes automatically (0 disables).
+	MissingDataCloseAfterSeconds int64 `json:"missing_data_close_after_seconds" toon:"missing_data_close_after_seconds"`
+	// Missing data policy: count_toward_recovery or wait_for_data.
+	MissingDataPolicy string `json:"missing_data_policy" toon:"missing_data_policy"`
+	// Recovery mode: auto or manual.
+	Mode string `json:"mode" toon:"mode"`
+}
+
+// O11yAlertReplayAlert is generated from the Flashduty OpenAPI schema.
+type O11yAlertReplayAlert struct {
+	// Close reason when closed.
+	CloseReason string `json:"close_reason" toon:"close_reason"`
+	// Closing round time, or null if still firing at range end. Unix timestamp in milliseconds, or null when absent.
+	End TimestampMilli `json:"end" toon:"end"`
+	// Highest severity reached.
+	HighestSeverity string `json:"highest_severity" toon:"highest_severity"`
+	// Group dimension labels.
+	Labels map[string]string `json:"labels" toon:"labels"`
+	// Severity transitions during the lifecycle.
+	Severities []O11yAlertReplaySeverityAt `json:"severities" toon:"severities"`
+	// Firing round time. Unix timestamp in milliseconds.
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Simulated lifecycle status: firing or ok.
+	Status string `json:"status" toon:"status"`
+}
+
+// O11yAlertReplayError is generated from the Flashduty OpenAPI schema.
+type O11yAlertReplayError struct {
+	// Maximum replayable range in seconds when round cap is exceeded.
+	MaxRange int64 `json:"max_range" toon:"max_range"`
+	// Human-readable explanation.
+	Message string `json:"message" toon:"message"`
+	// Error reason code explaining why replay was skipped.
+	Reason string `json:"reason" toon:"reason"`
+}
+
+// O11yAlertReplaySeverityAt is generated from the Flashduty OpenAPI schema.
+type O11yAlertReplaySeverityAt struct {
+	// Round time when this severity took effect. Unix timestamp in milliseconds.
+	ChangedAt TimestampMilli `json:"changed_at" toon:"changed_at"`
+	// Severity level.
+	Severity string `json:"severity" toon:"severity"`
+}
+
+// O11yAlertRuleCreateRequest is generated from the Flashduty OpenAPI schema.
+type O11yAlertRuleCreateRequest struct {
+	// Annotations.
+	Annotations map[string]string `json:"annotations,omitempty" toon:"annotations,omitempty"`
+	// Delivery channel IDs.
+	ChannelIDs []int64 `json:"channel_ids,omitempty" toon:"channel_ids,omitempty"`
+	// Whether the rule is enabled on creation (default true).
+	Enabled *bool `json:"enabled,omitempty" toon:"enabled,omitempty"`
+	// Target folder ID.
+	FolderID int64 `json:"folder_id" toon:"folder_id"`
+	// Static labels.
+	Labels map[string]string `json:"labels,omitempty" toon:"labels,omitempty"`
+	// Log rule configuration.
+	Log O11yAlertLogConfig `json:"log,omitzero" toon:"log,omitempty"`
+	// Metric rule configuration.
+	Metric O11yAlertMetricConfig `json:"metric,omitzero" toon:"metric,omitempty"`
+	// Alert rule name (unique within folder).
+	Name string `json:"name" toon:"name"`
+	// Recovery configuration.
+	Recovery O11yAlertRecovery `json:"recovery,omitzero" toon:"recovery,omitempty"`
+	// Evaluation schedule.
+	Schedule O11yAlertSchedule `json:"schedule,omitzero" toon:"schedule,omitempty"`
+	// Service RED rule configuration.
+	Service O11yAlertServiceConfig `json:"service,omitzero" toon:"service,omitempty"`
+	// SLO rule configuration.
+	SLO O11yAlertSLOConfig `json:"slo,omitzero" toon:"slo,omitempty"`
+	// SQL rule configuration.
+	SQL O11yAlertSQLConfig `json:"sql,omitzero" toon:"sql,omitempty"`
+	// Trace rule configuration.
+	Trace O11yAlertLogConfig `json:"trace,omitzero" toon:"trace,omitempty"`
+	// Trigger M-of-N configuration.
+	Trigger O11yAlertTrigger `json:"trigger,omitzero" toon:"trigger,omitempty"`
+	// Rule type: metric, log, trace, service, sql, or slo.
+	Type string `json:"type" toon:"type"`
+}
+
+// O11yAlertRuleDeleteRequest is generated from the Flashduty OpenAPI schema.
+type O11yAlertRuleDeleteRequest struct {
+	// Alert rule UUID.
+	RuleID *string `json:"rule_id,omitempty" toon:"rule_id,omitempty"`
+	// Current positive version for optimistic locking.
+	Version *int64 `json:"version,omitempty" toon:"version,omitempty"`
+}
+
+// O11yAlertRuleDeleteResponse is generated from the Flashduty OpenAPI schema.
+type O11yAlertRuleDeleteResponse struct {
+	// Deleted alert rule UUID.
+	ID string `json:"id" toon:"id"`
+}
+
+// O11yAlertRuleIDRequest is generated from the Flashduty OpenAPI schema.
+type O11yAlertRuleIDRequest struct {
+	// Alert rule UUID.
+	RuleID *string `json:"rule_id,omitempty" toon:"rule_id,omitempty"`
+}
+
+// O11yAlertRuleImportRequest is generated from the Flashduty OpenAPI schema.
+type O11yAlertRuleImportRequest struct {
+	// Raw YAML or JSON content (max 4 MiB).
+	Content *string `json:"content,omitempty" toon:"content,omitempty"`
+	// When true, runs validation and preflight without saving.
+	DryRun *bool `json:"dry_run,omitempty" toon:"dry_run,omitempty"`
+	// When true, newly created recording rule groups are enabled immediately (default false).
+	EnableRecording *bool `json:"enable_recording,omitempty" toon:"enable_recording,omitempty"`
+	// Target folder ID.
+	FolderID *int64 `json:"folder_id,omitempty" toon:"folder_id,omitempty"`
+	// Source format: prometheus or nightingale.
+	Format *string `json:"format,omitempty" toon:"format,omitempty"`
+	// Explicit targets to update existing objects instead of creating new ones.
+	Targets []O11yAlertImportTarget `json:"targets,omitempty" toon:"targets,omitempty"`
+}
+
+// O11yAlertRuleImportResponse is generated from the Flashduty OpenAPI schema.
+type O11yAlertRuleImportResponse struct {
+	// Whether any object was created or updated.
+	Changed bool `json:"changed" toon:"changed"`
+	// Saved documents when dry_run is false.
+	Documents []map[string]any `json:"documents" toon:"documents"`
+	// Whether this call was a dry run.
+	DryRun bool `json:"dry_run" toon:"dry_run"`
+	// Per-item results.
+	Items []O11yAlertApplyItem `json:"items" toon:"items"`
+	// Preflight report returned when dry_run is true.
+	Preflight O11yAlertImportPreflight `json:"preflight" toon:"preflight"`
+	// Aggregated counts.
+	Summary O11yAlertApplySummary `json:"summary" toon:"summary"`
+}
+
+// O11yAlertRuleListRequest is generated from the Flashduty OpenAPI schema.
+type O11yAlertRuleListRequest struct {
+	// Pagination cursor from previous `next_cursor`.
+	Cursor string `json:"cursor,omitempty" toon:"cursor,omitempty"`
+	// Optional enabled state filter.
+	Enabled *bool `json:"enabled,omitempty" toon:"enabled,omitempty"`
+	// Optional folder ID filter.
+	FolderID *int64 `json:"folder_id,omitempty" toon:"folder_id,omitempty"`
+	// When false, only returns rules without delivery channels.
+	HasChannels *bool `json:"has_channels,omitempty" toon:"has_channels,omitempty"`
+	// Include subfolders when `folder_id` is set (default true).
+	IncludeSubfolders *bool `json:"include_subfolders,omitempty" toon:"include_subfolders,omitempty"`
+	// Page size (1 to 1000, default 100).
+	Limit *int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// Case-insensitive name substring filter.
+	Name string `json:"name,omitempty" toon:"name,omitempty"`
+	// Space-separated search terms matching name, rule ID, labels (`key:value`), or query text.
+	Query string `json:"query,omitempty" toon:"query,omitempty"`
+	// Sort field: name, type, instances, last_eval, failures, created, or fired_7d.
+	SortBy string `json:"sort_by,omitempty" toon:"sort_by,omitempty"`
+	// Sort direction: asc (default) or desc.
+	SortOrder string `json:"sort_order,omitempty" toon:"sort_order,omitempty"`
+	// Filter by rule states (matches any).
+	States []string `json:"states,omitempty" toon:"states,omitempty"`
+	// Filter by rule types.
+	Types []string `json:"types,omitempty" toon:"types,omitempty"`
+	// View scope: all (default) or mine.
+	View *string `json:"view,omitempty" toon:"view,omitempty"`
+}
+
+// O11yAlertRuleListResponse is generated from the Flashduty OpenAPI schema.
+type O11yAlertRuleListResponse struct {
+	// Matching rules with status and stats.
+	Items []O11yAlertListedRule `json:"items" toon:"items"`
+	// Cursor for the next page (empty when exhausted).
+	NextCursor string `json:"next_cursor" toon:"next_cursor"`
+	// Account On-call integration ID (0 if unavailable).
+	OncallIntegrationID int64 `json:"oncall_integration_id" toon:"oncall_integration_id"`
+	// True if `view=mine` could not resolve team membership.
+	TeamLookupFailed bool `json:"team_lookup_failed" toon:"team_lookup_failed"`
+	// Total matching rules.
+	Total int64 `json:"total" toon:"total"`
+	// Optional warnings (for example search truncation).
+	Warnings []O11yAlertWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yAlertRulePreviewRequest is generated from the Flashduty OpenAPI schema.
+type O11yAlertRulePreviewRequest struct {
+	// Optional range end, Unix timestamp in milliseconds (default now).
+	End int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Maximum top groups to return (1 to 20, default 6).
+	Limit *int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// Draft alert rule payload (same shape as `/o11y/alert/rule/create`; metadata fields are not required for preview).
+	Rule map[string]any `json:"rule" toon:"rule"`
+	// Optional range start, Unix timestamp in milliseconds (default 6h ago, max 7d).
+	Start int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// Optional IANA timezone.
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yAlertRulePreviewResponse is generated from the Flashduty OpenAPI schema.
+type O11yAlertRulePreviewResponse struct {
+	// Span count basis: pre_sampling, stored, or weighted (when applicable).
+	CountBasis string `json:"count_basis" toon:"count_basis"`
+	// Earliest completed point when partial is true. Unix timestamp in milliseconds, or null when absent.
+	CoveredFrom TimestampMilli `json:"covered_from" toon:"covered_from"`
+	// Rule data delay in seconds.
+	DataDelaySeconds int64 `json:"data_delay_seconds" toon:"data_delay_seconds"`
+	// Requested end time. Unix timestamp in milliseconds.
+	End TimestampMilli `json:"end" toon:"end"`
+	// Rule evaluation interval in seconds.
+	EvalStep int64 `json:"eval_step" toon:"eval_step"`
+	// Total groups with values in the range.
+	GroupCount int64 `json:"group_count" toon:"group_count"`
+	// Top groups ranked by summary value.
+	Groups []O11yAlertPreviewGroup `json:"groups" toon:"groups"`
+	// Severity thresholds.
+	Levels []O11yAlertPreviewLevel `json:"levels" toon:"levels"`
+	// Comparison operator.
+	Op string `json:"op" toon:"op"`
+	// Groups exceeding the lowest threshold in the latest round, or null if unavailable.
+	OverThreshold int64 `json:"over_threshold" toon:"over_threshold"`
+	// True if preview timed out or hit scan budget.
+	Partial bool `json:"partial" toon:"partial"`
+	// Recovery threshold if set.
+	RecoveryThreshold float64 `json:"recovery_threshold" toon:"recovery_threshold"`
+	// Simulated alert replay result.
+	Replay *O11yAlertPreviewReplay `json:"replay" toon:"replay"`
+	// Rule type: metric, log, trace, service, or sql.
+	RuleType string `json:"rule_type" toon:"rule_type"`
+	// Aligned start of preview points. Unix timestamp in milliseconds.
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Point interval in seconds.
+	Step int64 `json:"step" toon:"step"`
+	// Resolved timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Warnings.
+	Warnings []O11yAlertWarning `json:"warnings" toon:"warnings"`
+	// Rule statistical window in seconds.
+	Window int64 `json:"window" toon:"window"`
+}
+
+// O11yAlertRuleRevisionInfoRequest is generated from the Flashduty OpenAPI schema.
+type O11yAlertRuleRevisionInfoRequest struct {
+	// Alert rule UUID.
+	RuleID *string `json:"rule_id,omitempty" toon:"rule_id,omitempty"`
+	// Revision version number (positive integer).
+	Version *int64 `json:"version,omitempty" toon:"version,omitempty"`
+}
+
+// O11yAlertRuleRevisionInfoResponse is generated from the Flashduty OpenAPI schema.
+type O11yAlertRuleRevisionInfoResponse struct {
+	// Revision creation time. Unix timestamp in milliseconds.
+	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
+	// Member ID of the author.
+	CreatedBy int64 `json:"created_by" toon:"created_by"`
+	// Rule enabled state at this revision.
+	Enabled bool `json:"enabled" toon:"enabled"`
+	// Operation that produced this revision.
+	Op string `json:"op" toon:"op"`
+	// Alert rule UUID.
+	RuleID string `json:"rule_id" toon:"rule_id"`
+	// Full rule snapshot at this revision.
+	Spec O11yAlertRuleSpec `json:"spec" toon:"spec"`
+	// Revision version number.
+	Version int64 `json:"version" toon:"version"`
+	// Optional warnings.
+	Warnings []O11yAlertWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yAlertRuleRevisionItem is generated from the Flashduty OpenAPI schema.
+type O11yAlertRuleRevisionItem struct {
+	// Revision creation time. Unix timestamp in milliseconds.
+	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
+	// Member ID of the author.
+	CreatedBy int64 `json:"created_by" toon:"created_by"`
+	// Rule enabled state at this revision.
+	Enabled bool `json:"enabled" toon:"enabled"`
+	// Operation that produced this revision.
+	Op string `json:"op" toon:"op"`
+	// Revision version number.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yAlertRuleRevisionListResponse is generated from the Flashduty OpenAPI schema.
+type O11yAlertRuleRevisionListResponse struct {
+	// Recent revisions (up to 50, newest first).
+	Items []O11yAlertRuleRevisionItem `json:"items" toon:"items"`
+	// Optional warnings.
+	Warnings []O11yAlertWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yAlertRuleSpec is generated from the Flashduty OpenAPI schema.
+type O11yAlertRuleSpec struct {
+	// Annotations rendered on alert events.
+	Annotations map[string]string `json:"annotations" toon:"annotations"`
+	// Delivery channel IDs.
+	ChannelIDs []int64 `json:"channel_ids" toon:"channel_ids"`
+	// Folder ID containing the alert rule.
+	FolderID int64 `json:"folder_id" toon:"folder_id"`
+	// Static labels attached to alert instances.
+	Labels map[string]string `json:"labels" toon:"labels"`
+	// Log rule configuration (when type is log).
+	Log O11yAlertLogConfig `json:"log" toon:"log"`
+	// Metric rule configuration (when type is metric).
+	Metric O11yAlertMetricConfig `json:"metric" toon:"metric"`
+	// Alert rule name (unique within its folder).
+	Name string `json:"name" toon:"name"`
+	// Recovery and missing-data configuration.
+	Recovery O11yAlertRecovery `json:"recovery" toon:"recovery"`
+	// Evaluation schedule.
+	Schedule O11yAlertSchedule `json:"schedule" toon:"schedule"`
+	// Service RED rule configuration (when type is service).
+	Service O11yAlertServiceConfig `json:"service" toon:"service"`
+	// SLO rule configuration (when type is slo).
+	SLO O11yAlertSLOConfig `json:"slo" toon:"slo"`
+	// SQL rule configuration (when type is sql).
+	SQL O11yAlertSQLConfig `json:"sql" toon:"sql"`
+	// Trace rule configuration (when type is trace).
+	Trace O11yAlertLogConfig `json:"trace" toon:"trace"`
+	// Trigger M-of-N configuration.
+	Trigger O11yAlertTrigger `json:"trigger" toon:"trigger"`
+	// Rule type: metric, log, trace, service, sql, or slo.
+	Type string `json:"type" toon:"type"`
+}
+
+// O11yAlertRuleStats is generated from the Flashduty OpenAPI schema.
+type O11yAlertRuleStats struct {
+	// Alert lifecycles fired in the last 30 days.
+	Fired30d int64 `json:"fired_30d" toon:"fired_30d"`
+	// Alert lifecycles fired in the last 7 days.
+	Fired7d int64 `json:"fired_7d" toon:"fired_7d"`
+	// Earliest start time among currently firing instances (0 if none). Unix timestamp in milliseconds.
+	FiringSinceAt TimestampMilli `json:"firing_since_at" toon:"firing_since_at"`
+	// Start time of the most recent firing within 30 days (0 if none). Unix timestamp in milliseconds.
+	LastFiredAt TimestampMilli `json:"last_fired_at" toon:"last_fired_at"`
+}
+
+// O11yAlertRuleStatus is generated from the Flashduty OpenAPI schema.
+type O11yAlertRuleStatus struct {
+	// Number of consecutive failed evaluations.
+	ConsecutiveFailures int64 `json:"consecutive_failures" toon:"consecutive_failures"`
+	// New alerts deferred to the next round due to per-round firing cap.
+	Deferred int64 `json:"deferred" toon:"deferred"`
+	// Start time of the current consecutive failure streak (0 if not failing). Unix timestamp in milliseconds.
+	FailingSinceAt TimestampMilli `json:"failing_since_at" toon:"failing_since_at"`
+	// Number of currently firing alert instances.
+	FiringCount int64 `json:"firing_count" toon:"firing_count"`
+	// Earliest start time among firing instances (0 if none). Unix timestamp in milliseconds.
+	FiringSinceAt TimestampMilli `json:"firing_since_at" toon:"firing_since_at"`
+	// Highest severity among firing instances (empty if none).
+	HighestSeverity string `json:"highest_severity" toon:"highest_severity"`
+	// Duration of the latest evaluation in milliseconds.
+	LastDurationMs int64 `json:"last_duration_ms" toon:"last_duration_ms"`
+	// Error type of the most recent evaluation failure.
+	LastErrorType string `json:"last_error_type" toon:"last_error_type"`
+	// Last evaluation time (0 if never evaluated). Unix timestamp in milliseconds.
+	LastEvalAt TimestampMilli `json:"last_eval_at" toon:"last_eval_at"`
+	// Outcome of the latest evaluation.
+	LastOutcome string `json:"last_outcome" toon:"last_outcome"`
+	// Error type of the latest sample fetch failure.
+	LastSampleErrorType string `json:"last_sample_error_type" toon:"last_sample_error_type"`
+	// Whether the rule is currently hitting instance or tracking limits.
+	Limited bool `json:"limited" toon:"limited"`
+	// New alerts dropped in the last round due to active instance limit.
+	LimitedDropped int64 `json:"limited_dropped" toon:"limited_dropped"`
+	// Time when the current limit period began (0 if not limited). Unix timestamp in milliseconds.
+	LimitedSinceAt TimestampMilli `json:"limited_since_at" toon:"limited_since_at"`
+	// New objects untracked in the last round due to tracking limit.
+	LimitedUntracked int64 `json:"limited_untracked" toon:"limited_untracked"`
+	// Alert rule UUID.
+	RuleID string `json:"rule_id" toon:"rule_id"`
+	// Cumulative rounds where sample fetching failed.
+	SampleFailures int64 `json:"sample_failures" toon:"sample_failures"`
+	// Cumulative rounds skipped because the previous round had not finished.
+	SkippedOverlap int64 `json:"skipped_overlap" toon:"skipped_overlap"`
+	// Cumulative rounds skipped due to platform queue congestion.
+	SkippedPlatformBusy int64 `json:"skipped_platform_busy" toon:"skipped_platform_busy"`
+}
+
+// O11yAlertRuleStatusResponse is generated from the Flashduty OpenAPI schema.
+type O11yAlertRuleStatusResponse struct {
+	// Consecutive failed evaluations.
+	ConsecutiveFailures int64 `json:"consecutive_failures" toon:"consecutive_failures"`
+	// Alerts deferred to the next round.
+	Deferred int64 `json:"deferred" toon:"deferred"`
+	// Start of current failure streak (0 if healthy). Unix timestamp in milliseconds.
+	FailingSinceAt TimestampMilli `json:"failing_since_at" toon:"failing_since_at"`
+	// Currently firing instances.
+	FiringCount int64 `json:"firing_count" toon:"firing_count"`
+	// Earliest start time among firing instances. Unix timestamp in milliseconds.
+	FiringSinceAt TimestampMilli `json:"firing_since_at" toon:"firing_since_at"`
+	// Highest firing severity.
+	HighestSeverity string `json:"highest_severity" toon:"highest_severity"`
+	// Last evaluation duration in milliseconds.
+	LastDurationMs int64 `json:"last_duration_ms" toon:"last_duration_ms"`
+	// Error type of the latest failure.
+	LastErrorType string `json:"last_error_type" toon:"last_error_type"`
+	// Last evaluation time (0 if never). Unix timestamp in milliseconds.
+	LastEvalAt TimestampMilli `json:"last_eval_at" toon:"last_eval_at"`
+	// Last evaluation outcome.
+	LastOutcome string `json:"last_outcome" toon:"last_outcome"`
+	// Latest sample fetch error type.
+	LastSampleErrorType string `json:"last_sample_error_type" toon:"last_sample_error_type"`
+	// Whether rule is currently limited.
+	Limited bool `json:"limited" toon:"limited"`
+	// Dropped alerts in the last round.
+	LimitedDropped int64 `json:"limited_dropped" toon:"limited_dropped"`
+	// Start of current limit period (0 if not limited). Unix timestamp in milliseconds.
+	LimitedSinceAt TimestampMilli `json:"limited_since_at" toon:"limited_since_at"`
+	// Untracked objects in the last round.
+	LimitedUntracked int64 `json:"limited_untracked" toon:"limited_untracked"`
+	// Alert rule UUID.
+	RuleID string `json:"rule_id" toon:"rule_id"`
+	// Cumulative sample fetch failures.
+	SampleFailures int64 `json:"sample_failures" toon:"sample_failures"`
+	// Cumulative rounds skipped due to overlap.
+	SkippedOverlap int64 `json:"skipped_overlap" toon:"skipped_overlap"`
+	// Cumulative rounds skipped due to platform load.
+	SkippedPlatformBusy int64 `json:"skipped_platform_busy" toon:"skipped_platform_busy"`
+	// Rule firing statistics.
+	Stats O11yAlertRuleStats `json:"stats" toon:"stats"`
+	// Optional warnings.
+	Warnings []O11yAlertWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yAlertRuleUpdateRequest is generated from the Flashduty OpenAPI schema.
+type O11yAlertRuleUpdateRequest struct {
+	// Annotations.
+	Annotations map[string]string `json:"annotations,omitempty" toon:"annotations,omitempty"`
+	// Delivery channel IDs.
+	ChannelIDs []int64 `json:"channel_ids,omitempty" toon:"channel_ids,omitempty"`
+	// Optional enabled state; omitted preserves current state.
+	Enabled *bool `json:"enabled,omitempty" toon:"enabled,omitempty"`
+	// Target folder ID.
+	FolderID int64 `json:"folder_id" toon:"folder_id"`
+	// Alert rule UUID.
+	ID string `json:"id" toon:"id"`
+	// Static labels.
+	Labels map[string]string `json:"labels,omitempty" toon:"labels,omitempty"`
+	// Log rule configuration.
+	Log O11yAlertLogConfig `json:"log,omitzero" toon:"log,omitempty"`
+	// Metric rule configuration.
+	Metric O11yAlertMetricConfig `json:"metric,omitzero" toon:"metric,omitempty"`
+	// Alert rule name.
+	Name string `json:"name" toon:"name"`
+	// Recovery configuration.
+	Recovery O11yAlertRecovery `json:"recovery,omitzero" toon:"recovery,omitempty"`
+	// Evaluation schedule.
+	Schedule O11yAlertSchedule `json:"schedule,omitzero" toon:"schedule,omitempty"`
+	// Service RED rule configuration.
+	Service O11yAlertServiceConfig `json:"service,omitzero" toon:"service,omitempty"`
+	// SLO rule configuration.
+	SLO O11yAlertSLOConfig `json:"slo,omitzero" toon:"slo,omitempty"`
+	// SQL rule configuration.
+	SQL O11yAlertSQLConfig `json:"sql,omitzero" toon:"sql,omitempty"`
+	// Trace rule configuration.
+	Trace O11yAlertLogConfig `json:"trace,omitzero" toon:"trace,omitempty"`
+	// Trigger M-of-N configuration.
+	Trigger O11yAlertTrigger `json:"trigger,omitzero" toon:"trigger,omitempty"`
+	// Rule type: metric, log, trace, service, sql, or slo.
+	Type string `json:"type" toon:"type"`
+	// Current positive version for optimistic locking.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yAlertRuleView is generated from the Flashduty OpenAPI schema.
+type O11yAlertRuleView struct {
+	// Annotations rendered on alert events.
+	Annotations map[string]string `json:"annotations" toon:"annotations"`
+	// Returned by write endpoints; false when the rule was unchanged and version stayed the same.
+	Changed bool `json:"changed" toon:"changed"`
+	// Delivery channel IDs.
+	ChannelIDs []int64 `json:"channel_ids" toon:"channel_ids"`
+	// Creation time. Unix timestamp in milliseconds.
+	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
+	// Member ID of creator.
+	CreatedBy int64 `json:"created_by" toon:"created_by"`
+	// Whether the rule is enabled.
+	Enabled bool `json:"enabled" toon:"enabled"`
+	// Folder ID containing the alert rule.
+	FolderID int64 `json:"folder_id" toon:"folder_id"`
+	// Alert rule UUID.
+	ID string `json:"id" toon:"id"`
+	// Document kind (`alert_rule`).
+	Kind string `json:"kind" toon:"kind"`
+	// Static labels attached to alert instances.
+	Labels map[string]string `json:"labels" toon:"labels"`
+	// Log rule configuration.
+	Log O11yAlertLogConfig `json:"log" toon:"log"`
+	// SLO UUID managing this rule when it is a managed burn-rate alert.
+	ManagedBySLO string `json:"managed_by_slo" toon:"managed_by_slo"`
+	// Metric rule configuration.
+	Metric O11yAlertMetricConfig `json:"metric" toon:"metric"`
+	// Alert rule name.
+	Name string `json:"name" toon:"name"`
+	// Queries stored on an older query language version that can be upgraded.
+	QueryLanguageUpgrades []O11yAlertQueryLanguageUpgrade `json:"query_language_upgrades" toon:"query_language_upgrades"`
+	// Recovery and missing-data configuration.
+	Recovery O11yAlertRecovery `json:"recovery" toon:"recovery"`
+	// Evaluation schedule.
+	Schedule O11yAlertSchedule `json:"schedule" toon:"schedule"`
+	// Service RED rule configuration.
+	Service O11yAlertServiceConfig `json:"service" toon:"service"`
+	// SLO rule configuration.
+	SLO O11yAlertSLOConfig `json:"slo" toon:"slo"`
+	// SQL rule configuration.
+	SQL O11yAlertSQLConfig `json:"sql" toon:"sql"`
+	// Trace rule configuration.
+	Trace O11yAlertLogConfig `json:"trace" toon:"trace"`
+	// Trigger M-of-N configuration.
+	Trigger O11yAlertTrigger `json:"trigger" toon:"trigger"`
+	// Rule type: metric, log, trace, service, sql, or slo.
+	Type string `json:"type" toon:"type"`
+	// Last update time. Unix timestamp in milliseconds.
+	UpdatedAt TimestampMilli `json:"updated_at" toon:"updated_at"`
+	// Member ID of last updater.
+	UpdatedBy int64 `json:"updated_by" toon:"updated_by"`
+	// Optimistic-locking version of the rule.
+	Version int64 `json:"version" toon:"version"`
+	// Non-blocking warnings.
+	Warnings []O11yAlertWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yAlertSLOConfig is generated from the Flashduty OpenAPI schema.
+type O11yAlertSLOConfig struct {
+	// Severity threshold levels.
+	Levels []O11yAlertLevelSpec `json:"levels" toon:"levels"`
+	// Long window duration (for burn_rate, for example `1h`).
+	Long string `json:"long,omitempty" toon:"long,omitempty"`
+	// Minimum failed requests in the long window before alerting (0 disables; burn_rate only).
+	MinFailures int64 `json:"min_failures,omitempty" toon:"min_failures,omitempty"`
+	// Comparison operator: `>`, `>=`, `<`, or `<=`.
+	Op string `json:"op" toon:"op"`
+	// Optional recovery threshold.
+	RecoveryThreshold *float64 `json:"recovery_threshold,omitempty" toon:"recovery_threshold,omitempty"`
+	// Short window duration (for burn_rate, for example `5m`).
+	Short string `json:"short,omitempty" toon:"short,omitempty"`
+	// SLO alert signal: fast_burn, slow_burn, burn_rate, or budget_remaining.
+	Signal string `json:"signal" toon:"signal"`
+	// Target SLO UUID.
+	SLOID string `json:"slo_id" toon:"slo_id"`
+}
+
+// O11yAlertSQLColumn is generated from the Flashduty OpenAPI schema.
+type O11yAlertSQLColumn struct {
+	// Whether the column can be used in `group_by`.
+	Groupable bool `json:"groupable" toon:"groupable"`
+	// Output column name.
+	Name string `json:"name" toon:"name"`
+	// Whether the column can be used as `value_column`.
+	Numeric bool `json:"numeric" toon:"numeric"`
+	// ClickHouse raw column type.
+	Type string `json:"type" toon:"type"`
+}
+
+// O11yAlertSQLColumnsRequest is generated from the Flashduty OpenAPI schema.
+type O11yAlertSQLColumnsRequest struct {
+	// Read-only ClickHouse-dialect SELECT query to inspect.
+	SQL string `json:"sql" toon:"sql"`
+}
+
+// O11yAlertSQLColumnsResponse is generated from the Flashduty OpenAPI schema.
+type O11yAlertSQLColumnsResponse struct {
+	// Discovered output columns.
+	Columns []O11yAlertSQLColumn `json:"columns" toon:"columns"`
+	// True if the SQL contains an explicit timestamp filter.
+	HasUserTimeFilter bool `json:"has_user_time_filter" toon:"has_user_time_filter"`
+	// 0 or 1 indicating whether the 60s probe window had data.
+	Rows int64 `json:"rows" toon:"rows"`
+	// Diagnostics and warnings.
+	Warnings []O11yAlertWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yAlertSQLConfig is generated from the Flashduty OpenAPI schema.
+type O11yAlertSQLConfig struct {
+	// Output columns identifying alert instances; empty array for a single alert.
+	GroupBy []string `json:"group_by" toon:"group_by"`
+	// Severity threshold levels.
+	Levels []O11yAlertLevelSpec `json:"levels" toon:"levels"`
+	// Comparison operator: `>`, `>=`, `<`, `<=`, `==`, or `!=`.
+	Op string `json:"op" toon:"op"`
+	// Read-only ClickHouse-dialect SELECT query over virtual table logs or spans.
+	Query string `json:"query" toon:"query"`
+	// SQL query language version (for example `sql/v1`).
+	QueryLanguage string `json:"query_language,omitempty" toon:"query_language,omitempty"`
+	// Optional recovery threshold.
+	RecoveryThreshold *float64 `json:"recovery_threshold,omitempty" toon:"recovery_threshold,omitempty"`
+	// Numeric output column compared against thresholds.
+	ValueColumn string `json:"value_column" toon:"value_column"`
+	// Evaluation lookback window in seconds (60 to 14400).
+	Window int64 `json:"window" toon:"window"`
+}
+
+// O11yAlertSample is generated from the Flashduty OpenAPI schema.
+type O11yAlertSample struct {
+	// Sample body (truncated to 2 KB).
+	Body string `json:"body" toon:"body"`
+	// Extra fields from `sample_fields`.
+	Fields map[string]string `json:"fields" toon:"fields"`
+	// Sample kind (for example log or sql).
+	Kind string `json:"kind" toon:"kind"`
+	// Log severity level.
+	Severity string `json:"severity" toon:"severity"`
+	// Associated span ID.
+	SpanID string `json:"span_id" toon:"span_id"`
+	// Sample timestamp in RFC 3339 UTC format.
+	Time string `json:"time" toon:"time"`
+	// Associated trace ID.
+	TraceID string `json:"trace_id" toon:"trace_id"`
+}
+
+// O11yAlertSaveRequest is generated from the Flashduty OpenAPI schema.
+type O11yAlertSaveRequest struct {
+	// Complete documents to create (without `id`) or update (with `id` and `version`).
+	Documents []map[string]any `json:"documents" toon:"documents"`
+	// When true, validates and plans without writing.
+	DryRun *bool `json:"dry_run,omitempty" toon:"dry_run,omitempty"`
+}
+
+// O11yAlertSaveResponse is generated from the Flashduty OpenAPI schema.
+type O11yAlertSaveResponse struct {
+	// Whether any object was created or updated.
+	Changed bool `json:"changed" toon:"changed"`
+	// Saved documents aligned with succeeded items (returned when dry_run is false).
+	Documents []map[string]any `json:"documents" toon:"documents"`
+	// Whether this call was a dry run.
+	DryRun bool `json:"dry_run" toon:"dry_run"`
+	// Per-document results.
+	Items []O11yAlertApplyItem `json:"items" toon:"items"`
+	// Aggregated counts.
+	Summary O11yAlertApplySummary `json:"summary" toon:"summary"`
+}
+
+// O11yAlertSchedule is generated from the Flashduty OpenAPI schema.
+type O11yAlertSchedule struct {
+	// Evaluation schedule: `@every <duration>` or a six-field cron expression.
+	Cron string `json:"cron" toon:"cron"`
+	// Lookback delay in seconds applied to the evaluation query time.
+	DataDelaySeconds int64 `json:"data_delay_seconds" toon:"data_delay_seconds"`
+	// IANA timezone used to interpret cron schedules.
+	Timezone string `json:"timezone" toon:"timezone"`
+}
+
+// O11yAlertSeriesLine is generated from the Flashduty OpenAPI schema.
+type O11yAlertSeriesLine struct {
+	// Original formula expression when kind is result of a formula.
+	Formula string `json:"formula" toon:"formula"`
+	// Line kind: result or query.
+	Kind string `json:"kind" toon:"kind"`
+	// Series line name (for example `value`, query name, or `a@7d`).
+	Name string `json:"name" toon:"name"`
+	// Time-series points.
+	Points []O11yAlertSeriesPoint `json:"points" toon:"points"`
+	// Value unit (for example `ms` for span duration).
+	Unit string `json:"unit" toon:"unit"`
+}
+
+// O11yAlertServiceAlertCount is generated from the Flashduty OpenAPI schema.
+type O11yAlertServiceAlertCount struct {
+	// Number of firing alert instances.
+	FiringCount int64 `json:"firing_count" toon:"firing_count"`
+	// Highest firing severity (empty if none).
+	HighestSeverity string `json:"highest_severity" toon:"highest_severity"`
+	// Service name.
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Service namespace.
+	ServiceNamespace string `json:"service_namespace" toon:"service_namespace"`
+}
+
+// O11yAlertServiceConfig is generated from the Flashduty OpenAPI schema.
+type O11yAlertServiceConfig struct {
+	// Optional deployment environment filter (null means all, empty string means unset).
+	Env *string `json:"env,omitempty" toon:"env,omitempty"`
+	// Optional baseline comparison formula referencing `v`.
+	Formula string `json:"formula,omitempty" toon:"formula,omitempty"`
+	// Dimensions to group alerts by.
+	GroupBy []string `json:"group_by,omitempty" toon:"group_by,omitempty"`
+	// Severity threshold levels.
+	Levels []O11yAlertLevelSpec `json:"levels" toon:"levels"`
+	// RED measure: request_rate, error_rate, p50, p90, p95, or p99.
+	Measure string `json:"measure" toon:"measure"`
+	// Minimum weighted request count in the window (0 disables; used for error_rate and latency).
+	MinRequests int64 `json:"min_requests,omitempty" toon:"min_requests,omitempty"`
+	// Comparison operator: `>`, `>=`, `<`, `<=`, `==`, or `!=`.
+	Op string `json:"op" toon:"op"`
+	// Optional operation filter (null means all, empty string means unset).
+	Operation *string `json:"operation,omitempty" toon:"operation,omitempty"`
+	// Optional recovery threshold.
+	RecoveryThreshold *float64 `json:"recovery_threshold,omitempty" toon:"recovery_threshold,omitempty"`
+	// Service name filter; empty when watching all services with `service` in `group_by`.
+	ServiceName string `json:"service_name,omitempty" toon:"service_name,omitempty"`
+	// Optional service namespace filter (null means all, empty string means unset).
+	ServiceNamespace *string `json:"service_namespace,omitempty" toon:"service_namespace,omitempty"`
+	// Optional service version filter (null means all, empty string means unset).
+	ServiceVersion *string `json:"service_version,omitempty" toon:"service_version,omitempty"`
+	// Evaluation lookback window in seconds.
+	Window int64 `json:"window" toon:"window"`
+}
+
+// O11yAlertServiceInstancesRequest is generated from the Flashduty OpenAPI schema.
+type O11yAlertServiceInstancesRequest struct {
+	// Optional environment filter (null means all, empty string means unset).
+	Env *string `json:"env,omitempty" toon:"env,omitempty"`
+	// Service name.
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Optional service namespace.
+	ServiceNamespace string `json:"service_namespace,omitempty" toon:"service_namespace,omitempty"`
+}
+
+// O11yAlertServiceInstancesResponse is generated from the Flashduty OpenAPI schema.
+type O11yAlertServiceInstancesResponse struct {
+	// Firing alert instances sorted by severity and start time (up to 100).
+	Items []O11yAlertFiringBrief `json:"items" toon:"items"`
+	// Total matching firing alert instances.
+	Total int64 `json:"total" toon:"total"`
+	// Optional warnings.
+	Warnings []O11yAlertWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yAlertServiceRef is generated from the Flashduty OpenAPI schema.
+type O11yAlertServiceRef struct {
+	// Service name.
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Optional service namespace.
+	ServiceNamespace string `json:"service_namespace,omitempty" toon:"service_namespace,omitempty"`
+}
+
+// O11yAlertServiceSummaryRequest is generated from the Flashduty OpenAPI schema.
+type O11yAlertServiceSummaryRequest struct {
+	// Optional environment filter (null means all, empty string means unset).
+	Env *string `json:"env,omitempty" toon:"env,omitempty"`
+	// Services to summarize (up to 1000).
+	Services []O11yAlertServiceRef `json:"services" toon:"services"`
+}
+
+// O11yAlertServiceSummaryResponse is generated from the Flashduty OpenAPI schema.
+type O11yAlertServiceSummaryResponse struct {
+	// Per-service firing alert summary.
+	Items []O11yAlertServiceAlertCount `json:"items" toon:"items"`
+	// Optional warnings.
+	Warnings []O11yAlertWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yAlertTrigger is generated from the Flashduty OpenAPI schema.
+type O11yAlertTrigger struct {
+	// Number of hitting evaluations required within the last n evaluations to trigger.
+	M int64 `json:"m" toon:"m"`
+	// Sliding window size in evaluations for trigger evaluation.
+	N int64 `json:"n" toon:"n"`
+}
+
+// O11yAlertViolation is generated from the Flashduty OpenAPI schema.
+type O11yAlertViolation struct {
+	// Stable violation code.
+	Code string `json:"code" toon:"code"`
+	// JSON field path of the violation.
+	Field string `json:"field" toon:"field"`
+	// Human-readable violation message.
+	Message string `json:"message" toon:"message"`
+}
+
+// O11yAlertWarning is generated from the Flashduty OpenAPI schema.
+type O11yAlertWarning struct {
+	// Stable warning code.
+	Code string `json:"code" toon:"code"`
+	// Optional JSON field path associated with the warning.
+	Field string `json:"field" toon:"field"`
+	// Human-readable warning message.
+	Message string `json:"message" toon:"message"`
+}
+
+// O11yCollectorComponent is generated from the Flashduty OpenAPI schema.
+type O11yCollectorComponent struct {
+	// Whether the component is in an error state (excludes starting or stopping).
+	Error bool `json:"error" toon:"error"`
+	// Whether the component reports healthy.
+	Healthy bool `json:"healthy" toon:"healthy"`
+	// Component health tree path (e.g. pipeline:metrics/receiver:node).
+	ID string `json:"id" toon:"id"`
+	// Most recent error reported by the component.
+	LastError string `json:"last_error" toon:"last_error"`
+	// Raw component status reported by OpAMP.
+	Status string `json:"status" toon:"status"`
+}
+
+// O11yCollectorDetailResponse is generated from the Flashduty OpenAPI schema.
+type O11yCollectorDetailResponse struct {
+	// Collector agent type reported over OpAMP.
+	AgentType string `json:"agent_type" toon:"agent_type"`
+	// Local per-collector auto-upgrade setting, or null if unreported.
+	AutoUpgrade bool `json:"auto_upgrade" toon:"auto_upgrade"`
+	// Effective auto-upgrade status: enabled, disabled_locally, disabled_by_account, or unsupported.
+	AutoUpgradeStatus string `json:"auto_upgrade_status" toon:"auto_upgrade_status"`
+	// Health details for all reported collector components.
+	Components []O11yCollectorComponent `json:"components" toon:"components"`
+	// When the current OpAMP connection opened (Unix timestamp in milliseconds).
+	ConnectedAt TimestampMilli `json:"connected_at" toon:"connected_at"`
+	// Prefix of the write credential used by this collector.
+	CredentialPrefix string `json:"credential_prefix" toon:"credential_prefix"`
+	// Effective collector configuration including component defaults.
+	EffectiveConfig string `json:"effective_config" toon:"effective_config"`
+	// Whether the online collector is currently in an error state.
+	HasError bool `json:"has_error" toon:"has_error"`
+	// Overall health reported by the collector, or null if unknown.
+	Healthy bool `json:"healthy" toon:"healthy"`
+	// Host identifier (host.id).
+	HostID string `json:"host_id" toon:"host_id"`
+	// Host name reported by the collector.
+	HostName string `json:"host_name" toon:"host_name"`
+	// Collector installation method reported by the updater.
+	InstallMethod string `json:"install_method" toon:"install_method"`
+	// Unique collector instance identifier.
+	InstanceUid string `json:"instance_uid" toon:"instance_uid"`
+	// Latest collector error (full text).
+	LastError string `json:"last_error" toon:"last_error"`
+	// Last heartbeat or status time (Unix timestamp in milliseconds).
+	LastSeenAt TimestampMilli `json:"last_seen_at" toon:"last_seen_at"`
+	// Outcome of the most recent upgrade attempt, if any.
+	LastUpgrade O11yCollectorUpgradeResult `json:"last_upgrade" toon:"last_upgrade"`
+	// Fresh local service and file-target discovery snapshot, if available.
+	LocalDiscovery O11yCollectorLocalDiscovery `json:"local_discovery" toon:"local_discovery"`
+	// Whether the collector is currently online.
+	Online bool `json:"online" toon:"online"`
+	// Whether the collector trails the latest release by two or more minor versions.
+	Outdated bool `json:"outdated" toon:"outdated"`
+	// Current upgrade probation state, if any.
+	Probation O11yCollectorProbation `json:"probation" toon:"probation"`
+	// Raw user-supplied collector configuration, or empty if unreported.
+	RawConfig string `json:"raw_config" toon:"raw_config"`
+	// Overall collector status text.
+	Status string `json:"status" toon:"status"`
+	// Last updater check-in time (Unix timestamp in milliseconds).
+	UpgradeLastSeenAt TimestampMilli `json:"upgrade_last_seen_at" toon:"upgrade_last_seen_at"`
+	// Running collector version.
+	Version string `json:"version" toon:"version"`
+}
+
+// O11yCollectorDistributionResponse is generated from the Flashduty OpenAPI schema.
+type O11yCollectorDistributionResponse struct {
+	// Download base URL for collector release binaries.
+	DownloadURL string `json:"download_url" toon:"download_url"`
+	// Helm chart reference for Kubernetes deployment.
+	HelmChart string `json:"helm_chart" toon:"helm_chart"`
+	// Helm chart version matching the latest collector release.
+	HelmChartVersion string `json:"helm_chart_version" toon:"helm_chart_version"`
+	// Container image repository for the collector.
+	Image string `json:"image" toon:"image"`
+	// Latest collector release version.
+	LatestVersion string `json:"latest_version" toon:"latest_version"`
+	// Base site URL used to build collector install commands.
+	SiteURL string `json:"site_url" toon:"site_url"`
+}
+
+// O11yCollectorEmptyRequest is generated from the Flashduty OpenAPI schema.
+type O11yCollectorEmptyRequest struct{}
+
+// O11yCollectorInfoRequest is generated from the Flashduty OpenAPI schema.
+type O11yCollectorInfoRequest struct {
+	// Collector instance UID (1 to 64 bytes).
+	InstanceUid string `json:"instance_uid" toon:"instance_uid"`
+}
+
+// O11yCollectorListRequest is generated from the Flashduty OpenAPI schema.
+type O11yCollectorListRequest struct {
+	// Filter by collector agent_type.
+	AgentType string `json:"agent_type,omitempty" toon:"agent_type,omitempty"`
+	// Filter by auto-upgrade status: enabled, disabled_locally, disabled_by_account, or unsupported.
+	AutoUpgradeStatus string `json:"auto_upgrade_status,omitempty" toon:"auto_upgrade_status,omitempty"`
+	// Filter by write credential ID.
+	CredentialID string `json:"credential_id,omitempty" toon:"credential_id,omitempty"`
+	// Pagination cursor from previous next_cursor.
+	Cursor string `json:"cursor,omitempty" toon:"cursor,omitempty"`
+	// Filter by a single host.id (cannot be combined with host_ids).
+	HostID string `json:"host_id,omitempty" toon:"host_id,omitempty"`
+	// Filter by up to 100 host.id values (cannot be combined with host_id).
+	HostIDs []string `json:"host_ids,omitempty" toon:"host_ids,omitempty"`
+	// Filter by host name.
+	HostName string `json:"host_name,omitempty" toon:"host_name,omitempty"`
+	// Filter by last upgrade outcome: succeeded, rolled_back, failed, or none.
+	LastUpgradeOutcome string `json:"last_upgrade_outcome,omitempty" toon:"last_upgrade_outcome,omitempty"`
+	// Page size (default 20, max 100; defaults to 100 when host_ids is set).
+	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// Filter by component receiver type (lowercase letters, digits, underscores).
+	Receiver string `json:"receiver,omitempty" toon:"receiver,omitempty"`
+	// Return only collectors seen within the last N seconds (positive integer).
+	SeenWithin int64 `json:"seen_within,omitempty" toon:"seen_within,omitempty"`
+	// Column name to sort collectors by.
+	SortBy string `json:"sort_by,omitempty" toon:"sort_by,omitempty"`
+	// Sort direction: asc or desc.
+	SortOrder string `json:"sort_order,omitempty" toon:"sort_order,omitempty"`
+	// Filter by collector status: online, offline, unhealthy, or outdated.
+	Status string `json:"status,omitempty" toon:"status,omitempty"`
+	// Filter by collector version.
+	Version string `json:"version,omitempty" toon:"version,omitempty"`
+}
+
+// O11yCollectorListResponse is generated from the Flashduty OpenAPI schema.
+type O11yCollectorListResponse struct {
+	// Account-level automatic upgrade setting.
+	AutoUpgrade bool `json:"auto_upgrade" toon:"auto_upgrade"`
+	// Maximum collectors allowed per account.
+	CollectorLimit int64 `json:"collector_limit" toon:"collector_limit"`
+	// Collectors matching the query.
+	Items []O11yCollectorSummary `json:"items" toon:"items"`
+	// Most recent collector rejection time (Unix timestamp in milliseconds); 0 if none.
+	LastRejectedAt TimestampMilli `json:"last_rejected_at" toon:"last_rejected_at"`
+	// Latest collector release version.
+	LatestVersion string `json:"latest_version" toon:"latest_version"`
+	// Cursor for the next page, or empty on the last page.
+	NextCursor string `json:"next_cursor" toon:"next_cursor"`
+	// Number of offline collectors in the account.
+	Offline int64 `json:"offline" toon:"offline"`
+	// Number of online collectors in the account.
+	Online int64 `json:"online" toon:"online"`
+	// Number of outdated collectors in the account.
+	Outdated int64 `json:"outdated" toon:"outdated"`
+	// Distinct collectors rejected in the last 24 hours due to reaching the account limit.
+	RejectedCollectors int64 `json:"rejected_collectors" toon:"rejected_collectors"`
+	// Total collectors matching the filter.
+	Total int64 `json:"total" toon:"total"`
+	// Number of unhealthy collectors in the account.
+	Unhealthy int64 `json:"unhealthy" toon:"unhealthy"`
+	// Summary of collector versions and upgrade states matching the filter.
+	VersionStats O11yCollectorVersionStats `json:"version_stats" toon:"version_stats"`
+}
+
+// O11yCollectorLocalDiscovery is generated from the Flashduty OpenAPI schema.
+type O11yCollectorLocalDiscovery struct {
+	// Whether the local discovery scan completed.
+	Complete bool `json:"complete" toon:"complete"`
+	// Local file scrape targets discovered on the host.
+	FileTargets []map[string]any `json:"file_targets" toon:"file_targets"`
+	// Integration or service types discovered locally.
+	Found []string `json:"found" toon:"found"`
+	// Discovered local instances keyed by type.
+	Instances map[string]any `json:"instances" toon:"instances"`
+	// Discovered listening ports keyed by integration or service type.
+	Ports map[string]any `json:"ports" toon:"ports"`
+	// When the discovery snapshot was reported (Unix timestamp in milliseconds).
+	ReportedAt TimestampMilli `json:"reported_at" toon:"reported_at"`
+}
+
+// O11yCollectorProbation is generated from the Flashduty OpenAPI schema.
+type O11yCollectorProbation struct {
+	// When upgrade probation started (Unix timestamp in milliseconds).
+	StartedAt TimestampMilli `json:"started_at" toon:"started_at"`
+	// Candidate collector version currently under upgrade probation.
+	Version string `json:"version" toon:"version"`
+}
+
+// O11yCollectorSummary is generated from the Flashduty OpenAPI schema.
+type O11yCollectorSummary struct {
+	// Collector agent type reported over OpAMP.
+	AgentType string `json:"agent_type" toon:"agent_type"`
+	// Local per-collector auto-upgrade setting, or null if unreported.
+	AutoUpgrade bool `json:"auto_upgrade" toon:"auto_upgrade"`
+	// Effective auto-upgrade status: enabled, disabled_locally, disabled_by_account, or unsupported.
+	AutoUpgradeStatus string `json:"auto_upgrade_status" toon:"auto_upgrade_status"`
+	// Component health rows; populated in list responses only when filtered by receiver.
+	Components []O11yCollectorComponent `json:"components" toon:"components"`
+	// When the current OpAMP connection opened (Unix timestamp in milliseconds).
+	ConnectedAt TimestampMilli `json:"connected_at" toon:"connected_at"`
+	// Prefix of the write credential used by this collector.
+	CredentialPrefix string `json:"credential_prefix" toon:"credential_prefix"`
+	// Whether the online collector is currently in an error state.
+	HasError bool `json:"has_error" toon:"has_error"`
+	// Overall health reported by the collector, or null if unknown.
+	Healthy bool `json:"healthy" toon:"healthy"`
+	// Host identifier (host.id).
+	HostID string `json:"host_id" toon:"host_id"`
+	// Host name reported by the collector.
+	HostName string `json:"host_name" toon:"host_name"`
+	// Collector installation method reported by the updater.
+	InstallMethod string `json:"install_method" toon:"install_method"`
+	// Unique collector instance identifier.
+	InstanceUid string `json:"instance_uid" toon:"instance_uid"`
+	// Latest collector error (truncated to 512 bytes in list responses).
+	LastError string `json:"last_error" toon:"last_error"`
+	// Last heartbeat or status time (Unix timestamp in milliseconds).
+	LastSeenAt TimestampMilli `json:"last_seen_at" toon:"last_seen_at"`
+	// Outcome of the most recent upgrade attempt, if any.
+	LastUpgrade O11yCollectorUpgradeResult `json:"last_upgrade" toon:"last_upgrade"`
+	// Whether the collector is currently online.
+	Online bool `json:"online" toon:"online"`
+	// Whether the collector trails the latest release by two or more minor versions.
+	Outdated bool `json:"outdated" toon:"outdated"`
+	// Current upgrade probation state, if any.
+	Probation O11yCollectorProbation `json:"probation" toon:"probation"`
+	// Last updater check-in time (Unix timestamp in milliseconds).
+	UpgradeLastSeenAt TimestampMilli `json:"upgrade_last_seen_at" toon:"upgrade_last_seen_at"`
+	// Running collector version.
+	Version string `json:"version" toon:"version"`
+}
+
+// O11yCollectorUpgradeResult is generated from the Flashduty OpenAPI schema.
+type O11yCollectorUpgradeResult struct {
+	// Optional blocker code explaining why the upgrade could not proceed.
+	Blocker string `json:"blocker" toon:"blocker"`
+	// Collector version before the upgrade attempt.
+	From string `json:"from" toon:"from"`
+	// Upgrade outcome: succeeded, rolled_back, or failed.
+	Outcome string `json:"outcome" toon:"outcome"`
+	// Optional detail explaining the upgrade outcome.
+	Reason string `json:"reason" toon:"reason"`
+	// Target collector version of the upgrade attempt.
+	To string `json:"to" toon:"to"`
+	// When the upgrade finished (Unix timestamp in milliseconds).
+	UpgradedAt TimestampMilli `json:"upgraded_at" toon:"upgraded_at"`
+}
+
+// O11yCollectorUpgradeSettingsResponse is generated from the Flashduty OpenAPI schema.
+type O11yCollectorUpgradeSettingsResponse struct {
+	// Account-level automatic upgrade setting.
+	AutoUpgrade bool `json:"auto_upgrade" toon:"auto_upgrade"`
+	// Present on update responses: true if the setting changed, false if unchanged.
+	Changed bool `json:"changed" toon:"changed"`
+	// Target collector version currently rolled out by the platform.
+	TargetVersion string `json:"target_version" toon:"target_version"`
+	// When the setting was last updated (Unix timestamp in milliseconds).
+	UpdatedAt TimestampMilli `json:"updated_at" toon:"updated_at"`
+	// Member ID that last updated the setting; 0 if default.
+	UpdatedBy int64 `json:"updated_by" toon:"updated_by"`
+}
+
+// O11yCollectorUpgradeUpdateRequest is generated from the Flashduty OpenAPI schema.
+type O11yCollectorUpgradeUpdateRequest struct {
+	// Whether automatic collector upgrades are enabled for the account.
+	AutoUpgrade bool `json:"auto_upgrade" toon:"auto_upgrade"`
+}
+
+// O11yCollectorVersionCount is generated from the Flashduty OpenAPI schema.
+type O11yCollectorVersionCount struct {
+	// Number of collectors running this version.
+	Count int64 `json:"count" toon:"count"`
+	// Collector version string.
+	Version string `json:"version" toon:"version"`
+}
+
+// O11yCollectorVersionStats is generated from the Flashduty OpenAPI schema.
+type O11yCollectorVersionStats struct {
+	// Collectors with failed upgrades.
+	Failed int64 `json:"failed" toon:"failed"`
+	// Offline collectors.
+	Offline int64 `json:"offline" toon:"offline"`
+	// Collectors behind the target version.
+	Outdated int64 `json:"outdated" toon:"outdated"`
+	// Outdated collectors blocked from upgrading.
+	OutdatedBlocked int64 `json:"outdated_blocked" toon:"outdated_blocked"`
+	// Online outdated collectors with auto-upgrade enabled.
+	OutdatedOnlineAutoEnabled int64 `json:"outdated_online_auto_enabled" toon:"outdated_online_auto_enabled"`
+	// Collectors in upgrade probation.
+	Probation int64 `json:"probation" toon:"probation"`
+	// Collectors rolled back after upgrade.
+	RolledBack int64 `json:"rolled_back" toon:"rolled_back"`
+	// Collectors with unknown version.
+	Unknown int64 `json:"unknown" toon:"unknown"`
+	// Collector counts grouped by version.
+	Versions []O11yCollectorVersionCount `json:"versions" toon:"versions"`
+}
+
+// O11yCredentialEmptyRequest is generated from the Flashduty OpenAPI schema.
+type O11yCredentialEmptyRequest struct{}
+
+// O11yCredentialInfoRequest is generated from the Flashduty OpenAPI schema.
+type O11yCredentialInfoRequest struct {
+	// Write credential UUID.
+	CredentialID string `json:"credential_id" toon:"credential_id"`
+}
+
+// O11yCredentialItem is generated from the Flashduty OpenAPI schema.
+type O11yCredentialItem struct {
+	// Creation time (Unix timestamp in milliseconds).
+	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
+	// Member ID that created the credential.
+	CreatedBy int64 `json:"created_by" toon:"created_by"`
+	// Write credential UUID.
+	ID string `json:"id" toon:"id"`
+	// Last ingestion time using this credential (Unix timestamp in milliseconds); 0 if unused.
+	LastUsedAt TimestampMilli `json:"last_used_at" toon:"last_used_at"`
+	// Display name of the write credential.
+	Name string `json:"name" toon:"name"`
+	// Non-secret prefix identifying the credential.
+	Prefix string `json:"prefix" toon:"prefix"`
+	// Whether the encrypted secret can still be retrieved.
+	Retrievable bool `json:"retrievable" toon:"retrievable"`
+	// Revocation time (Unix timestamp in milliseconds); 0 if active.
+	RevokedAt TimestampMilli `json:"revoked_at" toon:"revoked_at"`
+	// Member ID that revoked the credential; 0 if active.
+	RevokedBy int64 `json:"revoked_by" toon:"revoked_by"`
+}
+
+// O11yCredentialListResponse is generated from the Flashduty OpenAPI schema.
+type O11yCredentialListResponse struct {
+	// Write credentials in the account (without secret values).
+	Items []O11yCredentialItem `json:"items" toon:"items"`
+}
+
+// O11yDashboardActor is generated from the Flashduty OpenAPI schema.
+type O11yDashboardActor struct {
+	// Member ID (0 indicates the account principal itself).
+	ID uint64 `json:"id" toon:"id"`
+	// Display name of the member at the time of the action.
+	Name string `json:"name" toon:"name"`
+}
+
+// O11yDashboardApplyHint is generated from the Flashduty OpenAPI schema.
+type O11yDashboardApplyHint struct {
+	// Stable hint code.
+	Code string `json:"code" toon:"code"`
+	// Human-readable hint message.
+	Message string `json:"message" toon:"message"`
+}
+
+// O11yDashboardApplyItem is generated from the Flashduty OpenAPI schema.
+type O11yDashboardApplyItem struct {
+	// Planned or executed action. One of: create, update, unchanged, delete, none.
+	Action string `json:"action" toon:"action"`
+	// Field-level differences for updates.
+	Diff []O11yDashboardFieldDiff `json:"diff" toon:"diff"`
+	// Target folder path (slash-separated).
+	Folder string `json:"folder" toon:"folder"`
+	// Target folder ID.
+	FolderID uint64 `json:"folder_id" toon:"folder_id"`
+	// Informational hints about this item.
+	Hints []O11yDashboardApplyHint `json:"hints" toon:"hints"`
+	// Dashboard UUIDv7 ID when known or assigned.
+	ID string `json:"id" toon:"id"`
+	// Zero-based index of the document in the request documents array.
+	Index int64 `json:"index" toon:"index"`
+	// Document kind. Allowed value: dashboard.
+	Kind string `json:"kind" toon:"kind"`
+	// Human-readable error message when status is failed.
+	Message string `json:"message" toon:"message"`
+	// Dashboard name.
+	Name string `json:"name" toon:"name"`
+	// Error reason code when status is failed.
+	Reason string `json:"reason" toon:"reason"`
+	// Item outcome status. One of: ok, failed.
+	Status string `json:"status" toon:"status"`
+	// Current version during dry-run, or new version after execution.
+	Version int64 `json:"version" toon:"version"`
+	// Detailed field violations when status is failed.
+	Violations []O11yDashboardViolation `json:"violations" toon:"violations"`
+}
+
+// O11yDashboardApplySummary is generated from the Flashduty OpenAPI schema.
+type O11yDashboardApplySummary struct {
+	// Number of documents created (or planned to be created).
+	Create int64 `json:"create" toon:"create"`
+	// Number of documents deleted (or planned to be deleted).
+	Delete int64 `json:"delete" toon:"delete"`
+	// Number of documents that failed validation or execution.
+	Failed int64 `json:"failed" toon:"failed"`
+	// Number of documents with no effective changes.
+	Unchanged int64 `json:"unchanged" toon:"unchanged"`
+	// Number of documents updated (or planned to be updated).
+	Update int64 `json:"update" toon:"update"`
+}
+
+// O11yDashboardBatchDeleteRequest is generated from the Flashduty OpenAPI schema.
+type O11yDashboardBatchDeleteRequest struct {
+	// List of dashboards ({id, version, kind?}) to move to the trash (up to 5000).
+	Documents []O11yDashboardDeleteDocument `json:"documents" toon:"documents"`
+	// When true, validate and preview deletions without moving anything to the trash.
+	DryRun *bool `json:"dry_run,omitempty" toon:"dry_run,omitempty"`
+}
+
+// O11yDashboardBatchDeleteResponse is generated from the Flashduty OpenAPI schema.
+type O11yDashboardBatchDeleteResponse struct {
+	// Whether any dashboard was (or would be) moved to the trash.
+	Changed bool `json:"changed" toon:"changed"`
+	// Whether the request ran in dry-run mode.
+	DryRun bool `json:"dry_run" toon:"dry_run"`
+	// Per-document validation and deletion results.
+	Items   []O11yDashboardApplyItem  `json:"items" toon:"items"`
+	Summary O11yDashboardApplySummary `json:"summary" toon:"summary"`
+}
+
+// O11yDashboardBuiltinItem is generated from the Flashduty OpenAPI schema.
+type O11yDashboardBuiltinItem struct {
+	// Always true for built-in integration dashboards.
+	Builtin bool `json:"builtin" toon:"builtin"`
+	// Built-in dashboard identifier within the integration.
+	ID string `json:"id" toon:"id"`
+	// Identifier of the integration owning this dashboard.
+	IntegrationID string `json:"integration_id" toon:"integration_id"`
+	// Localized display name of the integration.
+	IntegrationName string `json:"integration_name" toon:"integration_name"`
+	// Localized display name of the built-in dashboard.
+	Name string `json:"name" toon:"name"`
+	// Optional target object type associated with the dashboard.
+	ObjectType string `json:"object_type" toon:"object_type"`
+}
+
+// O11yDashboardCreateRequest is generated from the Flashduty OpenAPI schema.
+type O11yDashboardCreateRequest struct {
+	// Dashboard definition JSON conforming to dashboard.v1 (max 1 MiB compact).
+	Definition map[string]any `json:"definition" toon:"definition"`
+	// ID of the folder to create the dashboard in (required, positive integer).
+	FolderID uint64 `json:"folder_id" toon:"folder_id"`
+	// Dashboard schema version. Allowed value: dashboard.v1.
+	SchemaVersion string `json:"schema_version" toon:"schema_version"`
+}
+
+// O11yDashboardDeleteDocument is generated from the Flashduty OpenAPI schema.
+type O11yDashboardDeleteDocument struct {
+	// Canonical lowercase UUIDv7 ID of the dashboard to delete.
+	ID string `json:"id" toon:"id"`
+	// Optional document kind. Allowed value: dashboard.
+	Kind *string `json:"kind,omitempty" toon:"kind,omitempty"`
+	// Current dashboard version for optimistic concurrency check.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yDashboardDeleteRequest is generated from the Flashduty OpenAPI schema.
+type O11yDashboardDeleteRequest struct {
+	// Canonical lowercase UUIDv7 ID of the dashboard to move to the trash.
+	DashboardID string `json:"dashboard_id" toon:"dashboard_id"`
+	// Current dashboard version for optimistic concurrency check.
+	Version uint64 `json:"version" toon:"version"`
+}
+
+// O11yDashboardDeleteResponse is generated from the Flashduty OpenAPI schema.
+type O11yDashboardDeleteResponse struct {
+	// ID of the deleted dashboard.
+	ID string `json:"id" toon:"id"`
+	// New revision number after moving to the trash (used when restoring).
+	Version uint64 `json:"version" toon:"version"`
+}
+
+// O11yDashboardExportRequest is generated from the Flashduty OpenAPI schema.
+type O11yDashboardExportRequest struct {
+	// Export only the specified dashboard IDs (up to 5000). Mutually exclusive with folder_id.
+	DashboardIDs []string `json:"dashboard_ids,omitempty" toon:"dashboard_ids,omitempty"`
+	// Export dashboards in this folder and its subfolders. Mutually exclusive with dashboard_ids.
+	FolderID uint64 `json:"folder_id,omitempty" toon:"folder_id,omitempty"`
+	// When true, omit id, version, and folder_id and emit folder path for cross-account portability.
+	Portable *bool `json:"portable,omitempty" toon:"portable,omitempty"`
+}
+
+// O11yDashboardExportResponse is generated from the Flashduty OpenAPI schema.
+type O11yDashboardExportResponse struct {
+	// Exported dashboard documents sorted by folder path and name, ready for /o11y/dashboard/save.
+	Documents []map[string]any `json:"documents" toon:"documents"`
+	// Requested dashboard IDs that were not found in this account.
+	Missing []string `json:"missing" toon:"missing"`
+	// Non-fatal warnings produced during export.
+	Warnings []O11yDashboardWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yDashboardFieldDiff is generated from the Flashduty OpenAPI schema.
+type O11yDashboardFieldDiff struct {
+	// Field path that changed.
+	Field string `json:"field" toon:"field"`
+	// New JSON value (null if removed).
+	New any `json:"new" toon:"new"`
+	// Previous JSON value (null if absent).
+	Old any `json:"old" toon:"old"`
+}
+
+// O11yDashboardFilter is generated from the Flashduty OpenAPI schema.
+type O11yDashboardFilter struct {
+	// When true, return only dashboards starred by the caller.
+	Starred *bool `json:"starred,omitempty" toon:"starred,omitempty"`
+}
+
+// O11yDashboardInfoRequest is generated from the Flashduty OpenAPI schema.
+type O11yDashboardInfoRequest struct {
+	// Canonical lowercase UUIDv7 ID of the dashboard.
+	DashboardID string `json:"dashboard_id" toon:"dashboard_id"`
+}
+
+// O11yDashboardItem is generated from the Flashduty OpenAPI schema.
+type O11yDashboardItem struct {
+	// Creation time as a Unix timestamp in milliseconds.
+	CreatedAt TimestampMilli     `json:"created_at" toon:"created_at"`
+	CreatedBy O11yDashboardActor `json:"created_by" toon:"created_by"`
+	// Optional dashboard description.
+	Description string `json:"description" toon:"description"`
+	// Ancestor folder names from top level down to the current folder.
+	FolderBreadcrumb []string `json:"folder_breadcrumb" toon:"folder_breadcrumb"`
+	// ID of the folder containing this dashboard.
+	FolderID uint64 `json:"folder_id" toon:"folder_id"`
+	// Dashboard ID (canonical lowercase UUIDv7).
+	ID string `json:"id" toon:"id"`
+	// Dashboard title.
+	Name string `json:"name" toon:"name"`
+	// Whether the caller has starred this dashboard.
+	Starred bool `json:"starred" toon:"starred"`
+	// Last update time as a Unix timestamp in milliseconds.
+	UpdatedAt TimestampMilli     `json:"updated_at" toon:"updated_at"`
+	UpdatedBy O11yDashboardActor `json:"updated_by" toon:"updated_by"`
+	// Current optimistic concurrency revision number.
+	Version uint64 `json:"version" toon:"version"`
+	// Whether the caller has folder edit permission on this dashboard.
+	Writable bool `json:"writable" toon:"writable"`
+}
+
+// O11yDashboardListRequest is generated from the Flashduty OpenAPI schema.
+type O11yDashboardListRequest struct {
+	// Pagination cursor returned as next_cursor from the previous page.
+	Cursor string              `json:"cursor,omitempty" toon:"cursor,omitempty"`
+	Filter O11yDashboardFilter `json:"filter,omitzero" toon:"filter,omitempty"`
+	// Filter dashboards under this folder (0 or omitted means no folder filter).
+	FolderID uint64 `json:"folder_id,omitempty" toon:"folder_id,omitempty"`
+	// Include dashboards in subfolders when folder_id is set (default true).
+	IncludeSubfolders *bool `json:"include_subfolders,omitempty" toon:"include_subfolders,omitempty"`
+	// Page size between 1 and 100 (default 20).
+	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// Whitespace-separated search keywords matched against name and description (max 128 chars).
+	Query string `json:"query,omitempty" toon:"query,omitempty"`
+	// Folder visibility scope. One of: mine, all. Defaults to mine when folder_id is omitted, or all when folder_id is set.
+	Scope string `json:"scope,omitempty" toon:"scope,omitempty"`
+	// Sort field. One of: name, updated_at (default updated_at).
+	SortBy string `json:"sort_by,omitempty" toon:"sort_by,omitempty"`
+	// Sort direction. One of: asc, desc (default asc for name, desc for updated_at).
+	SortOrder string `json:"sort_order,omitempty" toon:"sort_order,omitempty"`
+}
+
+// O11yDashboardListResponse is generated from the Flashduty OpenAPI schema.
+type O11yDashboardListResponse struct {
+	// Page of dashboard summary items.
+	Items []O11yDashboardItem `json:"items" toon:"items"`
+	// Opaque cursor for the next page; empty when no more items exist.
+	NextCursor string `json:"next_cursor" toon:"next_cursor"`
+	// True if team membership lookup failed and writable/mine flags fell back to no teams.
+	TeamLookupFailed bool `json:"team_lookup_failed" toon:"team_lookup_failed"`
+	// Total number of matching dashboards.
+	Total int64 `json:"total" toon:"total"`
+}
+
+// O11yDashboardMoveRequest is generated from the Flashduty OpenAPI schema.
+type O11yDashboardMoveRequest struct {
+	// Canonical lowercase UUIDv7 ID of the dashboard to move.
+	DashboardID string `json:"dashboard_id" toon:"dashboard_id"`
+	// Destination folder ID (must be writable by the caller).
+	FolderID uint64 `json:"folder_id" toon:"folder_id"`
+	// Current dashboard version for optimistic concurrency check.
+	Version uint64 `json:"version" toon:"version"`
+}
+
+// O11yDashboardMutateResponse is generated from the Flashduty OpenAPI schema.
+type O11yDashboardMutateResponse struct {
+	// Whether the operation modified the stored dashboard and created a new revision.
+	Changed  bool                  `json:"changed" toon:"changed"`
+	Resource O11yDashboardResource `json:"resource" toon:"resource"`
+}
+
+// O11yDashboardQueryLanguageUpgrade is generated from the Flashduty OpenAPI schema.
+type O11yDashboardQueryLanguageUpgrade struct {
+	// Latest available version of that query language.
+	Latest string `json:"latest" toon:"latest"`
+	// JSON Pointer to the query_language field inside the dashboard definition.
+	Path string `json:"path" toon:"path"`
+	// Current query language version stored in the definition.
+	QueryLanguage string `json:"query_language" toon:"query_language"`
+}
+
+// O11yDashboardResource is generated from the Flashduty OpenAPI schema.
+type O11yDashboardResource struct {
+	// Creation time as a Unix timestamp in milliseconds.
+	CreatedAt TimestampMilli     `json:"created_at" toon:"created_at"`
+	CreatedBy O11yDashboardActor `json:"created_by" toon:"created_by"`
+	// Dashboard definition JSON conforming to dashboard.v1.
+	Definition map[string]any `json:"definition" toon:"definition"`
+	// Ancestor folder names from top level down to the current folder.
+	FolderBreadcrumb []string `json:"folder_breadcrumb" toon:"folder_breadcrumb"`
+	// ID of the folder containing this dashboard.
+	FolderID uint64 `json:"folder_id" toon:"folder_id"`
+	// Dashboard ID (canonical lowercase UUIDv7).
+	ID string `json:"id" toon:"id"`
+	// Queries using older language versions; omitted when all queries are current.
+	QueryLanguageUpgrades []O11yDashboardQueryLanguageUpgrade `json:"query_language_upgrades" toon:"query_language_upgrades"`
+	// Dashboard schema version. Allowed value: dashboard.v1.
+	SchemaVersion string `json:"schema_version" toon:"schema_version"`
+	// Whether the caller starred this dashboard (present in info responses).
+	Starred bool `json:"starred" toon:"starred"`
+	// Last update time as a Unix timestamp in milliseconds.
+	UpdatedAt TimestampMilli     `json:"updated_at" toon:"updated_at"`
+	UpdatedBy O11yDashboardActor `json:"updated_by" toon:"updated_by"`
+	// Optimistic concurrency revision number incremented on every change.
+	Version uint64 `json:"version" toon:"version"`
+	// Whether the caller has folder edit permission on this dashboard.
+	Writable bool `json:"writable" toon:"writable"`
+}
+
+// O11yDashboardRestoreRequest is generated from the Flashduty OpenAPI schema.
+type O11yDashboardRestoreRequest struct {
+	// Canonical lowercase UUIDv7 ID of the trashed dashboard to restore.
+	DashboardID string `json:"dashboard_id" toon:"dashboard_id"`
+	// Optional destination folder ID; defaults to the original folder. Required if the original folder was deleted (Admin only).
+	FolderID uint64 `json:"folder_id,omitempty" toon:"folder_id,omitempty"`
+	// Current version of the trashed dashboard.
+	Version uint64 `json:"version" toon:"version"`
+}
+
+// O11yDashboardRevisionInfoRequest is generated from the Flashduty OpenAPI schema.
+type O11yDashboardRevisionInfoRequest struct {
+	// Canonical lowercase UUIDv7 ID of the dashboard.
+	DashboardID string `json:"dashboard_id" toon:"dashboard_id"`
+	// Positive revision number to retrieve (last 20 revisions kept).
+	Revision uint64 `json:"revision" toon:"revision"`
+}
+
+// O11yDashboardRevisionItem is generated from the Flashduty OpenAPI schema.
+type O11yDashboardRevisionItem struct {
+	Actor O11yDashboardActor `json:"actor" toon:"actor"`
+	// Revision creation time as a Unix timestamp in milliseconds.
+	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
+	// Dashboard ID (canonical lowercase UUIDv7).
+	DashboardID string `json:"dashboard_id" toon:"dashboard_id"`
+	// Folder ID at the time of this revision.
+	FolderID uint64 `json:"folder_id" toon:"folder_id"`
+	// Optional change message submitted with the update.
+	Message string `json:"message" toon:"message"`
+	// Revision sequence number.
+	Revision uint64 `json:"revision" toon:"revision"`
+}
+
+// O11yDashboardRevisionListRequest is generated from the Flashduty OpenAPI schema.
+type O11yDashboardRevisionListRequest struct {
+	// Canonical lowercase UUIDv7 ID of the dashboard.
+	DashboardID string `json:"dashboard_id" toon:"dashboard_id"`
+}
+
+// O11yDashboardRevisionListResponse is generated from the Flashduty OpenAPI schema.
+type O11yDashboardRevisionListResponse struct {
+	// Recent revision metadata entries (up to the last 20 revisions).
+	Items []O11yDashboardRevisionItem `json:"items" toon:"items"`
+}
+
+// O11yDashboardRevisionResource is generated from the Flashduty OpenAPI schema.
+type O11yDashboardRevisionResource struct {
+	Actor O11yDashboardActor `json:"actor" toon:"actor"`
+	// Revision creation time as a Unix timestamp in milliseconds.
+	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
+	// Dashboard ID (canonical lowercase UUIDv7).
+	DashboardID string `json:"dashboard_id" toon:"dashboard_id"`
+	// Dashboard definition snapshot at this revision.
+	Definition map[string]any `json:"definition" toon:"definition"`
+	// Folder ID at the time of this revision.
+	FolderID uint64 `json:"folder_id" toon:"folder_id"`
+	// Optional change message submitted with the update.
+	Message string `json:"message" toon:"message"`
+	// Revision sequence number.
+	Revision uint64 `json:"revision" toon:"revision"`
+	// Dashboard schema version. Allowed value: dashboard.v1.
+	SchemaVersion string `json:"schema_version" toon:"schema_version"`
+}
+
+// O11yDashboardSaveDocument is generated from the Flashduty OpenAPI schema.
+type O11yDashboardSaveDocument struct {
+	// Dashboard definition JSON conforming to dashboard.v1.
+	Definition map[string]any `json:"definition" toon:"definition"`
+	// Target folder path (e.g. infra/core). Mutually exclusive with folder_id.
+	Folder *string `json:"folder,omitempty" toon:"folder,omitempty"`
+	// Target folder ID in this account. Mutually exclusive with folder.
+	FolderID *uint64 `json:"folder_id,omitempty" toon:"folder_id,omitempty"`
+	// Existing dashboard UUIDv7 ID to update. Omit to create a new dashboard.
+	ID string `json:"id,omitempty" toon:"id,omitempty"`
+	// Document kind. Allowed value: dashboard.
+	Kind string `json:"kind" toon:"kind"`
+	// Dashboard schema version. Allowed value: dashboard.v1.
+	SchemaVersion *string `json:"schema_version,omitempty" toon:"schema_version,omitempty"`
+	// Current dashboard version; required when id is provided, must be omitted when creating.
+	Version *int64 `json:"version,omitempty" toon:"version,omitempty"`
+}
+
+// O11yDashboardSaveRequest is generated from the Flashduty OpenAPI schema.
+type O11yDashboardSaveRequest struct {
+	// Dashboard documents to create or update (up to 5000 per request).
+	Documents []O11yDashboardSaveDocument `json:"documents" toon:"documents"`
+	// When true, validate and compute diffs without persisting changes.
+	DryRun *bool `json:"dry_run,omitempty" toon:"dry_run,omitempty"`
+}
+
+// O11yDashboardSaveResponse is generated from the Flashduty OpenAPI schema.
+type O11yDashboardSaveResponse struct {
+	// Whether any document was (or would be) created or updated.
+	Changed bool `json:"changed" toon:"changed"`
+	// Saved dashboard documents with assigned IDs and versions (omitted when dry_run is true).
+	Documents []map[string]any `json:"documents" toon:"documents"`
+	// Whether the request ran in dry-run mode.
+	DryRun bool `json:"dry_run" toon:"dry_run"`
+	// Per-document validation and execution results.
+	Items   []O11yDashboardApplyItem  `json:"items" toon:"items"`
+	Summary O11yDashboardApplySummary `json:"summary" toon:"summary"`
+}
+
+// O11yDashboardSearchRequest is generated from the Flashduty OpenAPI schema.
+type O11yDashboardSearchRequest struct {
+	// Pagination cursor returned as next_cursor from the previous page.
+	Cursor string              `json:"cursor,omitempty" toon:"cursor,omitempty"`
+	Filter O11yDashboardFilter `json:"filter,omitzero" toon:"filter,omitempty"`
+	// Page size between 1 and 100 (default 20).
+	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// Display language for built-in integration dashboard names. One of: en-US, zh-CN (default en-US).
+	Locale string `json:"locale,omitempty" toon:"locale,omitempty"`
+	// Required search keywords matched against names and descriptions (max 128 chars).
+	Query string `json:"query" toon:"query"`
+	// Folder visibility scope. One of: mine, all (default all).
+	Scope string `json:"scope,omitempty" toon:"scope,omitempty"`
+	// Sort field. One of: name, updated_at (default updated_at).
+	SortBy string `json:"sort_by,omitempty" toon:"sort_by,omitempty"`
+	// Sort direction. One of: asc, desc (default asc for name, desc for updated_at).
+	SortOrder string `json:"sort_order,omitempty" toon:"sort_order,omitempty"`
+}
+
+// O11yDashboardSearchResponse is generated from the Flashduty OpenAPI schema.
+type O11yDashboardSearchResponse struct {
+	// Matching built-in integration dashboards (up to 20, first page only, excluded when filter.starred is true).
+	BuiltinItems []O11yDashboardBuiltinItem `json:"builtin_items" toon:"builtin_items"`
+	// Page of matching user dashboards.
+	Items []O11yDashboardItem `json:"items" toon:"items"`
+	// Opaque cursor for the next page; empty when no more items exist.
+	NextCursor string `json:"next_cursor" toon:"next_cursor"`
+	// True if team membership lookup failed.
+	TeamLookupFailed bool `json:"team_lookup_failed" toon:"team_lookup_failed"`
+	// Total number of matching user dashboards (excludes builtin_items).
+	Total int64 `json:"total" toon:"total"`
+}
+
+// O11yDashboardStarRequest is generated from the Flashduty OpenAPI schema.
+type O11yDashboardStarRequest struct {
+	// Canonical lowercase UUIDv7 ID of the dashboard to star or unstar.
+	DashboardID string `json:"dashboard_id" toon:"dashboard_id"`
+}
+
+// O11yDashboardStarResponse is generated from the Flashduty OpenAPI schema.
+type O11yDashboardStarResponse struct {
+	// Dashboard ID.
+	DashboardID string `json:"dashboard_id" toon:"dashboard_id"`
+	// Resulting star state for the current member.
+	Starred bool `json:"starred" toon:"starred"`
+}
+
+// O11yDashboardTrashItem is generated from the Flashduty OpenAPI schema.
+type O11yDashboardTrashItem struct {
+	// Deletion time as a Unix timestamp in milliseconds.
+	DeletedAt TimestampMilli     `json:"deleted_at" toon:"deleted_at"`
+	DeletedBy O11yDashboardActor `json:"deleted_by" toon:"deleted_by"`
+	// Optional dashboard description.
+	Description string `json:"description" toon:"description"`
+	// Ancestor folder names; empty if the folder was deleted.
+	FolderBreadcrumb []string `json:"folder_breadcrumb" toon:"folder_breadcrumb"`
+	// ID of the folder the dashboard belonged to before deletion.
+	FolderID uint64 `json:"folder_id" toon:"folder_id"`
+	// Dashboard ID (canonical lowercase UUIDv7).
+	ID string `json:"id" toon:"id"`
+	// Dashboard title.
+	Name string `json:"name" toon:"name"`
+	// Scheduled permanent purge time as a Unix timestamp in milliseconds.
+	PurgeAt TimestampMilli `json:"purge_at" toon:"purge_at"`
+	// Current revision number (required when restoring).
+	Version uint64 `json:"version" toon:"version"`
+}
+
+// O11yDashboardTrashListRequest is generated from the Flashduty OpenAPI schema.
+type O11yDashboardTrashListRequest struct {
+	// Pagination cursor returned as next_cursor from the previous page.
+	Cursor string `json:"cursor,omitempty" toon:"cursor,omitempty"`
+	// Page size between 1 and 100 (default 20).
+	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// Sort field. One of: name, deleted_at (default deleted_at).
+	SortBy string `json:"sort_by,omitempty" toon:"sort_by,omitempty"`
+	// Sort direction. One of: asc, desc (default asc for name, desc for deleted_at).
+	SortOrder string `json:"sort_order,omitempty" toon:"sort_order,omitempty"`
+}
+
+// O11yDashboardTrashListResponse is generated from the Flashduty OpenAPI schema.
+type O11yDashboardTrashListResponse struct {
+	// Page of trashed dashboards the caller can restore.
+	Items []O11yDashboardTrashItem `json:"items" toon:"items"`
+	// Opaque cursor for the next page; empty when no more items exist.
+	NextCursor string `json:"next_cursor" toon:"next_cursor"`
+	// Number of days deleted dashboards remain in the trash (30).
+	RetentionDays int64 `json:"retention_days" toon:"retention_days"`
+	// True if team membership lookup failed.
+	TeamLookupFailed bool `json:"team_lookup_failed" toon:"team_lookup_failed"`
+	// Total number of trashed dashboards visible to the caller.
+	Total int64 `json:"total" toon:"total"`
+}
+
+// O11yDashboardUpdateRequest is generated from the Flashduty OpenAPI schema.
+type O11yDashboardUpdateRequest struct {
+	// Canonical lowercase UUIDv7 ID of the dashboard to update.
+	DashboardID string `json:"dashboard_id" toon:"dashboard_id"`
+	// Updated dashboard definition JSON conforming to dashboard.v1.
+	Definition map[string]any `json:"definition" toon:"definition"`
+	// Optional revision message (max 1024 characters, no NUL).
+	Message string `json:"message,omitempty" toon:"message,omitempty"`
+	// Dashboard schema version. Allowed value: dashboard.v1.
+	SchemaVersion string `json:"schema_version" toon:"schema_version"`
+	// Current dashboard version for optimistic concurrency check.
+	Version uint64 `json:"version" toon:"version"`
+}
+
+// O11yDashboardViolation is generated from the Flashduty OpenAPI schema.
+type O11yDashboardViolation struct {
+	// Stable error reason code.
+	Code string `json:"code" toon:"code"`
+	// Full field path where the violation occurred.
+	Field string `json:"field" toon:"field"`
+	// Human-readable description of the violation.
+	Message string `json:"message" toon:"message"`
+}
+
+// O11yDashboardWarning is generated from the Flashduty OpenAPI schema.
+type O11yDashboardWarning struct {
+	// Stable warning code.
+	Code string `json:"code" toon:"code"`
+	// Optional related field path.
+	Field string `json:"field" toon:"field"`
+	// Human-readable warning message.
+	Message string `json:"message" toon:"message"`
+}
+
+// O11yDiagnosticRunRequest is generated from the Flashduty OpenAPI schema.
+type O11yDiagnosticRunRequest struct {
+	// Data source identifier (defaults to o11y_collector for objects).
+	DataSource string `json:"data_source,omitempty" toon:"data_source,omitempty"`
+	// Object identity label map.
+	Identity map[string]any `json:"identity,omitempty" toon:"identity,omitempty"`
+	// Collector instance UID for collector-scoped diagnostics (mutually exclusive with object identity).
+	InstanceUid string `json:"instance_uid,omitempty" toon:"instance_uid,omitempty"`
+	// Alias of type for compatibility.
+	ObjectType string `json:"object_type,omitempty" toon:"object_type,omitempty"`
+	// Tool-specific input parameters.
+	Params map[string]any `json:"params,omitempty" toon:"params,omitempty"`
+	// Live diagnostic tool name to execute.
+	Tool string `json:"tool" toon:"tool"`
+	// Object type for object-scoped diagnostics (mutually exclusive with instance_uid).
+	Type string `json:"type,omitempty" toon:"type,omitempty"`
+}
+
+// O11yDiagnosticRunResponse is generated from the Flashduty OpenAPI schema.
+type O11yDiagnosticRunResponse struct {
+	// When the collector captured the diagnostic data (Unix timestamp in milliseconds).
+	CollectedAt TimestampMilli `json:"collected_at" toon:"collected_at"`
+	// Tool-specific structured diagnostic payload.
+	Data map[string]any `json:"data" toon:"data"`
+	// Execution duration in milliseconds.
+	DurationMs int64 `json:"duration_ms" toon:"duration_ms"`
+	// Executed diagnostic tool name.
+	Tool string `json:"tool" toon:"tool"`
+	// Whether the diagnostic output was truncated to fit size limits.
+	Truncated bool `json:"truncated" toon:"truncated"`
+	// Non-fatal warnings produced during diagnostic execution.
+	Warnings []string `json:"warnings" toon:"warnings"`
+}
+
+// O11yDiagnosticToolsRequest is generated from the Flashduty OpenAPI schema.
+type O11yDiagnosticToolsRequest struct {
+	// Data source identifier (defaults to o11y_collector for objects).
+	DataSource string `json:"data_source,omitempty" toon:"data_source,omitempty"`
+	// Object identity label map.
+	Identity map[string]any `json:"identity,omitempty" toon:"identity,omitempty"`
+	// Collector instance UID for collector-scoped diagnostics (mutually exclusive with object identity).
+	InstanceUid string `json:"instance_uid,omitempty" toon:"instance_uid,omitempty"`
+	// Alias of type for compatibility.
+	ObjectType string `json:"object_type,omitempty" toon:"object_type,omitempty"`
+	// Object type for object-scoped diagnostics (mutually exclusive with instance_uid).
+	Type string `json:"type,omitempty" toon:"type,omitempty"`
+}
+
+// O11yDiagnosticToolsResponse is generated from the Flashduty OpenAPI schema.
+type O11yDiagnosticToolsResponse struct {
+	// Sorted list of available structured live diagnostic tool names.
+	Tools []string `json:"tools" toon:"tools"`
+	// Reason code when no tools are available (e.g. permission_denied, unsupported_type).
+	Unavailable string `json:"unavailable" toon:"unavailable"`
+}
+
+// O11yFolderApplyItem is generated from the Flashduty OpenAPI schema.
+type O11yFolderApplyItem struct {
+	// Planned or executed action. One of: create, update, unchanged, delete, none.
+	Action   string                 `json:"action" toon:"action"`
+	Contents O11yFolderContentsView `json:"contents" toon:"contents"`
+	// Field-level differences for updates.
+	Diff []O11yDashboardFieldDiff `json:"diff" toon:"diff"`
+	// Informational hints about this item.
+	Hints []O11yDashboardApplyHint `json:"hints" toon:"hints"`
+	// Folder ID when known or assigned.
+	ID uint64 `json:"id" toon:"id"`
+	// Zero-based index of the document in the request documents array.
+	Index int64 `json:"index" toon:"index"`
+	// Document kind. Allowed value: folder.
+	Kind string `json:"kind" toon:"kind"`
+	// Human-readable error message when status is failed.
+	Message string `json:"message" toon:"message"`
+	// Folder name.
+	Name string `json:"name" toon:"name"`
+	// Resulting full folder path (slash-separated).
+	Path string `json:"path" toon:"path"`
+	// Error reason code when status is failed.
+	Reason string `json:"reason" toon:"reason"`
+	// Item outcome status. One of: ok, failed.
+	Status string `json:"status" toon:"status"`
+	// Current version during dry-run, or new version after execution.
+	Version int64 `json:"version" toon:"version"`
+	// Detailed field violations when status is failed.
+	Violations []O11yDashboardViolation `json:"violations" toon:"violations"`
+}
+
+// O11yFolderBatchDeleteRequest is generated from the Flashduty OpenAPI schema.
+type O11yFolderBatchDeleteRequest struct {
+	// List of empty folders ({id, version, kind?}) to delete (up to 5000). Deleted deepest-first.
+	Documents []O11yFolderDeleteDocument `json:"documents" toon:"documents"`
+	// When true, validate and preview deletions without deleting folders.
+	DryRun *bool `json:"dry_run,omitempty" toon:"dry_run,omitempty"`
+}
+
+// O11yFolderBatchDeleteResponse is generated from the Flashduty OpenAPI schema.
+type O11yFolderBatchDeleteResponse struct {
+	// Whether any folder was (or would be) deleted.
+	Changed bool `json:"changed" toon:"changed"`
+	// Whether the request ran in dry-run mode.
+	DryRun bool `json:"dry_run" toon:"dry_run"`
+	// Per-document validation and deletion results.
+	Items   []O11yFolderApplyItem     `json:"items" toon:"items"`
+	Summary O11yDashboardApplySummary `json:"summary" toon:"summary"`
+}
+
+// O11yFolderContentsView is generated from the Flashduty OpenAPI schema.
+type O11yFolderContentsView struct {
+	// Up to 10 alert rule names in this folder.
+	AlertRules []string `json:"alert_rules" toon:"alert_rules"`
+	// Up to 10 direct child folder names.
+	ChildFolders []string `json:"child_folders" toon:"child_folders"`
+	// Up to 10 live dashboard names in this folder.
+	Dashboards []string `json:"dashboards" toon:"dashboards"`
+	// Up to 10 recording rule group names in this folder.
+	RecordingRuleGroups []string `json:"recording_rule_groups" toon:"recording_rule_groups"`
+	// Up to 10 SLO names in this folder.
+	SLOs []string `json:"slos" toon:"slos"`
+	// Total count of non-folder objects directly inside this folder.
+	Total int64 `json:"total" toon:"total"`
+}
+
+// O11yFolderCreateRequest is generated from the Flashduty OpenAPI schema.
+type O11yFolderCreateRequest struct {
+	// Optional folder description (up to 1000 characters).
+	Description string `json:"description,omitempty" toon:"description,omitempty"`
+	// Folder name (required, 1 to 100 characters).
+	Name string `json:"name" toon:"name"`
+	// Parent folder ID (0 or omitted creates a top-level folder).
+	ParentID uint64 `json:"parent_id,omitempty" toon:"parent_id,omitempty"`
+	// Optional owning team ID (0 means unassigned).
+	TeamID uint64 `json:"team_id,omitempty" toon:"team_id,omitempty"`
+}
+
+// O11yFolderDeleteDocument is generated from the Flashduty OpenAPI schema.
+type O11yFolderDeleteDocument struct {
+	// Positive folder ID to delete.
+	ID uint64 `json:"id" toon:"id"`
+	// Optional document kind. Allowed value: folder.
+	Kind *string `json:"kind,omitempty" toon:"kind,omitempty"`
+	// Current folder version for optimistic concurrency check.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yFolderDeleteRequest is generated from the Flashduty OpenAPI schema.
+type O11yFolderDeleteRequest struct {
+	// ID of the empty folder to delete.
+	FolderID uint64 `json:"folder_id" toon:"folder_id"`
+	// Current folder version for optimistic concurrency check.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yFolderDeleteResponse is generated from the Flashduty OpenAPI schema.
+type O11yFolderDeleteResponse struct {
+	// ID of the deleted folder.
+	ID uint64 `json:"id" toon:"id"`
+}
+
+// O11yFolderExportRequest is generated from the Flashduty OpenAPI schema.
+type O11yFolderExportRequest struct {
+	// Optional root folder ID to export with its descendants (0 or omitted exports all folders).
+	FolderID uint64 `json:"folder_id,omitempty" toon:"folder_id,omitempty"`
+	// When true, omit id, version, and team_id for cross-account portability.
+	Portable *bool `json:"portable,omitempty" toon:"portable,omitempty"`
+}
+
+// O11yFolderExportResponse is generated from the Flashduty OpenAPI schema.
+type O11yFolderExportResponse struct {
+	// Exported folder documents sorted by path, ready for /o11y/folder/save.
+	Documents []map[string]any `json:"documents" toon:"documents"`
+}
+
+// O11yFolderInfoRequest is generated from the Flashduty OpenAPI schema.
+type O11yFolderInfoRequest struct {
+	// ID of the folder to retrieve.
+	FolderID uint64 `json:"folder_id" toon:"folder_id"`
+}
+
+// O11yFolderInfoView is generated from the Flashduty OpenAPI schema.
+type O11yFolderInfoView struct {
+	// Creation time as a Unix timestamp in milliseconds.
+	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
+	// Member ID of the creator.
+	CreatedBy uint64 `json:"created_by" toon:"created_by"`
+	// Folder description.
+	Description string `json:"description" toon:"description"`
+	// Folder ID.
+	ID uint64 `json:"id" toon:"id"`
+	// Whether this folder belongs to the caller's scope.
+	Mine bool `json:"mine" toon:"mine"`
+	// Folder name.
+	Name string `json:"name" toon:"name"`
+	// Parent folder ID (0 for top-level folders).
+	ParentID uint64 `json:"parent_id" toon:"parent_id"`
+	// Owning team ID (0 if not assigned to a team).
+	TeamID uint64 `json:"team_id" toon:"team_id"`
+	// True if team membership lookup failed and writable/mine fell back to no teams.
+	TeamLookupFailed bool `json:"team_lookup_failed" toon:"team_lookup_failed"`
+	// Last update time as a Unix timestamp in milliseconds.
+	UpdatedAt TimestampMilli `json:"updated_at" toon:"updated_at"`
+	// Member ID of the last updater.
+	UpdatedBy uint64 `json:"updated_by" toon:"updated_by"`
+	// Optimistic concurrency version number.
+	Version int64 `json:"version" toon:"version"`
+	// Whether the caller may edit, move, or delete this folder.
+	Writable bool `json:"writable" toon:"writable"`
+}
+
+// O11yFolderListRequest is generated from the Flashduty OpenAPI schema.
+type O11yFolderListRequest struct {
+	// Visibility view. One of: all, mine (default all). mine includes ancestors of matching folders.
+	View string `json:"view,omitempty" toon:"view,omitempty"`
+}
+
+// O11yFolderListResponse is generated from the Flashduty OpenAPI schema.
+type O11yFolderListResponse struct {
+	// Matching folders.
+	Items []O11yFolderView `json:"items" toon:"items"`
+	// True if team membership lookup failed and writable/mine fell back to no teams.
+	TeamLookupFailed bool `json:"team_lookup_failed" toon:"team_lookup_failed"`
+}
+
+// O11yFolderMoveRequest is generated from the Flashduty OpenAPI schema.
+type O11yFolderMoveRequest struct {
+	// ID of the folder to move.
+	FolderID uint64 `json:"folder_id" toon:"folder_id"`
+	// New parent folder ID (0 moves the folder to the top level).
+	ParentID uint64 `json:"parent_id" toon:"parent_id"`
+	// Current folder version for optimistic concurrency check.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yFolderSaveDocument is generated from the Flashduty OpenAPI schema.
+type O11yFolderSaveDocument struct {
+	// Folder description (up to 1000 characters, defaults to empty).
+	Description *string `json:"description,omitempty" toon:"description,omitempty"`
+	// Existing folder ID to update. Omit to create a new folder.
+	ID *uint64 `json:"id,omitempty" toon:"id,omitempty"`
+	// Document kind. Allowed value: folder.
+	Kind string `json:"kind" toon:"kind"`
+	// Folder name (1 to 100 characters).
+	Name string `json:"name" toon:"name"`
+	// Parent folder path (e.g. infra/core; empty for top level). Mutually exclusive with parent_id.
+	Parent *string `json:"parent,omitempty" toon:"parent,omitempty"`
+	// Parent folder ID (0 for top level). Mutually exclusive with parent.
+	ParentID *uint64 `json:"parent_id,omitempty" toon:"parent_id,omitempty"`
+	// Owning team ID (defaults to 0 when omitted).
+	TeamID *uint64 `json:"team_id,omitempty" toon:"team_id,omitempty"`
+	// Current folder version; required when id is provided, must be omitted when creating.
+	Version *int64 `json:"version,omitempty" toon:"version,omitempty"`
+}
+
+// O11yFolderSaveRequest is generated from the Flashduty OpenAPI schema.
+type O11yFolderSaveRequest struct {
+	// Folder documents to create or update (up to 5000 per request). Account limit is 2000 folders and 10 levels.
+	Documents []O11yFolderSaveDocument `json:"documents" toon:"documents"`
+	// When true, validate and compute diffs without persisting changes.
+	DryRun *bool `json:"dry_run,omitempty" toon:"dry_run,omitempty"`
+}
+
+// O11yFolderSaveResponse is generated from the Flashduty OpenAPI schema.
+type O11yFolderSaveResponse struct {
+	// Whether any folder was (or would be) created or updated.
+	Changed bool `json:"changed" toon:"changed"`
+	// Saved folder documents with assigned IDs and versions (omitted when dry_run is true).
+	Documents []map[string]any `json:"documents" toon:"documents"`
+	// Whether the request ran in dry-run mode.
+	DryRun bool `json:"dry_run" toon:"dry_run"`
+	// Per-document validation and execution results.
+	Items   []O11yFolderApplyItem     `json:"items" toon:"items"`
+	Summary O11yDashboardApplySummary `json:"summary" toon:"summary"`
+}
+
+// O11yFolderUpdateRequest is generated from the Flashduty OpenAPI schema.
+type O11yFolderUpdateRequest struct {
+	// Folder description (up to 1000 characters; defaults to empty when omitted).
+	Description string `json:"description,omitempty" toon:"description,omitempty"`
+	// ID of the folder to update.
+	FolderID uint64 `json:"folder_id" toon:"folder_id"`
+	// Folder name (required, 1 to 100 characters).
+	Name string `json:"name" toon:"name"`
+	// Owning team ID (defaults to 0 when omitted).
+	TeamID uint64 `json:"team_id,omitempty" toon:"team_id,omitempty"`
+	// Current folder version for optimistic concurrency check.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yFolderView is generated from the Flashduty OpenAPI schema.
+type O11yFolderView struct {
+	// Creation time as a Unix timestamp in milliseconds.
+	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
+	// Member ID of the creator (0 for the account principal).
+	CreatedBy uint64 `json:"created_by" toon:"created_by"`
+	// Folder description (up to 1000 characters).
+	Description string `json:"description" toon:"description"`
+	// Folder ID.
+	ID uint64 `json:"id" toon:"id"`
+	// Whether this folder belongs to the caller's personal or team scope.
+	Mine bool `json:"mine" toon:"mine"`
+	// Folder name (1 to 100 characters, unique within its parent).
+	Name string `json:"name" toon:"name"`
+	// Parent folder ID (0 for top-level folders).
+	ParentID uint64 `json:"parent_id" toon:"parent_id"`
+	// Owning team ID (0 if not assigned to a team).
+	TeamID uint64 `json:"team_id" toon:"team_id"`
+	// Last update time as a Unix timestamp in milliseconds.
+	UpdatedAt TimestampMilli `json:"updated_at" toon:"updated_at"`
+	// Member ID of the last updater (0 for the account principal).
+	UpdatedBy uint64 `json:"updated_by" toon:"updated_by"`
+	// Optimistic concurrency version number.
+	Version int64 `json:"version" toon:"version"`
+	// Whether the caller may edit, move, or delete this folder.
+	Writable bool `json:"writable" toon:"writable"`
+}
+
+// O11yFolderWriteView is generated from the Flashduty OpenAPI schema.
+type O11yFolderWriteView struct {
+	// Whether the operation changed the folder and incremented its version.
+	Changed bool `json:"changed" toon:"changed"`
+	// Creation time as a Unix timestamp in milliseconds.
+	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
+	// Member ID of the creator.
+	CreatedBy uint64 `json:"created_by" toon:"created_by"`
+	// Folder description.
+	Description string `json:"description" toon:"description"`
+	// Folder ID.
+	ID uint64 `json:"id" toon:"id"`
+	// Whether this folder belongs to the caller's scope.
+	Mine bool `json:"mine" toon:"mine"`
+	// Folder name.
+	Name string `json:"name" toon:"name"`
+	// Parent folder ID (0 for top-level folders).
+	ParentID uint64 `json:"parent_id" toon:"parent_id"`
+	// Owning team ID (0 if not assigned to a team).
+	TeamID uint64 `json:"team_id" toon:"team_id"`
+	// Last update time as a Unix timestamp in milliseconds.
+	UpdatedAt TimestampMilli `json:"updated_at" toon:"updated_at"`
+	// Member ID of the last updater.
+	UpdatedBy uint64 `json:"updated_by" toon:"updated_by"`
+	// Optimistic concurrency version number.
+	Version int64 `json:"version" toon:"version"`
+	// Whether the caller may edit, move, or delete this folder.
+	Writable bool `json:"writable" toon:"writable"`
+}
+
+// O11yInfraObjectTypeDef is generated from the Flashduty OpenAPI schema.
+type O11yInfraObjectTypeDef struct {
+	// Localized object type name.
+	Name O11yObjectText `json:"name" toon:"name"`
+	// Object type identifier.
+	Type string `json:"type" toon:"type"`
+}
+
+// O11yInfraSummary is generated from the Flashduty OpenAPI schema.
+type O11yInfraSummary struct {
+	// True when all queries completed cleanly.
+	Complete bool `json:"complete" toon:"complete"`
+	// Per-type infrastructure summaries.
+	Items []O11yInfraTypeSummary `json:"items" toon:"items"`
+	// True when any type hit candidate bounds.
+	Truncated bool `json:"truncated" toon:"truncated"`
+	// Warnings produced during aggregation.
+	Warnings []O11yObjectWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yInfraSummaryError is generated from the Flashduty OpenAPI schema.
+type O11yInfraSummaryError struct {
+	// Failing data source name.
+	DataSource string `json:"data_source" toon:"data_source"`
+	// Failing measure name.
+	Measure string `json:"measure" toon:"measure"`
+	// Error message.
+	Message string `json:"message" toon:"message"`
+	// Error reason code.
+	Reason string `json:"reason" toon:"reason"`
+}
+
+// O11yInfraSummaryReason is generated from the Flashduty OpenAPI schema.
+type O11yInfraSummaryReason struct {
+	// True when below-threshold triggers attention.
+	Below bool `json:"below" toon:"below"`
+	// Distinct object count for this reason.
+	Count int64 `json:"count" toon:"count"`
+	// Localized display name.
+	DisplayName O11yObjectText `json:"display_name" toon:"display_name"`
+	// Display format hint.
+	Format string `json:"format" toon:"format"`
+	// Severity level: warning, critical, or unknown.
+	Level string `json:"level" toon:"level"`
+	// Metric name or "status".
+	Measure string `json:"measure" toon:"measure"`
+	// Human-readable description.
+	Message string `json:"message" toon:"message"`
+	// Status state detail.
+	State string `json:"state" toon:"state"`
+	// Threshold value.
+	Threshold float64 `json:"threshold" toon:"threshold"`
+	// Metric unit.
+	Unit string `json:"unit" toon:"unit"`
+}
+
+// O11yInfraSummarySample is generated from the Flashduty OpenAPI schema.
+type O11yInfraSummarySample struct {
+	// Relative console path.
+	ConsolePath string `json:"console_path" toon:"console_path"`
+	// Data source name.
+	DataSource string `json:"data_source" toon:"data_source"`
+	// Identity labels usable in /o11y/object/overview.
+	Identity map[string]string `json:"identity" toon:"identity"`
+	// Optional sub-kind.
+	Kind string `json:"kind" toon:"kind"`
+	// Severity level.
+	Level string `json:"level" toon:"level"`
+	// Object display name.
+	Name string `json:"name" toon:"name"`
+	// Object type identifier.
+	ObjectType string `json:"object_type" toon:"object_type"`
+	// Short reason descriptions.
+	Reasons []string `json:"reasons" toon:"reasons"`
+	// Object status.
+	Status string `json:"status" toon:"status"`
+}
+
+// O11yInfraTypeCategory is generated from the Flashduty OpenAPI schema.
+type O11yInfraTypeCategory struct {
+	// Category identifier.
+	ID string `json:"id" toon:"id"`
+	// Integrations under this category.
+	Integrations []O11yInfraTypeNode `json:"integrations" toon:"integrations"`
+	// Localized category name.
+	Name O11yObjectText `json:"name" toon:"name"`
+}
+
+// O11yInfraTypeListRequest is generated from the Flashduty OpenAPI schema.
+type O11yInfraTypeListRequest struct {
+	// End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// When true, include account-wide abnormal summary per object type.
+	IncludeSummary *bool `json:"include_summary,omitempty" toon:"include_summary,omitempty"`
+	// Optional subset of object types to summarize (up to 32).
+	ObjectTypes []string `json:"object_types,omitempty" toon:"object_types,omitempty"`
+	// Maximum abnormal samples per type (1 to 20, default 5).
+	SampleLimit *int64 `json:"sample_limit,omitempty" toon:"sample_limit,omitempty"`
+	// Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name (e.g. Asia/Shanghai).
+	Timezone *string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yInfraTypeListResponse is generated from the Flashduty OpenAPI schema.
+type O11yInfraTypeListResponse struct {
+	// Whether summary completed fully (only when include_summary is true).
+	Complete bool `json:"complete" toon:"complete"`
+	// Echoed end Unix timestamp in milliseconds (only when include_summary is true).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Infrastructure object type categories and integrations.
+	Items []O11yInfraTypeCategory `json:"items" toon:"items"`
+	// Echoed start Unix timestamp in milliseconds (only when include_summary is true).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Present when include_summary is true.
+	Summary O11yInfraSummary `json:"summary" toon:"summary"`
+	// Echoed timezone name (only when include_summary is true).
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Warnings (only when include_summary is true).
+	Warnings []O11yObjectWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yInfraTypeNode is generated from the Flashduty OpenAPI schema.
+type O11yInfraTypeNode struct {
+	// Whether this integration is built in.
+	Builtin bool `json:"builtin" toon:"builtin"`
+	// Integration identifier.
+	ID string `json:"id" toon:"id"`
+	// Localized integration name.
+	Name O11yObjectText `json:"name" toon:"name"`
+	// Infrastructure object types provided by the integration.
+	Objects []O11yInfraObjectTypeDef `json:"objects" toon:"objects"`
+}
+
+// O11yInfraTypeSummary is generated from the Flashduty OpenAPI schema.
+type O11yInfraTypeSummary struct {
+	// Objects requiring attention.
+	AttentionCount int64 `json:"attention_count" toon:"attention_count"`
+	// Evaluation coverage status.
+	Coverage string `json:"coverage" toon:"coverage"`
+	// Partial evaluation errors.
+	Errors []O11yInfraSummaryError `json:"errors" toon:"errors"`
+	// Object type identifier.
+	ObjectType string `json:"object_type" toon:"object_type"`
+	// Aggregated attention reasons.
+	Reasons []O11yInfraSummaryReason `json:"reasons" toon:"reasons"`
+	// Sample abnormal objects.
+	Samples []O11yInfraSummarySample `json:"samples" toon:"samples"`
+	// True when sample list was truncated.
+	SamplesTruncated bool `json:"samples_truncated" toon:"samples_truncated"`
+	// Summary status: ok, attention, no_data, unsupported, unknown, or error.
+	Status string `json:"status" toon:"status"`
+	// Rule used for online/health status.
+	StatusRule string `json:"status_rule" toon:"status_rule"`
+	// Whether health rules are configured.
+	SupportsHealthRules bool `json:"supports_health_rules" toon:"supports_health_rules"`
+	// Whether this object type reports online status.
+	SupportsStatus bool `json:"supports_status" toon:"supports_status"`
+	// Total objects observed.
+	Total int64 `json:"total" toon:"total"`
+	// True when candidate bounds were hit.
+	Truncated bool `json:"truncated" toon:"truncated"`
+	// Objects with unknown status.
+	UnknownCount int64 `json:"unknown_count" toon:"unknown_count"`
+}
+
+// O11yIngestDiagnosticAction is generated from the Flashduty OpenAPI schema.
+type O11yIngestDiagnosticAction struct {
+	// Destination category: data_pipeline, metric_pipeline, collector_config, credentials, daily_usage, integrations, view_host, or view_object.
+	Kind string `json:"kind" toon:"kind"`
+	// Console route path for remediating the issue.
+	Path string `json:"path" toon:"path"`
+}
+
+// O11yIngestDiagnosticItem is generated from the Flashduty OpenAPI schema.
+type O11yIngestDiagnosticItem struct {
+	// Optional remediation link.
+	Action O11yIngestDiagnosticAction `json:"action" toon:"action"`
+	// Aggregated occurrence count in the requested window.
+	Count int64 `json:"count" toon:"count"`
+	// Write credential UUID, or empty for platform-generated metrics.
+	CredentialID string `json:"credential_id" toon:"credential_id"`
+	// Write credential prefix.
+	CredentialPrefix string `json:"credential_prefix" toon:"credential_prefix"`
+	// First occurrence time (Unix timestamp in milliseconds).
+	FirstAt TimestampMilli `json:"first_at" toon:"first_at"`
+	// Localized remediation hint.
+	Hint O11yIngestText `json:"hint" toon:"hint"`
+	// Last occurrence time (Unix timestamp in milliseconds).
+	LastAt TimestampMilli `json:"last_at" toon:"last_at"`
+	// Gateway action: rejected, modified, or notice.
+	Outcome string `json:"outcome" toon:"outcome"`
+	// Diagnostic reason code.
+	Reason string `json:"reason" toon:"reason"`
+	// Associated rule ID for platform metric diagnostics.
+	RuleID string `json:"rule_id" toon:"rule_id"`
+	// Associated rule name; empty if deleted.
+	RuleName string `json:"rule_name" toon:"rule_name"`
+	// Representative sample for this diagnostic.
+	Sample O11yIngestDiagnosticSample `json:"sample" toon:"sample"`
+	// Affected signal: metrics, logs, traces, or empty for cross-signal codes.
+	Signal string `json:"signal" toon:"signal"`
+	// Platform metric source (e.g. recording_rule, derived), if applicable.
+	Source string `json:"source" toon:"source"`
+	// Localized short diagnostic title.
+	Title O11yIngestText `json:"title" toon:"title"`
+	// Unit for count: data_points, log_records, spans, requests, conflicts, objects, or records.
+	Unit string `json:"unit" toon:"unit"`
+}
+
+// O11yIngestDiagnosticListResponse is generated from the Flashduty OpenAPI schema.
+type O11yIngestDiagnosticListResponse struct {
+	// Effective range end (Unix timestamp in milliseconds).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Gateway ingestion diagnostic rows.
+	Items []O11yIngestDiagnosticItem `json:"items" toon:"items"`
+	// Metric pipeline node execution totals.
+	PipelineNodes []O11yIngestPipelineNode `json:"pipeline_nodes" toon:"pipeline_nodes"`
+	// Log and trace pipeline object execution totals.
+	PipelineObjects []O11yIngestPipelineObjectTotal `json:"pipeline_objects" toon:"pipeline_objects"`
+	// Effective range start (Unix timestamp in milliseconds).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Effective timezone used for the range.
+	Timezone string `json:"timezone" toon:"timezone"`
+}
+
+// O11yIngestDiagnosticSample is generated from the Flashduty OpenAPI schema.
+type O11yIngestDiagnosticSample struct {
+	// Structured diagnostic context payload, if present.
+	Context map[string]any `json:"context" toon:"context"`
+	// Human-readable diagnostic detail.
+	Detail string `json:"detail" toon:"detail"`
+	// Sample metric name, if applicable.
+	Metric string `json:"metric" toon:"metric"`
+}
+
+// O11yIngestEmptyRequest is generated from the Flashduty OpenAPI schema.
+type O11yIngestEmptyRequest struct{}
+
+// O11yIngestObjectDiagnosticListResponse is generated from the Flashduty OpenAPI schema.
+type O11yIngestObjectDiagnosticListResponse struct {
+	// When the diagnostic check ran (Unix timestamp in milliseconds).
+	CheckedAt TimestampMilli `json:"checked_at" toon:"checked_at"`
+	// Effective request end (Unix timestamp in milliseconds).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Diagnostic checks that could not complete.
+	Incomplete []O11yIngestObjectIncomplete `json:"incomplete" toon:"incomplete"`
+	// Object-level diagnostic rows (capped per reason code).
+	Items []map[string]any `json:"items" toon:"items"`
+	// Effective request start (Unix timestamp in milliseconds).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Effective timezone used for the range.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Total affected object count keyed by reason code (including unreturned rows).
+	Totals map[string]any `json:"totals" toon:"totals"`
+	// Actual checked time window (up to the last 1 hour).
+	Window O11yIngestObjectWindow `json:"window" toon:"window"`
+}
+
+// O11yIngestObjectIncomplete is generated from the Flashduty OpenAPI schema.
+type O11yIngestObjectIncomplete struct {
+	// Diagnostic reason category that could not be computed.
+	Category string `json:"category" toon:"category"`
+	// Query error reason explaining why computation was skipped.
+	Reason string `json:"reason" toon:"reason"`
+	// Localized category title.
+	Title O11yIngestText `json:"title" toon:"title"`
+}
+
+// O11yIngestObjectWindow is generated from the Flashduty OpenAPI schema.
+type O11yIngestObjectWindow struct {
+	// Actual checked window end (Unix timestamp in milliseconds).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Actual checked window start (Unix timestamp in milliseconds).
+	Start TimestampMilli `json:"start" toon:"start"`
+}
+
+// O11yIngestPipelineNode is generated from the Flashduty OpenAPI schema.
+type O11yIngestPipelineNode struct {
+	// Total metered bytes after node execution.
+	BytesAfter int64 `json:"bytes_after" toon:"bytes_after"`
+	// Total metered bytes before node execution.
+	BytesBefore int64 `json:"bytes_before" toon:"bytes_before"`
+	// Number of records that failed execution at this node.
+	Failures int64 `json:"failures" toon:"failures"`
+	// Number of records matched by the node.
+	Hits int64 `json:"hits" toon:"hits"`
+	// Pipeline node identifier.
+	Node string `json:"node" toon:"node"`
+	// Failure or skip counts keyed by reason.
+	Reasons map[string]any `json:"reasons" toon:"reasons"`
+	// Signal name (metrics, logs, or traces).
+	Signal string `json:"signal" toon:"signal"`
+	// Pipeline stage identifier.
+	Stage string `json:"stage" toon:"stage"`
+}
+
+// O11yIngestPipelineObjectTotal is generated from the Flashduty OpenAPI schema.
+type O11yIngestPipelineObjectTotal struct {
+	// Metered bytes after processing.
+	BytesAfter int64 `json:"bytes_after" toon:"bytes_after"`
+	// Metered bytes before processing.
+	BytesBefore int64 `json:"bytes_before" toon:"bytes_before"`
+	// Cumulative execution duration in nanoseconds.
+	DurationNs int64 `json:"duration_ns" toon:"duration_ns"`
+	// Failed record count.
+	Failures int64 `json:"failures" toon:"failures"`
+	// Matched record count.
+	Hits int64 `json:"hits" toon:"hits"`
+	// Pipeline object kind.
+	Kind string `json:"kind" toon:"kind"`
+	// Pipeline object ID.
+	ObjectID string `json:"object_id" toon:"object_id"`
+	// Counts keyed by reason.
+	Reasons map[string]any `json:"reasons" toon:"reasons"`
+	// Signal name (logs or traces).
+	Signal string `json:"signal" toon:"signal"`
+	// Skipped record count.
+	Skipped int64 `json:"skipped" toon:"skipped"`
+	// Retention tier ID, if applicable.
+	TierID string `json:"tier_id" toon:"tier_id"`
+	// Pipeline object version.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yIngestSourceItem is generated from the Flashduty OpenAPI schema.
+type O11yIngestSourceItem struct {
+	// Detected collector type.
+	CollectorType string `json:"collector_type" toon:"collector_type"`
+	// Reported collector version.
+	CollectorVersion string `json:"collector_version" toon:"collector_version"`
+	// Write credential UUID used by this source.
+	CredentialID string `json:"credential_id" toon:"credential_id"`
+	// Prefix of the write credential.
+	CredentialPrefix string `json:"credential_prefix" toon:"credential_prefix"`
+	// First ingest time (Unix timestamp in milliseconds).
+	FirstSeenAt TimestampMilli `json:"first_seen_at" toon:"first_seen_at"`
+	// Most recent ingest time (Unix timestamp in milliseconds).
+	LastSeenAt TimestampMilli `json:"last_seen_at" toon:"last_seen_at"`
+	// HTTP User-Agent reported by the client.
+	UserAgent string `json:"user_agent" toon:"user_agent"`
+}
+
+// O11yIngestSourceListResponse is generated from the Flashduty OpenAPI schema.
+type O11yIngestSourceListResponse struct {
+	// Ingest sources ordered by most recently seen first.
+	Items []O11yIngestSourceItem `json:"items" toon:"items"`
+}
+
+// O11yIngestText is generated from the Flashduty OpenAPI schema.
+type O11yIngestText struct {
+	// English text.
+	En string `json:"en" toon:"en"`
+	// Chinese text.
+	Zh string `json:"zh" toon:"zh"`
+}
+
+// O11yIngestTimeRangeRequest is generated from the Flashduty OpenAPI schema.
+type O11yIngestTimeRangeRequest struct {
+	// Range end time (relative expression like now, RFC3339, or Unix timestamp in milliseconds).
+	End int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Range start time (relative expression like now-1h, RFC3339, or Unix timestamp in milliseconds).
+	Start int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone for interpreting relative boundaries.
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yIntegrationCategory is generated from the Flashduty OpenAPI schema.
+type O11yIntegrationCategory struct {
+	// Category identifier.
+	ID string `json:"id" toon:"id"`
+	// Localized category name.
+	Name O11yIntegrationText `json:"name" toon:"name"`
+}
+
+// O11yIntegrationDashboardInfoRequest is generated from the Flashduty OpenAPI schema.
+type O11yIntegrationDashboardInfoRequest struct {
+	// Built-in dashboard ID.
+	DashboardID string `json:"dashboard_id" toon:"dashboard_id"`
+	// Integration ID.
+	IntegrationID string `json:"integration_id" toon:"integration_id"`
+	// Dashboard text locale (en-US or zh-CN; defaults to en-US).
+	Locale string `json:"locale,omitempty" toon:"locale,omitempty"`
+}
+
+// O11yIntegrationDashboardInfoResponse is generated from the Flashduty OpenAPI schema.
+type O11yIntegrationDashboardInfoResponse struct {
+	// Full dashboard definition payload.
+	Definition map[string]any `json:"definition" toon:"definition"`
+	// Built-in dashboard ID.
+	ID string `json:"id" toon:"id"`
+	// Integration ID.
+	IntegrationID string `json:"integration_id" toon:"integration_id"`
+	// Resolved locale (en-US or zh-CN).
+	Locale string `json:"locale" toon:"locale"`
+	// Localized dashboard name.
+	Name string `json:"name" toon:"name"`
+	// Optional mapping back to an infrastructure object detail page.
+	Object map[string]any `json:"object" toon:"object"`
+	// Dashboard schema version.
+	SchemaVersion string `json:"schema_version" toon:"schema_version"`
+}
+
+// O11yIntegrationEmptyRequest is generated from the Flashduty OpenAPI schema.
+type O11yIntegrationEmptyRequest struct{}
+
+// O11yIntegrationIDRequest is generated from the Flashduty OpenAPI schema.
+type O11yIntegrationIDRequest struct {
+	// Integration ID.
+	IntegrationID string `json:"integration_id" toon:"integration_id"`
+}
+
+// O11yIntegrationInfoRequest is generated from the Flashduty OpenAPI schema.
+type O11yIntegrationInfoRequest struct {
+	// Integration or catalog entry ID.
+	IntegrationID string `json:"integration_id" toon:"integration_id"`
+	// Display locale for built-in dashboards (en-US or zh-CN; defaults to en-US).
+	Locale string `json:"locale,omitempty" toon:"locale,omitempty"`
+}
+
+// O11yIntegrationInfoResponse is generated from the Flashduty OpenAPI schema.
+type O11yIntegrationInfoResponse struct {
+	// Built-in alert rule templates.
+	AlertTemplates []map[string]any `json:"alert_templates" toon:"alert_templates"`
+	// Whether built-in.
+	Builtin bool `json:"builtin" toon:"builtin"`
+	// Category ID.
+	Category string `json:"category" toon:"category"`
+	// Built-in dashboard summaries.
+	Dashboards []map[string]any `json:"dashboards" toon:"dashboards"`
+	// Estimated data volume metadata.
+	DataVolume map[string]any `json:"data_volume" toon:"data_volume"`
+	// Default object type identifier.
+	DefaultObject string `json:"default_object" toon:"default_object"`
+	// Localized description.
+	Description O11yIntegrationText `json:"description" toon:"description"`
+	// True if metric catalog detection failed.
+	DetectionUnavailable bool `json:"detection_unavailable" toon:"detection_unavailable"`
+	// Preset catalog entries for this integration.
+	Entries []map[string]any `json:"entries" toon:"entries"`
+	// Parent integration ID when querying a preset entry.
+	EntryOf string `json:"entry_of" toon:"entry_of"`
+	// Whether a setup wizard is declared.
+	HasSetup bool `json:"has_setup" toon:"has_setup"`
+	// Icon identifier.
+	Icon string `json:"icon" toon:"icon"`
+	// Integration or catalog entry ID.
+	ID string `json:"id" toon:"id"`
+	// Whether installable.
+	Installable bool `json:"installable" toon:"installable"`
+	// Log arrival state for integrations with built-in log parsing.
+	LogsState O11yIntegrationLogState `json:"logs_state" toon:"logs_state"`
+	// Metrics collected by this integration.
+	Metrics []map[string]any `json:"metrics" toon:"metrics"`
+	// Localized name.
+	Name O11yIntegrationText `json:"name" toon:"name"`
+	// Object types exposed by this integration.
+	Objects []map[string]any `json:"objects" toon:"objects"`
+	// Rendered overview markdown in EN and ZH.
+	Overview O11yIntegrationText `json:"overview" toon:"overview"`
+	// Collection sources and live verification state.
+	Sources []O11yIntegrationSourceView `json:"sources" toon:"sources"`
+	// Stability level: experimental or stable.
+	Stability string `json:"stability" toon:"stability"`
+	// Current installation and data-detection state.
+	State O11yIntegrationState `json:"state" toon:"state"`
+	// Whether setup uses target files.
+	UsesTargetFile bool `json:"uses_target_file" toon:"uses_target_file"`
+}
+
+// O11yIntegrationInstallResponse is generated from the Flashduty OpenAPI schema.
+type O11yIntegrationInstallResponse struct {
+	// True on initial install; false if already installed.
+	Changed bool `json:"changed" toon:"changed"`
+	// Initial install time (Unix timestamp in milliseconds).
+	InstalledAt TimestampMilli `json:"installed_at" toon:"installed_at"`
+	// Member ID that first installed the integration.
+	InstalledBy int64 `json:"installed_by" toon:"installed_by"`
+	// Integration ID.
+	IntegrationID string `json:"integration_id" toon:"integration_id"`
+}
+
+// O11yIntegrationItem is generated from the Flashduty OpenAPI schema.
+type O11yIntegrationItem struct {
+	// Catalog aliases for this integration.
+	Aliases []map[string]any `json:"aliases" toon:"aliases"`
+	// Whether the integration is built in (always installed).
+	Builtin bool `json:"builtin" toon:"builtin"`
+	// Category identifier.
+	Category string `json:"category" toon:"category"`
+	// Default object type identifier, if any.
+	DefaultObject string `json:"default_object" toon:"default_object"`
+	// Localized integration description.
+	Description O11yIntegrationText `json:"description" toon:"description"`
+	// Parent integration ID if this item is a preset catalog entry.
+	EntryOf string `json:"entry_of" toon:"entry_of"`
+	// Icon identifier.
+	Icon string `json:"icon" toon:"icon"`
+	// Integration or catalog entry ID.
+	ID string `json:"id" toon:"id"`
+	// Whether the integration can be installed/uninstalled.
+	Installable bool `json:"installable" toon:"installable"`
+	// Install time (Unix timestamp in milliseconds); 0 if not installed.
+	InstalledAt TimestampMilli `json:"installed_at" toon:"installed_at"`
+	// Member ID that installed the integration; 0 if not installed.
+	InstalledBy int64 `json:"installed_by" toon:"installed_by"`
+	// Latest detect/verify metric time (Unix timestamp in milliseconds); 0 if none.
+	LastSeenAt TimestampMilli `json:"last_seen_at" toon:"last_seen_at"`
+	// Localized integration name.
+	Name O11yIntegrationText `json:"name" toon:"name"`
+	// Infrastructure object types declared by this integration.
+	Objects []map[string]any `json:"objects" toon:"objects"`
+	// Preset setup selections applied by this entry.
+	Setup map[string]any `json:"setup" toon:"setup"`
+	// Telemetry signals supported by this integration.
+	Signals []string `json:"signals" toon:"signals"`
+	// Stability level: experimental or stable.
+	Stability string `json:"stability" toon:"stability"`
+	// Integration status: builtin, builtin_no_data, installed, installed_no_data, detected, available, or guide.
+	Status string `json:"status" toon:"status"`
+	// Whether the integration setup uses target files.
+	UsesTargetFile bool `json:"uses_target_file" toon:"uses_target_file"`
+}
+
+// O11yIntegrationListRequest is generated from the Flashduty OpenAPI schema.
+type O11yIntegrationListRequest struct {
+	// When true, return only alert template groups instead of the full integration catalog.
+	AlertTemplatesOnly bool `json:"alert_templates_only,omitempty" toon:"alert_templates_only,omitempty"`
+}
+
+// O11yIntegrationListResponse is generated from the Flashduty OpenAPI schema.
+type O11yIntegrationListResponse struct {
+	// Integration categories in display order (omitted when alert_templates_only is true).
+	Categories []O11yIntegrationCategory `json:"categories" toon:"categories"`
+	// True if the metric catalog dropped names and detection may miss integrations.
+	DetectionIncomplete bool `json:"detection_incomplete" toon:"detection_incomplete"`
+	// True if metric catalog detection could not be queried.
+	DetectionUnavailable bool `json:"detection_unavailable" toon:"detection_unavailable"`
+	// Integrations (or alert template groups when alert_templates_only is true).
+	Items []map[string]any `json:"items" toon:"items"`
+}
+
+// O11yIntegrationLogParsingExample is generated from the Flashduty OpenAPI schema.
+type O11yIntegrationLogParsingExample struct {
+	// Sample raw log body.
+	Body string `json:"body" toon:"body"`
+	// Log kind for this example.
+	Log string `json:"log" toon:"log"`
+	// Example case name.
+	Name string `json:"name" toon:"name"`
+	// Expected parsed output (body, severity, time, attributes, failed).
+	Result map[string]any `json:"result" toon:"result"`
+	// Optional input severity.
+	Severity string `json:"severity" toon:"severity"`
+}
+
+// O11yIntegrationLogParsingField is generated from the Flashduty OpenAPI schema.
+type O11yIntegrationLogParsingField struct {
+	// Localized field description.
+	Description O11yIntegrationText `json:"description" toon:"description"`
+	// Log kinds containing this field.
+	Logs []string `json:"logs" toon:"logs"`
+	// Parsed field name.
+	Name string `json:"name" toon:"name"`
+	// Field type: string or number.
+	Type string `json:"type" toon:"type"`
+	// Optional unit (e.g. s, By).
+	Unit string `json:"unit" toon:"unit"`
+}
+
+// O11yIntegrationLogParsingInfoResponse is generated from the Flashduty OpenAPI schema.
+type O11yIntegrationLogParsingInfoResponse struct {
+	// Whether built-in parsing is enabled for this account.
+	Enabled bool `json:"enabled" toon:"enabled"`
+	// Sample logs and expected parsing results.
+	Examples []O11yIntegrationLogParsingExample `json:"examples" toon:"examples"`
+	// Output field contract parsed by this pack.
+	Fields []O11yIntegrationLogParsingField `json:"fields" toon:"fields"`
+	// Whether the integration is installed (always true for built-in integrations).
+	Installed bool `json:"installed" toon:"installed"`
+	// Integration ID.
+	IntegrationID string `json:"integration_id" toon:"integration_id"`
+	// Log kinds handled by this pack (e.g. access, error).
+	Logs []string `json:"logs" toon:"logs"`
+	// Localized integration name.
+	Name O11yIntegrationText `json:"name" toon:"name"`
+	// Read-only rule tree executed by the platform.
+	Rules []map[string]any `json:"rules" toon:"rules"`
+	// Log attribute selector matching this pack.
+	SourceAttribute string `json:"source_attribute" toon:"source_attribute"`
+	// Built-in log parsing pack version.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yIntegrationLogParsingListResponse is generated from the Flashduty OpenAPI schema.
+type O11yIntegrationLogParsingListResponse struct {
+	// Integrations with built-in log parsing packs.
+	Items []O11yIntegrationLogParsingView `json:"items" toon:"items"`
+}
+
+// O11yIntegrationLogParsingUpdateRequest is generated from the Flashduty OpenAPI schema.
+type O11yIntegrationLogParsingUpdateRequest struct {
+	// True to enable built-in parsing; false to stop parsing this integration's logs.
+	Enabled bool `json:"enabled" toon:"enabled"`
+	// Integration ID with a built-in log parsing pack.
+	IntegrationID string `json:"integration_id" toon:"integration_id"`
+}
+
+// O11yIntegrationLogParsingUpdateResponse is generated from the Flashduty OpenAPI schema.
+type O11yIntegrationLogParsingUpdateResponse struct {
+	// True if the state changed.
+	Changed bool `json:"changed" toon:"changed"`
+	// Effective enabled state.
+	Enabled bool `json:"enabled" toon:"enabled"`
+	// Integration ID.
+	IntegrationID string `json:"integration_id" toon:"integration_id"`
+}
+
+// O11yIntegrationLogParsingView is generated from the Flashduty OpenAPI schema.
+type O11yIntegrationLogParsingView struct {
+	// Whether built-in parsing is enabled for this account.
+	Enabled bool `json:"enabled" toon:"enabled"`
+	// Whether the integration is installed (always true for built-in integrations).
+	Installed bool `json:"installed" toon:"installed"`
+	// Integration ID.
+	IntegrationID string `json:"integration_id" toon:"integration_id"`
+	// Log kinds handled by this pack (e.g. access, error).
+	Logs []string `json:"logs" toon:"logs"`
+	// Localized integration name.
+	Name O11yIntegrationText `json:"name" toon:"name"`
+	// Built-in log parsing pack version.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yIntegrationLogState is generated from the Flashduty OpenAPI schema.
+type O11yIntegrationLogState struct {
+	// Latest log arrival time (Unix timestamp in milliseconds); 0 if none or unavailable.
+	LastSeenAt TimestampMilli `json:"last_seen_at" toon:"last_seen_at"`
+	// True if matching integration logs arrived within the last 15 minutes.
+	Receiving bool `json:"receiving" toon:"receiving"`
+	// True if the log arrival data source could not be read.
+	Unavailable bool `json:"unavailable" toon:"unavailable"`
+}
+
+// O11yIntegrationSetupRenderRequest is generated from the Flashduty OpenAPI schema.
+type O11yIntegrationSetupRenderRequest struct {
+	// Selected choice option IDs keyed by choice ID.
+	Choices map[string]any `json:"choices,omitempty" toon:"choices,omitempty"`
+	// Selected collector deployment type.
+	Collector string `json:"collector,omitempty" toon:"collector,omitempty"`
+	// When true, include local host discovery results.
+	DiscoverLocal bool `json:"discover_local,omitempty" toon:"discover_local,omitempty"`
+	// User-entered input values keyed by input ID.
+	Inputs map[string]any `json:"inputs,omitempty" toon:"inputs,omitempty"`
+	// Integration or catalog entry ID.
+	IntegrationID string `json:"integration_id" toon:"integration_id"`
+	// Pagination cursor for local host discovery.
+	LocalCursor string `json:"local_cursor,omitempty" toon:"local_cursor,omitempty"`
+	// Search filter for local host discovery.
+	LocalSearch string `json:"local_search,omitempty" toon:"local_search,omitempty"`
+	// Toggle states keyed by toggle ID.
+	Toggles map[string]any `json:"toggles,omitempty" toon:"toggles,omitempty"`
+	// Optional local verification request payload.
+	VerifyLocal map[string]any `json:"verify_local,omitzero" toon:"verify_local,omitempty"`
+	// When true, verify generated manifest targets against live collector reports.
+	VerifyTargets bool `json:"verify_targets,omitempty" toon:"verify_targets,omitempty"`
+}
+
+// O11yIntegrationSetupRenderResponse is generated from the Flashduty OpenAPI schema.
+type O11yIntegrationSetupRenderResponse struct {
+	// Rendered collector config snippet or Helm values (empty if input validation fails).
+	Config string `json:"config" toon:"config"`
+	// Environment variable names referenced by the config.
+	Env []string `json:"env" toon:"env"`
+	// Suggested config filename without extension.
+	File string `json:"file" toon:"file"`
+	// Normalized visible setup form state (choices, inputs with optional validation errors, toggles).
+	Form map[string]any `json:"form" toon:"form"`
+	// Kubernetes Secrets referenced by the Helm values.
+	Secrets []O11yIntegrationSetupSecret `json:"secrets" toon:"secrets"`
+	// Rendered setup steps.
+	Steps []O11yIntegrationSetupStep `json:"steps" toon:"steps"`
+	// Optional rendered remote target manifests.
+	TargetManifests map[string]any `json:"target_manifests" toon:"target_manifests"`
+	// Present when verify_targets is true: live execution status per target.
+	TargetStatus []map[string]any `json:"target_status" toon:"target_status"`
+}
+
+// O11yIntegrationSetupSecret is generated from the Flashduty OpenAPI schema.
+type O11yIntegrationSetupSecret struct {
+	// Environment variable name referencing the key.
+	Env string `json:"env" toon:"env"`
+	// Key inside the Secret.
+	Key string `json:"key" toon:"key"`
+	// Kubernetes Secret name.
+	Name string `json:"name" toon:"name"`
+}
+
+// O11yIntegrationSetupStep is generated from the Flashduty OpenAPI schema.
+type O11yIntegrationSetupStep struct {
+	// Step identifier.
+	ID string `json:"id" toon:"id"`
+	// Step kind.
+	Kind string `json:"kind" toon:"kind"`
+	// Optional title for custom text steps.
+	Name O11yIntegrationText `json:"name" toon:"name"`
+	// Rendered markdown instructions.
+	Text O11yIntegrationText `json:"text" toon:"text"`
+	// Whether this step requires a write credential.
+	WriteKey bool `json:"write_key" toon:"write_key"`
+}
+
+// O11yIntegrationSourceView is generated from the Flashduty OpenAPI schema.
+type O11yIntegrationSourceView struct {
+	// Collection source identifier.
+	ID string `json:"id" toon:"id"`
+	// Collector receiver component type.
+	Receiver string `json:"receiver" toon:"receiver"`
+	// True if any verification metric arrived within the last 15 minutes.
+	Receiving bool `json:"receiving" toon:"receiving"`
+	// Source stability level, if overridden.
+	Stability string `json:"stability" toon:"stability"`
+	// Verification metric names for this source.
+	Verify []string `json:"verify" toon:"verify"`
+	// Last-seen timestamps for each verification metric.
+	VerifyMetrics []O11yIntegrationVerifyMetric `json:"verify_metrics" toon:"verify_metrics"`
+}
+
+// O11yIntegrationState is generated from the Flashduty OpenAPI schema.
+type O11yIntegrationState struct {
+	// Install time (Unix timestamp in milliseconds); 0 if not installed or built-in.
+	InstalledAt TimestampMilli `json:"installed_at" toon:"installed_at"`
+	// Member ID that installed the integration; 0 if not installed or built-in.
+	InstalledBy int64 `json:"installed_by" toon:"installed_by"`
+	// Most recent detect/verify metric timestamp (Unix timestamp in milliseconds); 0 if none in last 24h.
+	LastSeenAt TimestampMilli `json:"last_seen_at" toon:"last_seen_at"`
+	// Integration status: builtin, builtin_no_data, installed, installed_no_data, detected, available, or guide.
+	Status string `json:"status" toon:"status"`
+}
+
+// O11yIntegrationText is generated from the Flashduty OpenAPI schema.
+type O11yIntegrationText struct {
+	// English text.
+	En string `json:"en" toon:"en"`
+	// Chinese text.
+	Zh string `json:"zh" toon:"zh"`
+}
+
+// O11yIntegrationUninstallResponse is generated from the Flashduty OpenAPI schema.
+type O11yIntegrationUninstallResponse struct {
+	// True if removed; false if it was not installed.
+	Changed bool `json:"changed" toon:"changed"`
+	// Integration ID.
+	IntegrationID string `json:"integration_id" toon:"integration_id"`
+}
+
+// O11yIntegrationVerifyMetric is generated from the Flashduty OpenAPI schema.
+type O11yIntegrationVerifyMetric struct {
+	// Most recent arrival time (Unix timestamp in milliseconds); 0 if none in last 24h.
+	LastSeenAt TimestampMilli `json:"last_seen_at" toon:"last_seen_at"`
+	// Verification metric name.
+	Name string `json:"name" toon:"name"`
+}
+
+// O11yLogAggregateQuery is generated from the Flashduty OpenAPI schema.
+type O11yLogAggregateQuery struct {
+	Aggregate O11yLogAggregateSpec `json:"aggregate,omitzero" toon:"aggregate,omitempty"`
+	// Query identifier referenced by formula and response query_values (e.g. a, b).
+	Name string `json:"name" toon:"name"`
+	// Log search query string for this series.
+	Query string `json:"query,omitempty" toon:"query,omitempty"`
+}
+
+// O11yLogAggregateRequest is generated from the Flashduty OpenAPI schema.
+type O11yLogAggregateRequest struct {
+	// Optional member ID to preview under that member's access scope (Admin only).
+	AsMemberID int64 `json:"as_member_id,omitempty" toon:"as_member_id,omitempty"`
+	// Inline calculated field definitions.
+	Calculated []O11yLogCalculatedDef `json:"calculated,omitempty" toon:"calculated,omitempty"`
+	// End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now.
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Optional arithmetic formula combining named queries (e.g. a / b * 100).
+	Formula string `json:"formula,omitempty" toon:"formula,omitempty"`
+	// Up to 3 grouping dimensions.
+	GroupBy []O11yLogGroupBy `json:"group_by,omitempty" toon:"group_by,omitempty"`
+	// Maximum number of top groups to return (default 10).
+	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// 1 to 4 named aggregation queries.
+	Queries []O11yLogAggregateQuery `json:"queries" toon:"queries"`
+	// Group ranking direction: desc (default) or asc.
+	SortOrder string `json:"sort_order,omitempty" toon:"sort_order,omitempty"`
+	// Span selection mode (spans only; rejected on logs).
+	SpanSet string `json:"span_set,omitempty" toon:"span_set,omitempty"`
+	// Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end.
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// Bucket step in seconds. Omit or null for summary only; 0 for automatic step; positive integer seconds for fixed buckets.
+	Step *int64 `json:"step,omitempty" toon:"step,omitempty"`
+	// IANA timezone name used for relative times and calendar buckets (e.g. Asia/Shanghai). Defaults to UTC.
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+	// Dashboard template variable values substituted into queries.
+	Variables map[string]any `json:"variables,omitempty" toon:"variables,omitempty"`
+}
+
+// O11yLogAggregateResponse is generated from the Flashduty OpenAPI schema.
+type O11yLogAggregateResponse struct {
+	// Whether the response covers the full requested time range without truncation or timeout.
+	Complete bool `json:"complete" toon:"complete"`
+	// Oldest Unix timestamp in milliseconds completely covered when complete is false.
+	CoveredFrom TimestampMilli `json:"covered_from" toon:"covered_from"`
+	// Resolved end of the query time range as Unix timestamp in milliseconds (UTC).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Total number of groups with a value.
+	GroupCount int64 `json:"group_count" toon:"group_count"`
+	// Top ranked groups.
+	Groups []O11yLogSeriesGroup `json:"groups" toon:"groups"`
+	Other  O11yLogSeriesGroup   `json:"other" toon:"other"`
+	// Whether the search contains substring terms requiring a full scan of the range.
+	Slow bool `json:"slow" toon:"slow"`
+	// Resolved start of the query time range as Unix timestamp in milliseconds (UTC).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Resolved bucket step in seconds (omitted when summary only).
+	Step int64 `json:"step" toon:"step"`
+	// Resolved IANA timezone name used for the query.
+	Timezone string               `json:"timezone" toon:"timezone"`
+	Total    O11yLogSeriesSummary `json:"total" toon:"total"`
+	// Value unit when applicable (e.g. ms).
+	Unit string `json:"unit" toon:"unit"`
+	// Structured warnings describing partial results, ignored fields, or query adjustments.
+	Warnings []O11yLogWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yLogAggregateSpec is generated from the Flashduty OpenAPI schema.
+type O11yLogAggregateSpec struct {
+	// Target field name for non-count functions (e.g. service, @duration, severity_number). Empty for count.
+	Field string `json:"field,omitempty" toon:"field,omitempty"`
+	// Aggregate function: count, count_unique, sum, avg, min, max, p50, p75, p90, p95, or p99.
+	Fn string `json:"fn" toon:"fn"`
+}
+
+// O11yLogAmount is generated from the Flashduty OpenAPI schema.
+type O11yLogAmount struct {
+	// Normalized volume in bytes.
+	Bytes int64 `json:"bytes" toon:"bytes"`
+	// Number of log records.
+	Records int64 `json:"records" toon:"records"`
+}
+
+// O11yLogCalculatedDef is generated from the Flashduty OpenAPI schema.
+type O11yLogCalculatedDef struct {
+	// Expression computing the calculated field value.
+	Expr string `json:"expr" toon:"expr"`
+	// Name of the calculated field.
+	Name string `json:"name" toon:"name"`
+}
+
+// O11yLogCalculatedToParseRuleRequest is generated from the Flashduty OpenAPI schema.
+type O11yLogCalculatedToParseRuleRequest struct {
+	// Optional companion calculated field definitions.
+	Calculated []O11yLogCalculatedDef `json:"calculated,omitempty" toon:"calculated,omitempty"`
+	// Extraction expression using extract or regexpExtract.
+	Expr string `json:"expr" toon:"expr"`
+	// Calculated field name.
+	Name string `json:"name" toon:"name"`
+	// Optional rule ID for the generated draft.
+	RuleID string `json:"rule_id,omitempty" toon:"rule_id,omitempty"`
+	// Optional service scope hint for the draft.
+	Service string `json:"service,omitempty" toon:"service,omitempty"`
+	// Optional target attribute key in the generated rule.
+	TargetKey string `json:"target_key,omitempty" toon:"target_key,omitempty"`
+	// Optional prefix for extracted attribute keys.
+	TargetPrefix string `json:"target_prefix,omitempty" toon:"target_prefix,omitempty"`
+}
+
+// O11yLogCalculatedToParseRuleResponse is generated from the Flashduty OpenAPI schema.
+type O11yLogCalculatedToParseRuleResponse struct {
+	// Whether the expression can be converted into a parse_regex rule draft.
+	Convertible bool `json:"convertible" toon:"convertible"`
+	// Explanation and remediation hint when conversion fails or has caveats.
+	Message string `json:"message" toon:"message"`
+	// Additional notes about the draft.
+	Notes []string `json:"notes" toon:"notes"`
+	// Non-convertible reason code when convertible is false: unsupported_expression, unsupported_source, dynamic_pattern, dynamic_index, unsupported_regex, invalid_group_index, or regex_limit_exceeded.
+	Reason string              `json:"reason" toon:"reason"`
+	Rule   O11yLogPipelineStep `json:"rule" toon:"rule"`
+	// Target attribute populated by the generated rule.
+	TargetAttribute string `json:"target_attribute" toon:"target_attribute"`
+}
+
+// O11yLogCondition is generated from the Flashduty OpenAPI schema.
+type O11yLogCondition struct {
+	// Record field name to match (e.g. body, service, severity, attribute).
+	Field string `json:"field" toon:"field"`
+	// Attribute key when matching an attribute field.
+	Key string `json:"key,omitempty" toon:"key,omitempty"`
+	// Comparison operator: eq, neq, prefix, not_prefix, in, not_in, contains, not_contains, exists, not_exists, gt, gte, lt, or lte.
+	Op string `json:"op" toon:"op"`
+	// Single comparison value.
+	Value string `json:"value,omitempty" toon:"value,omitempty"`
+	// List of comparison values for in / not_in operators.
+	Values []string `json:"values,omitempty" toon:"values,omitempty"`
+}
+
+// O11yLogContextRequest is generated from the Flashduty OpenAPI schema.
+type O11yLogContextRequest struct {
+	// Number of log lines to fetch after the anchor (0..max; null uses default).
+	After *int64 `json:"after,omitempty" toon:"after,omitempty"`
+	// Optional member ID to preview under that member's access scope (Admin only).
+	AsMemberID int64 `json:"as_member_id,omitempty" toon:"as_member_id,omitempty"`
+	// Number of log lines to fetch before the anchor (0..max; null uses default).
+	Before *int64 `json:"before,omitempty" toon:"before,omitempty"`
+	// Not supported for log context (returns 400 calculated_not_supported if non-empty).
+	Calculated []O11yLogCalculatedDef `json:"calculated,omitempty" toon:"calculated,omitempty"`
+	// Anchor log record ID from /o11y/log/list.
+	ID string `json:"id" toon:"id"`
+	// Context grouping scope: source (default), service, or trace.
+	Scope string `json:"scope,omitempty" toon:"scope,omitempty"`
+}
+
+// O11yLogContextResponse is generated from the Flashduty OpenAPI schema.
+type O11yLogContextResponse struct {
+	// Following log lines, oldest first.
+	After  []O11yLogRow `json:"after" toon:"after"`
+	Anchor O11yLogRow   `json:"anchor" toon:"anchor"`
+	// Preceding log lines, oldest first.
+	Before []O11yLogRow `json:"before" toon:"before"`
+	// Whether the response covers the full requested time range without truncation or timeout.
+	Complete bool `json:"complete" toon:"complete"`
+	// Oldest Unix timestamp in milliseconds completely covered when complete is false.
+	CoveredFrom TimestampMilli `json:"covered_from" toon:"covered_from"`
+	// Resolved end of the query time range as Unix timestamp in milliseconds (UTC).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Resolved context scope (pod, container, host, service, or trace).
+	Scope string `json:"scope" toon:"scope"`
+	// Whether the search contains substring terms requiring a full scan of the range.
+	Slow bool `json:"slow" toon:"slow"`
+	// Resolved start of the query time range as Unix timestamp in milliseconds (UTC).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Resolved IANA timezone name used for the query.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Structured warnings describing partial results, ignored fields, or query adjustments.
+	Warnings []O11yLogWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yLogExportCSVRequest is generated from the Flashduty OpenAPI schema.
+type O11yLogExportCSVRequest struct {
+	// Optional member ID to preview results under that member's restricted-dataset access scope (Admin only).
+	AsMemberID int64 `json:"as_member_id,omitempty" toon:"as_member_id,omitempty"`
+	// Inline calculated field definitions evaluated at query time.
+	Calculated []O11yLogCalculatedDef `json:"calculated,omitempty" toon:"calculated,omitempty"`
+	// Optional ordered list of columns to include in the CSV.
+	Columns []string `json:"columns,omitempty" toon:"columns,omitempty"`
+	// End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now.
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Maximum number of rows to export.
+	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// Log search query expression.
+	Query string `json:"query,omitempty" toon:"query,omitempty"`
+	// Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end.
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name used for relative times and calendar buckets (e.g. Asia/Shanghai). Defaults to UTC.
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yLogExportTask is generated from the Flashduty OpenAPI schema.
+type O11yLogExportTask struct {
+	// Number of execution attempts.
+	Attempts int64 `json:"attempts" toon:"attempts"`
+	// Size of the result file in bytes.
+	Bytes int64 `json:"bytes" toon:"bytes"`
+	// Calculated field definitions used by the task.
+	Calculated []O11yLogCalculatedDef `json:"calculated" toon:"calculated"`
+	// Exported column names.
+	Columns []string `json:"columns" toon:"columns"`
+	// Whether the export includes all matching rows.
+	Complete bool `json:"complete" toon:"complete"`
+	// Task creation time as Unix timestamp in milliseconds.
+	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
+	// Task range end as Unix timestamp in milliseconds (UTC).
+	End   TimestampMilli         `json:"end" toon:"end"`
+	Error O11yLogExportTaskError `json:"error" toon:"error"`
+	// Expiration time when task and result file are deleted, as Unix timestamp in milliseconds.
+	ExpiresAt TimestampMilli `json:"expires_at" toon:"expires_at"`
+	// Task completion time as Unix timestamp in milliseconds.
+	FinishedAt TimestampMilli `json:"finished_at" toon:"finished_at"`
+	// Output format: csv or jsonl.
+	Format string `json:"format" toon:"format"`
+	// Export task ID.
+	ID string `json:"id" toon:"id"`
+	// Creator member ID.
+	MemberID int64 `json:"member_id" toon:"member_id"`
+	// Log search query expression.
+	Query string `json:"query" toon:"query"`
+	// Number of exported rows.
+	Rows int64 `json:"rows" toon:"rows"`
+	// Total bytes scanned while exporting.
+	ScanBytes int64 `json:"scan_bytes" toon:"scan_bytes"`
+	// Task range start as Unix timestamp in milliseconds (UTC).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Task start time as Unix timestamp in milliseconds.
+	StartedAt TimestampMilli `json:"started_at" toon:"started_at"`
+	// Task status: queued, running, succeeded, failed, or canceled.
+	Status string `json:"status" toon:"status"`
+	// IANA timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Warnings emitted during task creation or execution.
+	Warnings []O11yLogWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yLogExportTaskCreateRequest is generated from the Flashduty OpenAPI schema.
+type O11yLogExportTaskCreateRequest struct {
+	// Not supported for export tasks (non-zero is rejected).
+	AsMemberID int64 `json:"as_member_id,omitempty" toon:"as_member_id,omitempty"`
+	// Optional calculated field definitions.
+	Calculated []O11yLogCalculatedDef `json:"calculated,omitempty" toon:"calculated,omitempty"`
+	// Optional ordered list of columns to export.
+	Columns []string `json:"columns,omitempty" toon:"columns,omitempty"`
+	// End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now.
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Output file format: csv (default) or jsonl.
+	Format string `json:"format,omitempty" toon:"format,omitempty"`
+	// Log search query expression.
+	Query string `json:"query,omitempty" toon:"query,omitempty"`
+	// Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end.
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name used for relative times and calendar buckets (e.g. Asia/Shanghai). Defaults to UTC.
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yLogExportTaskError is generated from the Flashduty OpenAPI schema.
+type O11yLogExportTaskError struct {
+	// Failure reason code.
+	Code string `json:"code" toon:"code"`
+	// Human-readable failure message.
+	Message string `json:"message" toon:"message"`
+}
+
+// O11yLogExportTaskIDRequest is generated from the Flashduty OpenAPI schema.
+type O11yLogExportTaskIDRequest struct {
+	// Export task ID.
+	ID string `json:"id" toon:"id"`
+}
+
+// O11yLogExportTaskListRequest is generated from the Flashduty OpenAPI schema.
+type O11yLogExportTaskListRequest struct {
+	// Opaque pagination cursor from previous next_cursor.
+	Cursor string `json:"cursor,omitempty" toon:"cursor,omitempty"`
+	// Page size (1..100, default 20).
+	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+}
+
+// O11yLogExportTaskListResponse is generated from the Flashduty OpenAPI schema.
+type O11yLogExportTaskListResponse struct {
+	// Whether the list response is complete.
+	Complete bool `json:"complete" toon:"complete"`
+	// Page of export tasks.
+	Items []O11yLogExportTask `json:"items" toon:"items"`
+	// Pagination cursor for the next page (empty at end).
+	NextCursor string `json:"next_cursor" toon:"next_cursor"`
+	// Structured warnings.
+	Warnings []O11yLogWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yLogFacetKey is generated from the Flashduty OpenAPI schema.
+type O11yLogFacetKey struct {
+	// Number of sampled rows containing this key.
+	Count int64 `json:"count" toon:"count"`
+	// Search field name (@key for log attributes, key for resource attributes).
+	Field string `json:"field" toon:"field"`
+	// Raw attribute key without the @ prefix.
+	Key string `json:"key" toon:"key"`
+	// Attribute kind: resource or attr.
+	Kind string `json:"kind" toon:"kind"`
+	// Dominant value type: string, number, or bool.
+	Type string `json:"type" toon:"type"`
+}
+
+// O11yLogFacetKeyListRequest is generated from the Flashduty OpenAPI schema.
+type O11yLogFacetKeyListRequest struct {
+	// Optional member ID to preview results under that member's restricted-dataset access scope (Admin only).
+	AsMemberID int64 `json:"as_member_id,omitempty" toon:"as_member_id,omitempty"`
+	// Inline calculated field definitions evaluated at query time.
+	Calculated []O11yLogCalculatedDef `json:"calculated,omitempty" toon:"calculated,omitempty"`
+	// End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now.
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Maximum number of facet keys to return (default 100).
+	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// When true, discover attribute keys only from rows matching the current non-empty query.
+	Matched bool `json:"matched,omitempty" toon:"matched,omitempty"`
+	// Log search query expression.
+	Query string `json:"query,omitempty" toon:"query,omitempty"`
+	// Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end.
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name used for relative times and calendar buckets (e.g. Asia/Shanghai). Defaults to UTC.
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yLogFacetKeyListResponse is generated from the Flashduty OpenAPI schema.
+type O11yLogFacetKeyListResponse struct {
+	// Whether counts may be approximate due to per-slice key limits or truncation.
+	Approximate bool `json:"approximate" toon:"approximate"`
+	// Whether the response covers the full requested time range without truncation or timeout.
+	Complete bool `json:"complete" toon:"complete"`
+	// Oldest Unix timestamp in milliseconds completely covered when complete is false.
+	CoveredFrom TimestampMilli `json:"covered_from" toon:"covered_from"`
+	// Resolved end of the query time range as Unix timestamp in milliseconds (UTC).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Facet keys ordered by descending count.
+	Items []O11yLogFacetKey `json:"items" toon:"items"`
+	// Echoed when matched=true was requested.
+	Matched bool `json:"matched" toon:"matched"`
+	// Number of rows read for the sample.
+	SampleRows int64 `json:"sample_rows" toon:"sample_rows"`
+	// Whether sampling hit the row limit.
+	Sampled bool `json:"sampled" toon:"sampled"`
+	// Whether the search contains substring terms requiring a full scan of the range.
+	Slow bool `json:"slow" toon:"slow"`
+	// Resolved start of the query time range as Unix timestamp in milliseconds (UTC).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Resolved IANA timezone name used for the query.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Structured warnings describing partial results, ignored fields, or query adjustments.
+	Warnings []O11yLogWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yLogFacetRangeRequest is generated from the Flashduty OpenAPI schema.
+type O11yLogFacetRangeRequest struct {
+	// Optional member ID to preview results under that member's restricted-dataset access scope (Admin only).
+	AsMemberID int64 `json:"as_member_id,omitempty" toon:"as_member_id,omitempty"`
+	// Inline calculated field definitions evaluated at query time.
+	Calculated []O11yLogCalculatedDef `json:"calculated,omitempty" toon:"calculated,omitempty"`
+	// End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now.
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Numeric attribute field name (e.g. @latency_ms, severity_number).
+	Field string `json:"field" toon:"field"`
+	// Log search query expression.
+	Query string `json:"query,omitempty" toon:"query,omitempty"`
+	// Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end.
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name used for relative times and calendar buckets (e.g. Asia/Shanghai). Defaults to UTC.
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yLogFacetRangeResponse is generated from the Flashduty OpenAPI schema.
+type O11yLogFacetRangeResponse struct {
+	// Distribution buckets.
+	Buckets []O11yLogRangeBucket `json:"buckets" toon:"buckets"`
+	// Whether the response covers the full requested time range without truncation or timeout.
+	Complete bool `json:"complete" toon:"complete"`
+	// Oldest Unix timestamp in milliseconds completely covered when complete is false.
+	CoveredFrom TimestampMilli `json:"covered_from" toon:"covered_from"`
+	// Resolved end of the query time range as Unix timestamp in milliseconds (UTC).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Evaluated numeric field name.
+	Field string `json:"field" toon:"field"`
+	// Maximum sampled value.
+	Max float64 `json:"max" toon:"max"`
+	// Minimum sampled value.
+	Min float64 `json:"min" toon:"min"`
+	// Nearest-rank quantiles (p5, p25, p50, p75, p95).
+	Quantiles map[string]float64 `json:"quantiles" toon:"quantiles"`
+	// Number of matching numeric rows in the sample.
+	SampleRows int64 `json:"sample_rows" toon:"sample_rows"`
+	// Whether sampling hit the row limit.
+	Sampled bool `json:"sampled" toon:"sampled"`
+	// Bucket scale: linear or log.
+	Scale string `json:"scale" toon:"scale"`
+	// Whether the search contains substring terms requiring a full scan of the range.
+	Slow bool `json:"slow" toon:"slow"`
+	// Resolved start of the query time range as Unix timestamp in milliseconds (UTC).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Resolved IANA timezone name used for the query.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Unit string when applicable (empty for logs).
+	Unit string `json:"unit" toon:"unit"`
+	// Structured warnings describing partial results, ignored fields, or query adjustments.
+	Warnings []O11yLogWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yLogFacetValue is generated from the Flashduty OpenAPI schema.
+type O11yLogFacetValue struct {
+	// Count of matching sampled rows with this value.
+	Count int64 `json:"count" toon:"count"`
+	// Field value.
+	Value string `json:"value" toon:"value"`
+}
+
+// O11yLogFacetValueListRequest is generated from the Flashduty OpenAPI schema.
+type O11yLogFacetValueListRequest struct {
+	// Optional member ID to preview results under that member's restricted-dataset access scope (Admin only).
+	AsMemberID int64 `json:"as_member_id,omitempty" toon:"as_member_id,omitempty"`
+	// Inline calculated field definitions evaluated at query time.
+	Calculated []O11yLogCalculatedDef `json:"calculated,omitempty" toon:"calculated,omitempty"`
+	// End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now.
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Field name to summarize values for.
+	Field string `json:"field" toon:"field"`
+	// Maximum number of values to return (default 10).
+	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// Log search query expression.
+	Query string `json:"query,omitempty" toon:"query,omitempty"`
+	// Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end.
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name used for relative times and calendar buckets (e.g. Asia/Shanghai). Defaults to UTC.
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yLogFacetValueListResponse is generated from the Flashduty OpenAPI schema.
+type O11yLogFacetValueListResponse struct {
+	// Whether counts are approximate.
+	Approximate bool `json:"approximate" toon:"approximate"`
+	// Whether the response covers the full requested time range without truncation or timeout.
+	Complete bool `json:"complete" toon:"complete"`
+	// Oldest Unix timestamp in milliseconds completely covered when complete is false.
+	CoveredFrom TimestampMilli `json:"covered_from" toon:"covered_from"`
+	// Resolved end of the query time range as Unix timestamp in milliseconds (UTC).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Top field values ordered by descending count.
+	Items []O11yLogFacetValue `json:"items" toon:"items"`
+	// Number of matching rows with the field in the sample.
+	SampleRows int64 `json:"sample_rows" toon:"sample_rows"`
+	// Whether sampling hit the row limit.
+	Sampled bool `json:"sampled" toon:"sampled"`
+	// Whether the search contains substring terms requiring a full scan of the range.
+	Slow bool `json:"slow" toon:"slow"`
+	// Resolved start of the query time range as Unix timestamp in milliseconds (UTC).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Resolved IANA timezone name used for the query.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Structured warnings describing partial results, ignored fields, or query adjustments.
+	Warnings []O11yLogWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yLogGroupBy is generated from the Flashduty OpenAPI schema.
+type O11yLogGroupBy struct {
+	// Optional numeric bucket width for range bucketing (floor(value / bucket) * bucket).
+	Bucket *float64 `json:"bucket,omitempty" toon:"bucket,omitempty"`
+	// Field name to group by (e.g. service, status, @http.status_code).
+	Field string `json:"field" toon:"field"`
+}
+
+// O11yLogHistogramBucket is generated from the Flashduty OpenAPI schema.
+type O11yLogHistogramBucket struct {
+	// Matching log count in this bucket.
+	Count int64 `json:"count" toon:"count"`
+	// Per-status counts when breakdown=status.
+	Statuses map[string]int64 `json:"statuses" toon:"statuses"`
+	// Bucket start time as Unix timestamp in milliseconds (UTC).
+	Timestamp TimestampMilli `json:"timestamp" toon:"timestamp"`
+}
+
+// O11yLogHistogramRequest is generated from the Flashduty OpenAPI schema.
+type O11yLogHistogramRequest struct {
+	// Optional member ID to preview results under that member's restricted-dataset access scope (Admin only).
+	AsMemberID int64 `json:"as_member_id,omitempty" toon:"as_member_id,omitempty"`
+	// Optional breakdown dimension: empty (single count) or status.
+	Breakdown string `json:"breakdown,omitempty" toon:"breakdown,omitempty"`
+	// Inline calculated field definitions evaluated at query time.
+	Calculated []O11yLogCalculatedDef `json:"calculated,omitempty" toon:"calculated,omitempty"`
+	// End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now.
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Log search query expression.
+	Query string `json:"query,omitempty" toon:"query,omitempty"`
+	// Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end.
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// Bucket step in seconds (0 chooses an automatic step).
+	Step int64 `json:"step,omitempty" toon:"step,omitempty"`
+	// IANA timezone name used for relative times and calendar buckets (e.g. Asia/Shanghai). Defaults to UTC.
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yLogHistogramResponse is generated from the Flashduty OpenAPI schema.
+type O11yLogHistogramResponse struct {
+	// Time buckets ordered oldest first.
+	Buckets []O11yLogHistogramBucket `json:"buckets" toon:"buckets"`
+	// Whether the response covers the full requested time range without truncation or timeout.
+	Complete bool `json:"complete" toon:"complete"`
+	// Oldest Unix timestamp in milliseconds completely covered when complete is false.
+	CoveredFrom TimestampMilli `json:"covered_from" toon:"covered_from"`
+	// Resolved end of the query time range as Unix timestamp in milliseconds (UTC).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Whether the search contains substring terms requiring a full scan of the range.
+	Slow bool `json:"slow" toon:"slow"`
+	// Resolved start of the query time range as Unix timestamp in milliseconds (UTC).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Status names in display order when breakdown=status.
+	Statuses []string `json:"statuses" toon:"statuses"`
+	// Resolved bucket step in seconds.
+	Step int64 `json:"step" toon:"step"`
+	// Resolved IANA timezone name used for the query.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Sum of counts across returned buckets.
+	Total int64 `json:"total" toon:"total"`
+	// Structured warnings describing partial results, ignored fields, or query adjustments.
+	Warnings []O11yLogWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yLogListRequest is generated from the Flashduty OpenAPI schema.
+type O11yLogListRequest struct {
+	// Optional member ID to preview results under that member's restricted-dataset access scope (Admin only).
+	AsMemberID int64 `json:"as_member_id,omitempty" toon:"as_member_id,omitempty"`
+	// Inline calculated field definitions evaluated at query time.
+	Calculated []O11yLogCalculatedDef `json:"calculated,omitempty" toon:"calculated,omitempty"`
+	// Optional column projection list (id and timestamp are always returned).
+	Columns []string `json:"columns,omitempty" toon:"columns,omitempty"`
+	// Pagination cursor from previous next_cursor.
+	Cursor string `json:"cursor,omitempty" toon:"cursor,omitempty"`
+	// End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now.
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Maximum number of log rows to return (1..1000, default 100).
+	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// Log search query expression.
+	Query string `json:"query,omitempty" toon:"query,omitempty"`
+	// Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end.
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name used for relative times and calendar buckets (e.g. Asia/Shanghai). Defaults to UTC.
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yLogListResponse is generated from the Flashduty OpenAPI schema.
+type O11yLogListResponse struct {
+	// Whether the response covers the full requested time range without truncation or timeout.
+	Complete bool `json:"complete" toon:"complete"`
+	// Oldest Unix timestamp in milliseconds completely covered when complete is false.
+	CoveredFrom TimestampMilli `json:"covered_from" toon:"covered_from"`
+	// Resolved end of the query time range as Unix timestamp in milliseconds (UTC).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Log records ordered newest first.
+	Items []O11yLogRow `json:"items" toon:"items"`
+	// Pagination cursor for the next page (empty at end).
+	NextCursor string `json:"next_cursor" toon:"next_cursor"`
+	// Whether the search contains substring terms requiring a full scan of the range.
+	Slow bool `json:"slow" toon:"slow"`
+	// Resolved start of the query time range as Unix timestamp in milliseconds (UTC).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Resolved IANA timezone name used for the query.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Structured warnings describing partial results, ignored fields, or query adjustments.
+	Warnings []O11yLogWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yLogPatternAttribute is generated from the Flashduty OpenAPI schema.
+type O11yLogPatternAttribute struct {
+	// True if every inspected row shares the same value.
+	Constant bool `json:"constant" toon:"constant"`
+	// Weighted coverage ratio among inspected rows.
+	Coverage float64 `json:"coverage" toon:"coverage"`
+	// Count of distinct values.
+	Distinct int64 `json:"distinct" toon:"distinct"`
+	// Attribute source kind: column, attribute, or resource.
+	Kind string `json:"kind" toon:"kind"`
+	// Search-syntax attribute name (service, status, @key, or resource key).
+	Name    string                `json:"name" toon:"name"`
+	Numbers O11yLogPatternNumbers `json:"numbers" toon:"numbers"`
+	// Share of remaining values not listed.
+	Other float64 `json:"other" toon:"other"`
+	// Number of inspected rows containing this attribute.
+	Rows int64 `json:"rows" toon:"rows"`
+	// Value type: string, number, or bool.
+	Type string `json:"type" toon:"type"`
+	// Top distinct values for low-cardinality attributes.
+	Values []O11yLogPatternValue `json:"values" toon:"values"`
+}
+
+// O11yLogPatternFieldCandidate is generated from the Flashduty OpenAPI schema.
+type O11yLogPatternFieldCandidate struct {
+	// Average value length in bytes.
+	AvgBytes float64 `json:"avg_bytes" toon:"avg_bytes"`
+	// Weighted coverage ratio.
+	Coverage float64 `json:"coverage" toon:"coverage"`
+	// Distinct values divided by present rows.
+	DistinctRatio float64 `json:"distinct_ratio" toon:"distinct_ratio"`
+	// Candidate clustering field name.
+	Name string `json:"name" toon:"name"`
+	// Candidate suitability score.
+	Score float64 `json:"score" toon:"score"`
+	// Text shape classification: sentence or text.
+	Shape string `json:"shape" toon:"shape"`
+}
+
+// O11yLogPatternInfoRequest is generated from the Flashduty OpenAPI schema.
+type O11yLogPatternInfoRequest struct {
+	// Optional member ID to preview results under that member's restricted-dataset access scope (Admin only).
+	AsMemberID int64 `json:"as_member_id,omitempty" toon:"as_member_id,omitempty"`
+	// Inline calculated field definitions evaluated at query time.
+	Calculated []O11yLogCalculatedDef `json:"calculated,omitempty" toon:"calculated,omitempty"`
+	// End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now.
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Actual clustered field from the pattern list item.
+	Field string `json:"field,omitempty" toon:"field,omitempty"`
+	// Grouping dimensions (null defaults to [service, status]; [] disables grouping).
+	GroupBy []string `json:"group_by,omitempty" toon:"group_by,omitempty"`
+	// Whether the pattern was clustered from raw JSON body.
+	JSONBody bool `json:"json_body,omitempty" toon:"json_body,omitempty"`
+	// Pattern template from /o11y/log/pattern/list (null returns field candidates only).
+	Pattern *string `json:"pattern,omitempty" toon:"pattern,omitempty"`
+	// Log search query expression.
+	Query string `json:"query,omitempty" toon:"query,omitempty"`
+	// Original requested field passed to pattern list.
+	RequestedField string `json:"requested_field,omitempty" toon:"requested_field,omitempty"`
+	// Optional same-group sibling patterns for exact disambiguation.
+	Siblings []O11yLogPatternSibling `json:"siblings,omitempty" toon:"siblings,omitempty"`
+	// Whether siblings was truncated by the list limit.
+	SiblingsIncomplete bool `json:"siblings_incomplete,omitempty" toon:"siblings_incomplete,omitempty"`
+	// Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end.
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name used for relative times and calendar buckets (e.g. Asia/Shanghai). Defaults to UTC.
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+	// Group dimension values from the pattern list item.
+	Values []string `json:"values,omitempty" toon:"values,omitempty"`
+}
+
+// O11yLogPatternInfoResponse is generated from the Flashduty OpenAPI schema.
+type O11yLogPatternInfoResponse struct {
+	// Attribute value distributions.
+	Attributes []O11yLogPatternAttribute `json:"attributes" toon:"attributes"`
+	// Whether the response covers the full requested time range without truncation or timeout.
+	Complete bool `json:"complete" toon:"complete"`
+	// Estimated matching log count in the covered range.
+	Count int64 `json:"count" toon:"count"`
+	// Oldest Unix timestamp in milliseconds completely covered when complete is false.
+	CoveredFrom TimestampMilli `json:"covered_from" toon:"covered_from"`
+	// Total rows in completely sampled buckets.
+	CoveredTotalRows int64 `json:"covered_total_rows" toon:"covered_total_rows"`
+	// Resolved end of the query time range as Unix timestamp in milliseconds (UTC).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Actual clustered field.
+	Field string `json:"field" toon:"field"`
+	// Alternative clustering field candidates.
+	FieldCandidates []O11yLogPatternFieldCandidate `json:"field_candidates" toon:"field_candidates"`
+	// Effective group_by dimensions.
+	GroupBy []string `json:"group_by" toon:"group_by"`
+	// Full log rows fetched in step 2.
+	InspectedRows int64 `json:"inspected_rows" toon:"inspected_rows"`
+	// Whether clustered from raw JSON body.
+	JSONBody bool `json:"json_body" toon:"json_body"`
+	// Sampled rows belonging to this pattern.
+	MatchedRows int64 `json:"matched_rows" toon:"matched_rows"`
+	// Echoed pattern template (null when inspecting field candidates only).
+	Pattern string `json:"pattern" toon:"pattern"`
+	// Drill-down search query for this pattern.
+	Query string `json:"query" toon:"query"`
+	// Whether the drill-down query dropped constants due to length limits.
+	QueryReduced bool `json:"query_reduced" toon:"query_reduced"`
+	// Requested field name.
+	RequestedField string `json:"requested_field" toon:"requested_field"`
+	// Suggested exclusion rule match conditions verified against inspected rows.
+	RuleMatch []O11yLogCondition `json:"rule_match" toon:"rule_match"`
+	// Step 1 sample row count.
+	SampleRows int64 `json:"sample_rows" toon:"sample_rows"`
+	// Newest sample log records.
+	Samples []O11yLogRow `json:"samples" toon:"samples"`
+	// Whether the search contains substring terms requiring a full scan of the range.
+	Slow bool `json:"slow" toon:"slow"`
+	// Resolved start of the query time range as Unix timestamp in milliseconds (UTC).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Resolved IANA timezone name used for the query.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Total rows matching query and drill-down condition.
+	TotalRows int64 `json:"total_rows" toon:"total_rows"`
+	// Group dimension values.
+	Values []string `json:"values" toon:"values"`
+	// Template variable value distributions.
+	Variables []O11yLogPatternVariable `json:"variables" toon:"variables"`
+	// Structured warnings describing partial results, ignored fields, or query adjustments.
+	Warnings []O11yLogWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yLogPatternItem is generated from the Flashduty OpenAPI schema.
+type O11yLogPatternItem struct {
+	// Estimated total matching log count.
+	Count int64 `json:"count" toon:"count"`
+	// Actual field clustered (e.g. body, @msg, @message).
+	Field string `json:"field" toon:"field"`
+	// True if body is JSON without msg/message and was clustered as raw JSON.
+	JSONBody bool `json:"json_body" toon:"json_body"`
+	// Extracted log template with placeholders like <*>, <NUM>, <IP>.
+	Pattern string `json:"pattern" toon:"pattern"`
+	// Drill-down search query covering this pattern.
+	Query string `json:"query" toon:"query"`
+	// Whether the drill-down query dropped constants due to length limits.
+	QueryReduced bool `json:"query_reduced" toon:"query_reduced"`
+	// Estimated share of covered_total_rows.
+	Ratio float64 `json:"ratio" toon:"ratio"`
+	// Truncated text of the newest sample record.
+	Sample string `json:"sample" toon:"sample"`
+	// Number of sampled logs in this pattern.
+	SampleCount int64 `json:"sample_count" toon:"sample_count"`
+	// IDs of the newest sample log records.
+	SampleIDs []string `json:"sample_ids" toon:"sample_ids"`
+	// Indices in items of more specific same-group patterns.
+	Siblings []int64 `json:"siblings" toon:"siblings"`
+	// Whether all relevant sibling patterns are present in items.
+	SiblingsComplete bool `json:"siblings_complete" toon:"siblings_complete"`
+	// Estimated counts aligned with trend_points (null if uncovered).
+	Trend []int64 `json:"trend" toon:"trend"`
+	// Group dimension values matching group_by order.
+	Values []string `json:"values" toon:"values"`
+}
+
+// O11yLogPatternListRequest is generated from the Flashduty OpenAPI schema.
+type O11yLogPatternListRequest struct {
+	// Optional member ID to preview results under that member's restricted-dataset access scope (Admin only).
+	AsMemberID int64 `json:"as_member_id,omitempty" toon:"as_member_id,omitempty"`
+	// Inline calculated field definitions evaluated at query time.
+	Calculated []O11yLogCalculatedDef `json:"calculated,omitempty" toon:"calculated,omitempty"`
+	// End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now.
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Field to cluster (empty defaults to body).
+	Field string `json:"field,omitempty" toon:"field,omitempty"`
+	// Grouping dimensions (null defaults to [service, status]; [] disables grouping).
+	GroupBy []string `json:"group_by,omitempty" toon:"group_by,omitempty"`
+	// Maximum number of patterns to return (1..1000, default 100).
+	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// Log search query expression.
+	Query string `json:"query,omitempty" toon:"query,omitempty"`
+	// Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end.
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name used for relative times and calendar buckets (e.g. Asia/Shanghai). Defaults to UTC.
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yLogPatternListResponse is generated from the Flashduty OpenAPI schema.
+type O11yLogPatternListResponse struct {
+	// Whether the response covers the full requested time range without truncation or timeout.
+	Complete bool `json:"complete" toon:"complete"`
+	// Oldest Unix timestamp in milliseconds completely covered when complete is false.
+	CoveredFrom TimestampMilli `json:"covered_from" toon:"covered_from"`
+	// Total matching rows across completely sampled buckets.
+	CoveredTotalRows int64 `json:"covered_total_rows" toon:"covered_total_rows"`
+	// Resolved end of the query time range as Unix timestamp in milliseconds (UTC).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Effective clustered field.
+	Field string `json:"field" toon:"field"`
+	// Sampled rows missing the target field or having a non-text value.
+	FieldMissingRows int64 `json:"field_missing_rows" toon:"field_missing_rows"`
+	// Effective group_by dimensions.
+	GroupBy []string `json:"group_by" toon:"group_by"`
+	// Log patterns ordered by descending estimated count.
+	Items []O11yLogPatternItem `json:"items" toon:"items"`
+	// Total patterns discovered before applying limit.
+	PatternCount int64 `json:"pattern_count" toon:"pattern_count"`
+	// Number of sampled rows.
+	SampleRows int64 `json:"sample_rows" toon:"sample_rows"`
+	// Whether the search contains substring terms requiring a full scan of the range.
+	Slow bool `json:"slow" toon:"slow"`
+	// Resolved start of the query time range as Unix timestamp in milliseconds (UTC).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Resolved IANA timezone name used for the query.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Total matching rows across the range (null if partial).
+	TotalRows int64 `json:"total_rows" toon:"total_rows"`
+	// Time buckets aligned with each item's trend array.
+	TrendPoints []O11yLogPatternTrendPoint `json:"trend_points" toon:"trend_points"`
+	// Structured warnings describing partial results, ignored fields, or query adjustments.
+	Warnings []O11yLogWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yLogPatternNumbers is generated from the Flashduty OpenAPI schema.
+type O11yLogPatternNumbers struct {
+	// Number of numeric observations.
+	Count int64 `json:"count" toon:"count"`
+	// Maximum value.
+	Max float64 `json:"max" toon:"max"`
+	// Minimum value.
+	Min float64 `json:"min" toon:"min"`
+	// Weighted median (p50).
+	P50 float64 `json:"p50" toon:"p50"`
+	// Weighted p90 quantile.
+	P90 float64 `json:"p90" toon:"p90"`
+	// Weighted p99 quantile.
+	P99 float64 `json:"p99" toon:"p99"`
+}
+
+// O11yLogPatternSibling is generated from the Flashduty OpenAPI schema.
+type O11yLogPatternSibling struct {
+	// Actual clustered field of the sibling pattern.
+	Field string `json:"field" toon:"field"`
+	// Whether the sibling pattern was clustered from raw JSON body.
+	JSONBody bool `json:"json_body" toon:"json_body"`
+	// Sibling pattern template from pattern list.
+	Pattern string `json:"pattern" toon:"pattern"`
+	// Group dimension values of the sibling pattern.
+	Values []string `json:"values" toon:"values"`
+}
+
+// O11yLogPatternSimulateRequest is generated from the Flashduty OpenAPI schema.
+type O11yLogPatternSimulateRequest struct {
+	// Optional member ID to preview under that member's access scope (Admin only).
+	AsMemberID int64 `json:"as_member_id,omitempty" toon:"as_member_id,omitempty"`
+	// End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now.
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Actual clustered field of the target pattern.
+	Field string `json:"field,omitempty" toon:"field,omitempty"`
+	// Grouping dimensions (null defaults to [service, status]; [] disables grouping).
+	GroupBy []string `json:"group_by,omitempty" toon:"group_by,omitempty"`
+	// Whether clustered from raw JSON body.
+	JSONBody bool `json:"json_body,omitempty" toon:"json_body,omitempty"`
+	// Exclusion rule match conditions to simulate.
+	Match []O11yLogCondition `json:"match" toon:"match"`
+	// Target pattern template.
+	Pattern *string `json:"pattern,omitempty" toon:"pattern,omitempty"`
+	// Current viewer search query used only to split in-search vs beyond-search hits.
+	Query string `json:"query,omitempty" toon:"query,omitempty"`
+	// Original requested clustering field.
+	RequestedField string `json:"requested_field,omitempty" toon:"requested_field,omitempty"`
+	// Optional same-group sibling patterns.
+	Siblings []O11yLogPatternSibling `json:"siblings,omitempty" toon:"siblings,omitempty"`
+	// Whether siblings was truncated by the list limit.
+	SiblingsIncomplete bool `json:"siblings_incomplete,omitempty" toon:"siblings_incomplete,omitempty"`
+	// Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end.
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name used for relative times and calendar buckets (e.g. Asia/Shanghai). Defaults to UTC.
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+	// Maximum number of misfire pattern classes to return (default 5, max 20).
+	Top int64 `json:"top,omitempty" toon:"top,omitempty"`
+	// Group dimension values of the target pattern.
+	Values []string `json:"values,omitempty" toon:"values,omitempty"`
+}
+
+// O11yLogPatternSimulateResponse is generated from the Flashduty OpenAPI schema.
+type O11yLogPatternSimulateResponse struct {
+	// Estimated rows in the target pattern but outside query.
+	BeyondSearchCount int64 `json:"beyond_search_count" toon:"beyond_search_count"`
+	// Ratio of beyond_search_count to total_rows.
+	BeyondSearchRatio float64 `json:"beyond_search_ratio" toon:"beyond_search_ratio"`
+	// Whether the response covers the full requested time range without truncation or timeout.
+	Complete bool `json:"complete" toon:"complete"`
+	// Oldest Unix timestamp in milliseconds completely covered when complete is false.
+	CoveredFrom TimestampMilli `json:"covered_from" toon:"covered_from"`
+	// Resolved end of the query time range as Unix timestamp in milliseconds (UTC).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Actual clustered field.
+	Field string `json:"field" toon:"field"`
+	// Effective group_by dimensions.
+	GroupBy []string `json:"group_by" toon:"group_by"`
+	// Estimated matched rows belonging to the target pattern.
+	InPatternCount int64 `json:"in_pattern_count" toon:"in_pattern_count"`
+	// Ratio of in_pattern_count to total_rows (null if unknown).
+	InPatternRatio float64 `json:"in_pattern_ratio" toon:"in_pattern_ratio"`
+	// Estimated rows in the target pattern and inside query.
+	InSearchCount int64 `json:"in_search_count" toon:"in_search_count"`
+	// Ratio of in_search_count to total_rows.
+	InSearchRatio float64 `json:"in_search_ratio" toon:"in_search_ratio"`
+	// Whether clustered from raw JSON body.
+	JSONBody bool `json:"json_body" toon:"json_body"`
+	// Echoed exclusion rule conditions.
+	Match []O11yLogCondition `json:"match" toon:"match"`
+	// Estimated matched rows NOT belonging to the target pattern.
+	MisfireCount int64 `json:"misfire_count" toon:"misfire_count"`
+	// Ratio of misfire_count to total_rows.
+	MisfireRatio float64 `json:"misfire_ratio" toon:"misfire_ratio"`
+	// Echoed target pattern template.
+	Pattern string `json:"pattern" toon:"pattern"`
+	// Echoed viewer search query.
+	Query string `json:"query" toon:"query"`
+	// Sampled row count.
+	SampleRows int64 `json:"sample_rows" toon:"sample_rows"`
+	// Whether the search contains substring terms requiring a full scan of the range.
+	Slow bool `json:"slow" toon:"slow"`
+	// Resolved start of the query time range as Unix timestamp in milliseconds (UTC).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Resolved IANA timezone name used for the query.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Top misfired pattern classes.
+	Top []O11yLogPatternItem `json:"top" toon:"top"`
+	// Total logs matched by the rule conditions in the time range.
+	TotalRows int64 `json:"total_rows" toon:"total_rows"`
+	// Group dimension values.
+	Values []string `json:"values" toon:"values"`
+	// Structured warnings describing partial results, ignored fields, or query adjustments.
+	Warnings []O11yLogWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yLogPatternTrendPoint is generated from the Flashduty OpenAPI schema.
+type O11yLogPatternTrendPoint struct {
+	// Whether this bucket was completely sampled.
+	Covered bool `json:"covered" toon:"covered"`
+	// Bucket end time as Unix timestamp in milliseconds (UTC).
+	EndAt TimestampMilli `json:"end_at" toon:"end_at"`
+	// Bucket start time as Unix timestamp in milliseconds (UTC).
+	StartAt TimestampMilli `json:"start_at" toon:"start_at"`
+}
+
+// O11yLogPatternValue is generated from the Flashduty OpenAPI schema.
+type O11yLogPatternValue struct {
+	// Unweighted count in inspected rows.
+	Count int64 `json:"count" toon:"count"`
+	// Weighted share of inspected rows.
+	Ratio float64 `json:"ratio" toon:"ratio"`
+	// Observed value.
+	Value string `json:"value" toon:"value"`
+}
+
+// O11yLogPatternVariable is generated from the Flashduty OpenAPI schema.
+type O11yLogPatternVariable struct {
+	// Count of distinct values at this position.
+	Distinct int64                 `json:"distinct" toon:"distinct"`
+	Numbers  O11yLogPatternNumbers `json:"numbers" toon:"numbers"`
+	// Share of remaining values not listed.
+	Other float64 `json:"other" toon:"other"`
+	// 0-based whitespace-delimited token index in the template.
+	Position int64 `json:"position" toon:"position"`
+	// Inspected rows with a value at this position.
+	Rows int64 `json:"rows" toon:"rows"`
+	// Template placeholder token at this position.
+	Token string `json:"token" toon:"token"`
+	// Top observed values.
+	Values []O11yLogPatternValue `json:"values" toon:"values"`
+}
+
+// O11yLogPipelineStep is generated from the Flashduty OpenAPI schema.
+type O11yLogPipelineStep struct {
+	Action O11yLogRewriteAction `json:"action" toon:"action"`
+	// Step identifier.
+	ID string `json:"id" toon:"id"`
+	// Optional record-level match conditions.
+	Match []O11yLogCondition `json:"match" toon:"match"`
+}
+
+// O11yLogRangeBucket is generated from the Flashduty OpenAPI schema.
+type O11yLogRangeBucket struct {
+	// Number of sampled values in this bucket.
+	Count int64 `json:"count" toon:"count"`
+	// Lower bound of the bucket (inclusive).
+	From float64 `json:"from" toon:"from"`
+	// Upper bound of the bucket (exclusive, except last bucket).
+	To float64 `json:"to" toon:"to"`
+}
+
+// O11yLogRestrictedDataset is generated from the Flashduty OpenAPI schema.
+type O11yLogRestrictedDataset struct {
+	// Dataset ID (auto-assigned if omitted on update).
+	ID string `json:"id,omitempty" toon:"id,omitempty"`
+	// Selector key: service.name, service.namespace, k8s.namespace.name, k8s.cluster.name, deployment.environment.name, or o11y.integration.
+	Key string `json:"key" toon:"key"`
+	// Unique display name (1..100 characters).
+	Name string `json:"name" toon:"name"`
+	// Authorized team IDs whose members can view matched logs.
+	TeamIDs []int64 `json:"team_ids" toon:"team_ids"`
+	// Selector values matched by equality/IN.
+	Values []string `json:"values" toon:"values"`
+}
+
+// O11yLogRestrictedDatasetMemberRequest is generated from the Flashduty OpenAPI schema.
+type O11yLogRestrictedDatasetMemberRequest struct {
+	// Member ID in the current account to inspect.
+	MemberID int64 `json:"member_id" toon:"member_id"`
+}
+
+// O11yLogRestrictedDatasetMemberResponse is generated from the Flashduty OpenAPI schema.
+type O11yLogRestrictedDatasetMemberResponse struct {
+	// Restricted datasets accessible to this member based on team membership.
+	Granted []O11yLogRestrictedDatasetRef `json:"granted" toon:"granted"`
+	// Restricted datasets hidden from this member based on team membership.
+	Hidden []O11yLogRestrictedDatasetRef `json:"hidden" toon:"hidden"`
+	// Inspected member ID.
+	MemberID int64 `json:"member_id" toon:"member_id"`
+	// Teams the member belongs to.
+	TeamIDs []int64 `json:"team_ids" toon:"team_ids"`
+}
+
+// O11yLogRestrictedDatasetRef is generated from the Flashduty OpenAPI schema.
+type O11yLogRestrictedDatasetRef struct {
+	// Dataset ID.
+	ID string `json:"id" toon:"id"`
+	// Dataset display name.
+	Name string `json:"name" toon:"name"`
+}
+
+// O11yLogRestrictedDatasetUpdateRequest is generated from the Flashduty OpenAPI schema.
+type O11yLogRestrictedDatasetUpdateRequest struct {
+	// Full replacement list of restricted datasets ([] removes all).
+	Datasets []O11yLogRestrictedDataset `json:"datasets" toon:"datasets"`
+	// Base version for optimistic concurrency control (0 if never saved).
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yLogRestrictedDatasetView is generated from the Flashduty OpenAPI schema.
+type O11yLogRestrictedDatasetView struct {
+	// Returned by update: false when submitted content matched existing state.
+	Changed bool `json:"changed" toon:"changed"`
+	// Configured restricted datasets.
+	Datasets []O11yLogRestrictedDataset `json:"datasets" toon:"datasets"`
+	// Allowed selector keys.
+	Keys []string `json:"keys" toon:"keys"`
+	// Maximum restricted datasets allowed per account.
+	MaxDatasets int64 `json:"max_datasets" toon:"max_datasets"`
+	// Maximum authorized teams allowed per dataset.
+	MaxTeams int64 `json:"max_teams" toon:"max_teams"`
+	// Maximum values allowed per dataset.
+	MaxValues int64 `json:"max_values" toon:"max_values"`
+	// Last update time as Unix timestamp in milliseconds.
+	UpdatedAt TimestampMilli `json:"updated_at" toon:"updated_at"`
+	// Member ID that last updated the datasets.
+	UpdatedBy int64 `json:"updated_by" toon:"updated_by"`
+	// Current optimistic-concurrency version (0 if never saved).
+	Version int64 `json:"version" toon:"version"`
+	// Optional warnings (e.g. ignored unknown fields).
+	Warnings []O11yLogWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yLogRewriteAction is generated from the Flashduty OpenAPI schema.
+type O11yLogRewriteAction struct {
+	// Source field to parse or modify.
+	Field string `json:"field" toon:"field"`
+	// Source or target attribute key.
+	Key string `json:"key" toon:"key"`
+	// Ordered list of attribute keys.
+	Keys []string `json:"keys" toon:"keys"`
+	// Optional ordered service.namespace source keys.
+	NamespaceKeys []string `json:"namespace_keys" toon:"namespace_keys"`
+	// Whether to overwrite an existing target attribute.
+	Overwrite bool `json:"overwrite" toon:"overwrite"`
+	// Target attribute key or type.
+	To string `json:"to" toon:"to"`
+	// Rewrite action type (e.g. parse_regex).
+	Type string `json:"type" toon:"type"`
+	// Fixed value encoded as JSON scalar when applicable.
+	Value string `json:"value" toon:"value"`
+}
+
+// O11yLogRow is generated from the Flashduty OpenAPI schema.
+type O11yLogRow struct {
+	// Merged log record attributes (string, number, boolean).
+	Attributes map[string]any `json:"attributes" toon:"attributes"`
+	// Log message body.
+	Body string `json:"body" toon:"body"`
+	// Values of requested calculated fields keyed by field name.
+	Calculated map[string]any `json:"calculated" toon:"calculated"`
+	// Stable log record position ID used as the anchor for /o11y/log/context.
+	ID string `json:"id" toon:"id"`
+	// Resource attributes map.
+	Resource map[string]string `json:"resource" toon:"resource"`
+	// Service name (service.name).
+	Service string `json:"service" toon:"service"`
+	// Service namespace (service.namespace).
+	ServiceNamespace string `json:"service_namespace" toon:"service_namespace"`
+	// Service version (service.version).
+	ServiceVersion string `json:"service_version" toon:"service_version"`
+	// OTel severity number (0-24).
+	SeverityNumber int64 `json:"severity_number" toon:"severity_number"`
+	// Raw severity text from the log record.
+	SeverityText string `json:"severity_text" toon:"severity_text"`
+	// Associated span ID, if present.
+	SpanID string `json:"span_id" toon:"span_id"`
+	// Normalized severity status name (e.g. trace, debug, info, warn, error, fatal).
+	Status string `json:"status" toon:"status"`
+	// Log timestamp as Unix timestamp in milliseconds (UTC).
+	Timestamp TimestampMilli `json:"timestamp" toon:"timestamp"`
+	// Associated trace ID, if present.
+	TraceID string `json:"trace_id" toon:"trace_id"`
+}
+
+// O11yLogSeriesGroup is generated from the Flashduty OpenAPI schema.
+type O11yLogSeriesGroup struct {
+	// Time-series points when step is requested.
+	Points []O11yLogSeriesPoint `json:"points" toon:"points"`
+	// Per-query time-series points when multiple queries or a formula are used.
+	QueryPoints map[string][]O11yLogSeriesPoint `json:"query_points" toon:"query_points"`
+	// Whole-range value per query name (and offset alias such as a@7d).
+	QueryValues map[string]float64 `json:"query_values" toon:"query_values"`
+	// Whole-range value of the formula or first query.
+	Value float64 `json:"value" toon:"value"`
+	// Group dimension values matching group_by order (omitted for other).
+	Values []string `json:"values" toon:"values"`
+}
+
+// O11yLogSeriesSummary is generated from the Flashduty OpenAPI schema.
+type O11yLogSeriesSummary struct {
+	// Whole-range additive value per query name.
+	QueryValues map[string]float64 `json:"query_values" toon:"query_values"`
+	// Aggregated additive value across all groups.
+	Value float64 `json:"value" toon:"value"`
+}
+
+// O11yLogUsageListRequest is generated from the Flashduty OpenAPI schema.
+type O11yLogUsageListRequest struct {
+	// End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now.
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Optional grouping dimension: empty, credential, protocol, or service.
+	GroupBy string `json:"group_by,omitempty" toon:"group_by,omitempty"`
+	// Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end.
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name used for relative times and calendar buckets (e.g. Asia/Shanghai). Defaults to UTC.
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yLogUsageListResponse is generated from the Flashduty OpenAPI schema.
+type O11yLogUsageListResponse struct {
+	// Resolved range end as Unix timestamp in milliseconds (UTC).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Hourly usage rows.
+	Items []O11yLogUsageRow `json:"items" toon:"items"`
+	// Per-hour distinct service limit when group_by=service (500).
+	ServiceLimit int64 `json:"service_limit" toon:"service_limit"`
+	// Resolved range start as Unix timestamp in milliseconds (UTC).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Usage totals across the full time window.
+	Summary []O11yLogUsageRow `json:"summary" toon:"summary"`
+	// Resolved IANA timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+}
+
+// O11yLogUsageRow is generated from the Flashduty OpenAPI schema.
+type O11yLogUsageRow struct {
+	// Ingest credential ID when group_by=credential.
+	CredentialID string `json:"credential_id" toon:"credential_id"`
+	// Credential key prefix when group_by=credential.
+	CredentialPrefix string        `json:"credential_prefix" toon:"credential_prefix"`
+	Dropped          O11yLogAmount `json:"dropped" toon:"dropped"`
+	// Hour bucket start as Unix timestamp in milliseconds (UTC); omitted in summary rows.
+	Hour TimestampMilli `json:"hour" toon:"hour"`
+	// Ingest protocol when group_by=protocol.
+	Protocol string        `json:"protocol" toon:"protocol"`
+	Received O11yLogAmount `json:"received" toon:"received"`
+	// Rejected volume keyed by rejection reason.
+	Rejected      map[string]O11yLogAmount `json:"rejected" toon:"rejected"`
+	RejectedTotal O11yLogAmount            `json:"rejected_total" toon:"rejected_total"`
+	// Retained volume keyed by retention days string.
+	Retained      map[string]O11yLogAmount `json:"retained" toon:"retained"`
+	RetainedTotal O11yLogAmount            `json:"retained_total" toon:"retained_total"`
+	// Bytes removed by rewrite rules (negative if rewrites added bytes).
+	RewriteRemovedBytes int64         `json:"rewrite_removed_bytes" toon:"rewrite_removed_bytes"`
+	Sampled             O11yLogAmount `json:"sampled" toon:"sampled"`
+	// Service name when group_by=service.
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Service namespace when group_by=service.
+	ServiceNamespace string `json:"service_namespace" toon:"service_namespace"`
+	// True for the overflow bucket when per-hour service limit is exceeded.
+	ServiceOther bool `json:"service_other" toon:"service_other"`
+	// Received records marked unparsed when group_by=service.
+	UnparsedRecords int64 `json:"unparsed_records" toon:"unparsed_records"`
+}
+
+// O11yLogWarning is generated from the Flashduty OpenAPI schema.
+type O11yLogWarning struct {
+	// Machine-readable warning reason code.
+	Code string `json:"code" toon:"code"`
+	// Optional JSON field path associated with the warning.
+	Field string `json:"field" toon:"field"`
+	// Human-readable explanation of the warning.
+	Message string `json:"message" toon:"message"`
+}
+
+// O11yMetricCatalogDropped is generated from the Flashduty OpenAPI schema.
+type O11yMetricCatalogDropped struct {
+	// Dropped metric name observations.
+	NameObservations int64 `json:"name_observations" toon:"name_observations"`
+	// Dropped (type, unit) variant observations.
+	VariantObservations int64 `json:"variant_observations" toon:"variant_observations"`
+}
+
+// O11yMetricCatalogItem is generated from the Flashduty OpenAPI schema.
+type O11yMetricCatalogItem struct {
+	// Active series count over the last 1 hour window, or null when below the reporting threshold or unknown.
+	ActiveSeries int64 `json:"active_series" toon:"active_series"`
+	// Derive rule ID when source is derived.
+	DeriveID string `json:"derive_id" toon:"derive_id"`
+	// Unix timestamp in milliseconds when this metric was first seen.
+	FirstSeenAt TimestampMilli `json:"first_seen_at" toon:"first_seen_at"`
+	// Unix timestamp in milliseconds when this metric was last seen.
+	LastSeenAt TimestampMilli `json:"last_seen_at" toon:"last_seen_at"`
+	// Metric name.
+	Name string `json:"name" toon:"name"`
+	// Ingestion protocols seen for this metric (otlp, prom_rw).
+	Protocols []string `json:"protocols" toon:"protocols"`
+	// Most recent recording rule ID when source is recording_rule.
+	RecordRuleID string `json:"record_rule_id" toon:"record_rule_id"`
+	// Configured per-metric active series limit (0 means unlimited).
+	SeriesLimit int64 `json:"series_limit" toon:"series_limit"`
+	// Origin for generated metrics (derived or recording_rule) when applicable.
+	Source string `json:"source" toon:"source"`
+	// Observed (type, unit) variants for this metric.
+	Variants []O11yMetricCatalogVariant `json:"variants" toon:"variants"`
+}
+
+// O11yMetricCatalogListRequest is generated from the Flashduty OpenAPI schema.
+type O11yMetricCatalogListRequest struct {
+	// Pagination cursor from the previous page's next_cursor.
+	Cursor string `json:"cursor,omitempty" toon:"cursor,omitempty"`
+	// Maximum number of metrics to return per page (1-10000, default 1000).
+	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// Case-insensitive substring filter on metric name (up to 1024 bytes).
+	Search string `json:"search,omitempty" toon:"search,omitempty"`
+	// Filter by metric source: empty string (all), otel, prometheus, derived, or recording_rule.
+	Source string `json:"source,omitempty" toon:"source,omitempty"`
+}
+
+// O11yMetricCatalogListResponse is generated from the Flashduty OpenAPI schema.
+type O11yMetricCatalogListResponse struct {
+	// Recent catalog drop counters.
+	Dropped O11yMetricCatalogDropped `json:"dropped" toon:"dropped"`
+	// Catalog entries for the current page.
+	Items []O11yMetricCatalogItem `json:"items" toon:"items"`
+	// Cursor to pass for the next page, or empty string on the last page.
+	NextCursor string `json:"next_cursor" toon:"next_cursor"`
+	// Minimum active series count at which active_series is guaranteed to be reported; 0 if all names are counted, null if unknown.
+	SeriesKnownFrom int64 `json:"series_known_from" toon:"series_known_from"`
+	// Unix timestamp in milliseconds of the last gateway series report (0 means no recent report).
+	SeriesUpdatedAt TimestampMilli `json:"series_updated_at" toon:"series_updated_at"`
+}
+
+// O11yMetricCatalogVariant is generated from the Flashduty OpenAPI schema.
+type O11yMetricCatalogVariant struct {
+	// Unix timestamp in milliseconds when this variant was first seen.
+	FirstSeenAt TimestampMilli `json:"first_seen_at" toon:"first_seen_at"`
+	// Unix timestamp in milliseconds when this variant was last seen.
+	LastSeenAt TimestampMilli `json:"last_seen_at" toon:"last_seen_at"`
+	// Metric type (for example gauge, counter, histogram, or summary).
+	Type string `json:"type" toon:"type"`
+	// Reported metric unit string.
+	Unit string `json:"unit" toon:"unit"`
+}
+
+// O11yMetricDryRunProtocolResult is generated from the Flashduty OpenAPI schema.
+type O11yMetricDryRunProtocolResult struct {
+	// True if the metric would be dropped.
+	Dropped bool `json:"dropped" toon:"dropped"`
+	// Family names evaluated for metric conditions.
+	FamilyNames []string `json:"family_names" toon:"family_names"`
+	// True if a rule node matched.
+	Matched bool `json:"matched" toon:"matched"`
+	// ID of the matched node, if any.
+	NodeID string `json:"node_id" toon:"node_id"`
+	// Node IDs from root to the matched node.
+	Path []string `json:"path" toon:"path"`
+}
+
+// O11yMetricEmptyRequest is generated from the Flashduty OpenAPI schema.
+type O11yMetricEmptyRequest struct{}
+
+// O11yMetricExclusionProblem is generated from the Flashduty OpenAPI schema.
+type O11yMetricExclusionProblem struct {
+	// Zero-based index in resource_attribute_exclusions.
+	Index int64 `json:"index" toon:"index"`
+	// Reason this exclusion is no longer allowed.
+	Message string `json:"message" toon:"message"`
+}
+
+// O11yMetricGatewayFailure is generated from the Flashduty OpenAPI schema.
+type O11yMetricGatewayFailure struct {
+	// Number of gateways reporting this failure.
+	Gateways int64 `json:"gateways" toon:"gateways"`
+	// Failure reason reported by gateways.
+	Message string `json:"message" toon:"message"`
+}
+
+// O11yMetricLabelStat is generated from the Flashduty OpenAPI schema.
+type O11yMetricLabelStat struct {
+	// Label name.
+	Label string `json:"label" toon:"label"`
+	// Series containing this label, or null if absent from the top list.
+	Series int64 `json:"series" toon:"series"`
+	// Distinct value count for this label (lower bound across multiple storage nodes), or null if absent from the top list.
+	Values int64 `json:"values" toon:"values"`
+}
+
+// O11yMetricManageAccess is generated from the Flashduty OpenAPI schema.
+type O11yMetricManageAccess struct {
+	// True if the caller has admin privileges to update this resource.
+	CanManage bool `json:"can_manage" toon:"can_manage"`
+}
+
+// O11yMetricPipelineGateways is generated from the Flashduty OpenAPI schema.
+type O11yMetricPipelineGateways struct {
+	// Gateways already running the latest version.
+	Applied int64 `json:"applied" toon:"applied"`
+	// Gateways that failed to apply the latest version and stayed on the previous one.
+	Failed int64 `json:"failed" toon:"failed"`
+	// Top failure reasons ordered by gateway count.
+	Failures []O11yMetricGatewayFailure `json:"failures" toon:"failures"`
+	// Total live gateways executing this configuration.
+	Live int64 `json:"live" toon:"live"`
+	// Gateways still pulling or compiling the latest version.
+	Pending int64 `json:"pending" toon:"pending"`
+}
+
+// O11yMetricPipelineMatchRequest is generated from the Flashduty OpenAPI schema.
+type O11yMetricPipelineMatchRequest struct {
+	// Optional label key-value pairs for matching.
+	Labels map[string]string `json:"labels,omitempty" toon:"labels,omitempty"`
+	// Metric name to test (1-1024 UTF-8 bytes).
+	Metric string `json:"metric" toon:"metric"`
+	// Optional draft rule tree to evaluate instead of the saved pipeline.
+	Rules []O11yMetricRuleNode `json:"rules,omitempty" toon:"rules,omitempty"`
+}
+
+// O11yMetricPipelineMatchResponse is generated from the Flashduty OpenAPI schema.
+type O11yMetricPipelineMatchResponse struct {
+	// Match result under OTLP family naming.
+	Otlp O11yMetricDryRunProtocolResult `json:"otlp" toon:"otlp"`
+	// Match result under Prometheus remote write suffix rules.
+	RemoteWrite O11yMetricDryRunProtocolResult `json:"remote_write" toon:"remote_write"`
+	// Saved pipeline version used (0 when evaluating draft rules).
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yMetricPipelineResponse is generated from the Flashduty OpenAPI schema.
+type O11yMetricPipelineResponse struct {
+	// Edit permission status for the caller.
+	Access O11yMetricManageAccess `json:"access" toon:"access"`
+	// Returned only by update; false when the submitted content matches the current version.
+	Changed bool `json:"changed" toon:"changed"`
+	// Gateway rollout status (returned only by info).
+	Gateways O11yMetricPipelineGateways `json:"gateways" toon:"gateways"`
+	// Maximum conditions per rule node.
+	MaxConditions int64 `json:"max_conditions" toon:"max_conditions"`
+	// Maximum nesting depth of the rule tree.
+	MaxDepth int64 `json:"max_depth" toon:"max_depth"`
+	// Maximum glob conditions allowed across the whole tree.
+	MaxGlobConditions int64 `json:"max_glob_conditions" toon:"max_glob_conditions"`
+	// Maximum '*' wildcards allowed inside one glob pattern.
+	MaxGlobStars int64 `json:"max_glob_stars" toon:"max_glob_stars"`
+	// Maximum metric-name conditions allowed across the whole tree.
+	MaxMetricConditions int64 `json:"max_metric_conditions" toon:"max_metric_conditions"`
+	// Maximum number of exclusion entries allowed.
+	MaxResourceAttributeExclusions int64 `json:"max_resource_attribute_exclusions" toon:"max_resource_attribute_exclusions"`
+	// Maximum total rule nodes in the tree.
+	MaxRules int64 `json:"max_rules" toon:"max_rules"`
+	// Resource attributes excluded by default on the platform.
+	PlatformDeniedResourceAttributes []string `json:"platform_denied_resource_attributes" toon:"platform_denied_resource_attributes"`
+	// Resource attribute prefix pattern that cannot be excluded.
+	ProtectedResourceAttributePrefix string `json:"protected_resource_attribute_prefix" toon:"protected_resource_attribute_prefix"`
+	// Identity resource attributes that cannot be excluded.
+	ProtectedResourceAttributes []string `json:"protected_resource_attributes" toon:"protected_resource_attributes"`
+	// Problems detected in saved exclusions (omitted when none).
+	ResourceAttributeExclusionProblems []O11yMetricExclusionProblem `json:"resource_attribute_exclusion_problems" toon:"resource_attribute_exclusion_problems"`
+	// Additional resource attribute names or prefixes (ending in *) excluded from metric labels.
+	ResourceAttributeExclusions []string `json:"resource_attribute_exclusions" toon:"resource_attribute_exclusions"`
+	// Metric drop rule tree.
+	Rules []O11yMetricRuleNode `json:"rules" toon:"rules"`
+	// Unix timestamp in milliseconds when last updated (0 if never saved).
+	UpdatedAt TimestampMilli `json:"updated_at" toon:"updated_at"`
+	// Member ID that made the last update.
+	UpdatedBy int64 `json:"updated_by" toon:"updated_by"`
+	// Optimistic concurrency version (0 if never saved).
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yMetricPipelineUpdateRequest is generated from the Flashduty OpenAPI schema.
+type O11yMetricPipelineUpdateRequest struct {
+	// Replacement resource attribute exclusions (trailing * for prefix); omit or pass null to leave unchanged, or pass [] to clear.
+	ResourceAttributeExclusions []string `json:"resource_attribute_exclusions,omitempty" toon:"resource_attribute_exclusions,omitempty"`
+	// Replacement rule tree; omit or pass null to leave unchanged, or pass [] to clear all rules.
+	Rules []O11yMetricRuleNode `json:"rules,omitempty" toon:"rules,omitempty"`
+	// Current pipeline version for optimistic concurrency control.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yMetricRetentionResponse is generated from the Flashduty OpenAPI schema.
+type O11yMetricRetentionResponse struct {
+	// Edit permission status for the caller.
+	Access O11yMetricManageAccess `json:"access" toon:"access"`
+	// Returned only by update; false when retention_days did not change.
+	Changed bool `json:"changed" toon:"changed"`
+	// Platform default retention period in days.
+	DefaultRetentionDays int64 `json:"default_retention_days" toon:"default_retention_days"`
+	// Whether changing metric retention is enabled on this deployment.
+	Editable bool `json:"editable" toon:"editable"`
+	// Effective retention period in days.
+	RetentionDays int64 `json:"retention_days" toon:"retention_days"`
+	// Unix timestamp in milliseconds of the last retention shortening (omitted when 0).
+	ShortenedAt TimestampMilli `json:"shortened_at" toon:"shortened_at"`
+	// Allowed retention tiers in days.
+	Tiers []int64 `json:"tiers" toon:"tiers"`
+	// Unix timestamp in milliseconds of the last update (omitted when 0).
+	UpdatedAt TimestampMilli `json:"updated_at" toon:"updated_at"`
+	// Member ID that last updated retention (omitted when 0).
+	UpdatedBy int64 `json:"updated_by" toon:"updated_by"`
+	// Optimistic concurrency version.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yMetricRetentionUpdateRequest is generated from the Flashduty OpenAPI schema.
+type O11yMetricRetentionUpdateRequest struct {
+	// Must be true when shortening retention; otherwise the request returns 409 confirmation_required.
+	Confirmed *bool `json:"confirmed,omitempty" toon:"confirmed,omitempty"`
+	// Target retention period in days; must be one of the values listed in tiers from retention info.
+	RetentionDays int64 `json:"retention_days" toon:"retention_days"`
+	// Current retention configuration version for optimistic concurrency.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yMetricRuleAction is generated from the Flashduty OpenAPI schema.
+type O11yMetricRuleAction struct {
+	// Action type. Only value: drop.
+	Type string `json:"type" toon:"type"`
+}
+
+// O11yMetricRuleCondition is generated from the Flashduty OpenAPI schema.
+type O11yMetricRuleCondition struct {
+	// Field to match: metric (metric family name) or label (series label).
+	Field string `json:"field" toon:"field"`
+	// Label name when field is label (cannot be __name__, le, or quantile).
+	Key string `json:"key,omitempty" toon:"key,omitempty"`
+	// Match operator: eq, prefix, in, glob (metric only, * wildcard), exists (label only), or not_exists (label only).
+	Op string `json:"op" toon:"op"`
+	// Single value for eq, prefix, or glob operators.
+	Value string `json:"value,omitempty" toon:"value,omitempty"`
+	// List of values for the in operator.
+	Values []string `json:"values,omitempty" toon:"values,omitempty"`
+}
+
+// O11yMetricRuleNode is generated from the Flashduty OpenAPI schema.
+type O11yMetricRuleNode struct {
+	// Optional action; omit for grouping-only nodes.
+	Action O11yMetricRuleAction `json:"action,omitzero" toon:"action,omitempty"`
+	// Child nodes evaluated in order after this node matches.
+	Children []O11yMetricRuleNode `json:"children,omitempty" toon:"children,omitempty"`
+	// Unique rule node identifier within the tree.
+	ID string `json:"id" toon:"id"`
+	// Conditions that must all match.
+	Match []O11yMetricRuleCondition `json:"match,omitempty" toon:"match,omitempty"`
+}
+
+// O11yMetricSeriesBreakdownRequest is generated from the Flashduty OpenAPI schema.
+type O11yMetricSeriesBreakdownRequest struct {
+	// Optional label name to list its top values by series count (cannot be __name__ or contain '=').
+	Label string `json:"label,omitempty" toon:"label,omitempty"`
+	// Metric family name to analyze.
+	Metric string `json:"metric" toon:"metric"`
+}
+
+// O11yMetricSeriesBreakdownResponse is generated from the Flashduty OpenAPI schema.
+type O11yMetricSeriesBreakdownResponse struct {
+	// Unix timestamp in milliseconds when this breakdown was computed (cached for up to 5 minutes).
+	CachedAt TimestampMilli `json:"cached_at" toon:"cached_at"`
+	// UTC date (YYYY-MM-DD) of the index snapshot.
+	Date string `json:"date" toon:"date"`
+	// Requested focus label name (empty string when omitted).
+	Label string `json:"label" toon:"label"`
+	// Distinct value count of the focus label, or null when omitted or absent from the top list.
+	LabelValues int64 `json:"label_values" toon:"label_values"`
+	// Top 10 label names ranked by distinct value count.
+	Labels []O11yMetricLabelStat `json:"labels" toon:"labels"`
+	// Analyzed metric family name.
+	Metric string `json:"metric" toon:"metric"`
+	// True when the response is partial and not cached.
+	Partial bool `json:"partial" toon:"partial"`
+	// Total series count for this metric family on the given UTC date.
+	TotalSeries int64 `json:"total_series" toon:"total_series"`
+	// Top 10 values for the focus label (empty when label is omitted).
+	Values []O11yMetricValueStat `json:"values" toon:"values"`
+	// Optional warnings.
+	Warnings []O11yMetricWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yMetricSeriesUsageResponse is generated from the Flashduty OpenAPI schema.
+type O11yMetricSeriesUsageResponse struct {
+	// Account active series count over the last 1 hour window.
+	ActiveSeries int64 `json:"active_series" toon:"active_series"`
+	// Metrics with the highest active series counts.
+	Metrics []O11yMetricUsageItem `json:"metrics" toon:"metrics"`
+	// True if the account is currently over its active series limit.
+	SeriesOverLimit bool `json:"series_over_limit" toon:"series_over_limit"`
+	// Account active series limit (0 means unlimited).
+	SeriesPerAccount int64 `json:"series_per_account" toon:"series_per_account"`
+	// Per-metric active series limit (0 means unlimited).
+	SeriesPerMetric int64 `json:"series_per_metric" toon:"series_per_metric"`
+	// Unix timestamp in milliseconds of the last gateway report (0 if none in the last 2 minutes).
+	UpdatedAt TimestampMilli `json:"updated_at" toon:"updated_at"`
+	// Ratio of active_series to series_per_account (0 when limit is 0).
+	Utilization float64 `json:"utilization" toon:"utilization"`
+}
+
+// O11yMetricUsageItem is generated from the Flashduty OpenAPI schema.
+type O11yMetricUsageItem struct {
+	// Active series count over the last 1 hour window.
+	ActiveSeries int64 `json:"active_series" toon:"active_series"`
+	// Configured per-metric limit (0 means unlimited).
+	Limit int64 `json:"limit" toon:"limit"`
+	// Metric name.
+	Metric string `json:"metric" toon:"metric"`
+	// Ratio of active_series to limit (0 when limit is 0).
+	Utilization float64 `json:"utilization" toon:"utilization"`
+}
+
+// O11yMetricValueStat is generated from the Flashduty OpenAPI schema.
+type O11yMetricValueStat struct {
+	// Number of series carrying this label value.
+	Series int64 `json:"series" toon:"series"`
+	// Label value.
+	Value string `json:"value" toon:"value"`
+}
+
+// O11yMetricWarning is generated from the Flashduty OpenAPI schema.
+type O11yMetricWarning struct {
+	// Machine-readable warning code.
+	Code string `json:"code" toon:"code"`
+	// Human-readable warning message.
+	Message string `json:"message" toon:"message"`
+}
+
+// O11yObject is generated from the Flashduty OpenAPI schema.
+type O11yObject struct {
+	// Latest object attributes declared by the content pack.
+	Attributes map[string]string `json:"attributes" toon:"attributes"`
+	// Relative console route path for this object.
+	ConsolePath string `json:"console_path" toon:"console_path"`
+	// Data source name.
+	DataSource string `json:"data_source" toon:"data_source"`
+	// Environments associated with the object.
+	Environments []string `json:"environments" toon:"environments"`
+	// Golden metric values for list rows.
+	Golden []O11yObjectListGolden `json:"golden" toon:"golden"`
+	// Health evaluation summary.
+	Health O11yObjectHealth `json:"health" toon:"health"`
+	// Associated host object when linkable.
+	Host O11yObjectRef `json:"host" toon:"host"`
+	// Identity label key-value pairs.
+	Identity map[string]string `json:"identity" toon:"identity"`
+	// Identity resolution kind: strong, weak, declared, or inferred.
+	IdentityKind string `json:"identity_kind" toon:"identity_kind"`
+	// Sub-kind (e.g. Deployment for k8s_workload).
+	Kind string `json:"kind" toon:"kind"`
+	// Unix timestamp in milliseconds of the last observed sample.
+	LastSeenAt TimestampMilli `json:"last_seen_at" toon:"last_seen_at"`
+	// Precision of last_seen_at: exact or unknown.
+	LastSeenPrecision string `json:"last_seen_precision" toon:"last_seen_precision"`
+	// Display name of the object.
+	Name string `json:"name" toon:"name"`
+	// Object type identifier.
+	ObjectType string `json:"object_type" toon:"object_type"`
+	// RED summary for service objects when sorted by metric.
+	RED O11yObjectREDSummary `json:"red" toon:"red"`
+	// Object status (e.g. active, stale, unknown, ok, degraded, abnormal).
+	Status string `json:"status" toon:"status"`
+	// Version summary for service objects when sorted by metric.
+	Version O11yObjectVersionSummary `json:"version" toon:"version"`
+}
+
+// O11yObjectAttention is generated from the Flashduty OpenAPI schema.
+type O11yObjectAttention struct {
+	// Reasons that failed to evaluate.
+	Errors []O11yObjectAttentionError `json:"errors" toon:"errors"`
+	// Attention reasons across the filtered scope.
+	Items []O11yObjectAttentionItem `json:"items" toon:"items"`
+}
+
+// O11yObjectAttentionError is generated from the Flashduty OpenAPI schema.
+type O11yObjectAttentionError struct {
+	// Localized display name.
+	DisplayName O11yObjectText `json:"display_name" toon:"display_name"`
+	// Metric name or "status".
+	Measure string `json:"measure" toon:"measure"`
+	// Error reason code.
+	Reason string `json:"reason" toon:"reason"`
+}
+
+// O11yObjectAttentionItem is generated from the Flashduty OpenAPI schema.
+type O11yObjectAttentionItem struct {
+	// True when below-threshold triggers attention.
+	Below bool `json:"below" toon:"below"`
+	// Distinct object count matching this reason.
+	Count int64 `json:"count" toon:"count"`
+	// Localized display name.
+	DisplayName O11yObjectText `json:"display_name" toon:"display_name"`
+	// Display format hint.
+	Format string `json:"format" toon:"format"`
+	// Severity level: warning, critical, or unknown.
+	Level string `json:"level" toon:"level"`
+	// Metric name or "status".
+	Measure string `json:"measure" toon:"measure"`
+	// Human-readable summary message.
+	Message string `json:"message" toon:"message"`
+	// Sample matching objects usable in filter.objects.
+	Objects []O11yObjectFilterRef `json:"objects" toon:"objects"`
+	// Status state when measure is "status".
+	State string `json:"state" toon:"state"`
+	// Threshold value.
+	Threshold float64 `json:"threshold" toon:"threshold"`
+	// True when objects list was truncated.
+	Truncated bool `json:"truncated" toon:"truncated"`
+	// Unit of the metric.
+	Unit string `json:"unit" toon:"unit"`
+}
+
+// O11yObjectAttributeDef is generated from the Flashduty OpenAPI schema.
+type O11yObjectAttributeDef struct {
+	// Whether the attribute is shown in all views.
+	All bool `json:"all" toon:"all"`
+	// Localized display name of the attribute.
+	DisplayName O11yObjectText `json:"display_name" toon:"display_name"`
+	// Attribute display format: text, duration, or count.
+	Format string `json:"format" toon:"format"`
+	// Attribute key name.
+	Name string `json:"name" toon:"name"`
+	// Whether the attribute is shown in summary headers.
+	Summary bool `json:"summary" toon:"summary"`
+	// Optional mapping from raw attribute values to localized labels.
+	ValueLabels map[string]O11yObjectText `json:"value_labels" toon:"value_labels"`
+}
+
+// O11yObjectConceptQueryRequest is generated from the Flashduty OpenAPI schema.
+type O11yObjectConceptQueryRequest struct {
+	// Golden metric concept name to render and evaluate.
+	Concept *string `json:"concept,omitempty" toon:"concept,omitempty"`
+	// Data source name (required for non-service objects).
+	DataSource *string `json:"data_source,omitempty" toon:"data_source,omitempty"`
+	// End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Identity labels of the target object.
+	Identity map[string]string `json:"identity" toon:"identity"`
+	// Object type identifier (e.g. host, k8s_pod, service).
+	ObjectType *string `json:"object_type,omitempty" toon:"object_type,omitempty"`
+	// Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name.
+	Timezone *string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yObjectConceptQueryResponse is generated from the Flashduty OpenAPI schema.
+type O11yObjectConceptQueryResponse struct {
+	// True when all backing queries completed.
+	Complete bool `json:"complete" toon:"complete"`
+	// Evaluated concept name.
+	Concept string `json:"concept" toon:"concept"`
+	// Localized display name of the concept.
+	DisplayName O11yObjectText `json:"display_name" toon:"display_name"`
+	// Echoed end Unix timestamp in milliseconds.
+	End TimestampMilli `json:"end" toon:"end"`
+	// Display format: ratio or count.
+	Format string `json:"format" toon:"format"`
+	// Underlying metric name.
+	Metric string `json:"metric" toon:"metric"`
+	// Rendered PromQL query.
+	Query string `json:"query" toon:"query"`
+	// Echoed start Unix timestamp in milliseconds.
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Echoed timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Unit of the concept value.
+	Unit string `json:"unit" toon:"unit"`
+	// Current evaluated value, or null if unavailable.
+	Value float64 `json:"value" toon:"value"`
+	// Request warnings.
+	Warnings []O11yObjectWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yObjectDashboardRef is generated from the Flashduty OpenAPI schema.
+type O11yObjectDashboardRef struct {
+	// Built-in dashboard identifier.
+	DashboardID string `json:"dashboard_id" toon:"dashboard_id"`
+	// Integration identifier owning the dashboard.
+	IntegrationID string `json:"integration_id" toon:"integration_id"`
+}
+
+// O11yObjectFilterRef is generated from the Flashduty OpenAPI schema.
+type O11yObjectFilterRef struct {
+	// Data source name of the object.
+	DataSource string `json:"data_source" toon:"data_source"`
+	// Identity label key-value pairs of the object.
+	Identity map[string]string `json:"identity" toon:"identity"`
+}
+
+// O11yObjectFilterValue is generated from the Flashduty OpenAPI schema.
+type O11yObjectFilterValue struct {
+	// Number of matching objects.
+	Count int64 `json:"count" toon:"count"`
+	// Workload kind when field is workload.
+	Kind string `json:"kind" toon:"kind"`
+	// Namespace when field is workload.
+	Namespace string `json:"namespace" toon:"namespace"`
+	// Candidate value.
+	Value string `json:"value" toon:"value"`
+}
+
+// O11yObjectFilterValueFilter is generated from the Flashduty OpenAPI schema.
+type O11yObjectFilterValueFilter struct {
+	// Filter by cluster name (empty string matches unset cluster).
+	Cluster *string `json:"cluster,omitempty" toon:"cluster,omitempty"`
+	// Filter by data source name.
+	DataSource string `json:"data_source,omitempty" toon:"data_source,omitempty"`
+	// Filter by workload kind.
+	Kind string `json:"kind,omitempty" toon:"kind,omitempty"`
+	// Filter by namespace.
+	Namespace *string `json:"namespace,omitempty" toon:"namespace,omitempty"`
+	// Filter by node name.
+	Node *string `json:"node,omitempty" toon:"node,omitempty"`
+	// Filter by workload name.
+	Workload *string `json:"workload,omitempty" toon:"workload,omitempty"`
+}
+
+// O11yObjectFilterValueListRequest is generated from the Flashduty OpenAPI schema.
+type O11yObjectFilterValueListRequest struct {
+	// End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Filter field to enumerate: cluster, namespace, node, kind, or workload.
+	Field string `json:"field" toon:"field"`
+	// Parent scope filters.
+	Filter O11yObjectFilterValueFilter `json:"filter,omitzero" toon:"filter,omitempty"`
+	// Maximum candidate values (1 to 1000, default 100).
+	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// K8s object type: k8s_cluster, k8s_node, k8s_workload, or k8s_pod.
+	ObjectType *string `json:"object_type,omitempty" toon:"object_type,omitempty"`
+	// Optional case-insensitive substring filter.
+	Search string `json:"search,omitempty" toon:"search,omitempty"`
+	// Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name.
+	Timezone *string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yObjectFilterValueListResponse is generated from the Flashduty OpenAPI schema.
+type O11yObjectFilterValueListResponse struct {
+	// True when all queries completed.
+	Complete bool `json:"complete" toon:"complete"`
+	// Echoed end Unix timestamp in milliseconds.
+	End TimestampMilli `json:"end" toon:"end"`
+	// Candidate filter values.
+	Items []O11yObjectFilterValue `json:"items" toon:"items"`
+	// Echoed start Unix timestamp in milliseconds.
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Echoed timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// True when more candidates matched than limit.
+	Truncated bool `json:"truncated" toon:"truncated"`
+	// Request warnings.
+	Warnings []O11yObjectWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yObjectFiringAlertBrief is generated from the Flashduty OpenAPI schema.
+type O11yObjectFiringAlertBrief struct {
+	// Alert instance key.
+	AlertKey string `json:"alert_key" toon:"alert_key"`
+	// Alert rule ID.
+	RuleID string `json:"rule_id" toon:"rule_id"`
+	// Alert rule name (empty if deleted).
+	RuleName string `json:"rule_name" toon:"rule_name"`
+	// Alert severity.
+	Severity string `json:"severity" toon:"severity"`
+	// Unix timestamp in milliseconds when the alert started firing.
+	StartedAt TimestampMilli `json:"started_at" toon:"started_at"`
+	// Rendered alert title.
+	Title string `json:"title" toon:"title"`
+}
+
+// O11yObjectGoldenColumn is generated from the Flashduty OpenAPI schema.
+type O11yObjectGoldenColumn struct {
+	// Localized display name.
+	DisplayName O11yObjectText `json:"display_name" toon:"display_name"`
+	// Display format hint.
+	Format string `json:"format" toon:"format"`
+	// Golden metric column name.
+	Name string `json:"name" toon:"name"`
+	// Unit of the metric.
+	Unit string `json:"unit" toon:"unit"`
+}
+
+// O11yObjectGoldenHealth is generated from the Flashduty OpenAPI schema.
+type O11yObjectGoldenHealth struct {
+	// When true, lower values breach the threshold.
+	Below bool `json:"below" toon:"below"`
+	// When true, compare against the same window one day earlier.
+	Compare bool `json:"compare" toon:"compare"`
+	// Critical threshold value.
+	Critical float64 `json:"critical" toon:"critical"`
+	// When true, missing data is treated as not applicable.
+	Optional bool `json:"optional" toon:"optional"`
+	// Warning threshold value.
+	Warning float64 `json:"warning" toon:"warning"`
+}
+
+// O11yObjectGoldenValue is generated from the Flashduty OpenAPI schema.
+type O11yObjectGoldenValue struct {
+	// False when the detail view should not render a chart.
+	Chart bool `json:"chart" toon:"chart"`
+	// Localized display name of the metric.
+	DisplayName O11yObjectText `json:"display_name" toon:"display_name"`
+	// Reason code when the value could not be computed.
+	Error string `json:"error" toon:"error"`
+	// Display format: ratio or count.
+	Format string `json:"format" toon:"format"`
+	// Health threshold configuration for this metric.
+	Health O11yObjectGoldenHealth `json:"health" toon:"health"`
+	// Golden metric name.
+	Name string `json:"name" toon:"name"`
+	// Rendered PromQL query for this object.
+	Query string `json:"query" toon:"query"`
+	// Unit of the metric value.
+	Unit string `json:"unit" toon:"unit"`
+	// Current evaluated value, or null if unavailable.
+	Value float64 `json:"value" toon:"value"`
+}
+
+// O11yObjectGroupMember is generated from the Flashduty OpenAPI schema.
+type O11yObjectGroupMember struct {
+	// Referenced peer instance object.
+	Object O11yObjectRef `json:"object" toon:"object"`
+	// Replication role of the instance.
+	Role string `json:"role" toon:"role"`
+}
+
+// O11yObjectHealth is generated from the Flashduty OpenAPI schema.
+type O11yObjectHealth struct {
+	// Number of rules evaluated.
+	Checked int64 `json:"checked" toon:"checked"`
+	// Rule coverage: not_configured, not_evaluated, incomplete, or complete.
+	Coverage string `json:"coverage" toon:"coverage"`
+	// Number of applicable rules that could not be evaluated.
+	Missing int64 `json:"missing" toon:"missing"`
+	// Number of rules marked not applicable.
+	NotApplicable int64 `json:"not_applicable" toon:"not_applicable"`
+	// Abnormal and unknown evaluation findings.
+	Reasons []O11yObjectHealthReason `json:"reasons" toon:"reasons"`
+	// Evaluation scope: list or detail.
+	Scope string `json:"scope" toon:"scope"`
+	// Health status: ok, warning, critical, or unknown.
+	Status string `json:"status" toon:"status"`
+}
+
+// O11yObjectHealthReason is generated from the Flashduty OpenAPI schema.
+type O11yObjectHealthReason struct {
+	// Localized display name of the measure.
+	DisplayName O11yObjectText `json:"display_name" toon:"display_name"`
+	// Query error reason code when applicable.
+	Error string `json:"error" toon:"error"`
+	// Display format hint.
+	Format string `json:"format" toon:"format"`
+	// Finding kind: status, threshold, compare, no_data, query_error, baseline_missing, or baseline_unavailable.
+	Kind string `json:"kind" toon:"kind"`
+	// Severity level: ok, warning, critical, or unknown.
+	Level string `json:"level" toon:"level"`
+	// Metric name or "status" for status-based findings.
+	Measure string `json:"measure" toon:"measure"`
+	// Human-readable explanation.
+	Message string `json:"message" toon:"message"`
+	// Previous day value for compare checks.
+	Previous float64 `json:"previous" toon:"previous"`
+	// Comparison ratio used for evaluation.
+	Ratio float64 `json:"ratio" toon:"ratio"`
+	// State detail for status findings (e.g. stale, down, CrashLoopBackOff).
+	State string `json:"state" toon:"state"`
+	// Threshold value.
+	Threshold float64 `json:"threshold" toon:"threshold"`
+	// Unit of value and threshold.
+	Unit string `json:"unit" toon:"unit"`
+	// Observed value.
+	Value float64 `json:"value" toon:"value"`
+}
+
+// O11yObjectInfoRequest is generated from the Flashduty OpenAPI schema.
+type O11yObjectInfoRequest struct {
+	// Data source name (required for non-service objects).
+	DataSource *string `json:"data_source,omitempty" toon:"data_source,omitempty"`
+	// End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Identity labels of the object.
+	Identity map[string]string `json:"identity" toon:"identity"`
+	// Object type identifier.
+	ObjectType *string `json:"object_type,omitempty" toon:"object_type,omitempty"`
+	// When true for service objects, skip RED golden queries.
+	SkipGolden bool `json:"skip_golden,omitempty" toon:"skip_golden,omitempty"`
+	// Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name.
+	Timezone *string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yObjectInfoResponse is generated from the Flashduty OpenAPI schema.
+type O11yObjectInfoResponse struct {
+	// Display metadata for object attributes.
+	AttributeDefs []O11yObjectAttributeDef `json:"attribute_defs" toon:"attribute_defs"`
+	// Database system name enabling caller service view.
+	CallersDBSystem string `json:"callers_db_system" toon:"callers_db_system"`
+	// Cluster objects containing this member instance.
+	Clusters []O11yObjectRef `json:"clusters" toon:"clusters"`
+	// True when all queries completed.
+	Complete bool `json:"complete" toon:"complete"`
+	// Built-in dashboard reference when available.
+	Dashboard O11yObjectDashboardRef `json:"dashboard" toon:"dashboard"`
+	// Echoed end Unix timestamp in milliseconds.
+	End TimestampMilli `json:"end" toon:"end"`
+	// Golden metrics and rendered queries.
+	Golden []O11yObjectGoldenValue `json:"golden" toon:"golden"`
+	// True when /o11y/object/member/list is supported.
+	HasMembers bool `json:"has_members" toon:"has_members"`
+	// Rules linking metrics to a service object.
+	MetricSources []O11yObjectMetricSource `json:"metric_sources" toon:"metric_sources"`
+	// Metric names attached to service objects.
+	Metrics []string `json:"metrics" toon:"metrics"`
+	// Why dashboard is absent: unsupported_source or not_configured.
+	NoDashboardReason string `json:"no_dashboard_reason" toon:"no_dashboard_reason"`
+	// Detailed object record.
+	Object O11yObject `json:"object" toon:"object"`
+	// Localized display name of the object type.
+	ObjectTypeName O11yObjectText `json:"object_type_name" toon:"object_type_name"`
+	// Supplementary chart queries without instant values.
+	OverviewCharts []O11yObjectGoldenValue `json:"overview_charts" toon:"overview_charts"`
+	// Peer instances in the same replication group.
+	Replication []O11yObjectGroupMember `json:"replication" toon:"replication"`
+	// PromQL selector selecting all metric series of the object.
+	Selector string `json:"selector" toon:"selector"`
+	// Available signals in the window (metrics, logs, traces).
+	Signals []string `json:"signals" toon:"signals"`
+	// Echoed start Unix timestamp in milliseconds.
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Echoed timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Request warnings.
+	Warnings []O11yObjectWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yObjectK8sChange is generated from the Flashduty OpenAPI schema.
+type O11yObjectK8sChange struct {
+	// Rollout revision details.
+	Rollout O11yObjectK8sRollout `json:"rollout" toon:"rollout"`
+	// Unix timestamp in milliseconds when the new revision was first seen.
+	Timestamp TimestampMilli `json:"timestamp" toon:"timestamp"`
+	// Change marker type (deploy).
+	Type string `json:"type" toon:"type"`
+}
+
+// O11yObjectK8sContainer is generated from the Flashduty OpenAPI schema.
+type O11yObjectK8sContainer struct {
+	// Container name.
+	Container string `json:"container" toon:"container"`
+	// Container image (empty if unavailable).
+	Image string `json:"image" toon:"image"`
+	// Last exit code (single-pod query only).
+	LastExitCode int64 `json:"last_exit_code" toon:"last_exit_code"`
+	// Unix timestamp in milliseconds of the latest container sample.
+	LastSeenAt TimestampMilli `json:"last_seen_at" toon:"last_seen_at"`
+	// Last termination reason (e.g. OOMKilled, Error).
+	LastTerminatedReason string `json:"last_terminated_reason" toon:"last_terminated_reason"`
+	// Node name running the pod.
+	Node string `json:"node" toon:"node"`
+	// Pod name.
+	Pod string `json:"pod" toon:"pod"`
+	// Whether the container is ready.
+	Ready bool `json:"ready" toon:"ready"`
+	// Container restart count.
+	Restarts int64 `json:"restarts" toon:"restarts"`
+	// Current waiting or terminated reason (empty when running).
+	StateReason string `json:"state_reason" toon:"state_reason"`
+}
+
+// O11yObjectK8sContainerListResponse is generated from the Flashduty OpenAPI schema.
+type O11yObjectK8sContainerListResponse struct {
+	// True when all storage nodes responded.
+	Complete bool `json:"complete" toon:"complete"`
+	// Echoed end Unix timestamp in milliseconds.
+	End TimestampMilli `json:"end" toon:"end"`
+	// Container state rows.
+	Items []O11yObjectK8sContainer `json:"items" toon:"items"`
+	// Echoed start Unix timestamp in milliseconds.
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Echoed timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// True when container count exceeded the cap.
+	Truncated bool `json:"truncated" toon:"truncated"`
+	// Request warnings.
+	Warnings []O11yObjectWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yObjectK8sEvent is generated from the Flashduty OpenAPI schema.
+type O11yObjectK8sEvent struct {
+	// Occurrence count (at least 1).
+	Count int64 `json:"count" toon:"count"`
+	// Unix timestamp in milliseconds when the event first occurred (0 if unknown).
+	FirstSeenAt TimestampMilli `json:"first_seen_at" toon:"first_seen_at"`
+	// Event message text.
+	Message string `json:"message" toon:"message"`
+	// Kind of the involved Kubernetes object.
+	ObjectKind string `json:"object_kind" toon:"object_kind"`
+	// Name of the involved Kubernetes object.
+	ObjectName string `json:"object_name" toon:"object_name"`
+	// Short event reason code.
+	Reason string `json:"reason" toon:"reason"`
+	// Reporting component (e.g. kubelet).
+	Source string `json:"source" toon:"source"`
+	// Unix timestamp in milliseconds when the event last occurred.
+	Timestamp TimestampMilli `json:"timestamp" toon:"timestamp"`
+	// Event type: Warning or Normal.
+	Type string `json:"type" toon:"type"`
+}
+
+// O11yObjectK8sEventListRequest is generated from the Flashduty OpenAPI schema.
+type O11yObjectK8sEventListRequest struct {
+	// Data source name.
+	DataSource *string `json:"data_source,omitempty" toon:"data_source,omitempty"`
+	// End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Identity labels of the Kubernetes object.
+	Identity map[string]string `json:"identity" toon:"identity"`
+	// Maximum events to return (1 to 500, default 100).
+	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// Kubernetes object type (k8s_cluster, k8s_node, k8s_workload, k8s_pod).
+	ObjectType *string `json:"object_type,omitempty" toon:"object_type,omitempty"`
+	// Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name.
+	Timezone *string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+	// When true, return only Warning events.
+	WarningOnly bool `json:"warning_only,omitempty" toon:"warning_only,omitempty"`
+}
+
+// O11yObjectK8sEventListResponse is generated from the Flashduty OpenAPI schema.
+type O11yObjectK8sEventListResponse struct {
+	// True when query completed fully.
+	Complete bool `json:"complete" toon:"complete"`
+	// Echoed end Unix timestamp in milliseconds.
+	End TimestampMilli `json:"end" toon:"end"`
+	// Kubernetes events, newest first.
+	Items []O11yObjectK8sEvent `json:"items" toon:"items"`
+	// Echoed start Unix timestamp in milliseconds.
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Echoed timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// True when more events matched than returned.
+	Truncated bool `json:"truncated" toon:"truncated"`
+	// Request warnings.
+	Warnings []O11yObjectWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yObjectK8sIdentityRequest is generated from the Flashduty OpenAPI schema.
+type O11yObjectK8sIdentityRequest struct {
+	// Data source name.
+	DataSource *string `json:"data_source,omitempty" toon:"data_source,omitempty"`
+	// End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Identity labels of the Kubernetes object.
+	Identity map[string]string `json:"identity" toon:"identity"`
+	// Kubernetes object type (e.g. k8s_pod, k8s_workload).
+	ObjectType *string `json:"object_type,omitempty" toon:"object_type,omitempty"`
+	// Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name.
+	Timezone *string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yObjectK8sImage is generated from the Flashduty OpenAPI schema.
+type O11yObjectK8sImage struct {
+	// Container name.
+	Container string `json:"container" toon:"container"`
+	// Container image tag or digest.
+	Image string `json:"image" toon:"image"`
+	// True for init containers.
+	Init bool `json:"init" toon:"init"`
+}
+
+// O11yObjectK8sRollout is generated from the Flashduty OpenAPI schema.
+type O11yObjectK8sRollout struct {
+	// Container images in the new revision.
+	Images []O11yObjectK8sImage `json:"images" toon:"images"`
+	// True when images changed, or null if previous_images is unknown.
+	ImagesChanged bool `json:"images_changed" toon:"images_changed"`
+	// Container images before the rollout, or null when unavailable.
+	PreviousImages []O11yObjectK8sImage `json:"previous_images" toon:"previous_images"`
+	// Previous observed revision identifier.
+	PreviousRevision string `json:"previous_revision" toon:"previous_revision"`
+	// True when the workload was deleted and recreated.
+	Recreated bool `json:"recreated" toon:"recreated"`
+	// New workload revision identifier.
+	Revision string `json:"revision" toon:"revision"`
+	// True when images reverted to the previous rollout, or null if unknown.
+	Rollback bool `json:"rollback" toon:"rollback"`
+	// Rollout status: complete, failed, in_progress, superseded, or empty for StatefulSet/DaemonSet.
+	Status string `json:"status" toon:"status"`
+}
+
+// O11yObjectK8sRolloutListResponse is generated from the Flashduty OpenAPI schema.
+type O11yObjectK8sRolloutListResponse struct {
+	// True when query completed fully.
+	Complete bool `json:"complete" toon:"complete"`
+	// Echoed end Unix timestamp in milliseconds.
+	End TimestampMilli `json:"end" toon:"end"`
+	// Workload rollout events, oldest first.
+	Items []O11yObjectK8sChange `json:"items" toon:"items"`
+	// Echoed start Unix timestamp in milliseconds.
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Echoed timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// True when results hit the cap.
+	Truncated bool `json:"truncated" toon:"truncated"`
+	// Request warnings.
+	Warnings []O11yObjectWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yObjectListFilter is generated from the Flashduty OpenAPI schema.
+type O11yObjectListFilter struct {
+	// Filter Kubernetes objects by cluster.
+	Cluster *string `json:"cluster,omitempty" toon:"cluster,omitempty"`
+	// Filter by data source name.
+	DataSource string `json:"data_source,omitempty" toon:"data_source,omitempty"`
+	// Filter services by environment (empty string matches unset).
+	Env *string `json:"env,omitempty" toon:"env,omitempty"`
+	// Filter workloads by kind.
+	Kind string `json:"kind,omitempty" toon:"kind,omitempty"`
+	// Exact case-sensitive match on object name.
+	Name string `json:"name,omitempty" toon:"name,omitempty"`
+	// Filter by namespace.
+	Namespace *string `json:"namespace,omitempty" toon:"namespace,omitempty"`
+	// Filter pods by node name.
+	Node *string `json:"node,omitempty" toon:"node,omitempty"`
+	// Restrict results to these exact objects.
+	Objects []O11yObjectFilterRef `json:"objects,omitempty" toon:"objects,omitempty"`
+	// Case-insensitive substring match on object name.
+	Search string `json:"search,omitempty" toon:"search,omitempty"`
+	// Filter by status (e.g. active, stale, ok, degraded, abnormal, or pod phase/waiting reason).
+	Status string `json:"status,omitempty" toon:"status,omitempty"`
+	// Filter pods by workload name.
+	Workload *string `json:"workload,omitempty" toon:"workload,omitempty"`
+}
+
+// O11yObjectListGolden is generated from the Flashduty OpenAPI schema.
+type O11yObjectListGolden struct {
+	// Localized display name of the metric.
+	DisplayName O11yObjectText `json:"display_name" toon:"display_name"`
+	// Reason code when the value could not be computed.
+	Error string `json:"error" toon:"error"`
+	// Display format: ratio or count.
+	Format string `json:"format" toon:"format"`
+	// Golden metric name.
+	Name string `json:"name" toon:"name"`
+	// Unit of the metric value.
+	Unit string `json:"unit" toon:"unit"`
+	// Latest evaluated value in the window, or null if unavailable.
+	Value float64 `json:"value" toon:"value"`
+}
+
+// O11yObjectListRequest is generated from the Flashduty OpenAPI schema.
+type O11yObjectListRequest struct {
+	// When true on the first page, compute attention summary.
+	Attention bool `json:"attention,omitempty" toon:"attention,omitempty"`
+	// Pagination cursor from previous response (name sort only).
+	Cursor string `json:"cursor,omitempty" toon:"cursor,omitempty"`
+	// End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Filter conditions.
+	Filter O11yObjectListFilter `json:"filter,omitzero" toon:"filter,omitempty"`
+	// Page size (1 to 1000, default 100).
+	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// Object type identifier (e.g. host, k8s_pod, service).
+	ObjectType *string `json:"object_type,omitempty" toon:"object_type,omitempty"`
+	// Sort key (name, or a sortable golden metric / RED metric name).
+	SortBy string `json:"sort_by,omitempty" toon:"sort_by,omitempty"`
+	// Sort direction: asc or desc.
+	SortOrder string `json:"sort_order,omitempty" toon:"sort_order,omitempty"`
+	// Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name.
+	Timezone *string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yObjectListResponse is generated from the Flashduty OpenAPI schema.
+type O11yObjectListResponse struct {
+	// Attention summary when attention=true on page 1.
+	Attention O11yObjectAttention `json:"attention" toon:"attention"`
+	// Ordered attribute columns.
+	AttributeColumns []O11yObjectAttributeDef `json:"attribute_columns" toon:"attribute_columns"`
+	// True when all queries completed.
+	Complete bool `json:"complete" toon:"complete"`
+	// Echoed end Unix timestamp in milliseconds.
+	End TimestampMilli `json:"end" toon:"end"`
+	// Available environments for service lists.
+	Environments []string `json:"environments" toon:"environments"`
+	// Ordered golden metric columns.
+	GoldenColumns []O11yObjectGoldenColumn `json:"golden_columns" toon:"golden_columns"`
+	// Page of objects.
+	Items []O11yObject `json:"items" toon:"items"`
+	// Available namespaces for service lists.
+	Namespaces []string `json:"namespaces" toon:"namespaces"`
+	// Opaque cursor for the next page (empty when done).
+	NextCursor string `json:"next_cursor" toon:"next_cursor"`
+	// Objects excluded when sorting by a golden metric with missing values.
+	SortExcluded int64 `json:"sort_excluded" toon:"sort_excluded"`
+	// Supported sort_by values for this object type.
+	SortFields []string `json:"sort_fields" toon:"sort_fields"`
+	// Echoed start Unix timestamp in milliseconds.
+	Start TimestampMilli `json:"start" toon:"start"`
+	// True when host linking applies.
+	SupportsHost bool `json:"supports_host" toon:"supports_host"`
+	// True when online/stale status applies.
+	SupportsOnlineStatus bool `json:"supports_online_status" toon:"supports_online_status"`
+	// Echoed timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Total matching objects before pagination.
+	Total int64 `json:"total" toon:"total"`
+	// True when a bounded query hit candidate limits.
+	Truncated bool `json:"truncated" toon:"truncated"`
+	// Request warnings.
+	Warnings []O11yObjectWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yObjectMember is generated from the Flashduty OpenAPI schema.
+type O11yObjectMember struct {
+	// True when a collector reports this member's metrics.
+	Collected bool `json:"collected" toon:"collected"`
+	// Member identifier within its cluster.
+	ID string `json:"id" toon:"id"`
+	// Labels reported by the cluster for this member.
+	Labels map[string]string `json:"labels" toon:"labels"`
+	// Associated instance object when collected.
+	Object O11yObjectRef `json:"object" toon:"object"`
+}
+
+// O11yObjectMemberListResponse is generated from the Flashduty OpenAPI schema.
+type O11yObjectMemberListResponse struct {
+	// Members with collected instance metrics.
+	Collected int64 `json:"collected" toon:"collected"`
+	// True when all queries completed.
+	Complete bool `json:"complete" toon:"complete"`
+	// Echoed end Unix timestamp in milliseconds.
+	End TimestampMilli `json:"end" toon:"end"`
+	// Cluster members.
+	Items []O11yObjectMember `json:"items" toon:"items"`
+	// Total members reported by the cluster.
+	Listed int64 `json:"listed" toon:"listed"`
+	// Echoed start Unix timestamp in milliseconds.
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Echoed timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Request warnings.
+	Warnings []O11yObjectWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yObjectMetricLabelStat is generated from the Flashduty OpenAPI schema.
+type O11yObjectMetricLabelStat struct {
+	// Distinct value count for this label.
+	Distinct int64 `json:"distinct" toon:"distinct"`
+	// Label name.
+	Name string `json:"name" toon:"name"`
+	// Series count carrying this label.
+	Series int64 `json:"series" toon:"series"`
+	// Top 10 label values by series count.
+	Values []O11yObjectMetricValueStat `json:"values" toon:"values"`
+}
+
+// O11yObjectMetricSource is generated from the Flashduty OpenAPI schema.
+type O11yObjectMetricSource struct {
+	// PromQL selector matching the associated series.
+	Selector string `json:"selector" toon:"selector"`
+	// Matched value for the rule.
+	Value string `json:"value" toon:"value"`
+	// Association rule: service.name or job.
+	Via string `json:"via" toon:"via"`
+}
+
+// O11yObjectMetricStat is generated from the Flashduty OpenAPI schema.
+type O11yObjectMetricStat struct {
+	// Label cardinality breakdown (omitted in names mode).
+	Labels []O11yObjectMetricLabelStat `json:"labels" toon:"labels"`
+	// Metric name.
+	Name string `json:"name" toon:"name"`
+	// Series count (0 in names mode).
+	Series int64 `json:"series" toon:"series"`
+}
+
+// O11yObjectMetricValueStat is generated from the Flashduty OpenAPI schema.
+type O11yObjectMetricValueStat struct {
+	// Series count carrying this value.
+	Series int64 `json:"series" toon:"series"`
+	// Label value.
+	Value string `json:"value" toon:"value"`
+}
+
+// O11yObjectMetricsRequest is generated from the Flashduty OpenAPI schema.
+type O11yObjectMetricsRequest struct {
+	// Data source name (for non-service objects).
+	DataSource *string `json:"data_source,omitempty" toon:"data_source,omitempty"`
+	// Environment filter (supported for service objects only).
+	Env *string `json:"env,omitempty" toon:"env,omitempty"`
+	// Identity labels of the object.
+	Identity map[string]string `json:"identity" toon:"identity"`
+	// Optional single metric name to inspect in detail.
+	Metric string `json:"metric,omitempty" toon:"metric,omitempty"`
+	// Inspection mode: stats (default) or names.
+	Mode string `json:"mode,omitempty" toon:"mode,omitempty"`
+	// Object type identifier.
+	ObjectType *string `json:"object_type,omitempty" toon:"object_type,omitempty"`
+}
+
+// O11yObjectMetricsResponse is generated from the Flashduty OpenAPI schema.
+type O11yObjectMetricsResponse struct {
+	// True when query completed fully.
+	Complete bool `json:"complete" toon:"complete"`
+	// UTC date (YYYY-MM-DD) for which stats were computed.
+	Date string `json:"date" toon:"date"`
+	// Rules linking metrics to a service object.
+	MetricSources []O11yObjectMetricSource `json:"metric_sources" toon:"metric_sources"`
+	// Per-metric statistics or names.
+	Metrics []O11yObjectMetricStat `json:"metrics" toon:"metrics"`
+	// True when series count exceeded 30,000 in stats mode.
+	TooMany bool `json:"too_many" toon:"too_many"`
+	// Total matching series observed today.
+	TotalSeries int64 `json:"total_series" toon:"total_series"`
+	// True when metric names exceeded 10,000 in names mode.
+	Truncated bool `json:"truncated" toon:"truncated"`
+	// Request warnings.
+	Warnings []O11yObjectWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yObjectOverviewAlerts is generated from the Flashduty OpenAPI schema.
+type O11yObjectOverviewAlerts struct {
+	// Total firing alert instances for this object.
+	FiringCount int64 `json:"firing_count" toon:"firing_count"`
+	// Highest severity among firing alerts.
+	HighestSeverity string `json:"highest_severity" toon:"highest_severity"`
+	// Top firing alerts.
+	Items []O11yObjectFiringAlertBrief `json:"items" toon:"items"`
+	// Human-readable message when degraded.
+	Message string `json:"message" toon:"message"`
+	// Reason code when degraded.
+	Reason string `json:"reason" toon:"reason"`
+	// Section status: ok, error, or unavailable.
+	Status string `json:"status" toon:"status"`
+}
+
+// O11yObjectOverviewCallers is generated from the Flashduty OpenAPI schema.
+type O11yObjectOverviewCallers struct {
+	// Caller services accessing this instance.
+	Items []O11yObjectPeerCaller `json:"items" toon:"items"`
+	// Human-readable message when degraded.
+	Message string `json:"message" toon:"message"`
+	// Reason code when degraded.
+	Reason string `json:"reason" toon:"reason"`
+	// Section status: ok, error, or unavailable.
+	Status string `json:"status" toon:"status"`
+	// True when caller list was truncated.
+	Truncated bool `json:"truncated" toon:"truncated"`
+}
+
+// O11yObjectOverviewEvents is generated from the Flashduty OpenAPI schema.
+type O11yObjectOverviewEvents struct {
+	// Recent Warning Kubernetes events.
+	Items []O11yObjectK8sEvent `json:"items" toon:"items"`
+	// Human-readable message when degraded.
+	Message string `json:"message" toon:"message"`
+	// Reason code when degraded.
+	Reason string `json:"reason" toon:"reason"`
+	// Section status: ok, error, or unavailable.
+	Status string `json:"status" toon:"status"`
+	// True when more events exist.
+	Truncated bool `json:"truncated" toon:"truncated"`
+}
+
+// O11yObjectOverviewObject is generated from the Flashduty OpenAPI schema.
+type O11yObjectOverviewObject struct {
+	// Golden metrics.
+	Golden []O11yObjectGoldenValue `json:"golden" toon:"golden"`
+	// Human-readable message when degraded.
+	Message string `json:"message" toon:"message"`
+	// Object details.
+	Object O11yObject `json:"object" toon:"object"`
+	// Reason code when degraded.
+	Reason string `json:"reason" toon:"reason"`
+	// Available signals.
+	Signals []string `json:"signals" toon:"signals"`
+	// Section status: ok, error, or unavailable.
+	Status string `json:"status" toon:"status"`
+}
+
+// O11yObjectOverviewRequest is generated from the Flashduty OpenAPI schema.
+type O11yObjectOverviewRequest struct {
+	// Data source name.
+	DataSource string `json:"data_source" toon:"data_source"`
+	// End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Identity labels of the object.
+	Identity map[string]string `json:"identity" toon:"identity"`
+	// Non-service object type (e.g. host, k8s_workload, mysql_instance).
+	ObjectType string `json:"object_type" toon:"object_type"`
+	// Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name.
+	Timezone *string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yObjectOverviewResponse is generated from the Flashduty OpenAPI schema.
+type O11yObjectOverviewResponse struct {
+	// Firing alerts on this object.
+	Alerts O11yObjectOverviewAlerts `json:"alerts" toon:"alerts"`
+	// Calling services (instances with callers_db_system).
+	Callers O11yObjectOverviewCallers `json:"callers" toon:"callers"`
+	// Data source name.
+	DataSource string `json:"data_source" toon:"data_source"`
+	// Echoed end Unix timestamp in milliseconds.
+	End TimestampMilli `json:"end" toon:"end"`
+	// Recent Warning K8s events (K8s types only).
+	Events O11yObjectOverviewEvents `json:"events" toon:"events"`
+	// Identity labels of the object.
+	Identity map[string]string `json:"identity" toon:"identity"`
+	// Object details and golden metrics.
+	Object O11yObjectOverviewObject `json:"object" toon:"object"`
+	// Object type identifier.
+	ObjectType string `json:"object_type" toon:"object_type"`
+	// Recent rollouts (k8s_workload only).
+	Rollouts O11yObjectOverviewRollouts `json:"rollouts" toon:"rollouts"`
+	// Services running on the object (host and k8s_workload).
+	Services O11yObjectOverviewServices `json:"services" toon:"services"`
+	// Echoed start Unix timestamp in milliseconds.
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Echoed timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Warnings across sections.
+	Warnings []O11yObjectWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yObjectOverviewRollouts is generated from the Flashduty OpenAPI schema.
+type O11yObjectOverviewRollouts struct {
+	// Recent workload rollouts.
+	Items []O11yObjectK8sChange `json:"items" toon:"items"`
+	// Human-readable message when degraded.
+	Message string `json:"message" toon:"message"`
+	// Reason code when degraded.
+	Reason string `json:"reason" toon:"reason"`
+	// Section status: ok, error, or unavailable.
+	Status string `json:"status" toon:"status"`
+	// True when more rollouts exist.
+	Truncated bool `json:"truncated" toon:"truncated"`
+}
+
+// O11yObjectOverviewServices is generated from the Flashduty OpenAPI schema.
+type O11yObjectOverviewServices struct {
+	// Services running on the object.
+	Items []O11yObjectServiceItem `json:"items" toon:"items"`
+	// Human-readable message when degraded.
+	Message string `json:"message" toon:"message"`
+	// Reason code when degraded.
+	Reason string `json:"reason" toon:"reason"`
+	// Section status: ok, error, or unavailable.
+	Status string `json:"status" toon:"status"`
+	// Total matched services.
+	Total int64 `json:"total" toon:"total"`
+	// True when list was truncated.
+	Truncated bool `json:"truncated" toon:"truncated"`
+}
+
+// O11yObjectPeerCaller is generated from the Flashduty OpenAPI schema.
+type O11yObjectPeerCaller struct {
+	// Average latency in milliseconds.
+	AvgMs float64 `json:"avg_ms" toon:"avg_ms"`
+	// Total calls from this caller.
+	Calls float64 `json:"calls" toon:"calls"`
+	// Caller environment.
+	Env string `json:"env" toon:"env"`
+	// Error ratio.
+	ErrorRate float64 `json:"error_rate" toon:"error_rate"`
+	// Total failed calls.
+	Errors float64 `json:"errors" toon:"errors"`
+	// P50 latency in milliseconds.
+	P50Ms float64 `json:"p50_ms" toon:"p50_ms"`
+	// P90 latency in milliseconds.
+	P90Ms float64 `json:"p90_ms" toon:"p90_ms"`
+	// P95 latency in milliseconds.
+	P95Ms float64 `json:"p95_ms" toon:"p95_ms"`
+	// P99 latency in milliseconds.
+	P99Ms float64 `json:"p99_ms" toon:"p99_ms"`
+	// Single peer address when unaggregated.
+	Peer string `json:"peer" toon:"peer"`
+	// Per-peer breakdown.
+	Peers []O11yObjectPeerCallerPeer `json:"peers" toon:"peers"`
+	// True when peers list was truncated.
+	PeersTruncated bool `json:"peers_truncated" toon:"peers_truncated"`
+	// Calls per second.
+	Rate float64 `json:"rate" toon:"rate"`
+	// Caller service name.
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Caller service namespace.
+	ServiceNamespace string `json:"service_namespace" toon:"service_namespace"`
+}
+
+// O11yObjectPeerCallerPeer is generated from the Flashduty OpenAPI schema.
+type O11yObjectPeerCallerPeer struct {
+	// Call count to this peer.
+	Calls float64 `json:"calls" toon:"calls"`
+	// Target endpoint or logical database name.
+	Peer string `json:"peer" toon:"peer"`
+}
+
+// O11yObjectProcess is generated from the Flashduty OpenAPI schema.
+type O11yObjectProcess struct {
+	// Full command line.
+	Cmdline string `json:"cmdline" toon:"cmdline"`
+	// Share of total host CPU (0 to 1).
+	CPU float64 `json:"cpu" toon:"cpu"`
+	// Unix timestamp in milliseconds when the process was detected exited.
+	ExitedAt TimestampMilli `json:"exited_at" toon:"exited_at"`
+	// Process executable name.
+	Name string `json:"name" toon:"name"`
+	// Process ID.
+	Pid int64 `json:"pid" toon:"pid"`
+	// Parent process ID.
+	Ppid int64 `json:"ppid" toon:"ppid"`
+	// Resident memory size in bytes.
+	Rss int64 `json:"rss" toon:"rss"`
+	// Matched tracing service for this process, if any.
+	Service O11yObjectServiceKey `json:"service" toon:"service"`
+	// Unix timestamp in milliseconds when the process started (0 if unknown).
+	StartedAt TimestampMilli `json:"started_at" toon:"started_at"`
+	// OS user owning the process.
+	User string `json:"user" toon:"user"`
+}
+
+// O11yObjectProcessListRequest is generated from the Flashduty OpenAPI schema.
+type O11yObjectProcessListRequest struct {
+	// Data source name.
+	DataSource *string `json:"data_source,omitempty" toon:"data_source,omitempty"`
+	// Snapshot paging direction relative to time: prev or next.
+	Direction string `json:"direction,omitempty" toon:"direction,omitempty"`
+	// Identity labels of the host.
+	Identity map[string]string `json:"identity" toon:"identity"`
+	// Maximum processes returned.
+	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// Object type (must be host).
+	ObjectType *string `json:"object_type,omitempty" toon:"object_type,omitempty"`
+	// Case-insensitive substring match on process name or command line.
+	Search string `json:"search,omitempty" toon:"search,omitempty"`
+	// Sort column: cpu (default) or memory.
+	SortBy string `json:"sort_by,omitempty" toon:"sort_by,omitempty"`
+	// Snapshot anchor time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
+	Time any `json:"time,omitempty" toon:"time,omitempty"`
+	// IANA timezone name for parsing time.
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yObjectProcessListResponse is generated from the Flashduty OpenAPI schema.
+type O11yObjectProcessListResponse struct {
+	// True when query completed fully.
+	Complete bool `json:"complete" toon:"complete"`
+	// Processes that recently exited.
+	Exited []O11yObjectProcess `json:"exited" toon:"exited"`
+	// Running processes in the snapshot.
+	Items []O11yObjectProcess `json:"items" toon:"items"`
+	// False when host identity cannot match process snapshots.
+	Matchable bool `json:"matchable" toon:"matchable"`
+	// Retention window of process snapshots in hours.
+	RetentionHours int64 `json:"retention_hours" toon:"retention_hours"`
+	// Unix timestamp in milliseconds of the snapshot (0 if none).
+	SnapshotAt TimestampMilli `json:"snapshot_at" toon:"snapshot_at"`
+	// Top N processes retained by CPU and by memory.
+	TopN int64 `json:"top_n" toon:"top_n"`
+	// Total matching processes in the snapshot.
+	Total int64 `json:"total" toon:"total"`
+	// Request warnings.
+	Warnings []O11yObjectWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yObjectProcessPoint is generated from the Flashduty OpenAPI schema.
+type O11yObjectProcessPoint struct {
+	// Average CPU share over the bucket.
+	CPU float64 `json:"cpu" toon:"cpu"`
+	// Maximum resident memory in bytes over the bucket.
+	Rss int64 `json:"rss" toon:"rss"`
+	// Bucket start Unix timestamp in milliseconds.
+	Timestamp TimestampMilli `json:"timestamp" toon:"timestamp"`
+}
+
+// O11yObjectProcessSeriesRequest is generated from the Flashduty OpenAPI schema.
+type O11yObjectProcessSeriesRequest struct {
+	// Data source name.
+	DataSource *string `json:"data_source,omitempty" toon:"data_source,omitempty"`
+	// End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Identity labels of the host.
+	Identity map[string]string `json:"identity" toon:"identity"`
+	// Object type (must be host).
+	ObjectType *string `json:"object_type,omitempty" toon:"object_type,omitempty"`
+	// Process ID from /o11y/object/process/list.
+	Pid int64 `json:"pid" toon:"pid"`
+	// Process start Unix timestamp in milliseconds from started_at in /o11y/object/process/list.
+	ProcessStartedAt int64 `json:"process_started_at" toon:"process_started_at"`
+	// Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name.
+	Timezone *string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yObjectProcessSeriesResponse is generated from the Flashduty OpenAPI schema.
+type O11yObjectProcessSeriesResponse struct {
+	// True when query completed fully.
+	Complete bool `json:"complete" toon:"complete"`
+	// Echoed end Unix timestamp in milliseconds.
+	End TimestampMilli `json:"end" toon:"end"`
+	// Time-series buckets for the process.
+	Points []O11yObjectProcessPoint `json:"points" toon:"points"`
+	// Echoed start Unix timestamp in milliseconds.
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Echoed timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Request warnings.
+	Warnings []O11yObjectWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yObjectREDSummary is generated from the Flashduty OpenAPI schema.
+type O11yObjectREDSummary struct {
+	// Ratio of client-error requests.
+	ClientErrorRate float64 `json:"client_error_rate" toon:"client_error_rate"`
+	// Ratio of errored requests.
+	ErrorRate float64 `json:"error_rate" toon:"error_rate"`
+	// Fault classification coverage: complete, partial, or unavailable.
+	FaultClassification string `json:"fault_classification" toon:"fault_classification"`
+	// Human-readable error message.
+	Message string `json:"message" toon:"message"`
+	// P95 request latency in milliseconds.
+	P95Ms float64 `json:"p95_ms" toon:"p95_ms"`
+	// Error reason code when unavailable.
+	Reason string `json:"reason" toon:"reason"`
+	// Requests per second.
+	RequestRate float64 `json:"request_rate" toon:"request_rate"`
+	// Ratio of server-fault requests.
+	ServerFaultRate float64 `json:"server_fault_rate" toon:"server_fault_rate"`
+	// Section status: ok, no_data, or error.
+	Status string `json:"status" toon:"status"`
+}
+
+// O11yObjectRef is generated from the Flashduty OpenAPI schema.
+type O11yObjectRef struct {
+	// Data source pack name (e.g. o11y_collector).
+	DataSource string `json:"data_source" toon:"data_source"`
+	// Identity label key-value pairs of the referenced object.
+	Identity map[string]string `json:"identity" toon:"identity"`
+	// Display name of the referenced object.
+	Name string `json:"name" toon:"name"`
+	// Object type identifier (e.g. host, k8s_node).
+	ObjectType string `json:"object_type" toon:"object_type"`
+}
+
+// O11yObjectSectionBase is generated from the Flashduty OpenAPI schema.
+type O11yObjectSectionBase struct {
+	// Human-readable explanation when degraded.
+	Message string `json:"message" toon:"message"`
+	// Reason code when status is error or unavailable.
+	Reason string `json:"reason" toon:"reason"`
+	// Section status: ok, error, or unavailable.
+	Status string `json:"status" toon:"status"`
+}
+
+// O11yObjectServiceDeploy is generated from the Flashduty OpenAPI schema.
+type O11yObjectServiceDeploy struct {
+	// Deployment environment.
+	Env string `json:"env" toon:"env"`
+	// Previous version before deployment, or null.
+	PreviousVersion string `json:"previous_version" toon:"previous_version"`
+	// Deployed service version.
+	ServiceVersion string `json:"service_version" toon:"service_version"`
+	// Unix timestamp in milliseconds when the deployment occurred.
+	Timestamp TimestampMilli `json:"timestamp" toon:"timestamp"`
+}
+
+// O11yObjectServiceItem is generated from the Flashduty OpenAPI schema.
+type O11yObjectServiceItem struct {
+	// Environments seen on this object.
+	Environments []string `json:"environments" toon:"environments"`
+	// Identity resolution kind: declared or inferred.
+	IdentityKind string `json:"identity_kind" toon:"identity_kind"`
+	// Overall RED summary of the service.
+	RED O11yObjectREDSummary `json:"red" toon:"red"`
+	// Service name.
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Service namespace.
+	ServiceNamespace string `json:"service_namespace" toon:"service_namespace"`
+	// Stored span count of the service on this object.
+	Spans int64 `json:"spans" toon:"spans"`
+	// Current version and deploys of the service.
+	Version O11yObjectVersionSummary `json:"version" toon:"version"`
+}
+
+// O11yObjectServiceKey is generated from the Flashduty OpenAPI schema.
+type O11yObjectServiceKey struct {
+	// Service name.
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Service namespace.
+	ServiceNamespace string `json:"service_namespace" toon:"service_namespace"`
+}
+
+// O11yObjectServiceListRequest is generated from the Flashduty OpenAPI schema.
+type O11yObjectServiceListRequest struct {
+	// Data source name.
+	DataSource *string `json:"data_source,omitempty" toon:"data_source,omitempty"`
+	// End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Optional environment filter (empty string matches unset).
+	Env *string `json:"env,omitempty" toon:"env,omitempty"`
+	// Identity labels of the object.
+	Identity map[string]string `json:"identity" toon:"identity"`
+	// Object type: host or k8s_workload.
+	ObjectType *string `json:"object_type,omitempty" toon:"object_type,omitempty"`
+	// Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name.
+	Timezone *string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yObjectServiceListResponse is generated from the Flashduty OpenAPI schema.
+type O11yObjectServiceListResponse struct {
+	// True when query completed fully.
+	Complete bool `json:"complete" toon:"complete"`
+	// Echoed end Unix timestamp in milliseconds.
+	End TimestampMilli `json:"end" toon:"end"`
+	// Services running on the object, sorted by span count.
+	Items []O11yObjectServiceItem `json:"items" toon:"items"`
+	// False when object identity labels cannot match trace spans.
+	Matchable bool `json:"matchable" toon:"matchable"`
+	// Echoed start Unix timestamp in milliseconds.
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Echoed timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Total matching services.
+	Total int64 `json:"total" toon:"total"`
+	// True when more than 100 services matched.
+	Truncated bool `json:"truncated" toon:"truncated"`
+	// Request warnings.
+	Warnings []O11yObjectWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yObjectText is generated from the Flashduty OpenAPI schema.
+type O11yObjectText struct {
+	// English display text.
+	En string `json:"en" toon:"en"`
+	// Chinese display text.
+	Zh string `json:"zh" toon:"zh"`
+}
+
+// O11yObjectVersionSummary is generated from the Flashduty OpenAPI schema.
+type O11yObjectVersionSummary struct {
+	// Unix timestamp in milliseconds when the current version was first seen, or null.
+	CurrentSince TimestampMilli `json:"current_since" toon:"current_since"`
+	// Current active service version.
+	CurrentVersion string `json:"current_version" toon:"current_version"`
+	// Deployments observed in the window.
+	Deploys []O11yObjectServiceDeploy `json:"deploys" toon:"deploys"`
+	// Human-readable message.
+	Message string `json:"message" toon:"message"`
+	// Reason code when unavailable.
+	Reason string `json:"reason" toon:"reason"`
+	// Section status.
+	Status string `json:"status" toon:"status"`
+}
+
+// O11yObjectWarning is generated from the Flashduty OpenAPI schema.
+type O11yObjectWarning struct {
+	// Machine-readable warning code.
+	Code string `json:"code" toon:"code"`
+	// Optional request field related to the warning.
+	Field string `json:"field" toon:"field"`
+	// Human-readable warning message.
+	Message string `json:"message" toon:"message"`
+}
+
+// O11yPipelineAccessSummary is generated from the Flashduty OpenAPI schema.
+type O11yPipelineAccessSummary struct {
+	// Whether the caller has pipeline edit permission.
+	CanEdit bool `json:"can_edit" toon:"can_edit"`
+	// Whether the caller can manage singleton documents and locks.
+	CanManage bool `json:"can_manage" toon:"can_manage"`
+}
+
+// O11yPipelineAffectedAlertRule is generated from the Flashduty OpenAPI schema.
+type O11yPipelineAffectedAlertRule struct {
+	// Derived metric definition ID.
+	DeriveID string `json:"derive_id" toon:"derive_id"`
+	// Whether the alert rule is enabled.
+	Enabled bool `json:"enabled" toon:"enabled"`
+	// Referenced derived metric name.
+	Metric string `json:"metric" toon:"metric"`
+	// Alert rule name.
+	Name string `json:"name" toon:"name"`
+	// Alert rule ID.
+	RuleID string `json:"rule_id" toon:"rule_id"`
+}
+
+// O11yPipelineAmount is generated from the Flashduty OpenAPI schema.
+type O11yPipelineAmount struct {
+	// Total size in bytes.
+	Bytes int64 `json:"bytes" toon:"bytes"`
+	// Number of records.
+	Records int64 `json:"records" toon:"records"`
+}
+
+// O11yPipelineApplyFieldDiff is generated from the Flashduty OpenAPI schema.
+type O11yPipelineApplyFieldDiff struct {
+	// Changed field name or path.
+	Field string `json:"field" toon:"field"`
+	// New JSON value.
+	New string `json:"new" toon:"new"`
+	// Previous JSON value.
+	Old string `json:"old" toon:"old"`
+}
+
+// O11yPipelineApplyHint is generated from the Flashduty OpenAPI schema.
+type O11yPipelineApplyHint struct {
+	// Hint code.
+	Code string `json:"code" toon:"code"`
+	// Hint message.
+	Message string `json:"message" toon:"message"`
+}
+
+// O11yPipelineApplyPlanItem is generated from the Flashduty OpenAPI schema.
+type O11yPipelineApplyPlanItem struct {
+	// Planned or executed action: create, update, unchanged, or delete.
+	Action string `json:"action" toon:"action"`
+	// Field-level differences.
+	Diff []O11yPipelineApplyFieldDiff `json:"diff" toon:"diff"`
+	// Per-item hints.
+	Hints []O11yPipelineApplyHint `json:"hints" toon:"hints"`
+	// Object ID if applicable.
+	ID string `json:"id" toon:"id"`
+	// Index in the submitted documents array.
+	Index int64 `json:"index" toon:"index"`
+	// Whether the action cannot be undone.
+	Irreversible bool `json:"irreversible" toon:"irreversible"`
+	// Document kind.
+	Kind string `json:"kind" toon:"kind"`
+	// Pipeline layer: shared or service.
+	Layer string `json:"layer" toon:"layer"`
+	// How the existing object was matched.
+	MatchedBy string `json:"matched_by" toon:"matched_by"`
+	// Additional explanation.
+	Message string `json:"message" toon:"message"`
+	// Object name if applicable.
+	Name string `json:"name" toon:"name"`
+	// Whether the pipeline moved to the end of a new layer.
+	OrderChanged bool `json:"order_changed" toon:"order_changed"`
+	// Signal type if applicable.
+	Signal string `json:"signal" toon:"signal"`
+	// Resulting object version.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yPipelineApplySummary is generated from the Flashduty OpenAPI schema.
+type O11yPipelineApplySummary struct {
+	// Number of created objects.
+	Create int64 `json:"create" toon:"create"`
+	// Number of deleted objects.
+	Delete int64 `json:"delete" toon:"delete"`
+	// Number of unchanged objects.
+	Unchanged int64 `json:"unchanged" toon:"unchanged"`
+	// Number of updated objects.
+	Update int64 `json:"update" toon:"update"`
+}
+
+// O11yPipelineBatchDeleteReq is generated from the Flashduty OpenAPI schema.
+type O11yPipelineBatchDeleteReq struct {
+	// Configuration version token from export or dry_run; required for non-empty non-dry-run deletes unless every item specifies version.
+	BaseVersion *string `json:"base_version,omitempty" toon:"base_version,omitempty"`
+	// Set true to confirm warnings returned by a prior attempt.
+	Confirmed *bool `json:"confirmed,omitempty" toon:"confirmed,omitempty"`
+	// Target objects to delete by kind, signal, and id.
+	Documents []O11yPipelineDeleteDoc `json:"documents" toon:"documents"`
+	// If true, preview the deletion plan without applying changes.
+	DryRun *bool `json:"dry_run,omitempty" toon:"dry_run,omitempty"`
+	// Optional list of document kinds allowed in this batch.
+	Kinds []string `json:"kinds,omitempty" toon:"kinds,omitempty"`
+	// Signal of samples when samples are provided: logs or traces.
+	SampleSignal *string `json:"sample_signal,omitempty" toon:"sample_signal,omitempty"`
+	// Optional log or span samples for before/after trial comparison.
+	Samples []map[string]any `json:"samples,omitempty" toon:"samples,omitempty"`
+	// Optional signal filter: logs, traces, or metrics.
+	Signal string `json:"signal,omitempty" toon:"signal,omitempty"`
+}
+
+// O11yPipelineBatchDeleteResp is generated from the Flashduty OpenAPI schema.
+type O11yPipelineBatchDeleteResp struct {
+	// Current base_version token after this call.
+	BaseVersion string `json:"base_version" toon:"base_version"`
+	// Whether any object was actually deleted.
+	Changed bool `json:"changed" toon:"changed"`
+	// Confirmation items required before applying.
+	Confirmations []O11yPipelineChangeViolation `json:"confirmations" toon:"confirmations"`
+	// Whether this call was a dry run.
+	DryRun bool `json:"dry_run" toon:"dry_run"`
+	// Per-item deletion plan or result.
+	Items []O11yPipelineApplyPlanItem `json:"items" toon:"items"`
+	// Account pipeline configuration version.
+	PipelineConfigVersion int64 `json:"pipeline_config_version" toon:"pipeline_config_version"`
+	// Counts grouped by action.
+	Summary O11yPipelineApplySummary `json:"summary" toon:"summary"`
+	// Optional before/after comparison when samples were provided.
+	Trial O11yPipelineCompareResp `json:"trial" toon:"trial"`
+}
+
+// O11yPipelineChangeItem is generated from the Flashduty OpenAPI schema.
+type O11yPipelineChangeItem struct {
+	// For move only: pipeline ID to place after, or empty string to place first in the layer.
+	After *string `json:"after,omitempty" toon:"after,omitempty"`
+	// Object ID (omit on create; retention tier ID for exclusion_rule).
+	ID string `json:"id,omitempty" toon:"id,omitempty"`
+	// Object kind: pipeline, derive, preprocess, postprocess, retention_tier, exclusion_rule, or sensitive_data.
+	Kind string `json:"kind" toon:"kind"`
+	// Change operation: create, update, delete, move, or restore.
+	Op string `json:"op" toon:"op"`
+	// For restore only: revision version number to restore.
+	Revision int64 `json:"revision,omitempty" toon:"revision,omitempty"`
+	// Signal type: logs or traces (omit for sensitive_data).
+	Signal string `json:"signal,omitempty" toon:"signal,omitempty"`
+	// Base object version for update, delete, move, or restore (0 for unsaved singleton documents).
+	Version *int64 `json:"version,omitempty" toon:"version,omitempty"`
+}
+
+// O11yPipelineChangeResult is generated from the Flashduty OpenAPI schema.
+type O11yPipelineChangeResult struct {
+	// Whether this object actually changed.
+	Changed bool `json:"changed" toon:"changed"`
+	// Object ID (server-assigned for create).
+	ID string `json:"id" toon:"id"`
+	// Object kind.
+	Kind string `json:"kind" toon:"kind"`
+	// Pipeline layer: shared or service.
+	Layer string `json:"layer" toon:"layer"`
+	// Applied operation.
+	Op string `json:"op" toon:"op"`
+	// Whether the pipeline switched layers and moved to the end of the new layer.
+	OrderChanged bool `json:"order_changed" toon:"order_changed"`
+	// Signal type if applicable.
+	Signal string `json:"signal" toon:"signal"`
+	// Deleted retention tier IDs skipped during restore.
+	SkippedTiers []string `json:"skipped_tiers" toon:"skipped_tiers"`
+	// Resulting version (or deleted version on delete).
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yPipelineChangeViolation is generated from the Flashduty OpenAPI schema.
+type O11yPipelineChangeViolation struct {
+	// Violation code.
+	Code string `json:"code" toon:"code"`
+	// Current stored version on version conflict.
+	CurrentVersion int64 `json:"current_version" toon:"current_version"`
+	// JSON path of the field with the issue.
+	Field string `json:"field" toon:"field"`
+	// Object ID if applicable.
+	ID string `json:"id" toon:"id"`
+	// Index in the submitted changes array.
+	Index int64 `json:"index" toon:"index"`
+	// Pipeline object kind if applicable.
+	Kind string `json:"kind" toon:"kind"`
+	// Human-readable error or confirmation message.
+	Message string `json:"message" toon:"message"`
+	// Owner team ID if locked to a team.
+	OwnerTeamID int64 `json:"owner_team_id" toon:"owner_team_id"`
+	// Missing permission name on forbidden error.
+	Permission string `json:"permission" toon:"permission"`
+	// Changed field references.
+	References []O11yPipelineReference `json:"references" toon:"references"`
+	// Changed service remappings.
+	Remaps []O11yPipelineRemapConfirmation `json:"remaps" toon:"remaps"`
+	// Signal type if applicable.
+	Signal string `json:"signal" toon:"signal"`
+	// Samples moving between retention tiers.
+	TierMoves []O11yPipelineTierMove `json:"tier_moves" toon:"tier_moves"`
+}
+
+// O11yPipelineChangesetApplyReq is generated from the Flashduty OpenAPI schema.
+type O11yPipelineChangesetApplyReq struct {
+	// Atomic list of object changes (each object may appear at most once).
+	Changes []O11yPipelineChangeItem `json:"changes,omitempty" toon:"changes,omitempty"`
+	// Set true after reviewing confirmation_required items.
+	Confirmed bool `json:"confirmed,omitempty" toon:"confirmed,omitempty"`
+	// Optional map of built-in log format ID to enabled boolean.
+	Formats map[string]any `json:"formats,omitempty" toon:"formats,omitempty"`
+	// Optional map of integration ID to built-in log parsing enabled boolean.
+	Integrations map[string]any `json:"integrations,omitempty" toon:"integrations,omitempty"`
+	// Optional log samples for retention tier move checks.
+	Samples []map[string]any `json:"samples,omitempty" toon:"samples,omitempty"`
+}
+
+// O11yPipelineChangesetApplyResp is generated from the Flashduty OpenAPI schema.
+type O11yPipelineChangesetApplyResp struct {
+	// Alert rules referencing derived metrics whose group_by changed.
+	AffectedAlerts []O11yPipelineAffectedAlertRule `json:"affected_alerts" toon:"affected_alerts"`
+	// Whether any change was written.
+	Changed bool `json:"changed" toon:"changed"`
+	// Resulting enabled states for listed built-in log formats.
+	Formats map[string]any `json:"formats" toon:"formats"`
+	// Non-blocking hints after save.
+	Hints []O11yPipelineHint `json:"hints" toon:"hints"`
+	// Resulting enabled states for listed integration log parsers.
+	Integrations map[string]any `json:"integrations" toon:"integrations"`
+	// Per-object apply results.
+	Objects []O11yPipelineChangeResult `json:"objects" toon:"objects"`
+	// Account pipeline configuration version after applying.
+	PipelineConfigVersion int64 `json:"pipeline_config_version" toon:"pipeline_config_version"`
+}
+
+// O11yPipelineCompareReq is generated from the Flashduty OpenAPI schema.
+type O11yPipelineCompareReq struct {
+	// Proposed changes to compare against the active configuration.
+	Changes []O11yPipelineChangeItem `json:"changes,omitempty" toon:"changes,omitempty"`
+	// Optional draft built-in log format toggles.
+	Formats map[string]any `json:"formats,omitempty" toon:"formats,omitempty"`
+	// Optional draft integration log parsing toggles.
+	Integrations map[string]any `json:"integrations,omitempty" toon:"integrations,omitempty"`
+	// 1 to 50 sample records shaped like log or span list rows.
+	Samples []map[string]any `json:"samples" toon:"samples"`
+	// Signal type: logs or traces.
+	Signal string `json:"signal" toon:"signal"`
+}
+
+// O11yPipelineCompareResp is generated from the Flashduty OpenAPI schema.
+type O11yPipelineCompareResp struct {
+	// Estimated average processing duration per record after the change in nanoseconds.
+	AverageCostNs int64 `json:"average_cost_ns" toon:"average_cost_ns"`
+	// Processing budget per record in nanoseconds.
+	BudgetNs int64 `json:"budget_ns" toon:"budget_ns"`
+	// Number of samples with differences.
+	Changed int64 `json:"changed" toon:"changed"`
+	// Non-blocking hints such as shadowed rules.
+	Hints []O11yPipelineHint `json:"hints" toon:"hints"`
+	// Whether average_cost_ns exceeds budget_ns.
+	OverBudget bool `json:"over_budget" toon:"over_budget"`
+	// Per-sample before/after comparison.
+	Samples []O11yPipelineCompareSampleView `json:"samples" toon:"samples"`
+	// Signal type: logs or traces.
+	Signal string `json:"signal" toon:"signal"`
+	// Samples moving between retention tiers.
+	TierMoves []O11yPipelineTierMove `json:"tier_moves" toon:"tier_moves"`
+	// Warnings produced during comparison.
+	Warnings []O11yPipelineTrialMessage `json:"warnings" toon:"warnings"`
+}
+
+// O11yPipelineCompareSampleView is generated from the Flashduty OpenAPI schema.
+type O11yPipelineCompareSampleView struct {
+	// Result under the proposed configuration.
+	After O11yPipelineTrialSampleView `json:"after" toon:"after"`
+	// Result under the current active configuration.
+	Before O11yPipelineTrialSampleView `json:"before" toon:"before"`
+	// Whether any difference occurred.
+	Changed bool `json:"changed" toon:"changed"`
+	// Summary of differences.
+	Diff O11yPipelineTrialDiff `json:"diff" toon:"diff"`
+	// Whether the processed output record changed.
+	OutputChanged bool `json:"output_changed" toon:"output_changed"`
+}
+
+// O11yPipelineCondition is generated from the Flashduty OpenAPI schema.
+type O11yPipelineCondition struct {
+	// Target field category such as body, severity, resource, attribute, service, name, kind, or status.
+	Field string `json:"field" toon:"field"`
+	// Attribute or resource key when field is attribute or resource.
+	Key string `json:"key" toon:"key"`
+	// Condition operator.
+	Op string `json:"op" toon:"op"`
+	// Single comparison value.
+	Value string `json:"value" toon:"value"`
+	// Multiple comparison values.
+	Values []string `json:"values" toon:"values"`
+}
+
+// O11yPipelineDeleteDoc is generated from the Flashduty OpenAPI schema.
+type O11yPipelineDeleteDoc struct {
+	// ID of the object to delete.
+	ID string `json:"id" toon:"id"`
+	// Object kind to delete: pipeline or derive.
+	Kind string `json:"kind" toon:"kind"`
+	// Signal type: logs or traces.
+	Signal string `json:"signal" toon:"signal"`
+	// Optional object version for optimistic concurrency control.
+	Version *int64 `json:"version,omitempty" toon:"version,omitempty"`
+}
+
+// O11yPipelineDeriveCheckReq is generated from the Flashduty OpenAPI schema.
+type O11yPipelineDeriveCheckReq struct {
+	// Derived metric definitions to validate and estimate before saving.
+	Definitions []map[string]any `json:"definitions" toon:"definitions"`
+}
+
+// O11yPipelineDeriveCheckResp is generated from the Flashduty OpenAPI schema.
+type O11yPipelineDeriveCheckResp struct {
+	// Existing alert rules affected by group_by changes.
+	AffectedAlerts []O11yPipelineAffectedAlertRule `json:"affected_alerts" toon:"affected_alerts"`
+	// Caveats about estimation methodology.
+	EstimateNote string `json:"estimate_note" toon:"estimate_note"`
+	// Reason when estimate_status is partial or unavailable.
+	EstimateReason string `json:"estimate_reason" toon:"estimate_reason"`
+	// Estimation status: ok, partial, or unavailable.
+	EstimateStatus string `json:"estimate_status" toon:"estimate_status"`
+	// Aggregation window duration in seconds.
+	EstimateWindowSeconds int64 `json:"estimate_window_seconds" toon:"estimate_window_seconds"`
+	// All detected metric name conflicts.
+	NameConflicts []O11yPipelineDeriveMetricConflict `json:"name_conflicts" toon:"name_conflicts"`
+	// Check results for new or modified definitions.
+	Rules []O11yPipelineDeriveCheckRuleResult `json:"rules" toon:"rules"`
+}
+
+// O11yPipelineDeriveCheckRuleResult is generated from the Flashduty OpenAPI schema.
+type O11yPipelineDeriveCheckRuleResult struct {
+	// Estimated distinct groups over the past 1 hour.
+	EstimatedGroups1h int64 `json:"estimated_groups_1h" toon:"estimated_groups_1h"`
+	// Estimated distinct groups over the past 24 hours.
+	EstimatedGroups24h int64 `json:"estimated_groups_24h" toon:"estimated_groups_24h"`
+	// Estimated samples per minute from 1-hour window.
+	EstimatedSamplesPerMinute1h int64 `json:"estimated_samples_per_minute_1h" toon:"estimated_samples_per_minute_1h"`
+	// Estimated samples per minute from 24-hour window.
+	EstimatedSamplesPerMinute24h int64 `json:"estimated_samples_per_minute_24h" toon:"estimated_samples_per_minute_24h"`
+	// Estimated samples per month from 1-hour window.
+	EstimatedSamplesPerMonth1h int64 `json:"estimated_samples_per_month_1h" toon:"estimated_samples_per_month_1h"`
+	// Estimated samples per month from 24-hour window.
+	EstimatedSamplesPerMonth24h int64 `json:"estimated_samples_per_month_24h" toon:"estimated_samples_per_month_24h"`
+	// Whether 1-hour estimates are available.
+	Has1h bool `json:"has_1h" toon:"has_1h"`
+	// Whether 24-hour estimates are available.
+	Has24h bool `json:"has_24h" toon:"has_24h"`
+	// Derived metric definition ID.
+	ID string `json:"id" toon:"id"`
+	// Logs matched over the past 1 hour.
+	MatchedLogs1h int64 `json:"matched_logs_1h" toon:"matched_logs_1h"`
+	// Logs matched over the past 24 hours.
+	MatchedLogs24h int64 `json:"matched_logs_24h" toon:"matched_logs_24h"`
+	// Derived metric name.
+	Metric string `json:"metric" toon:"metric"`
+	// Existing metric name conflict, if any.
+	NameConflict O11yPipelineDeriveMetricConflict `json:"name_conflict" toon:"name_conflict"`
+	// Whether estimated groups exceed rule_series_limit.
+	OverLimit bool `json:"over_limit" toon:"over_limit"`
+	// Per-rule series limit configured by the platform.
+	RuleSeriesLimit int64 `json:"rule_series_limit" toon:"rule_series_limit"`
+	// Whether wildcard or exists scope conditions could not be pushed into estimation.
+	ScopeApproximated bool `json:"scope_approximated" toon:"scope_approximated"`
+	// Number of time series emitted per group.
+	SeriesPerGroup int64 `json:"series_per_group" toon:"series_per_group"`
+	// Metric type: count, sum, or histogram.
+	Type string `json:"type" toon:"type"`
+}
+
+// O11yPipelineDeriveMetricConflict is generated from the Flashduty OpenAPI schema.
+type O11yPipelineDeriveMetricConflict struct {
+	// Derived metric definition ID.
+	ID string `json:"id" toon:"id"`
+	// Conflicting metric name.
+	Metric string `json:"metric" toon:"metric"`
+	// Conflict reason.
+	Reason string `json:"reason" toon:"reason"`
+}
+
+// O11yPipelineExclusionAction is generated from the Flashduty OpenAPI schema.
+type O11yPipelineExclusionAction struct {
+	// Sampling retention rate in (0, 1), used when type is sample.
+	Rate float64 `json:"rate" toon:"rate"`
+	// Exclusion action type: drop or sample.
+	Type string `json:"type" toon:"type"`
+}
+
+// O11yPipelineExclusionChange is generated from the Flashduty OpenAPI schema.
+type O11yPipelineExclusionChange struct {
+	// Operation to perform (delete).
+	Op string `json:"op" toon:"op"`
+	// Retention tier ID whose exclusion rules will be deleted.
+	TierID string `json:"tier_id" toon:"tier_id"`
+	// Current version of the exclusion rule document.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yPipelineExportReq is generated from the Flashduty OpenAPI schema.
+type O11yPipelineExportReq struct {
+	// Optional list of document kinds to export.
+	Kinds []string `json:"kinds,omitempty" toon:"kinds,omitempty"`
+	// If true, omit object IDs for portable import into another account.
+	Portable bool `json:"portable,omitempty" toon:"portable,omitempty"`
+	// Optional signal filter: logs, traces, or metrics.
+	Signal string `json:"signal,omitempty" toon:"signal,omitempty"`
+}
+
+// O11yPipelineExportResp is generated from the Flashduty OpenAPI schema.
+type O11yPipelineExportResp struct {
+	// Snapshot version token for optimistic concurrency when saving back.
+	BaseVersion string `json:"base_version" toon:"base_version"`
+	// Exported declarative pipeline documents.
+	Documents []map[string]any `json:"documents" toon:"documents"`
+	// Applied kind filters, if any.
+	Kinds []string `json:"kinds" toon:"kinds"`
+	// Applied signal filter, if any.
+	Signal string `json:"signal" toon:"signal"`
+}
+
+// O11yPipelineGatewayFailure is generated from the Flashduty OpenAPI schema.
+type O11yPipelineGatewayFailure struct {
+	// Number of gateways reporting this failure.
+	Gateways int64 `json:"gateways" toon:"gateways"`
+	// Failure reason reported by gateways.
+	Message string `json:"message" toon:"message"`
+}
+
+// O11yPipelineGateways is generated from the Flashduty OpenAPI schema.
+type O11yPipelineGateways struct {
+	// Gateways running the latest pipeline_config_version.
+	Applied int64 `json:"applied" toon:"applied"`
+	// Gateways that failed to apply the latest version.
+	Failed int64 `json:"failed" toon:"failed"`
+	// Top failure reasons ordered by gateway count.
+	Failures []O11yPipelineGatewayFailure `json:"failures" toon:"failures"`
+	// Total live gateways enforcing pipeline configuration.
+	Live int64 `json:"live" toon:"live"`
+	// Gateways still pulling or compiling the latest version.
+	Pending int64 `json:"pending" toon:"pending"`
+}
+
+// O11yPipelineHint is generated from the Flashduty OpenAPI schema.
+type O11yPipelineHint struct {
+	// ID of the earlier tier or rule that shadows it.
+	ByID string `json:"by_id" toon:"by_id"`
+	// Name of the earlier tier or rule that shadows it.
+	ByName string `json:"by_name" toon:"by_name"`
+	// Shadowed tier or exclusion rule ID.
+	ID string `json:"id" toon:"id"`
+	// Pipeline object kind.
+	Kind string `json:"kind" toon:"kind"`
+	// Human-readable explanation.
+	Message string `json:"message" toon:"message"`
+	// Shadowed tier or exclusion rule name.
+	Name string `json:"name" toon:"name"`
+	// Hint reason code: shadowed or tier_change_unchecked.
+	Reason string `json:"reason" toon:"reason"`
+	// Signal type: logs or traces.
+	Signal string `json:"signal" toon:"signal"`
+	// Retention tier ID when kind is exclusion_rule.
+	TierID string `json:"tier_id" toon:"tier_id"`
+}
+
+// O11yPipelineHintListReq is generated from the Flashduty OpenAPI schema.
+type O11yPipelineHintListReq struct {
+	// Signal type: logs or traces.
+	Signal string `json:"signal" toon:"signal"`
+}
+
+// O11yPipelineHintListResp is generated from the Flashduty OpenAPI schema.
+type O11yPipelineHintListResp struct {
+	// Active health hints for pipeline objects.
+	Items []O11yPipelineObjectHint `json:"items" toon:"items"`
+}
+
+// O11yPipelineInfoReq is generated from the Flashduty OpenAPI schema.
+type O11yPipelineInfoReq struct {
+	// Signal type: logs or traces.
+	Signal string `json:"signal" toon:"signal"`
+}
+
+// O11yPipelineInfoResp is generated from the Flashduty OpenAPI schema.
+type O11yPipelineInfoResp struct {
+	// Caller permission summary.
+	Access O11yPipelineAccessSummary `json:"access" toon:"access"`
+	// Gateway rollout status for pipeline_config_version.
+	Gateways O11yPipelineGateways `json:"gateways" toon:"gateways"`
+	// Account limits for pipeline objects.
+	Limits O11yPipelineLimits `json:"limits" toon:"limits"`
+	// Current account pipeline configuration version.
+	PipelineConfigVersion int64 `json:"pipeline_config_version" toon:"pipeline_config_version"`
+	// Default retention days when no retention tier list is saved.
+	PlatformDefaultRetentionDays int64 `json:"platform_default_retention_days" toon:"platform_default_retention_days"`
+	// Selectable retention period options in days.
+	RetentionDays []int64 `json:"retention_days" toon:"retention_days"`
+	// Allowed scope keys for this signal.
+	ScopeKeys []string `json:"scope_keys" toon:"scope_keys"`
+	// Available built-in sensitive data patterns.
+	SensitiveBuiltins []O11yPipelineSensitiveBuiltin `json:"sensitive_builtins" toon:"sensitive_builtins"`
+	// Signal type: logs or traces.
+	Signal string `json:"signal" toon:"signal"`
+	// Current quota usage for this signal.
+	Usage O11yPipelineUsage `json:"usage" toon:"usage"`
+}
+
+// O11yPipelineLimits is generated from the Flashduty OpenAPI schema.
+type O11yPipelineLimits struct {
+	// Maximum object changes per changeset apply request.
+	ChangesPerChangeset int64 `json:"changes_per_changeset" toon:"changes_per_changeset"`
+	// Maximum conditions per rule.
+	ConditionsPerRule int64 `json:"conditions_per_rule" toon:"conditions_per_rule"`
+	// Maximum derived metric definitions per signal.
+	Derives int64 `json:"derives" toon:"derives"`
+	// Maximum exclusion rules per retention tier.
+	ExclusionRulesPerTier int64 `json:"exclusion_rules_per_tier" toon:"exclusion_rules_per_tier"`
+	// Maximum global pipelines.
+	GlobalPipelines int64 `json:"global_pipelines" toon:"global_pipelines"`
+	// Maximum total global pipeline regexes.
+	GlobalRegex int64 `json:"global_regex" toon:"global_regex"`
+	// Maximum total global pipeline steps.
+	GlobalSteps int64 `json:"global_steps" toon:"global_steps"`
+	// Maximum values in an in or not_in condition.
+	InValues int64 `json:"in_values" toon:"in_values"`
+	// Maximum dispatch index entries per signal.
+	IndexEntries int64 `json:"index_entries" toon:"index_entries"`
+	// Maximum pipelines per signal.
+	Pipelines int64 `json:"pipelines" toon:"pipelines"`
+	// Maximum regexes per pipeline.
+	RegexPerPipeline int64 `json:"regex_per_pipeline" toon:"regex_per_pipeline"`
+	// Maximum regex evaluations per record.
+	RegexPerRecord int64 `json:"regex_per_record" toon:"regex_per_record"`
+	// Maximum retention tiers per signal.
+	RetentionTiers int64 `json:"retention_tiers" toon:"retention_tiers"`
+	// Maximum historical revisions retained per object.
+	RevisionsPerObject int64 `json:"revisions_per_object" toon:"revisions_per_object"`
+	// Maximum service-layer pipelines evaluated per record.
+	ServicePipelinesPerRecord int64 `json:"service_pipelines_per_record" toon:"service_pipelines_per_record"`
+	// Maximum shared-layer pipelines evaluated per record.
+	SharedPipelinesPerRecord int64 `json:"shared_pipelines_per_record" toon:"shared_pipelines_per_record"`
+	// Maximum steps per pipeline.
+	StepsPerPipeline int64 `json:"steps_per_pipeline" toon:"steps_per_pipeline"`
+	// Maximum processing steps executed per record.
+	StepsPerRecord int64 `json:"steps_per_record" toon:"steps_per_record"`
+	// Maximum unscoped or unindexed pipelines and derives combined.
+	UnindexedScopes int64 `json:"unindexed_scopes" toon:"unindexed_scopes"`
+	// Maximum derived metric definitions without scope filters.
+	UnscopedDerives int64 `json:"unscoped_derives" toon:"unscoped_derives"`
+}
+
+// O11yPipelineLogFormatExample is generated from the Flashduty OpenAPI schema.
+type O11yPipelineLogFormatExample struct {
+	// Raw input log body.
+	Body string `json:"body" toon:"body"`
+	// Log type label.
+	Log string `json:"log" toon:"log"`
+	// Example name.
+	Name string `json:"name" toon:"name"`
+	// Expected parsing result.
+	Result O11yPipelineLogFormatExampleResult `json:"result" toon:"result"`
+	// Input severity label if set.
+	Severity string `json:"severity" toon:"severity"`
+}
+
+// O11yPipelineLogFormatExampleResult is generated from the Flashduty OpenAPI schema.
+type O11yPipelineLogFormatExampleResult struct {
+	// Extracted attributes map.
+	Attributes map[string]any `json:"attributes" toon:"attributes"`
+	// Transformed log body when changed.
+	Body string `json:"body" toon:"body"`
+	// Whether parsing failed on a field value.
+	Failed bool `json:"failed" toon:"failed"`
+	// Parsed severity level.
+	Severity string `json:"severity" toon:"severity"`
+	// Parsed timestamp text.
+	Time string `json:"time" toon:"time"`
+}
+
+// O11yPipelineLogFormatField is generated from the Flashduty OpenAPI schema.
+type O11yPipelineLogFormatField struct {
+	// Localized field description.
+	Description O11yPipelineText `json:"description" toon:"description"`
+	// Log types containing this field.
+	Logs []string `json:"logs" toon:"logs"`
+	// Parsed field name.
+	Name string `json:"name" toon:"name"`
+	// Field value type: string or number.
+	Type string `json:"type" toon:"type"`
+	// Measurement unit if applicable.
+	Unit string `json:"unit" toon:"unit"`
+}
+
+// O11yPipelineLogFormatInfoReq is generated from the Flashduty OpenAPI schema.
+type O11yPipelineLogFormatInfoReq struct {
+	// Built-in log format ID from log-format/list.
+	FormatID string `json:"format_id" toon:"format_id"`
+}
+
+// O11yPipelineLogFormatInfoResp is generated from the Flashduty OpenAPI schema.
+type O11yPipelineLogFormatInfoResp struct {
+	// Special body type matcher such as json_object when prefixes are empty.
+	BodyType string `json:"body_type" toon:"body_type"`
+	// Localized format description.
+	Description O11yPipelineText `json:"description" toon:"description"`
+	// Whether this format is enabled in the account.
+	Enabled bool `json:"enabled" toon:"enabled"`
+	// Sample logs and expected parsing results.
+	Examples []O11yPipelineLogFormatExample `json:"examples" toon:"examples"`
+	// Output field contract.
+	Fields []O11yPipelineLogFormatField `json:"fields" toon:"fields"`
+	// Built-in log format ID.
+	ID string `json:"id" toon:"id"`
+	// Log types recognized by this format.
+	Logs []string `json:"logs" toon:"logs"`
+	// Localized format name.
+	Name O11yPipelineText `json:"name" toon:"name"`
+	// Whether dynamic keys from the log body are also written as attributes.
+	OpenFields bool `json:"open_fields" toon:"open_fields"`
+	// Execution position in the pipeline.
+	Position string `json:"position" toon:"position"`
+	// Body prefixes required before matching this format.
+	Prefixes []string `json:"prefixes" toon:"prefixes"`
+	// Primary format rule node IDs.
+	Primary []string `json:"primary" toon:"primary"`
+	// Read-only rule tree definition.
+	Rules []map[string]any `json:"rules" toon:"rules"`
+	// Format version number.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yPipelineLogFormatListReq is generated from the Flashduty OpenAPI schema.
+type O11yPipelineLogFormatListReq struct{}
+
+// O11yPipelineLogFormatListResp is generated from the Flashduty OpenAPI schema.
+type O11yPipelineLogFormatListResp struct {
+	// Built-in log formats in execution order.
+	Items []O11yPipelineLogFormatView `json:"items" toon:"items"`
+}
+
+// O11yPipelineLogFormatView is generated from the Flashduty OpenAPI schema.
+type O11yPipelineLogFormatView struct {
+	// Special body type matcher such as json_object when prefixes are empty.
+	BodyType string `json:"body_type" toon:"body_type"`
+	// Localized format description.
+	Description O11yPipelineText `json:"description" toon:"description"`
+	// Whether this format is enabled in the account.
+	Enabled bool `json:"enabled" toon:"enabled"`
+	// Built-in log format ID.
+	ID string `json:"id" toon:"id"`
+	// Log types recognized by this format.
+	Logs []string `json:"logs" toon:"logs"`
+	// Localized format name.
+	Name O11yPipelineText `json:"name" toon:"name"`
+	// Execution position in the pipeline.
+	Position string `json:"position" toon:"position"`
+	// Body prefixes required before matching this format.
+	Prefixes []string `json:"prefixes" toon:"prefixes"`
+	// Format version number.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yPipelineMatchReq is generated from the Flashduty OpenAPI schema.
+type O11yPipelineMatchReq struct {
+	// If true, omitted keys are treated as unknown instead of absent.
+	Partial bool `json:"partial,omitempty" toon:"partial,omitempty"`
+	// Map of scope key to string value.
+	Scope map[string]any `json:"scope,omitempty" toon:"scope,omitempty"`
+	// Signal type: logs or traces.
+	Signal string `json:"signal" toon:"signal"`
+}
+
+// O11yPipelineMatchResp is generated from the Flashduty OpenAPI schema.
+type O11yPipelineMatchResp struct {
+	// Matching derived metric definitions.
+	Derives []O11yPipelineMatchedObject `json:"derives" toon:"derives"`
+	// Matching pipelines in execution order.
+	Pipelines []O11yPipelineMatchedObject `json:"pipelines" toon:"pipelines"`
+}
+
+// O11yPipelineMatchedObject is generated from the Flashduty OpenAPI schema.
+type O11yPipelineMatchedObject struct {
+	// Caller permissions for this object.
+	Access O11yPipelineObjectAccess `json:"access" toon:"access"`
+	// Creation time as Unix timestamp in milliseconds.
+	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
+	// Creator member ID.
+	CreatedBy int64 `json:"created_by" toon:"created_by"`
+	// Unprovided scope keys that still affect matching when partial is true.
+	DependsOn []string `json:"depends_on" toon:"depends_on"`
+	// Object ID.
+	ID string `json:"id" toon:"id"`
+	// Dispatch index entries consumed by pipeline or derive scope.
+	IndexEntries int64 `json:"index_entries" toon:"index_entries"`
+	// Object kind.
+	Kind string `json:"kind" toon:"kind"`
+	// Pipeline layer: shared or service.
+	Layer string `json:"layer" toon:"layer"`
+	// 1-based position within the layer (in list responses).
+	Position int64 `json:"position" toon:"position"`
+	// Signal type: logs or traces.
+	Signal string `json:"signal" toon:"signal"`
+	// Per-tier exclusion rule permissions (only on retention_tier info).
+	TierAccess []O11yPipelineTierAccess `json:"tier_access" toon:"tier_access"`
+	// Whether the object has no scope filter and applies to all records.
+	Unscoped bool `json:"unscoped" toon:"unscoped"`
+	// Last update time as Unix timestamp in milliseconds.
+	UpdatedAt TimestampMilli `json:"updated_at" toon:"updated_at"`
+	// Last updater member ID.
+	UpdatedBy int64 `json:"updated_by" toon:"updated_by"`
+	// Current object version (0 for unsaved singleton documents).
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yPipelineObjectAccess is generated from the Flashduty OpenAPI schema.
+type O11yPipelineObjectAccess struct {
+	// Whether the caller can modify the object scope.
+	CanChangeScope bool `json:"can_change_scope" toon:"can_change_scope"`
+	// Whether the caller can delete the object.
+	CanDelete bool `json:"can_delete" toon:"can_delete"`
+	// Whether the caller can edit the object content.
+	CanEdit bool `json:"can_edit" toon:"can_edit"`
+	// Whether the caller can lock, unlock, or reassign the owner team.
+	CanLock bool `json:"can_lock" toon:"can_lock"`
+	// Whether the caller can reorder the pipeline within its layer.
+	CanMove bool `json:"can_move" toon:"can_move"`
+	// Whether the object is locked.
+	Locked bool `json:"locked" toon:"locked"`
+	// Owner team ID when locked to a team.
+	OwnerTeamID int64 `json:"owner_team_id" toon:"owner_team_id"`
+	// Reason code when an operation is disallowed.
+	Reason string `json:"reason" toon:"reason"`
+}
+
+// O11yPipelineObjectHint is generated from the Flashduty OpenAPI schema.
+type O11yPipelineObjectHint struct {
+	// Number of complete hours elapsed after the change.
+	AfterHours int64 `json:"after_hours" toon:"after_hours"`
+	// Average hits per hour after the change.
+	AfterPerHour float64 `json:"after_per_hour" toon:"after_per_hour"`
+	// Average processing duration per record over the last 24h in nanoseconds.
+	AverageNs int64 `json:"average_ns" toon:"average_ns"`
+	// Average hits per hour before the change.
+	BeforePerHour float64 `json:"before_per_hour" toon:"before_per_hour"`
+	// Processing budget per record in nanoseconds.
+	BudgetNs int64 `json:"budget_ns" toon:"budget_ns"`
+	// Unix timestamp in milliseconds of the change used for hits_dropped comparison.
+	ChangedAt TimestampMilli `json:"changed_at" toon:"changed_at"`
+	// Hint type such as no_hits_24h, hits_dropped, or over_budget.
+	Hint string `json:"hint" toon:"hint"`
+	// Object kind.
+	Kind string `json:"kind" toon:"kind"`
+	// Object ID.
+	ObjectID string `json:"object_id" toon:"object_id"`
+	// Retention tier ID when kind is exclusion_rule.
+	TierID string `json:"tier_id" toon:"tier_id"`
+	// Current object version.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yPipelineObjectHour is generated from the Flashduty OpenAPI schema.
+type O11yPipelineObjectHour struct {
+	// Metered bytes after processing.
+	BytesAfter int64 `json:"bytes_after" toon:"bytes_after"`
+	// Metered bytes before processing.
+	BytesBefore int64 `json:"bytes_before" toon:"bytes_before"`
+	// Sampled estimated processing duration in nanoseconds.
+	DurationNs int64 `json:"duration_ns" toon:"duration_ns"`
+	// Failure count in this hour.
+	Failures int64 `json:"failures" toon:"failures"`
+	// Hit count in this hour.
+	Hits int64 `json:"hits" toon:"hits"`
+	// Hour bucket start as Unix timestamp in milliseconds.
+	Hour TimestampMilli `json:"hour" toon:"hour"`
+	// Object kind.
+	Kind string `json:"kind" toon:"kind"`
+	// Object ID.
+	ObjectID string `json:"object_id" toon:"object_id"`
+	// Counts grouped by failure or skip reason.
+	Reasons map[string]any `json:"reasons" toon:"reasons"`
+	// Records skipped due to per-record dispatch limits.
+	Skipped int64 `json:"skipped" toon:"skipped"`
+	// Retention tier ID when kind is exclusion_rule.
+	TierID string `json:"tier_id" toon:"tier_id"`
+	// Object version.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yPipelineObjectInfoReq is generated from the Flashduty OpenAPI schema.
+type O11yPipelineObjectInfoReq struct {
+	// Object ID (retention tier ID for exclusion_rule; omit for singleton documents).
+	ID string `json:"id,omitempty" toon:"id,omitempty"`
+	// Object kind: pipeline, derive, preprocess, postprocess, retention_tier, exclusion_rule, or sensitive_data.
+	Kind string `json:"kind" toon:"kind"`
+	// Signal type: logs or traces (omit for sensitive_data).
+	Signal string `json:"signal,omitempty" toon:"signal,omitempty"`
+}
+
+// O11yPipelineObjectListReq is generated from the Flashduty OpenAPI schema.
+type O11yPipelineObjectListReq struct {
+	// Optional enabled status filter.
+	Enabled *bool `json:"enabled,omitempty" toon:"enabled,omitempty"`
+	// Listable object kind: pipeline, derive, or exclusion_rule.
+	Kind string `json:"kind" toon:"kind"`
+	// Optional layer filter for pipelines: shared or service.
+	Layer string `json:"layer,omitempty" toon:"layer,omitempty"`
+	// Optional lock status filter.
+	Locked *bool `json:"locked,omitempty" toon:"locked,omitempty"`
+	// Optional case-insensitive substring filter on name or metric.
+	Name string `json:"name,omitempty" toon:"name,omitempty"`
+	// Optional owner team ID filter (0 disables filtering).
+	OwnerTeamID int64 `json:"owner_team_id,omitempty" toon:"owner_team_id,omitempty"`
+	// Optional scope key filter.
+	ScopeKey string `json:"scope_key,omitempty" toon:"scope_key,omitempty"`
+	// Optional scope value filter paired with scope_key.
+	ScopeValue string `json:"scope_value,omitempty" toon:"scope_value,omitempty"`
+	// Signal type: logs or traces.
+	Signal string `json:"signal" toon:"signal"`
+}
+
+// O11yPipelineObjectListResp is generated from the Flashduty OpenAPI schema.
+type O11yPipelineObjectListResp struct {
+	// Matched pipeline objects.
+	Items []O11yPipelineObjectView `json:"items" toon:"items"`
+	// Total count of objects of this signal and kind before filtering.
+	Total int64 `json:"total" toon:"total"`
+}
+
+// O11yPipelineObjectView is generated from the Flashduty OpenAPI schema.
+type O11yPipelineObjectView struct {
+	// Caller permissions for this object.
+	Access O11yPipelineObjectAccess `json:"access" toon:"access"`
+	// Creation time as Unix timestamp in milliseconds.
+	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
+	// Creator member ID.
+	CreatedBy int64 `json:"created_by" toon:"created_by"`
+	// Object ID.
+	ID string `json:"id" toon:"id"`
+	// Dispatch index entries consumed by pipeline or derive scope.
+	IndexEntries int64 `json:"index_entries" toon:"index_entries"`
+	// Object kind.
+	Kind string `json:"kind" toon:"kind"`
+	// Pipeline layer: shared or service.
+	Layer string `json:"layer" toon:"layer"`
+	// 1-based position within the layer (in list responses).
+	Position int64 `json:"position" toon:"position"`
+	// Signal type: logs or traces.
+	Signal string `json:"signal" toon:"signal"`
+	// Per-tier exclusion rule permissions (only on retention_tier info).
+	TierAccess []O11yPipelineTierAccess `json:"tier_access" toon:"tier_access"`
+	// Last update time as Unix timestamp in milliseconds.
+	UpdatedAt TimestampMilli `json:"updated_at" toon:"updated_at"`
+	// Last updater member ID.
+	UpdatedBy int64 `json:"updated_by" toon:"updated_by"`
+	// Current object version (0 for unsaved singleton documents).
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yPipelineOverviewAttrWriter is generated from the Flashduty OpenAPI schema.
+type O11yPipelineOverviewAttrWriter struct {
+	// Written fields.
+	Fields []string `json:"fields" toon:"fields"`
+	// Writer object ID.
+	ID string `json:"id" toon:"id"`
+	// Writer object kind.
+	Kind string `json:"kind" toon:"kind"`
+	// Writer object name.
+	Name string `json:"name" toon:"name"`
+}
+
+// O11yPipelineOverviewChange is generated from the Flashduty OpenAPI schema.
+type O11yPipelineOverviewChange struct {
+	// Creation time as Unix timestamp in milliseconds.
+	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
+	// Creator member ID.
+	CreatedBy int64 `json:"created_by" toon:"created_by"`
+	// Object ID if applicable.
+	ID string `json:"id" toon:"id"`
+	// Object kind.
+	Kind string `json:"kind" toon:"kind"`
+	// Object name if applicable.
+	Name string `json:"name" toon:"name"`
+	// Revision operation.
+	Op string `json:"op" toon:"op"`
+	// Account pipeline configuration version produced by this change.
+	PipelineConfigVersion int64 `json:"pipeline_config_version" toon:"pipeline_config_version"`
+	// Signal type if applicable.
+	Signal string `json:"signal" toon:"signal"`
+	// Object version.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yPipelineOverviewExclusionSummary is generated from the Flashduty OpenAPI schema.
+type O11yPipelineOverviewExclusionSummary struct {
+	// Rule action.
+	Action O11yPipelineExclusionAction `json:"action" toon:"action"`
+	// Additional scope conditions.
+	ExtraConditions []O11yPipelineScopeCondition `json:"extra_conditions" toon:"extra_conditions"`
+	// Rule hits in the window.
+	Hits int64 `json:"hits" toon:"hits"`
+	// Exclusion rule ID.
+	ID string `json:"id" toon:"id"`
+	// Exclusion rule name.
+	Name string `json:"name" toon:"name"`
+	// Upstream objects rewriting referenced fields.
+	RewrittenBy []O11yPipelineOverviewAttrWriter `json:"rewritten_by" toon:"rewritten_by"`
+	// Bytes saved by this rule.
+	SavedBytes int64 `json:"saved_bytes" toon:"saved_bytes"`
+}
+
+// O11yPipelineOverviewIntegration is generated from the Flashduty OpenAPI schema.
+type O11yPipelineOverviewIntegration struct {
+	// Integration ID.
+	ID string `json:"id" toon:"id"`
+	// Localized integration name.
+	Name O11yPipelineText `json:"name" toon:"name"`
+	// Whether no logs matched within counter retention.
+	NoLogsYet bool `json:"no_logs_yet" toon:"no_logs_yet"`
+}
+
+// O11yPipelineOverviewIssue is generated from the Flashduty OpenAPI schema.
+type O11yPipelineOverviewIssue struct {
+	// Complete hours after the change.
+	AfterHours int64 `json:"after_hours" toon:"after_hours"`
+	// Hits per hour after the change.
+	AfterPerHour float64 `json:"after_per_hour" toon:"after_per_hour"`
+	// Hits per hour before the change.
+	BeforePerHour float64 `json:"before_per_hour" toon:"before_per_hour"`
+	// Change time as Unix timestamp in milliseconds.
+	ChangedAt TimestampMilli `json:"changed_at" toon:"changed_at"`
+	// Count of affected objects or services.
+	Count int64 `json:"count" toon:"count"`
+	// Exceeded limit names.
+	ExceededLimits []string `json:"exceeded_limits" toon:"exceeded_limits"`
+	// Failure rate.
+	FailureRate float64 `json:"failure_rate" toon:"failure_rate"`
+	// Failure count.
+	Failures int64 `json:"failures" toon:"failures"`
+	// Total live gateways.
+	GatewaysLive int64 `json:"gateways_live" toon:"gateways_live"`
+	// Hit count.
+	Hits int64 `json:"hits" toon:"hits"`
+	// Scope keys ignored.
+	IgnoredScopeKeys []string `json:"ignored_scope_keys" toon:"ignored_scope_keys"`
+	// Related object kind.
+	Kind string `json:"kind" toon:"kind"`
+	// Related pipeline layer: shared or service.
+	Layer string `json:"layer" toon:"layer"`
+	// Related object ID.
+	ObjectID string `json:"object_id" toon:"object_id"`
+	// Related object name.
+	ObjectName string `json:"object_name" toon:"object_name"`
+	// Sample affected objects.
+	Objects []O11yPipelineOverviewIssueObject `json:"objects" toon:"objects"`
+	// Hits in the prior 7-day window.
+	PriorHits int64 `json:"prior_hits" toon:"prior_hits"`
+	// Sample detail text.
+	SampleDetail string `json:"sample_detail" toon:"sample_detail"`
+	// Sample scope string.
+	SampleScope string `json:"sample_scope" toon:"sample_scope"`
+	// Top services with high unparsed ratio.
+	Services []O11yPipelineOverviewIssueService `json:"services" toon:"services"`
+	// Issue severity: error or warning.
+	Severity string `json:"severity" toon:"severity"`
+	// Skipped count.
+	Skipped int64 `json:"skipped" toon:"skipped"`
+	// Related stage name.
+	Stage string `json:"stage" toon:"stage"`
+	// Related retention tier ID.
+	TierID string `json:"tier_id" toon:"tier_id"`
+	// Related retention tier name.
+	TierName string `json:"tier_name" toon:"tier_name"`
+	// Aggregate failure count.
+	TotalFailures int64 `json:"total_failures" toon:"total_failures"`
+	// Aggregate skipped count.
+	TotalSkipped int64 `json:"total_skipped" toon:"total_skipped"`
+	// Issue type code.
+	Type string `json:"type" toon:"type"`
+	// Whether stats cover the whole service.
+	WholeService bool `json:"whole_service" toon:"whole_service"`
+}
+
+// O11yPipelineOverviewIssueObject is generated from the Flashduty OpenAPI schema.
+type O11yPipelineOverviewIssueObject struct {
+	// Object ID.
+	ID string `json:"id" toon:"id"`
+	// Object kind.
+	Kind string `json:"kind" toon:"kind"`
+	// Object name.
+	Name string `json:"name" toon:"name"`
+	// Retention tier ID if applicable.
+	TierID string `json:"tier_id" toon:"tier_id"`
+	// Retention tier name if applicable.
+	TierName string `json:"tier_name" toon:"tier_name"`
+}
+
+// O11yPipelineOverviewIssueService is generated from the Flashduty OpenAPI schema.
+type O11yPipelineOverviewIssueService struct {
+	// Whether this represents records without service.name.
+	NoService bool `json:"no_service" toon:"no_service"`
+	// Received log record count.
+	ReceivedRecords int64 `json:"received_records" toon:"received_records"`
+	// Service name.
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Service namespace.
+	ServiceNamespace string `json:"service_namespace" toon:"service_namespace"`
+	// Unparsed ratio between 0 and 1.
+	UnparsedRatio float64 `json:"unparsed_ratio" toon:"unparsed_ratio"`
+	// Unparsed log record count.
+	UnparsedRecords int64 `json:"unparsed_records" toon:"unparsed_records"`
+}
+
+// O11yPipelineOverviewLogFormat is generated from the Flashduty OpenAPI schema.
+type O11yPipelineOverviewLogFormat struct {
+	// Whether enabled.
+	Enabled bool `json:"enabled" toon:"enabled"`
+	// Account-wide hits in the window.
+	Hits int64 `json:"hits" toon:"hits"`
+	// Built-in log format ID.
+	ID string `json:"id" toon:"id"`
+	// Localized format name.
+	Name O11yPipelineText `json:"name" toon:"name"`
+}
+
+// O11yPipelineOverviewNotice is generated from the Flashduty OpenAPI schema.
+type O11yPipelineOverviewNotice struct {
+	// Byte count referenced by the notice.
+	Bytes int64 `json:"bytes" toon:"bytes"`
+	// Retention days referenced by the notice.
+	Days int64 `json:"days" toon:"days"`
+	// Scope keys referenced by the notice.
+	Keys []string `json:"keys" toon:"keys"`
+	// Limit referenced by the notice.
+	Limit int64 `json:"limit" toon:"limit"`
+	// Record count referenced by the notice.
+	Records int64 `json:"records" toon:"records"`
+	// Counter start time as Unix timestamp in seconds.
+	Since Timestamp `json:"since" toon:"since"`
+	// Notice type code.
+	Type string `json:"type" toon:"type"`
+}
+
+// O11yPipelineOverviewOnboarding is generated from the Flashduty OpenAPI schema.
+type O11yPipelineOverviewOnboarding struct {
+	// Number of active integration parsers.
+	ActiveIntegrations int64 `json:"active_integrations" toon:"active_integrations"`
+	// Number of derived metric definitions.
+	Derives int64 `json:"derives" toon:"derives"`
+	// Number of exclusion rules.
+	ExclusionRules int64 `json:"exclusion_rules" toon:"exclusion_rules"`
+	// Number of global pipelines.
+	GlobalPipelines int64 `json:"global_pipelines" toon:"global_pipelines"`
+	// Whether an integration parser is active.
+	HasActiveIntegration bool `json:"has_active_integration" toon:"has_active_integration"`
+	// Whether any records have been received.
+	HasReceived bool `json:"has_received" toon:"has_received"`
+	// Number of pipelines.
+	Pipelines int64 `json:"pipelines" toon:"pipelines"`
+	// Total received records.
+	ReceivedRecords int64 `json:"received_records" toon:"received_records"`
+	// Number of custom retention tiers.
+	RetentionTiers int64 `json:"retention_tiers" toon:"retention_tiers"`
+	// Number of sensitive data rules.
+	SensitiveRules int64 `json:"sensitive_rules" toon:"sensitive_rules"`
+}
+
+// O11yPipelineOverviewReq is generated from the Flashduty OpenAPI schema.
+type O11yPipelineOverviewReq struct {
+	// Optional window end (Unix timestamp in milliseconds or relative time expression).
+	End int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Optional scope filter map (requires service.name for per-service volume).
+	Scope map[string]any `json:"scope,omitempty" toon:"scope,omitempty"`
+	// Signal type: logs or traces.
+	Signal string `json:"signal" toon:"signal"`
+	// Optional window start (Unix timestamp in milliseconds or relative time expression).
+	Start int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// Optional IANA timezone for window formatting.
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yPipelineOverviewResp is generated from the Flashduty OpenAPI schema.
+type O11yPipelineOverviewResp struct {
+	// Attention issues sorted by severity.
+	Issues []O11yPipelineOverviewIssue `json:"issues" toon:"issues"`
+	// English notice texts.
+	Notes []string `json:"notes" toon:"notes"`
+	// Structured volume/stage notices.
+	Notices []O11yPipelineOverviewNotice `json:"notices" toon:"notices"`
+	// Account onboarding state.
+	Onboarding O11yPipelineOverviewOnboarding `json:"onboarding" toon:"onboarding"`
+	// Up to 5 most recent object revisions.
+	RecentChanges []O11yPipelineOverviewChange `json:"recent_changes" toon:"recent_changes"`
+	// Echoed scope filter when provided.
+	Scope map[string]any `json:"scope" toon:"scope"`
+	// Signal type: logs or traces.
+	Signal string `json:"signal" toon:"signal"`
+	// Stage summaries in execution order.
+	Stages []O11yPipelineOverviewStage `json:"stages" toon:"stages"`
+	// Retention tiers and exclusion summaries.
+	Tiers []O11yPipelineOverviewTier `json:"tiers" toon:"tiers"`
+	// Top services by volume.
+	TopServices O11yPipelineOverviewTopServices `json:"top_services" toon:"top_services"`
+	// Data volume breakdown.
+	Volume O11yPipelineOverviewVolume `json:"volume" toon:"volume"`
+	// Reason code when volume is unavailable.
+	VolumeUnavailable string `json:"volume_unavailable" toon:"volume_unavailable"`
+	// Resolved query time window.
+	Window O11yPipelineOverviewWindow `json:"window" toon:"window"`
+}
+
+// O11yPipelineOverviewScopeMismatch is generated from the Flashduty OpenAPI schema.
+type O11yPipelineOverviewScopeMismatch struct {
+	// Conflicting tier condition.
+	Condition O11yPipelineCondition `json:"condition" toon:"condition"`
+	// Mismatched scope key.
+	Key string `json:"key" toon:"key"`
+	// Scope value provided in the request.
+	ScopeValue string `json:"scope_value" toon:"scope_value"`
+}
+
+// O11yPipelineOverviewStage is generated from the Flashduty OpenAPI schema.
+type O11yPipelineOverviewStage struct {
+	// Total bytes after this stage.
+	BytesAfter int64 `json:"bytes_after" toon:"bytes_after"`
+	// Total bytes before this stage.
+	BytesBefore int64 `json:"bytes_before" toon:"bytes_before"`
+	// Enabled objects in this stage.
+	Enabled int64 `json:"enabled" toon:"enabled"`
+	// Enabled exclusion rules across tiers.
+	ExclusionRulesEnabled int64 `json:"exclusion_rules_enabled" toon:"exclusion_rules_enabled"`
+	// Total exclusion rules across tiers.
+	ExclusionRulesTotal int64 `json:"exclusion_rules_total" toon:"exclusion_rules_total"`
+	// Number of objects with failures.
+	FailedObjects int64 `json:"failed_objects" toon:"failed_objects"`
+	// Total failure count.
+	Failures int64 `json:"failures" toon:"failures"`
+	// Sensitive data matches found.
+	Found int64 `json:"found" toon:"found"`
+	// Whether service name remapping is configured.
+	HasServiceRemap bool `json:"has_service_remap" toon:"has_service_remap"`
+	// Hint counts for this stage.
+	Hints O11yPipelineOverviewStageHints `json:"hints" toon:"hints"`
+	// Total hit count.
+	Hits int64 `json:"hits" toon:"hits"`
+	// Active integrations.
+	Integrations []O11yPipelineOverviewIntegration `json:"integrations" toon:"integrations"`
+	// Pipeline layer when stage is pipeline: shared or service.
+	Layer string `json:"layer" toon:"layer"`
+	// Built-in log formats executing at this stage.
+	LogFormats []O11yPipelineOverviewLogFormat `json:"log_formats" toon:"log_formats"`
+	// Objects matching the provided scope.
+	Matched int64 `json:"matched" toon:"matched"`
+	// Objects in this stage when filtered by scope.
+	Objects []O11yPipelineOverviewStageObject `json:"objects" toon:"objects"`
+	// Active derived metric series count.
+	Series int64 `json:"series" toon:"series"`
+	// Reason the stage is skipped under the current scope.
+	SkipReason string `json:"skip_reason" toon:"skip_reason"`
+	// Total skipped count due to per-record limits.
+	Skipped int64 `json:"skipped" toon:"skipped"`
+	// Number of objects skipped due to limits.
+	SkippedObjects int64 `json:"skipped_objects" toon:"skipped_objects"`
+	// Stage name: integration, preprocess, pipeline, postprocess, sensitive_data, derive, or retention.
+	Stage string `json:"stage" toon:"stage"`
+	// Total objects in this stage.
+	Total int64 `json:"total" toon:"total"`
+}
+
+// O11yPipelineOverviewStageHints is generated from the Flashduty OpenAPI schema.
+type O11yPipelineOverviewStageHints struct {
+	// Objects with a sharp hit drop after a change.
+	HitsDropped int64 `json:"hits_dropped" toon:"hits_dropped"`
+	// Objects with no hits in the last 24 hours.
+	NoHits24h int64 `json:"no_hits_24h" toon:"no_hits_24h"`
+}
+
+// O11yPipelineOverviewStageObject is generated from the Flashduty OpenAPI schema.
+type O11yPipelineOverviewStageObject struct {
+	// Rule action type.
+	Action string `json:"action" toon:"action"`
+	// Additional scope conditions.
+	ExtraConditions []O11yPipelineScopeCondition `json:"extra_conditions" toon:"extra_conditions"`
+	// Object ID.
+	ID string `json:"id" toon:"id"`
+	// Object kind.
+	Kind string `json:"kind" toon:"kind"`
+	// Object name.
+	Name string `json:"name" toon:"name"`
+	// Sampling rate.
+	Rate float64 `json:"rate" toon:"rate"`
+	// Upstream objects rewriting referenced fields.
+	RewrittenBy []O11yPipelineOverviewAttrWriter `json:"rewritten_by" toon:"rewritten_by"`
+	// Number of steps.
+	StepCount int64 `json:"step_count" toon:"step_count"`
+}
+
+// O11yPipelineOverviewTier is generated from the Flashduty OpenAPI schema.
+type O11yPipelineOverviewTier struct {
+	// Retention period in days.
+	Days int64 `json:"days" toon:"days"`
+	// Bytes dropped in this tier.
+	DroppedBytes int64 `json:"dropped_bytes" toon:"dropped_bytes"`
+	// Bytes entering this tier.
+	EnteredBytes int64 `json:"entered_bytes" toon:"entered_bytes"`
+	// Records entering this tier.
+	EnteredRecords int64 `json:"entered_records" toon:"entered_records"`
+	// Enabled exclusion rules in this tier.
+	ExclusionRulesEnabled int64 `json:"exclusion_rules_enabled" toon:"exclusion_rules_enabled"`
+	// Total exclusion rules in this tier.
+	ExclusionRulesTotal int64 `json:"exclusion_rules_total" toon:"exclusion_rules_total"`
+	// Additional scope conditions.
+	ExtraConditions []O11yPipelineScopeCondition `json:"extra_conditions" toon:"extra_conditions"`
+	// Retention tier ID.
+	ID string `json:"id" toon:"id"`
+	// Whether this is the fallback rest tier.
+	IsRest bool `json:"is_rest" toon:"is_rest"`
+	// Whether the tier is locked.
+	Locked bool `json:"locked" toon:"locked"`
+	// Tier match conditions.
+	Match []O11yPipelineCondition `json:"match" toon:"match"`
+	// Exclusion rules matching the scope.
+	MatchedExclusions []O11yPipelineOverviewExclusionSummary `json:"matched_exclusions" toon:"matched_exclusions"`
+	// Conflicting scope condition when unreachable.
+	Mismatch O11yPipelineOverviewScopeMismatch `json:"mismatch" toon:"mismatch"`
+	// Retention tier name.
+	Name string `json:"name" toon:"name"`
+	// Owner team ID if locked.
+	OwnerTeamID int64 `json:"owner_team_id" toon:"owner_team_id"`
+	// Whether records can reach this tier under the current scope.
+	Reachable bool `json:"reachable" toon:"reachable"`
+	// Bytes retained in this tier.
+	RetainedBytes int64 `json:"retained_bytes" toon:"retained_bytes"`
+	// Upstream objects rewriting referenced fields.
+	RewrittenBy []O11yPipelineOverviewAttrWriter `json:"rewritten_by" toon:"rewritten_by"`
+	// Bytes sampled out in this tier.
+	SampledBytes int64 `json:"sampled_bytes" toon:"sampled_bytes"`
+	// Earlier tier ID shadowing this tier.
+	ShadowedBy string `json:"shadowed_by" toon:"shadowed_by"`
+	// Top exclusion rules by saved bytes.
+	TopExclusions []O11yPipelineOverviewExclusionSummary `json:"top_exclusions" toon:"top_exclusions"`
+	// Reason when unreachable.
+	UnreachableReason string `json:"unreachable_reason" toon:"unreachable_reason"`
+}
+
+// O11yPipelineOverviewTopService is generated from the Flashduty OpenAPI schema.
+type O11yPipelineOverviewTopService struct {
+	// Relative byte change ratio compared to the previous window.
+	Change float64 `json:"change" toon:"change"`
+	// Matching exclusion rules count.
+	ExclusionRules int64 `json:"exclusion_rules" toon:"exclusion_rules"`
+	// Whether the service had no traffic in the previous window.
+	New bool `json:"new" toon:"new"`
+	// Whether this row aggregates records without service.name.
+	NoService bool `json:"no_service" toon:"no_service"`
+	// Whether this row aggregates services past the per-hour limit.
+	Other bool `json:"other" toon:"other"`
+	// Whether pinned beyond the top 10 because it matches the selected scope.
+	Pinned bool `json:"pinned" toon:"pinned"`
+	// Matching pipelines count.
+	Pipelines int64 `json:"pipelines" toon:"pipelines"`
+	// Received bytes in the previous equal-length window.
+	PreviousReceivedBytes int64 `json:"previous_received_bytes" toon:"previous_received_bytes"`
+	// Processed bytes denominator.
+	ProcessedBytes int64 `json:"processed_bytes" toon:"processed_bytes"`
+	// 1-based rank by received bytes.
+	Rank int64 `json:"rank" toon:"rank"`
+	// Received volume.
+	Received O11yPipelineAmount `json:"received" toon:"received"`
+	// Retained bytes.
+	RetainedBytes int64 `json:"retained_bytes" toon:"retained_bytes"`
+	// Scope map to drill down into this service.
+	Scope map[string]any `json:"scope" toon:"scope"`
+	// Whether this service is currently selected.
+	Selected bool `json:"selected" toon:"selected"`
+	// Service name.
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Service namespace.
+	ServiceNamespace string `json:"service_namespace" toon:"service_namespace"`
+	// Share of total received bytes (0 to 1).
+	Share float64 `json:"share" toon:"share"`
+	// Unparsed log records (logs only).
+	UnparsedRecords int64 `json:"unparsed_records" toon:"unparsed_records"`
+}
+
+// O11yPipelineOverviewTopServices is generated from the Flashduty OpenAPI schema.
+type O11yPipelineOverviewTopServices struct {
+	// Top services ranked by received bytes.
+	Items []O11yPipelineOverviewTopService `json:"items" toon:"items"`
+	// Number of matching rows omitted past the pinned cap.
+	PinnedOmitted int64 `json:"pinned_omitted" toon:"pinned_omitted"`
+	// Comparison window end as Unix timestamp in milliseconds.
+	PreviousEnd TimestampMilli `json:"previous_end" toon:"previous_end"`
+	// Comparison window start as Unix timestamp in milliseconds.
+	PreviousStart TimestampMilli `json:"previous_start" toon:"previous_start"`
+	// Per-hour service metering limit.
+	ServiceLimit int64 `json:"service_limit" toon:"service_limit"`
+	// Total received across all services.
+	TotalReceived O11yPipelineAmount `json:"total_received" toon:"total_received"`
+}
+
+// O11yPipelineOverviewVolume is generated from the Flashduty OpenAPI schema.
+type O11yPipelineOverviewVolume struct {
+	// Dropped volume.
+	Dropped O11yPipelineAmount `json:"dropped" toon:"dropped"`
+	// Scope keys ignored for volume metering.
+	IgnoredScopeKeys []string `json:"ignored_scope_keys" toon:"ignored_scope_keys"`
+	// Whether some hours exceeded per-hour service metering limit.
+	Incomplete bool `json:"incomplete" toon:"incomplete"`
+	// Received volume.
+	Received O11yPipelineAmount `json:"received" toon:"received"`
+	// Platform-rejected volume.
+	Rejected O11yPipelineAmount `json:"rejected" toon:"rejected"`
+	// Bytes/records removed during processing.
+	Removed O11yPipelineAmount `json:"removed" toon:"removed"`
+	// Retained volume.
+	Retained O11yPipelineAmount `json:"retained" toon:"retained"`
+	// Bytes added by rewrite steps.
+	RewriteAddedBytes int64 `json:"rewrite_added_bytes" toon:"rewrite_added_bytes"`
+	// Sampled-out volume.
+	Sampled O11yPipelineAmount `json:"sampled" toon:"sampled"`
+	// Per-hour service metering limit.
+	ServiceLimit int64 `json:"service_limit" toon:"service_limit"`
+	// Whether volume reflects the entire service ignoring extra scope keys.
+	WholeService bool `json:"whole_service" toon:"whole_service"`
+}
+
+// O11yPipelineOverviewWindow is generated from the Flashduty OpenAPI schema.
+type O11yPipelineOverviewWindow struct {
+	// Window end as Unix timestamp in milliseconds.
+	End TimestampMilli `json:"end" toon:"end"`
+	// Window start as Unix timestamp in milliseconds.
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Resolved timezone.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Whether the window was truncated to counter retention.
+	Truncated bool `json:"truncated" toon:"truncated"`
+}
+
+// O11yPipelineReference is generated from the Flashduty OpenAPI schema.
+type O11yPipelineReference struct{}
+
+// O11yPipelineRemapConfirmation is generated from the Flashduty OpenAPI schema.
+type O11yPipelineRemapConfirmation struct{}
+
+// O11yPipelineRevisionInfoReq is generated from the Flashduty OpenAPI schema.
+type O11yPipelineRevisionInfoReq struct {
+	// Object ID (retention tier ID for exclusion_rule; omit for singleton documents).
+	ID string `json:"id,omitempty" toon:"id,omitempty"`
+	// Object kind: pipeline, derive, preprocess, postprocess, retention_tier, exclusion_rule, or sensitive_data.
+	Kind string `json:"kind" toon:"kind"`
+	// Signal type: logs or traces (omit for sensitive_data).
+	Signal string `json:"signal,omitempty" toon:"signal,omitempty"`
+	// Revision version number to retrieve (must be >= 1).
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yPipelineRevisionInfoResp is generated from the Flashduty OpenAPI schema.
+type O11yPipelineRevisionInfoResp struct {
+	// Creation time as Unix timestamp in milliseconds.
+	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
+	// Creator member ID.
+	CreatedBy int64 `json:"created_by" toon:"created_by"`
+	// Exclusion rule documents deleted if restored.
+	ExclusionChanges []O11yPipelineExclusionChange `json:"exclusion_changes" toon:"exclusion_changes"`
+	// Object ID if applicable.
+	ID string `json:"id" toon:"id"`
+	// Object kind.
+	Kind string `json:"kind" toon:"kind"`
+	// Operation that created this revision: create, update, move, or restore.
+	Op string `json:"op" toon:"op"`
+	// Account pipeline configuration version produced by this revision.
+	PipelineConfigVersion int64 `json:"pipeline_config_version" toon:"pipeline_config_version"`
+	// Signal type if applicable.
+	Signal string `json:"signal" toon:"signal"`
+	// Deleted retention tier IDs that will be skipped on restore.
+	SkippedTiers []string `json:"skipped_tiers" toon:"skipped_tiers"`
+	// Revision version number.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yPipelineRevisionItem is generated from the Flashduty OpenAPI schema.
+type O11yPipelineRevisionItem struct {
+	// Creation time as Unix timestamp in milliseconds.
+	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
+	// Creator member ID.
+	CreatedBy int64 `json:"created_by" toon:"created_by"`
+	// Object ID if applicable.
+	ID string `json:"id" toon:"id"`
+	// Object kind.
+	Kind string `json:"kind" toon:"kind"`
+	// Operation that created this revision: create, update, move, or restore.
+	Op string `json:"op" toon:"op"`
+	// Account pipeline configuration version produced by this revision.
+	PipelineConfigVersion int64 `json:"pipeline_config_version" toon:"pipeline_config_version"`
+	// Signal type if applicable.
+	Signal string `json:"signal" toon:"signal"`
+	// Revision version number.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yPipelineRevisionListReq is generated from the Flashduty OpenAPI schema.
+type O11yPipelineRevisionListReq struct {
+	// Object ID (retention tier ID for exclusion_rule; omit for singleton documents).
+	ID string `json:"id,omitempty" toon:"id,omitempty"`
+	// Object kind: pipeline, derive, preprocess, postprocess, retention_tier, exclusion_rule, or sensitive_data.
+	Kind string `json:"kind" toon:"kind"`
+	// Signal type: logs or traces (omit for sensitive_data).
+	Signal string `json:"signal,omitempty" toon:"signal,omitempty"`
+}
+
+// O11yPipelineRevisionListResp is generated from the Flashduty OpenAPI schema.
+type O11yPipelineRevisionListResp struct {
+	// Revisions ordered newest first (without object body).
+	Items []O11yPipelineRevisionItem `json:"items" toon:"items"`
+}
+
+// O11yPipelineSampleReq is generated from the Flashduty OpenAPI schema.
+type O11yPipelineSampleReq struct {
+	// Unsupported; rejected if non-zero.
+	AsMemberID int64 `json:"as_member_id,omitempty" toon:"as_member_id,omitempty"`
+	// Maximum samples to return (1 to 50, default 20).
+	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// Logs only: prioritize unparsed logs first.
+	PreferUnparsed bool `json:"prefer_unparsed,omitempty" toon:"prefer_unparsed,omitempty"`
+	// Optional extra search query.
+	Query string `json:"query,omitempty" toon:"query,omitempty"`
+	// Optional scope conditions translated into search filters.
+	Scope []O11yPipelineScopeCondition `json:"scope,omitempty" toon:"scope,omitempty"`
+	// Signal type: logs or traces.
+	Signal string `json:"signal" toon:"signal"`
+	// Sampling lookback window: 15m (default) or 1h.
+	Window string `json:"window,omitempty" toon:"window,omitempty"`
+}
+
+// O11yPipelineSampleResp is generated from the Flashduty OpenAPI schema.
+type O11yPipelineSampleResp struct {
+	// Whether sampling finished without hitting limits or truncation.
+	Complete bool `json:"complete" toon:"complete"`
+	// Effective search query used.
+	Query string `json:"query" toon:"query"`
+	// Retrieved stored log or span rows (newest first; unparsed first when requested).
+	Samples []map[string]any `json:"samples" toon:"samples"`
+	// Signal type: logs or traces.
+	Signal string `json:"signal" toon:"signal"`
+	// Leading unparsed sample count when prefer_unparsed is true.
+	Unparsed int64 `json:"unparsed" toon:"unparsed"`
+	// Warnings such as samples_stored or sample_body_replaced.
+	Warnings []O11yPipelineTrialMessage `json:"warnings" toon:"warnings"`
+	// Effective sampling window: 15m or 1h.
+	Window string `json:"window" toon:"window"`
+}
+
+// O11yPipelineSaveReq is generated from the Flashduty OpenAPI schema.
+type O11yPipelineSaveReq struct {
+	// Version token from export or dry_run; required when updating existing objects or singleton documents.
+	BaseVersion *string `json:"base_version,omitempty" toon:"base_version,omitempty"`
+	// Set true after reviewing confirmation items.
+	Confirmed *bool `json:"confirmed,omitempty" toon:"confirmed,omitempty"`
+	// Declarative pipeline documents to create or update by ID.
+	Documents []map[string]any `json:"documents" toon:"documents"`
+	// If true, compute plan and diff without persisting.
+	DryRun *bool `json:"dry_run,omitempty" toon:"dry_run,omitempty"`
+	// Optional allowed document kinds.
+	Kinds []string `json:"kinds,omitempty" toon:"kinds,omitempty"`
+	// Signal of samples when provided: logs or traces.
+	SampleSignal *string `json:"sample_signal,omitempty" toon:"sample_signal,omitempty"`
+	// Optional samples for before/after trial comparison.
+	Samples []map[string]any `json:"samples,omitempty" toon:"samples,omitempty"`
+	// Optional signal filter: logs, traces, or metrics.
+	Signal string `json:"signal,omitempty" toon:"signal,omitempty"`
+}
+
+// O11yPipelineSaveResp is generated from the Flashduty OpenAPI schema.
+type O11yPipelineSaveResp struct {
+	// Alert rules referencing derived metrics whose group_by changed.
+	AffectedAlerts []O11yPipelineAffectedAlertRule `json:"affected_alerts" toon:"affected_alerts"`
+	// Current base_version token.
+	BaseVersion string `json:"base_version" toon:"base_version"`
+	// Whether any configuration was written.
+	Changed bool `json:"changed" toon:"changed"`
+	// Confirmation items required before applying.
+	Confirmations []O11yPipelineChangeViolation `json:"confirmations" toon:"confirmations"`
+	// Export-shaped saved documents with assigned IDs (returned on non-dry-run saves).
+	Documents []map[string]any `json:"documents" toon:"documents"`
+	// Whether this call was a dry run.
+	DryRun bool `json:"dry_run" toon:"dry_run"`
+	// Non-blocking hints.
+	Hints []O11yPipelineHint `json:"hints" toon:"hints"`
+	// Per-document plan or apply result.
+	Items []O11yPipelineApplyPlanItem `json:"items" toon:"items"`
+	// Metric pipeline version when metric pipeline was included.
+	MetricPipelineVersion int64 `json:"metric_pipeline_version" toon:"metric_pipeline_version"`
+	// Account pipeline configuration version.
+	PipelineConfigVersion int64 `json:"pipeline_config_version" toon:"pipeline_config_version"`
+	// Counts grouped by action.
+	Summary O11yPipelineApplySummary `json:"summary" toon:"summary"`
+	// Optional before/after comparison when samples were provided.
+	Trial O11yPipelineCompareResp `json:"trial" toon:"trial"`
+}
+
+// O11yPipelineScopeCondition is generated from the Flashduty OpenAPI schema.
+type O11yPipelineScopeCondition struct {
+	// Scope key name such as service.name, service.namespace, deployment.environment.name, k8s.cluster.name, k8s.namespace.name, o11y.integration, or elasticsearch.index.
+	Key string `json:"key" toon:"key"`
+	// Match operator: eq, neq, in, not_in, prefix, wildcard, exists, or not_exists.
+	Op string `json:"op" toon:"op"`
+	// Single match value for eq, neq, prefix, or wildcard.
+	Value string `json:"value,omitempty" toon:"value,omitempty"`
+	// List of match values for in or not_in.
+	Values []string `json:"values,omitempty" toon:"values,omitempty"`
+}
+
+// O11yPipelineSensitiveBuiltin is generated from the Flashduty OpenAPI schema.
+type O11yPipelineSensitiveBuiltin struct {
+	// Default leading characters kept when masking.
+	KeepFirst int64 `json:"keep_first" toon:"keep_first"`
+	// Default trailing characters kept when masking.
+	KeepLast int64 `json:"keep_last" toon:"keep_last"`
+	// Built-in sensitive data pattern name.
+	Name string `json:"name" toon:"name"`
+}
+
+// O11yPipelineSingleCapture is generated from the Flashduty OpenAPI schema.
+type O11yPipelineSingleCapture struct {
+	// Target attribute key.
+	Attribute string `json:"attribute" toon:"attribute"`
+	// End UTF-16 code unit offset (exclusive).
+	End int64 `json:"end" toon:"end"`
+	// Named regex capture group.
+	Group string `json:"group" toon:"group"`
+	// Start UTF-16 code unit offset (inclusive).
+	Start int64 `json:"start" toon:"start"`
+}
+
+// O11yPipelineSingleCaptures is generated from the Flashduty OpenAPI schema.
+type O11yPipelineSingleCaptures struct {
+	// Source field: body or attribute.
+	Field string `json:"field" toon:"field"`
+	// Named capture group positions.
+	Groups []O11yPipelineSingleCapture `json:"groups" toon:"groups"`
+	// Attribute key when field is attribute.
+	Key string `json:"key" toon:"key"`
+	// Zero-based index of the matched pattern.
+	Pattern int64 `json:"pattern" toon:"pattern"`
+}
+
+// O11yPipelineSingleFailure is generated from the Flashduty OpenAPI schema.
+type O11yPipelineSingleFailure struct {
+	// Failure code.
+	Code string `json:"code" toon:"code"`
+	// Target or source attribute key.
+	Key string `json:"key" toon:"key"`
+	// English explanation.
+	Message string `json:"message" toon:"message"`
+	// Unusable value text.
+	Value string `json:"value" toon:"value"`
+}
+
+// O11yPipelineSingleFocusView is generated from the Flashduty OpenAPI schema.
+type O11yPipelineSingleFocusView struct {
+	// Record snapshot before focus_step.
+	Input map[string]any `json:"input" toon:"input"`
+	// Record snapshot after focus_step.
+	Output map[string]any `json:"output" toon:"output"`
+}
+
+// O11yPipelineSinglePriorView is generated from the Flashduty OpenAPI schema.
+type O11yPipelineSinglePriorView struct {
+	// Whether any step failed.
+	Failed bool `json:"failed" toon:"failed"`
+	// Object ID.
+	ID string `json:"id" toon:"id"`
+	// Object kind: integration, log_format, preprocess, pipeline, or postprocess.
+	Kind string `json:"kind" toon:"kind"`
+	// Object name when applicable.
+	Name string `json:"name" toon:"name"`
+}
+
+// O11yPipelineSingleSampleView is generated from the Flashduty OpenAPI schema.
+type O11yPipelineSingleSampleView struct {
+	// Metered bytes after the draft.
+	BytesAfter int64 `json:"bytes_after" toon:"bytes_after"`
+	// Metered bytes before the draft.
+	BytesBefore int64 `json:"bytes_before" toon:"bytes_before"`
+	// Whether any step failed.
+	Failed bool `json:"failed" toon:"failed"`
+	// Before/after snapshots for focus_step.
+	Focus O11yPipelineSingleFocusView `json:"focus" toon:"focus"`
+	// Record state after prior saved processing.
+	Input map[string]any `json:"input" toon:"input"`
+	// Record state after the draft ran.
+	Output map[string]any `json:"output" toon:"output"`
+	// Prior objects that modified or failed on the sample.
+	Prior []O11yPipelineSinglePriorView `json:"prior" toon:"prior"`
+	// Sample status: ran, entry_not_matched, or out_of_scope.
+	Status string `json:"status" toon:"status"`
+	// Executed steps in order.
+	Steps []O11yPipelineSingleStepView `json:"steps" toon:"steps"`
+}
+
+// O11yPipelineSingleSourceKept is generated from the Flashduty OpenAPI schema.
+type O11yPipelineSingleSourceKept struct {
+	// Reason the source field was kept.
+	Code string `json:"code" toon:"code"`
+	// Related field key if applicable.
+	Key string `json:"key" toon:"key"`
+	// English explanation.
+	Message string `json:"message" toon:"message"`
+}
+
+// O11yPipelineSingleStepView is generated from the Flashduty OpenAPI schema.
+type O11yPipelineSingleStepView struct {
+	// Metered bytes after this step.
+	BytesAfter int64 `json:"bytes_after" toon:"bytes_after"`
+	// Metered bytes before this step.
+	BytesBefore int64 `json:"bytes_before" toon:"bytes_before"`
+	// Regex capture positions when applicable.
+	Captures O11yPipelineSingleCaptures `json:"captures" toon:"captures"`
+	// Failure detail when result is failed.
+	Failure O11yPipelineSingleFailure `json:"failure" toon:"failure"`
+	// Step ID.
+	ID string `json:"id" toon:"id"`
+	// Step index in draft.steps.
+	Index int64 `json:"index" toon:"index"`
+	// Execution result: changed, unchanged, not_matched, or failed.
+	Result string `json:"result" toon:"result"`
+	// Reason source field was retained.
+	SourceKept O11yPipelineSingleSourceKept `json:"source_kept" toon:"source_kept"`
+}
+
+// O11yPipelineStatsListReq is generated from the Flashduty OpenAPI schema.
+type O11yPipelineStatsListReq struct {
+	// Query window end (Unix timestamp in milliseconds or relative time expression).
+	End int64 `json:"end" toon:"end"`
+	// Optional object kind filter: integration, preprocess, pipeline, postprocess, sensitive_data, derive, retention_tier, exclusion_rule, or log_format.
+	Kind string `json:"kind,omitempty" toon:"kind,omitempty"`
+	// Optional object ID filter.
+	ObjectID string `json:"object_id,omitempty" toon:"object_id,omitempty"`
+	// Signal type: logs or traces.
+	Signal string `json:"signal" toon:"signal"`
+	// Query window start (Unix timestamp in milliseconds or relative time expression).
+	Start int64 `json:"start" toon:"start"`
+	// Optional IANA timezone name.
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yPipelineStatsListResp is generated from the Flashduty OpenAPI schema.
+type O11yPipelineStatsListResp struct {
+	// Resolved window end as Unix timestamp in milliseconds.
+	End TimestampMilli `json:"end" toon:"end"`
+	// Hourly object counter buckets.
+	Items []O11yPipelineObjectHour `json:"items" toon:"items"`
+	// Resolved window start as Unix timestamp in milliseconds.
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Resolved timezone.
+	Timezone string `json:"timezone" toon:"timezone"`
+}
+
+// O11yPipelineText is generated from the Flashduty OpenAPI schema.
+type O11yPipelineText struct {
+	// English text.
+	En string `json:"en" toon:"en"`
+	// Chinese text.
+	Zh string `json:"zh" toon:"zh"`
+}
+
+// O11yPipelineTierAccess is generated from the Flashduty OpenAPI schema.
+type O11yPipelineTierAccess struct {
+	// Permissions for the tier's exclusion rules.
+	ExclusionRules O11yPipelineObjectAccess `json:"exclusion_rules" toon:"exclusion_rules"`
+	// Retention tier ID (or rest for the fallback tier).
+	TierID string `json:"tier_id" toon:"tier_id"`
+}
+
+// O11yPipelineTierExclusionRule is generated from the Flashduty OpenAPI schema.
+type O11yPipelineTierExclusionRule struct {
+	// Exclusion rule action.
+	Action O11yPipelineExclusionAction `json:"action" toon:"action"`
+	// Exclusion rule ID.
+	ID string `json:"id" toon:"id"`
+	// Exclusion rule name.
+	Name string `json:"name" toon:"name"`
+}
+
+// O11yPipelineTierMove is generated from the Flashduty OpenAPI schema.
+type O11yPipelineTierMove struct {
+	// Exclusion rule ID matched in the destination tier, if any.
+	ExclusionRuleID string `json:"exclusion_rule_id" toon:"exclusion_rule_id"`
+	// Enabled exclusion rules in the destination tier.
+	ExclusionRules []O11yPipelineTierExclusionRule `json:"exclusion_rules" toon:"exclusion_rules"`
+	// Retention tier matched before the change.
+	From O11yPipelineTierRef `json:"from" toon:"from"`
+	// Zero-based index into the submitted samples array.
+	Sample int64 `json:"sample" toon:"sample"`
+	// Retention tier matched after the change.
+	To O11yPipelineTierRef `json:"to" toon:"to"`
+}
+
+// O11yPipelineTierRef is generated from the Flashduty OpenAPI schema.
+type O11yPipelineTierRef struct {
+	// Retention period in days.
+	Days int64 `json:"days" toon:"days"`
+	// Retention tier ID (empty for unsaved newly created tiers; rest for fallback tier).
+	ID string `json:"id" toon:"id"`
+	// Retention tier display name.
+	Name string `json:"name" toon:"name"`
+}
+
+// O11yPipelineTrialBucket is generated from the Flashduty OpenAPI schema.
+type O11yPipelineTrialBucket struct {
+	// Cumulative count in the bucket.
+	Count int64 `json:"count" toon:"count"`
+	// Upper bound of the histogram bucket.
+	Le string `json:"le" toon:"le"`
+}
+
+// O11yPipelineTrialDerive is generated from the Flashduty OpenAPI schema.
+type O11yPipelineTrialDerive struct {
+	// Histogram bucket upper bound (e.g. 50 or +Inf).
+	Bucket string `json:"bucket" toon:"bucket"`
+	// Contribution count.
+	Count int64 `json:"count" toon:"count"`
+	// Derived metric definition ID.
+	ID string `json:"id" toon:"id"`
+	// Resolved label key-value pairs.
+	Labels map[string]any `json:"labels" toon:"labels"`
+	// Derived metric name.
+	Metric string `json:"metric" toon:"metric"`
+	// Skip reason when excluded from derivation.
+	Reason string `json:"reason" toon:"reason"`
+	// Localized hint for the skip reason.
+	ReasonHint O11yPipelineText `json:"reason_hint" toon:"reason_hint"`
+	// Contribution sum value for sum or histogram metrics.
+	Sum float64 `json:"sum" toon:"sum"`
+	// Metric type: count, sum, or histogram.
+	Type string `json:"type" toon:"type"`
+	// Raw invalid value text when value parsing failed.
+	Value string `json:"value" toon:"value"`
+	// Attribute key used for the metric value.
+	ValueKey string `json:"value_key" toon:"value_key"`
+}
+
+// O11yPipelineTrialDeriveSeries is generated from the Flashduty OpenAPI schema.
+type O11yPipelineTrialDeriveSeries struct {
+	// Cumulative histogram buckets.
+	Buckets []O11yPipelineTrialBucket `json:"buckets" toon:"buckets"`
+	// Merged count across submitted samples.
+	Count int64 `json:"count" toon:"count"`
+	// Series labels.
+	Labels map[string]any `json:"labels" toon:"labels"`
+	// Derived metric name.
+	Metric string `json:"metric" toon:"metric"`
+	// Merged sum value for sum or histogram metrics.
+	Sum float64 `json:"sum" toon:"sum"`
+	// Metric type: count, sum, or histogram.
+	Type string `json:"type" toon:"type"`
+}
+
+// O11yPipelineTrialDiff is generated from the Flashduty OpenAPI schema.
+type O11yPipelineTrialDiff struct {
+	// Objects executed only after the change.
+	Added []O11yPipelineTrialObjectRef `json:"added" toon:"added"`
+	// Whether processed or kept bytes changed.
+	BytesChanged bool `json:"bytes_changed" toon:"bytes_changed"`
+	// Whether the retention days changed.
+	DaysChanged bool `json:"days_changed" toon:"days_changed"`
+	// Whether derived metric outputs changed.
+	DerivedChanged bool `json:"derived_changed" toon:"derived_changed"`
+	// Whether the final outcome changed.
+	OutcomeChanged bool `json:"outcome_changed" toon:"outcome_changed"`
+	// Objects executed only before the change.
+	Removed []O11yPipelineTrialObjectRef `json:"removed" toon:"removed"`
+	// Whether the matched exclusion rule or action changed.
+	RuleChanged bool `json:"rule_changed" toon:"rule_changed"`
+	// Objects executed in both with different step results.
+	StepsChanged []O11yPipelineTrialObjectRef `json:"steps_changed" toon:"steps_changed"`
+	// Whether the matched retention tier changed.
+	TierChanged bool `json:"tier_changed" toon:"tier_changed"`
+}
+
+// O11yPipelineTrialMessage is generated from the Flashduty OpenAPI schema.
+type O11yPipelineTrialMessage struct {
+	// Stable warning code in snake_case.
+	Code string `json:"code" toon:"code"`
+	// English warning message.
+	Message string `json:"message" toon:"message"`
+	// Structured parameters for localized rendering.
+	Params map[string]any `json:"params" toon:"params"`
+}
+
+// O11yPipelineTrialObject is generated from the Flashduty OpenAPI schema.
+type O11yPipelineTrialObject struct {
+	// Metered bytes after this object.
+	BytesAfter int64 `json:"bytes_after" toon:"bytes_after"`
+	// Metered bytes before this object.
+	BytesBefore int64 `json:"bytes_before" toon:"bytes_before"`
+	// Total estimated duration in nanoseconds.
+	CostNs int64 `json:"cost_ns" toon:"cost_ns"`
+	// Whether any step failed.
+	Failed bool `json:"failed" toon:"failed"`
+	// Object ID.
+	ID string `json:"id" toon:"id"`
+	// Object kind: integration, log_format, preprocess, pipeline, postprocess, sensitive_data, derive, retention_tier, or exclusion_rule.
+	Kind string `json:"kind" toon:"kind"`
+	// Pipeline layer when kind is pipeline: shared or service.
+	Layer string `json:"layer" toon:"layer"`
+	// Object status: ran, entry_not_matched, or skipped_limit.
+	Status string `json:"status" toon:"status"`
+	// Executed steps in order.
+	Steps []O11yPipelineTrialStep `json:"steps" toon:"steps"`
+}
+
+// O11yPipelineTrialObjectRef is generated from the Flashduty OpenAPI schema.
+type O11yPipelineTrialObjectRef struct {
+	// Object ID.
+	ID string `json:"id" toon:"id"`
+	// Object kind.
+	Kind string `json:"kind" toon:"kind"`
+}
+
+// O11yPipelineTrialObjectReq is generated from the Flashduty OpenAPI schema.
+type O11yPipelineTrialObjectReq struct {
+	// Draft pipeline or single global pipeline entry being edited.
+	Draft map[string]any `json:"draft" toon:"draft"`
+	// Optional zero-based step index to return before/after snapshots.
+	FocusStep *int64 `json:"focus_step,omitempty" toon:"focus_step,omitempty"`
+	// Draft object kind: pipeline, preprocess, or postprocess.
+	Kind string `json:"kind" toon:"kind"`
+	// 1 to 50 sample records.
+	Samples []map[string]any `json:"samples" toon:"samples"`
+	// Signal type: logs or traces.
+	Signal string `json:"signal" toon:"signal"`
+}
+
+// O11yPipelineTrialObjectResp is generated from the Flashduty OpenAPI schema.
+type O11yPipelineTrialObjectResp struct {
+	// Draft object kind: pipeline, preprocess, or postprocess.
+	Kind string `json:"kind" toon:"kind"`
+	// Per-sample single-object trial results.
+	Samples []O11yPipelineSingleSampleView `json:"samples" toon:"samples"`
+	// Signal type: logs or traces.
+	Signal string `json:"signal" toon:"signal"`
+	// Warnings produced during trial.
+	Warnings []O11yPipelineTrialMessage `json:"warnings" toon:"warnings"`
+}
+
+// O11yPipelineTrialReq is generated from the Flashduty OpenAPI schema.
+type O11yPipelineTrialReq struct {
+	// Optional draft changes applied virtually on top of active configuration.
+	Changes []O11yPipelineChangeItem `json:"changes,omitempty" toon:"changes,omitempty"`
+	// Optional draft built-in log format toggles.
+	Formats map[string]any `json:"formats,omitempty" toon:"formats,omitempty"`
+	// Optional draft integration log parsing toggles.
+	Integrations map[string]any `json:"integrations,omitempty" toon:"integrations,omitempty"`
+	// 1 to 50 sample records shaped like log or span list rows.
+	Samples []map[string]any `json:"samples" toon:"samples"`
+	// Signal type: logs or traces.
+	Signal string `json:"signal" toon:"signal"`
+}
+
+// O11yPipelineTrialResp is generated from the Flashduty OpenAPI schema.
+type O11yPipelineTrialResp struct {
+	// Estimated average processing duration per record in nanoseconds.
+	AverageCostNs int64 `json:"average_cost_ns" toon:"average_cost_ns"`
+	// Processing budget per record in nanoseconds.
+	BudgetNs int64 `json:"budget_ns" toon:"budget_ns"`
+	// Merged derived metric series increments.
+	Derived []O11yPipelineTrialDeriveSeries `json:"derived" toon:"derived"`
+	// Non-blocking hints such as shadowed rules.
+	Hints []O11yPipelineHint `json:"hints" toon:"hints"`
+	// Whether average_cost_ns exceeds budget_ns.
+	OverBudget bool `json:"over_budget" toon:"over_budget"`
+	// Per-sample execution traces.
+	Samples []O11yPipelineTrialSampleView `json:"samples" toon:"samples"`
+	// Signal type: logs or traces.
+	Signal string `json:"signal" toon:"signal"`
+	// Trial warnings.
+	Warnings []O11yPipelineTrialMessage `json:"warnings" toon:"warnings"`
+}
+
+// O11yPipelineTrialRetention is generated from the Flashduty OpenAPI schema.
+type O11yPipelineTrialRetention struct {
+	// Matched exclusion rule action, if any.
+	Action O11yPipelineExclusionAction `json:"action" toon:"action"`
+	// Retention period in days.
+	Days int64 `json:"days" toon:"days"`
+	// Matched exclusion rule ID, if any.
+	ExclusionRuleID string `json:"exclusion_rule_id" toon:"exclusion_rule_id"`
+	// Matched retention tier ID (rest for fallback tier).
+	TierID string `json:"tier_id" toon:"tier_id"`
+}
+
+// O11yPipelineTrialSampleView is generated from the Flashduty OpenAPI schema.
+type O11yPipelineTrialSampleView struct {
+	// Metered bytes after processing.
+	BytesAfter int64 `json:"bytes_after" toon:"bytes_after"`
+	// Metered input bytes.
+	BytesBefore int64 `json:"bytes_before" toon:"bytes_before"`
+	// Estimated processing duration in nanoseconds.
+	CostNs int64 `json:"cost_ns" toon:"cost_ns"`
+	// Derived metric contributions or skip reasons.
+	Derived []O11yPipelineTrialDerive `json:"derived" toon:"derived"`
+	// Retained metered bytes (0 if not kept).
+	KeptBytes int64 `json:"kept_bytes" toon:"kept_bytes"`
+	// Objects evaluated in execution order.
+	Objects []O11yPipelineTrialObject `json:"objects" toon:"objects"`
+	// Final outcome: kept, dropped, sampled_out, or rejected.
+	Outcome string `json:"outcome" toon:"outcome"`
+	// Record state after pipeline processing (or at rejection).
+	Output map[string]any `json:"output" toon:"output"`
+	// Whether sampling decision is random due to missing trace_id.
+	RandomSample bool `json:"random_sample" toon:"random_sample"`
+	// Rejection reason code when outcome is rejected.
+	Reason string `json:"reason" toon:"reason"`
+	// Localized hint for the rejection reason.
+	ReasonHint O11yPipelineText `json:"reason_hint" toon:"reason_hint"`
+	// Retention tier and exclusion rule result.
+	Retention O11yPipelineTrialRetention `json:"retention" toon:"retention"`
+	// Timestamp skew relative to receive time in nanoseconds when rejected by time window.
+	TimeSkewNs Timestamp `json:"time_skew_ns" toon:"time_skew_ns"`
+	// Whether time skew is close to an integer number of hours.
+	TimeZoneSuspect bool `json:"time_zone_suspect" toon:"time_zone_suspect"`
+	// Whether remaining pipelines were skipped due to per-record limits.
+	Truncated bool `json:"truncated" toon:"truncated"`
+}
+
+// O11yPipelineTrialStep is generated from the Flashduty OpenAPI schema.
+type O11yPipelineTrialStep struct {
+	// Metered record bytes after this step.
+	BytesAfter int64 `json:"bytes_after" toon:"bytes_after"`
+	// Metered record bytes before this step.
+	BytesBefore int64 `json:"bytes_before" toon:"bytes_before"`
+	// Estimated step execution duration in nanoseconds.
+	CostNs int64 `json:"cost_ns" toon:"cost_ns"`
+	// Step ID.
+	ID string `json:"id" toon:"id"`
+	// Step execution result: changed, unchanged, not_matched, or failed.
+	Result string `json:"result" toon:"result"`
+}
+
+// O11yPipelineUsage is generated from the Flashduty OpenAPI schema.
+type O11yPipelineUsage struct {
+	// Current derived metric definitions.
+	Derives int64 `json:"derives" toon:"derives"`
+	// Current total regexes in global pipelines.
+	GlobalRegex int64 `json:"global_regex" toon:"global_regex"`
+	// Current dispatch index entries used.
+	IndexEntries int64 `json:"index_entries" toon:"index_entries"`
+	// Current number of pipelines.
+	Pipelines int64 `json:"pipelines" toon:"pipelines"`
+	// Current global postprocess pipelines.
+	PostprocessPipelines int64 `json:"postprocess_pipelines" toon:"postprocess_pipelines"`
+	// Current global postprocess steps.
+	PostprocessSteps int64 `json:"postprocess_steps" toon:"postprocess_steps"`
+	// Current global preprocess pipelines.
+	PreprocessPipelines int64 `json:"preprocess_pipelines" toon:"preprocess_pipelines"`
+	// Current global preprocess steps.
+	PreprocessSteps int64 `json:"preprocess_steps" toon:"preprocess_steps"`
+	// Current custom retention tiers.
+	RetentionTiers int64 `json:"retention_tiers" toon:"retention_tiers"`
+	// Current pipelines and derives with unindexed scopes.
+	UnindexedScopes int64 `json:"unindexed_scopes" toon:"unindexed_scopes"`
+	// Current unscoped derived metric definitions.
+	UnscopedDerives int64 `json:"unscoped_derives" toon:"unscoped_derives"`
+}
+
+// O11yPromBuildInfoData is generated from the Flashduty OpenAPI schema.
+type O11yPromBuildInfoData struct {
+	// Source branch (empty string).
+	Branch string `json:"branch" toon:"branch"`
+	// Build date (empty string).
+	BuildDate string `json:"buildDate" toon:"buildDate"`
+	// Build user (empty string).
+	BuildUser string `json:"buildUser" toon:"buildUser"`
+	// Go runtime version.
+	GoVersion string `json:"goVersion" toon:"goVersion"`
+	// Service revision identifier.
+	Revision string `json:"revision" toon:"revision"`
+	// Compatible Prometheus API version string (for example 3.0.0).
+	Version string `json:"version" toon:"version"`
+}
+
+// O11yPromBuildInfoResponse is generated from the Flashduty OpenAPI schema.
+type O11yPromBuildInfoResponse struct {
+	// Build and version information.
+	Data O11yPromBuildInfoData `json:"data" toon:"data"`
+	// Response status. Only value: success.
+	Status string `json:"status" toon:"status"`
+	// Optional warning messages formatted as 'code: message'.
+	Warnings []string `json:"warnings" toon:"warnings"`
+}
+
+// O11yPromExemplarsResponse is generated from the Flashduty OpenAPI schema.
+type O11yPromExemplarsResponse struct {
+	// Always an empty array because exemplars are not stored.
+	Data []map[string]any `json:"data" toon:"data"`
+	// Response status. Only value: success.
+	Status string `json:"status" toon:"status"`
+	// Optional warning messages formatted as 'code: message'.
+	Warnings []string `json:"warnings" toon:"warnings"`
+}
+
+// O11yPromMetadataEntry is generated from the Flashduty OpenAPI schema.
+type O11yPromMetadataEntry struct {
+	// Human-readable metric description.
+	Help string `json:"help" toon:"help"`
+	// Unix timestamp in seconds when the metric was last seen (present only when include_last_seen=true).
+	LastSeen Timestamp `json:"last_seen" toon:"last_seen"`
+	// Metric type (for example counter, gauge, histogram, or summary).
+	Type string `json:"type" toon:"type"`
+	// Metric unit string.
+	Unit string `json:"unit" toon:"unit"`
+}
+
+// O11yPromMetadataResponse is generated from the Flashduty OpenAPI schema.
+type O11yPromMetadataResponse struct {
+	// Map from metric name to an array of metadata entries.
+	Data map[string][]O11yPromMetadataEntry `json:"data" toon:"data"`
+	// Response status. Only value: success.
+	Status string `json:"status" toon:"status"`
+	// Optional warning messages formatted as 'code: message'.
+	Warnings []string `json:"warnings" toon:"warnings"`
+}
+
+// O11yPromQueryResponse is generated from the Flashduty OpenAPI schema.
+type O11yPromQueryResponse struct {
+	// PromQL evaluation result.
+	Data O11yPromQueryResultData `json:"data" toon:"data"`
+	// Response status. Only value: success.
+	Status string `json:"status" toon:"status"`
+	// Optional warning messages formatted as 'code: message'.
+	Warnings []string `json:"warnings" toon:"warnings"`
+}
+
+// O11yPromQueryResultData is generated from the Flashduty OpenAPI schema.
+type O11yPromQueryResultData struct {
+	// Query result data matching resultType (series objects with metric and value/values, or a two-element scalar/string tuple).
+	Result any `json:"result" toon:"result"`
+	// Result shape: matrix, vector, scalar, or string.
+	ResultType string `json:"resultType" toon:"resultType"`
+}
+
+// O11yPromSeriesResponse is generated from the Flashduty OpenAPI schema.
+type O11yPromSeriesResponse struct {
+	// List of label sets matching the supplied selectors.
+	Data []map[string]string `json:"data" toon:"data"`
+	// Response status. Only value: success.
+	Status string `json:"status" toon:"status"`
+	// Optional warning messages formatted as 'code: message'.
+	Warnings []string `json:"warnings" toon:"warnings"`
+}
+
+// O11yPromStringArrayResponse is generated from the Flashduty OpenAPI schema.
+type O11yPromStringArrayResponse struct {
+	// Returned label names or label values.
+	Data []string `json:"data" toon:"data"`
+	// Response status. Only value: success.
+	Status string `json:"status" toon:"status"`
+	// Optional warning messages formatted as 'code: message'.
+	Warnings []string `json:"warnings" toon:"warnings"`
+}
+
+// O11yRecordingGroupCreateRequest is generated from the Flashduty OpenAPI schema.
+type O11yRecordingGroupCreateRequest struct {
+	// Data delay in seconds (0 to 86400, default 30).
+	DataDelaySeconds *int64 `json:"data_delay_seconds,omitempty" toon:"data_delay_seconds,omitempty"`
+	// Whether the group is enabled on creation (default true).
+	Enabled *bool `json:"enabled,omitempty" toon:"enabled,omitempty"`
+	// Target folder ID.
+	FolderID int64 `json:"folder_id" toon:"folder_id"`
+	// Evaluation interval in seconds (15 to 3600, default 60).
+	IntervalSeconds *int64 `json:"interval_seconds,omitempty" toon:"interval_seconds,omitempty"`
+	// Per-rule series limit (0 uses default 50000, max 200000).
+	Limit *int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// Group name (unique within folder).
+	Name string `json:"name" toon:"name"`
+	// Recording rules in the group.
+	Rules []O11yRecordingRule `json:"rules" toon:"rules"`
+}
+
+// O11yRecordingGroupDeleteResponse is generated from the Flashduty OpenAPI schema.
+type O11yRecordingGroupDeleteResponse struct {
+	// Deleted recording rule group UUID.
+	ID string `json:"id" toon:"id"`
+}
+
+// O11yRecordingGroupIDRequest is generated from the Flashduty OpenAPI schema.
+type O11yRecordingGroupIDRequest struct {
+	// Recording rule group UUID.
+	GroupID *string `json:"group_id,omitempty" toon:"group_id,omitempty"`
+}
+
+// O11yRecordingGroupListRequest is generated from the Flashduty OpenAPI schema.
+type O11yRecordingGroupListRequest struct {
+	// Pagination cursor from previous `next_cursor`.
+	Cursor string `json:"cursor,omitempty" toon:"cursor,omitempty"`
+	// Optional enabled state filter.
+	Enabled *bool `json:"enabled,omitempty" toon:"enabled,omitempty"`
+	// Optional folder ID filter.
+	FolderID *int64 `json:"folder_id,omitempty" toon:"folder_id,omitempty"`
+	// Include subfolders when `folder_id` is set (default true).
+	IncludeSubfolders *bool `json:"include_subfolders,omitempty" toon:"include_subfolders,omitempty"`
+	// Page size (1 to 1000, default 100).
+	Limit *int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// Case-insensitive substring match against group name or output metric name.
+	Name string `json:"name,omitempty" toon:"name,omitempty"`
+	// View filter: all (default) or mine.
+	View *string `json:"view,omitempty" toon:"view,omitempty"`
+}
+
+// O11yRecordingGroupListResponse is generated from the Flashduty OpenAPI schema.
+type O11yRecordingGroupListResponse struct {
+	// Recording rule groups ordered by name.
+	Items []O11yRecordingGroupView `json:"items" toon:"items"`
+	// Cursor for the next page (empty when exhausted).
+	NextCursor string `json:"next_cursor" toon:"next_cursor"`
+	// True if `view=mine` could not resolve team membership.
+	TeamLookupFailed bool `json:"team_lookup_failed" toon:"team_lookup_failed"`
+	// Total matching groups.
+	Total int64 `json:"total" toon:"total"`
+	// Optional warnings.
+	Warnings []O11yAlertWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yRecordingGroupStatus is generated from the Flashduty OpenAPI schema.
+type O11yRecordingGroupStatus struct {
+	// Number of rules that failed in the last round.
+	FailedRules int64 `json:"failed_rules" toon:"failed_rules"`
+	// Last evaluation duration in milliseconds.
+	LastDurationMs int64 `json:"last_duration_ms" toon:"last_duration_ms"`
+	// Last group evaluation time. Unix timestamp in milliseconds.
+	LastEvalAt TimestampMilli `json:"last_eval_at" toon:"last_eval_at"`
+	// Last evaluation outcome.
+	LastOutcome string `json:"last_outcome" toon:"last_outcome"`
+	// Per-rule execution status keyed by rule UUID.
+	Rules map[string]O11yRecordingRuleStatus `json:"rules" toon:"rules"`
+	// Cumulative rounds skipped due to overlap.
+	SkippedOverlap int64 `json:"skipped_overlap" toon:"skipped_overlap"`
+	// Cumulative rounds skipped due to platform load.
+	SkippedPlatformBusy int64 `json:"skipped_platform_busy" toon:"skipped_platform_busy"`
+}
+
+// O11yRecordingGroupTestRequest is generated from the Flashduty OpenAPI schema.
+type O11yRecordingGroupTestRequest struct {
+	// Data delay in seconds.
+	DataDelaySeconds *int64 `json:"data_delay_seconds,omitempty" toon:"data_delay_seconds,omitempty"`
+	// Optional folder ID (not required for trial run).
+	FolderID *int64 `json:"folder_id,omitempty" toon:"folder_id,omitempty"`
+	// Evaluation interval in seconds.
+	IntervalSeconds *int64 `json:"interval_seconds,omitempty" toon:"interval_seconds,omitempty"`
+	// Per-rule series limit.
+	Limit *int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// Group name.
+	Name string `json:"name,omitempty" toon:"name,omitempty"`
+	// Recording rules to trial-run.
+	Rules []O11yRecordingRule `json:"rules" toon:"rules"`
+}
+
+// O11yRecordingGroupToggleRequest is generated from the Flashduty OpenAPI schema.
+type O11yRecordingGroupToggleRequest struct {
+	// Recording rule group UUID.
+	GroupID *string `json:"group_id,omitempty" toon:"group_id,omitempty"`
+	// Optional version for optimistic locking.
+	Version *int64 `json:"version,omitempty" toon:"version,omitempty"`
+}
+
+// O11yRecordingGroupUpdateRequest is generated from the Flashduty OpenAPI schema.
+type O11yRecordingGroupUpdateRequest struct {
+	// Data delay in seconds.
+	DataDelaySeconds *int64 `json:"data_delay_seconds,omitempty" toon:"data_delay_seconds,omitempty"`
+	// Optional enabled state; omitted preserves current state.
+	Enabled *bool `json:"enabled,omitempty" toon:"enabled,omitempty"`
+	// Target folder ID.
+	FolderID int64 `json:"folder_id" toon:"folder_id"`
+	// Recording rule group UUID.
+	ID string `json:"id" toon:"id"`
+	// Evaluation interval in seconds.
+	IntervalSeconds *int64 `json:"interval_seconds,omitempty" toon:"interval_seconds,omitempty"`
+	// Per-rule series limit.
+	Limit *int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// Group name.
+	Name string `json:"name" toon:"name"`
+	// Complete replacement list of recording rules.
+	Rules []O11yRecordingRule `json:"rules" toon:"rules"`
+	// Current positive version for optimistic locking.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yRecordingGroupVersionedIDRequest is generated from the Flashduty OpenAPI schema.
+type O11yRecordingGroupVersionedIDRequest struct {
+	// Recording rule group UUID.
+	GroupID *string `json:"group_id,omitempty" toon:"group_id,omitempty"`
+	// Current positive version for optimistic locking.
+	Version *int64 `json:"version,omitempty" toon:"version,omitempty"`
+}
+
+// O11yRecordingGroupView is generated from the Flashduty OpenAPI schema.
+type O11yRecordingGroupView struct {
+	// Returned by write endpoints; false when unchanged.
+	Changed bool `json:"changed" toon:"changed"`
+	// Creation time. Unix timestamp in milliseconds.
+	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
+	// Creator member ID.
+	CreatedBy int64 `json:"created_by" toon:"created_by"`
+	// Data delay in seconds (0 to 86400).
+	DataDelaySeconds int64 `json:"data_delay_seconds" toon:"data_delay_seconds"`
+	// Effective per-rule series limit.
+	EffectiveLimit int64 `json:"effective_limit" toon:"effective_limit"`
+	// Whether the group is enabled.
+	Enabled bool `json:"enabled" toon:"enabled"`
+	// Folder ID containing the group.
+	FolderID int64 `json:"folder_id" toon:"folder_id"`
+	// Recording rule group UUID.
+	ID string `json:"id" toon:"id"`
+	// Evaluation interval in seconds (15 to 3600).
+	IntervalSeconds int64 `json:"interval_seconds" toon:"interval_seconds"`
+	// Document kind (`recording_rule_group`).
+	Kind string `json:"kind" toon:"kind"`
+	// Configured per-rule series limit (0 uses platform default 50000).
+	Limit int64 `json:"limit" toon:"limit"`
+	// Group name (unique within folder).
+	Name string `json:"name" toon:"name"`
+	// Available query language upgrades.
+	QueryLanguageUpgrades []O11yAlertQueryLanguageUpgrade `json:"query_language_upgrades" toon:"query_language_upgrades"`
+	// Recording rules in evaluation order.
+	Rules []O11yRecordingRule `json:"rules" toon:"rules"`
+	// Execution status (returned by info and list).
+	Status O11yRecordingGroupStatus `json:"status" toon:"status"`
+	// Last update time. Unix timestamp in milliseconds.
+	UpdatedAt TimestampMilli `json:"updated_at" toon:"updated_at"`
+	// Last updater member ID.
+	UpdatedBy int64 `json:"updated_by" toon:"updated_by"`
+	// Optimistic-locking version.
+	Version int64 `json:"version" toon:"version"`
+	// Non-blocking warnings.
+	Warnings []O11yAlertWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yRecordingRule is generated from the Flashduty OpenAPI schema.
+type O11yRecordingRule struct {
+	// Optional human-readable description.
+	Description string `json:"description,omitempty" toon:"description,omitempty"`
+	// PromQL expression returning an instant vector.
+	Expr string `json:"expr" toon:"expr"`
+	// Immutable recording rule UUID (optional on create/update).
+	ID string `json:"id,omitempty" toon:"id,omitempty"`
+	// Labels to add or override on output series (empty value removes the label).
+	Labels map[string]string `json:"labels,omitempty" toon:"labels,omitempty"`
+	// PromQL query language version (for example `promql/v1`).
+	QueryLanguage string `json:"query_language,omitempty" toon:"query_language,omitempty"`
+	// Output metric name.
+	Record string `json:"record" toon:"record"`
+}
+
+// O11yRecordingRuleStatus is generated from the Flashduty OpenAPI schema.
+type O11yRecordingRuleStatus struct {
+	// Consecutive failed evaluations.
+	ConsecutiveFailures int64 `json:"consecutive_failures" toon:"consecutive_failures"`
+	// Evaluation duration in milliseconds.
+	LastDurationMs int64 `json:"last_duration_ms" toon:"last_duration_ms"`
+	// Error message of the latest failure.
+	LastError string `json:"last_error" toon:"last_error"`
+	// Error type of the latest failure.
+	LastErrorType string `json:"last_error_type" toon:"last_error_type"`
+	// Last evaluation time. Unix timestamp in milliseconds.
+	LastEvalAt TimestampMilli `json:"last_eval_at" toon:"last_eval_at"`
+	// Outcome of the latest evaluation.
+	LastOutcome string `json:"last_outcome" toon:"last_outcome"`
+	// Reason for rejected series.
+	LastRejectReason string `json:"last_reject_reason" toon:"last_reject_reason"`
+	// Series rejected in the last evaluation.
+	RejectedSeries int64 `json:"rejected_series" toon:"rejected_series"`
+	// Series returned by the last evaluation.
+	ResultSeries int64 `json:"result_series" toon:"result_series"`
+	// Stale markers emitted in the last evaluation.
+	StaleMarkers int64 `json:"stale_markers" toon:"stale_markers"`
+	// Samples written in the last evaluation.
+	WrittenSamples int64 `json:"written_samples" toon:"written_samples"`
+}
+
+// O11yRecordingTrialResult is generated from the Flashduty OpenAPI schema.
+type O11yRecordingTrialResult struct {
+	// Timestamp evaluated during the trial. Unix timestamp in milliseconds.
+	EvaluatedAt TimestampMilli `json:"evaluated_at" toon:"evaluated_at"`
+	// Number of evaluations in a 30-day month.
+	EvaluationsPerMonth int64 `json:"evaluations_per_month" toon:"evaluations_per_month"`
+	// Number of rules that failed the trial.
+	Failed int64 `json:"failed" toon:"failed"`
+	// Group evaluation interval in seconds.
+	IntervalSeconds int64 `json:"interval_seconds" toon:"interval_seconds"`
+	// Effective per-rule series limit.
+	Limit int64 `json:"limit" toon:"limit"`
+	// Per-rule trial results.
+	Rules []O11yRecordingTrialRule `json:"rules" toon:"rules"`
+	// Sum of estimated monthly samples.
+	TotalMonthlyPoints int64 `json:"total_monthly_points" toon:"total_monthly_points"`
+	// Sum of series across succeeding rules within limit.
+	TotalSeries int64 `json:"total_series" toon:"total_series"`
+	// Group-level warnings.
+	Warnings []O11yAlertWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yRecordingTrialRule is generated from the Flashduty OpenAPI schema.
+type O11yRecordingTrialRule struct {
+	// Error details when the trial query failed.
+	Error O11yAlertHint `json:"error" toon:"error"`
+	// 0-based rule index within the group.
+	Index int64 `json:"index" toon:"index"`
+	// Estimated monthly written samples, or null on error.
+	MonthlyPoints int64 `json:"monthly_points" toon:"monthly_points"`
+	// True when series exceeds the group's effective limit.
+	OverLimit bool `json:"over_limit" toon:"over_limit"`
+	// Output metric name.
+	Record string `json:"record" toon:"record"`
+	// Series count returned by the trial query, or null on error.
+	Series int64 `json:"series" toon:"series"`
+	// Warnings for this rule.
+	Warnings []O11yAlertWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11ySLOAlerting is generated from the Flashduty OpenAPI schema.
+type O11ySLOAlerting struct {
+	// Extra annotations attached to managed alert rules.
+	Annotations map[string]string `json:"annotations,omitempty" toon:"annotations,omitempty"`
+	// Notification channel IDs.
+	ChannelIDs []int64 `json:"channel_ids,omitempty" toon:"channel_ids,omitempty"`
+	// Fast burn-rate alert tier (1h/5m and 6h/30m).
+	Fast O11ySLOTier `json:"fast,omitzero" toon:"fast,omitempty"`
+	// Extra labels attached to managed alert rules.
+	Labels map[string]string `json:"labels,omitempty" toon:"labels,omitempty"`
+	// Minimum failed requests in long window before alerting (0 disables).
+	MinFailures int64 `json:"min_failures,omitempty" toon:"min_failures,omitempty"`
+	// Slow burn-rate alert tier (1d/2h and 3d/6h).
+	Slow O11ySLOTier `json:"slow,omitzero" toon:"slow,omitempty"`
+}
+
+// O11ySLOCreateRequest is generated from the Flashduty OpenAPI schema.
+type O11ySLOCreateRequest struct {
+	// Managed burn-rate alerting configuration.
+	Alerting O11ySLOAlerting `json:"alerting,omitzero" toon:"alerting,omitempty"`
+	// Optional description (max 2000 characters).
+	Description *string `json:"description,omitempty" toon:"description,omitempty"`
+	// Target folder ID.
+	FolderID *int64 `json:"folder_id,omitempty" toon:"folder_id,omitempty"`
+	// Up to 2 label names to group SLO calculations by.
+	GroupBy []string `json:"group_by,omitempty" toon:"group_by,omitempty"`
+	// Custom key-value labels.
+	Labels map[string]string `json:"labels,omitempty" toon:"labels,omitempty"`
+	// SLO name (unique within folder).
+	Name *string `json:"name,omitempty" toon:"name,omitempty"`
+	// SLI definition.
+	Sli O11ySlosli `json:"sli" toon:"sli"`
+	// Target percentage (e.g. 99.9).
+	Target *float64 `json:"target,omitempty" toon:"target,omitempty"`
+	// Compliance window (defaults to rolling 28 days).
+	Window O11ySLOWindow `json:"window,omitzero" toon:"window,omitempty"`
+}
+
+// O11ySLODeleteRequest is generated from the Flashduty OpenAPI schema.
+type O11ySLODeleteRequest struct {
+	// SLO UUID to delete.
+	SLOID *string `json:"slo_id,omitempty" toon:"slo_id,omitempty"`
+	// Current optimistic-locking version.
+	Version *int64 `json:"version,omitempty" toon:"version,omitempty"`
+}
+
+// O11ySLODeleteResponse is generated from the Flashduty OpenAPI schema.
+type O11ySLODeleteResponse struct {
+	// Deleted SLO UUID.
+	ID string `json:"id" toon:"id"`
+}
+
+// O11ySLOGroupStatus is generated from the Flashduty OpenAPI schema.
+type O11ySLOGroupStatus struct {
+	// Attainment percentage (good / total * 100).
+	Attainment float64 `json:"attainment" toon:"attainment"`
+	// Remaining error budget percentage (negative when exhausted).
+	BudgetRemaining float64 `json:"budget_remaining" toon:"budget_remaining"`
+	// Burn rates keyed by window (5m, 30m, 1h, 2h, 6h, 1d, 3d).
+	BurnRates map[string]float64 `json:"burn_rates" toon:"burn_rates"`
+	// Good event count in window.
+	Good float64 `json:"good" toon:"good"`
+	// Group label key-value pairs.
+	Group map[string]string `json:"group" toon:"group"`
+	// Total event count in window.
+	Total float64 `json:"total" toon:"total"`
+}
+
+// O11ySloidRequest is generated from the Flashduty OpenAPI schema.
+type O11ySloidRequest struct {
+	// SLO UUID.
+	SLOID *string `json:"slo_id,omitempty" toon:"slo_id,omitempty"`
+}
+
+// O11ySLOListRequest is generated from the Flashduty OpenAPI schema.
+type O11ySLOListRequest struct {
+	// Pagination cursor from previous response.
+	Cursor string `json:"cursor,omitempty" toon:"cursor,omitempty"`
+	// Filter by SLI data source: service or promql.
+	DataSource string `json:"data_source,omitempty" toon:"data_source,omitempty"`
+	// Filter by managed alert firing state: active, inactive, disabled, or unknown.
+	Firing string `json:"firing,omitempty" toon:"firing,omitempty"`
+	// Optional folder ID filter.
+	FolderID *int64 `json:"folder_id,omitempty" toon:"folder_id,omitempty"`
+	// Include descendant folders when folder_id is set (default true).
+	IncludeSubfolders *bool `json:"include_subfolders,omitempty" toon:"include_subfolders,omitempty"`
+	// Page size.
+	Limit *int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// Case-insensitive substring filter on SLO name.
+	Name string `json:"name,omitempty" toon:"name,omitempty"`
+	// Filter service-based SLOs by service name.
+	ServiceName *string `json:"service_name,omitempty" toon:"service_name,omitempty"`
+	// Service namespace filter (effective with service_name).
+	ServiceNamespace string `json:"service_namespace,omitempty" toon:"service_namespace,omitempty"`
+	// When set, return per-service SLO summaries instead of paginated items.
+	ServiceSummary O11ySLOServiceSummaryRequest `json:"service_summary,omitzero" toon:"service_summary,omitempty"`
+	// Sort field: budget (default is name).
+	SortBy string `json:"sort_by,omitempty" toon:"sort_by,omitempty"`
+	// Sort order with sort_by=budget: asc or desc.
+	SortOrder string `json:"sort_order,omitempty" toon:"sort_order,omitempty"`
+	// Filter by status: met, missed, computing, no_data, or error.
+	Status string `json:"status,omitempty" toon:"status,omitempty"`
+	// Folder view scope: all or mine.
+	View *string `json:"view,omitempty" toon:"view,omitempty"`
+	// When true, include managed_firing_count per item.
+	WithFiringCount bool `json:"with_firing_count,omitempty" toon:"with_firing_count,omitempty"`
+}
+
+// O11ySLOListResponse is generated from the Flashduty OpenAPI schema.
+type O11ySLOListResponse struct {
+	// Paginated SLO items.
+	Items []O11ySLOListedItem `json:"items" toon:"items"`
+	// Cursor for the next page (empty when done).
+	NextCursor string `json:"next_cursor" toon:"next_cursor"`
+	// True if team folder scope lookup degraded.
+	TeamLookupFailed bool `json:"team_lookup_failed" toon:"team_lookup_failed"`
+	// Total matching SLOs.
+	Total int64 `json:"total" toon:"total"`
+	// Optional warnings.
+	Warnings []O11yObjectWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11ySLOListedItem is generated from the Flashduty OpenAPI schema.
+type O11ySLOListedItem struct {
+	// Managed burn-rate alerting configuration.
+	Alerting O11ySLOAlerting `json:"alerting" toon:"alerting"`
+	// Managed rule IDs keyed by signal.
+	AlertingRules map[string]string `json:"alerting_rules" toon:"alerting_rules"`
+	// Calculated burn-rate multipliers.
+	AlertingTiers []O11ySLOTierInfo `json:"alerting_tiers" toon:"alerting_tiers"`
+	// Creation Unix timestamp in milliseconds.
+	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
+	// Creator member ID.
+	CreatedBy int64 `json:"created_by" toon:"created_by"`
+	// Unix timestamp in milliseconds when the SLI definition last changed.
+	DefinitionUpdatedAt TimestampMilli `json:"definition_updated_at" toon:"definition_updated_at"`
+	// SLI definition version.
+	DefinitionVersion int64 `json:"definition_version" toon:"definition_version"`
+	// Description text.
+	Description string `json:"description" toon:"description"`
+	// Folder ID.
+	FolderID int64 `json:"folder_id" toon:"folder_id"`
+	// Grouping labels.
+	GroupBy []string `json:"group_by" toon:"group_by"`
+	// SLO UUID.
+	ID string `json:"id" toon:"id"`
+	// Resource kind (slo).
+	Kind string `json:"kind" toon:"kind"`
+	// Custom labels.
+	Labels map[string]string `json:"labels" toon:"labels"`
+	// Active managed alert instances when with_firing_count=true.
+	ManagedFiringCount int64 `json:"managed_firing_count" toon:"managed_firing_count"`
+	// SLO name.
+	Name string `json:"name" toon:"name"`
+	// SLI definition.
+	Sli O11ySlosli `json:"sli" toon:"sli"`
+	// Lightweight compliance status summary.
+	Status O11ySLOStatus `json:"status" toon:"status"`
+	// Target percentage.
+	Target float64 `json:"target" toon:"target"`
+	// Last update Unix timestamp in milliseconds.
+	UpdatedAt TimestampMilli `json:"updated_at" toon:"updated_at"`
+	// Last updater member ID.
+	UpdatedBy int64 `json:"updated_by" toon:"updated_by"`
+	// Current record version.
+	Version int64 `json:"version" toon:"version"`
+	// Optional warnings.
+	Warnings []O11yObjectWarning `json:"warnings" toon:"warnings"`
+	// Compliance window.
+	Window O11ySLOWindow `json:"window" toon:"window"`
+}
+
+// O11ySLOManagedRuleStatus is generated from the Flashduty OpenAPI schema.
+type O11ySLOManagedRuleStatus struct {
+	// Consecutive evaluation failures.
+	ConsecutiveFailures int64 `json:"consecutive_failures" toon:"consecutive_failures"`
+	// Active firing alert instance count.
+	FiringCount int64 `json:"firing_count" toon:"firing_count"`
+	// Last evaluation Unix timestamp in milliseconds.
+	LastEvalAt TimestampMilli `json:"last_eval_at" toon:"last_eval_at"`
+	// True when rule evaluation is rate-limited.
+	Limited bool `json:"limited" toon:"limited"`
+	// Managed alert rule ID.
+	RuleID string `json:"rule_id" toon:"rule_id"`
+}
+
+// O11ySLOOccurrences is generated from the Flashduty OpenAPI schema.
+type O11ySLOOccurrences struct {
+	// SLI data source: service or promql.
+	DataSource string `json:"data_source" toon:"data_source"`
+	// PromQL SLI configuration.
+	PromQL O11ySLOPromQlSource `json:"promql,omitzero" toon:"promql,omitempty"`
+	// Service RED SLI configuration.
+	Service O11ySLOServiceSource `json:"service,omitzero" toon:"service,omitempty"`
+}
+
+// O11ySLOProgress is generated from the Flashduty OpenAPI schema.
+type O11ySLOProgress struct {
+	// Backfill progress from 0 to 1 while computing.
+	BackfillProgress float64 `json:"backfill_progress" toon:"backfill_progress"`
+	// Last successful computation Unix timestamp in milliseconds (0 if never).
+	ComputedAt TimestampMilli `json:"computed_at" toon:"computed_at"`
+	// Earliest bucket Unix timestamp in milliseconds with data.
+	DataFromAt TimestampMilli `json:"data_from_at" toon:"data_from_at"`
+	// Unix timestamp in milliseconds when definition changed within the window.
+	DefinitionChangedAt TimestampMilli `json:"definition_changed_at" toon:"definition_changed_at"`
+	// Finalized bucket horizon Unix timestamp in milliseconds.
+	FinalizedAt TimestampMilli `json:"finalized_at" toon:"finalized_at"`
+	// Active group count.
+	Groups int64 `json:"groups" toon:"groups"`
+	// Groups dropped due to cardinality cap.
+	GroupsDropped int64 `json:"groups_dropped" toon:"groups_dropped"`
+	// Groups with no traffic in the last 30 minutes.
+	GroupsNoData int64 `json:"groups_no_data" toon:"groups_no_data"`
+	// Seconds between now and finalized_at.
+	LagSeconds int64 `json:"lag_seconds" toon:"lag_seconds"`
+	// Last computation error message.
+	LastError string `json:"last_error" toon:"last_error"`
+	// Unix timestamp in milliseconds of the last computation error.
+	LastErrorAt TimestampMilli `json:"last_error_at" toon:"last_error_at"`
+}
+
+// O11ySLOPromQlSource is generated from the Flashduty OpenAPI schema.
+type O11ySLOPromQlSource struct {
+	// Bad events PromQL selector or expression (mutually exclusive with good).
+	Bad string `json:"bad,omitempty" toon:"bad,omitempty"`
+	// True when expressions are counters (platform applies increase() per bucket).
+	Counter bool `json:"counter,omitempty" toon:"counter,omitempty"`
+	// Good events PromQL selector or expression (mutually exclusive with bad).
+	Good string `json:"good,omitempty" toon:"good,omitempty"`
+	// Query language version (e.g. promql/v1).
+	QueryLanguage string `json:"query_language,omitempty" toon:"query_language,omitempty"`
+	// Total events PromQL selector or expression.
+	Total string `json:"total" toon:"total"`
+}
+
+// O11ySLOQueryLanguageUpgrade is generated from the Flashduty OpenAPI schema.
+type O11ySLOQueryLanguageUpgrade struct {
+	// Latest supported query language version.
+	Latest string `json:"latest" toon:"latest"`
+	// JSON Pointer to the query_language field.
+	Path string `json:"path" toon:"path"`
+	// Current stored query language version.
+	QueryLanguage string `json:"query_language" toon:"query_language"`
+}
+
+// O11ySlosli is generated from the Flashduty OpenAPI schema.
+type O11ySlosli struct {
+	// SLI calculation method (occurrences).
+	Method string `json:"method,omitempty" toon:"method,omitempty"`
+	// Occurrence-based SLI definition.
+	Occurrences O11ySLOOccurrences `json:"occurrences" toon:"occurrences"`
+}
+
+// O11ySLOServiceSource is generated from the Flashduty OpenAPI schema.
+type O11ySLOServiceSource struct {
+	// Environment filter (null means all environments, empty string means unset).
+	Env *string `json:"env,omitempty" toon:"env,omitempty"`
+	// Latency threshold duration (e.g. "300ms", "1.5s"), required when objective is latency.
+	LatencyThreshold string `json:"latency_threshold,omitempty" toon:"latency_threshold,omitempty"`
+	// SLI objective: availability or latency.
+	Objective string `json:"objective,omitempty" toon:"objective,omitempty"`
+	// Operation name filter.
+	Operation *string `json:"operation,omitempty" toon:"operation,omitempty"`
+	// Service name.
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Service namespace filter (null means all namespaces, empty string means unset).
+	ServiceNamespace *string `json:"service_namespace,omitempty" toon:"service_namespace,omitempty"`
+	// Service version filter.
+	ServiceVersion *string `json:"service_version,omitempty" toon:"service_version,omitempty"`
+}
+
+// O11ySLOServiceSummaryRequest is generated from the Flashduty OpenAPI schema.
+type O11ySLOServiceSummaryRequest struct {
+	// Optional environment filter (null means all, empty string means unset).
+	Env *string `json:"env,omitempty" toon:"env,omitempty"`
+	// Services to summarize (1 to 100).
+	Services []O11yObjectServiceKey `json:"services" toon:"services"`
+}
+
+// O11ySLOStatus is generated from the Flashduty OpenAPI schema.
+type O11ySLOStatus struct {
+	// Managed rule statuses keyed by signal when with_alerting_status=true.
+	AlertingStatus map[string]O11ySLOManagedRuleStatus `json:"alerting_status" toon:"alerting_status"`
+	// Attainment percentage.
+	Attainment float64 `json:"attainment" toon:"attainment"`
+	// Remaining error budget percentage.
+	BudgetRemaining float64 `json:"budget_remaining" toon:"budget_remaining"`
+	// Burn rates keyed by window (5m, 30m, 1h, 2h, 6h, 1d, 3d).
+	BurnRates map[string]float64 `json:"burn_rates" toon:"burn_rates"`
+	// Evaluated definition version.
+	DefinitionVersion int64 `json:"definition_version" toon:"definition_version"`
+	// Good event count (worst group when grouped).
+	Good float64 `json:"good" toon:"good"`
+	// Per-group breakdown (detail only).
+	Groups []O11ySLOGroupStatus `json:"groups" toon:"groups"`
+	// Human-readable state message.
+	Message string `json:"message" toon:"message"`
+	// Ledger computation progress.
+	Progress O11ySLOProgress `json:"progress" toon:"progress"`
+	// SLO UUID.
+	SLOID string `json:"slo_id" toon:"slo_id"`
+	// Computation state: computing, ok, no_data, or unavailable.
+	State string `json:"state" toon:"state"`
+	// Total event count (worst group when grouped).
+	Total float64 `json:"total" toon:"total"`
+	// Trend points when with_trend=true.
+	Trend []O11ySLOTrendPoint `json:"trend" toon:"trend"`
+	// Optional warnings.
+	Warnings []O11yObjectWarning `json:"warnings" toon:"warnings"`
+	// Evaluated time window (null while computing).
+	Window O11ySLOStatusWindow `json:"window" toon:"window"`
+	// Labels of the worst-performing group.
+	WorstGroup map[string]string `json:"worst_group" toon:"worst_group"`
+}
+
+// O11ySLOStatusRequest is generated from the Flashduty OpenAPI schema.
+type O11ySLOStatusRequest struct {
+	// SLO UUID.
+	SLOID *string `json:"slo_id,omitempty" toon:"slo_id,omitempty"`
+	// When true, include evaluation status of managed burn-rate rules.
+	WithAlertingStatus bool `json:"with_alerting_status,omitempty" toon:"with_alerting_status,omitempty"`
+	// When true, include bucketed trend points for the worst group.
+	WithTrend bool `json:"with_trend,omitempty" toon:"with_trend,omitempty"`
+}
+
+// O11ySLOStatusWindow is generated from the Flashduty OpenAPI schema.
+type O11ySLOStatusWindow struct {
+	// Window end Unix timestamp in milliseconds.
+	End TimestampMilli `json:"end" toon:"end"`
+	// True when available data covers less than the configured window.
+	Partial bool `json:"partial" toon:"partial"`
+	// Window start Unix timestamp in milliseconds.
+	Start TimestampMilli `json:"start" toon:"start"`
+}
+
+// O11ySLOTier is generated from the Flashduty OpenAPI schema.
+type O11ySLOTier struct {
+	// Whether this managed burn-rate alert tier is enabled.
+	Enabled bool `json:"enabled" toon:"enabled"`
+	// Alert severity (Critical, Warning, or Info).
+	Severity string `json:"severity" toon:"severity"`
+}
+
+// O11ySLOTierInfo is generated from the Flashduty OpenAPI schema.
+type O11ySLOTierInfo struct {
+	// Alert tier group: fast or slow.
+	Alert string `json:"alert" toon:"alert"`
+	// Effective budget fraction consumed over the long window.
+	BudgetFraction float64 `json:"budget_fraction" toon:"budget_fraction"`
+	// Long window duration.
+	Long string `json:"long" toon:"long"`
+	// Burn-rate multiplier threshold for this target and window.
+	Multiplier float64 `json:"multiplier" toon:"multiplier"`
+	// False when multiplier exceeds maximum achievable burn rate.
+	Reachable bool `json:"reachable" toon:"reachable"`
+	// Short window duration.
+	Short string `json:"short" toon:"short"`
+	// Window pair label (e.g. 1h/5m).
+	Tier string `json:"tier" toon:"tier"`
+}
+
+// O11ySLOTrendPoint is generated from the Flashduty OpenAPI schema.
+type O11ySLOTrendPoint struct {
+	// Segment end Unix timestamp in milliseconds.
+	End TimestampMilli `json:"end" toon:"end"`
+	// Good event count in segment.
+	Good float64 `json:"good" toon:"good"`
+	// Segment start Unix timestamp in milliseconds.
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Total event count in segment.
+	Total float64 `json:"total" toon:"total"`
+}
+
+// O11ySLOUpdateRequest is generated from the Flashduty OpenAPI schema.
+type O11ySLOUpdateRequest struct {
+	// Managed burn-rate alerting configuration.
+	Alerting O11ySLOAlerting `json:"alerting,omitzero" toon:"alerting,omitempty"`
+	// Optional description.
+	Description *string `json:"description,omitempty" toon:"description,omitempty"`
+	// Target folder ID.
+	FolderID *int64 `json:"folder_id,omitempty" toon:"folder_id,omitempty"`
+	// Up to 2 grouping labels.
+	GroupBy []string `json:"group_by,omitempty" toon:"group_by,omitempty"`
+	// SLO UUID to update.
+	ID *string `json:"id,omitempty" toon:"id,omitempty"`
+	// Custom key-value labels.
+	Labels map[string]string `json:"labels,omitempty" toon:"labels,omitempty"`
+	// SLO name.
+	Name *string `json:"name,omitempty" toon:"name,omitempty"`
+	// SLI definition.
+	Sli O11ySlosli `json:"sli" toon:"sli"`
+	// Target percentage.
+	Target *float64 `json:"target,omitempty" toon:"target,omitempty"`
+	// Current optimistic-locking version.
+	Version *int64 `json:"version,omitempty" toon:"version,omitempty"`
+	// Compliance window.
+	Window O11ySLOWindow `json:"window,omitzero" toon:"window,omitempty"`
+}
+
+// O11ySLOView is generated from the Flashduty OpenAPI schema.
+type O11ySLOView struct {
+	// Managed burn-rate alerting configuration.
+	Alerting O11ySLOAlerting `json:"alerting" toon:"alerting"`
+	// Managed rule IDs keyed by signal (fast_burn, slow_burn).
+	AlertingRules map[string]string `json:"alerting_rules" toon:"alerting_rules"`
+	// Calculated burn-rate multipliers per tier.
+	AlertingTiers []O11ySLOTierInfo `json:"alerting_tiers" toon:"alerting_tiers"`
+	// Present on update: false when request matched current state.
+	Changed bool `json:"changed" toon:"changed"`
+	// Creation Unix timestamp in milliseconds.
+	CreatedAt TimestampMilli `json:"created_at" toon:"created_at"`
+	// Creator member ID.
+	CreatedBy int64 `json:"created_by" toon:"created_by"`
+	// Unix timestamp in milliseconds when the SLI definition last changed.
+	DefinitionUpdatedAt TimestampMilli `json:"definition_updated_at" toon:"definition_updated_at"`
+	// SLI definition version (increments when SLI or group_by changes).
+	DefinitionVersion int64 `json:"definition_version" toon:"definition_version"`
+	// Description text.
+	Description string `json:"description" toon:"description"`
+	// Folder ID.
+	FolderID int64 `json:"folder_id" toon:"folder_id"`
+	// Grouping label names.
+	GroupBy []string `json:"group_by" toon:"group_by"`
+	// SLO UUID.
+	ID string `json:"id" toon:"id"`
+	// Resource kind (slo).
+	Kind string `json:"kind" toon:"kind"`
+	// Custom key-value labels.
+	Labels map[string]string `json:"labels" toon:"labels"`
+	// SLO name.
+	Name string `json:"name" toon:"name"`
+	// Suggested query language upgrades.
+	QueryLanguageUpgrades []O11ySLOQueryLanguageUpgrade `json:"query_language_upgrades" toon:"query_language_upgrades"`
+	// SLI definition.
+	Sli O11ySlosli `json:"sli" toon:"sli"`
+	// Target attainment percentage.
+	Target float64 `json:"target" toon:"target"`
+	// Last update Unix timestamp in milliseconds.
+	UpdatedAt TimestampMilli `json:"updated_at" toon:"updated_at"`
+	// Last updater member ID.
+	UpdatedBy int64 `json:"updated_by" toon:"updated_by"`
+	// Current record version.
+	Version int64 `json:"version" toon:"version"`
+	// Optional warnings.
+	Warnings []O11yObjectWarning `json:"warnings" toon:"warnings"`
+	// Compliance window.
+	Window O11ySLOWindow `json:"window" toon:"window"`
+}
+
+// O11ySLOWindow is generated from the Flashduty OpenAPI schema.
+type O11ySLOWindow struct {
+	// Rolling window length in days: 7, 28, 30, or 90.
+	Days int64 `json:"days" toon:"days"`
+	// Window type (rolling).
+	Type string `json:"type,omitempty" toon:"type,omitempty"`
+}
+
+// O11ySQLAggregate is generated from the Flashduty OpenAPI schema.
+type O11ySQLAggregate struct {
+	// Target field name (empty for count).
+	Field string `json:"field,omitempty" toon:"field,omitempty"`
+	// Aggregate function name (for example count, count_unique, avg, sum, min, max, or percentile).
+	Fn string `json:"fn" toon:"fn"`
+}
+
+// O11ySQLCalculatedField is generated from the Flashduty OpenAPI schema.
+type O11ySQLCalculatedField struct {
+	// Scalar SQL expression defining the field.
+	Expr string `json:"expr" toon:"expr"`
+	// Calculated field name (referenced as #name).
+	Name string `json:"name" toon:"name"`
+}
+
+// O11ySQLChartConfig is generated from the Flashduty OpenAPI schema.
+type O11ySQLChartConfig struct {
+	// Optional series grouping column name (up to 256 characters).
+	GroupCol string `json:"group_col,omitempty" toon:"group_col,omitempty"`
+	// Visualization type: table, bar, or line.
+	View string `json:"view" toon:"view"`
+	// Zero-based X-axis column index.
+	XCol *int64 `json:"x_col,omitempty" toon:"x_col,omitempty"`
+	// Y-axis column name (up to 256 characters).
+	YCol string `json:"y_col,omitempty" toon:"y_col,omitempty"`
+}
+
+// O11ySQLColumn is generated from the Flashduty OpenAPI schema.
+type O11ySQLColumn struct {
+	// Column name.
+	Name string `json:"name" toon:"name"`
+	// Column storage type name.
+	Type string `json:"type" toon:"type"`
+}
+
+// O11ySQLDraftQuery is generated from the Flashduty OpenAPI schema.
+type O11ySQLDraftQuery struct {
+	// Aggregate definition for this query.
+	Aggregate O11ySQLAggregate `json:"aggregate" toon:"aggregate"`
+	// Query identifier referenced in formula (for example a, b).
+	Name string `json:"name" toon:"name"`
+	// Structured search filter string.
+	Query string `json:"query" toon:"query"`
+}
+
+// O11ySQLFunctionSpec is generated from the Flashduty OpenAPI schema.
+type O11ySQLFunctionSpec struct {
+	// True if this is an aggregate function.
+	Aggregate bool `json:"aggregate" toon:"aggregate"`
+	// Function category.
+	Category string `json:"category" toon:"category"`
+	// Function description.
+	Description string `json:"description" toon:"description"`
+	// Maximum argument count.
+	MaxArgs int64 `json:"max_args" toon:"max_args"`
+	// Maximum parametric-aggregate parameter count.
+	MaxParams int64 `json:"max_params" toon:"max_params"`
+	// Minimum argument count.
+	MinArgs int64 `json:"min_args" toon:"min_args"`
+	// Minimum parametric-aggregate parameter count.
+	MinParams int64 `json:"min_params" toon:"min_params"`
+	// Function name.
+	Name string `json:"name" toon:"name"`
+}
+
+// O11ySQLLibraryAckResponse is generated from the Flashduty OpenAPI schema.
+type O11ySQLLibraryAckResponse struct{}
+
+// O11ySQLLibraryDeleteRequest is generated from the Flashduty OpenAPI schema.
+type O11ySQLLibraryDeleteRequest struct {
+	// Saved query ID.
+	ID string `json:"id" toon:"id"`
+	// Current version for optimistic concurrency.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11ySQLLibraryInfoRequest is generated from the Flashduty OpenAPI schema.
+type O11ySQLLibraryInfoRequest struct {
+	// Saved query ID.
+	ID string `json:"id" toon:"id"`
+}
+
+// O11ySQLLibraryListRequest is generated from the Flashduty OpenAPI schema.
+type O11ySQLLibraryListRequest struct {
+	// Optional search keyword matching name, description, or SQL text (up to 2048 bytes).
+	Search string `json:"search,omitempty" toon:"search,omitempty"`
+}
+
+// O11ySQLLibraryListResponse is generated from the Flashduty OpenAPI schema.
+type O11ySQLLibraryListResponse struct {
+	// True if the caller may publish account-scoped queries.
+	CanPublishAccount bool `json:"can_publish_account" toon:"can_publish_account"`
+	// Visible saved queries.
+	Items []O11ySQLQueryItem `json:"items" toon:"items"`
+	// Metadata of other teams' shared queries manageable by admins (omitted when empty).
+	Managed []O11ySQLManagedItem `json:"managed" toon:"managed"`
+}
+
+// O11ySQLLibrarySaveRequest is generated from the Flashduty OpenAPI schema.
+type O11ySQLLibrarySaveRequest struct {
+	// Optional chart presentation configuration.
+	Chart O11ySQLChartConfig `json:"chart,omitzero" toon:"chart,omitempty"`
+	// Optional description (up to 1000 characters).
+	Description string `json:"description,omitempty" toon:"description,omitempty"`
+	// Existing query ID when updating; omit when creating.
+	ID string `json:"id,omitempty" toon:"id,omitempty"`
+	// Query name (1-128 characters).
+	Name string `json:"name" toon:"name"`
+	// Visibility scope: private, team, or account.
+	Scope string `json:"scope" toon:"scope"`
+	// SQL query text (up to 64 KiB).
+	SQL string `json:"sql" toon:"sql"`
+	// Target team IDs (1-50 unique positive integers when scope is team; must be empty otherwise).
+	TeamIDs []int64 `json:"team_ids,omitempty" toon:"team_ids,omitempty"`
+	// Current version required when updating; must be omitted when creating.
+	Version *int64 `json:"version,omitempty" toon:"version,omitempty"`
+}
+
+// O11ySQLLibraryStarRequest is generated from the Flashduty OpenAPI schema.
+type O11ySQLLibraryStarRequest struct {
+	// Saved query ID.
+	ID string `json:"id" toon:"id"`
+	// True to star, false to unstar.
+	Starred bool `json:"starred" toon:"starred"`
+}
+
+// O11ySQLLibraryTransferRequest is generated from the Flashduty OpenAPI schema.
+type O11ySQLLibraryTransferRequest struct {
+	// Shared query ID.
+	ID string `json:"id" toon:"id"`
+	// Target active member ID in this account.
+	OwnerID int64 `json:"owner_id" toon:"owner_id"`
+	// Current version for optimistic concurrency.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11ySQLLimits is generated from the Flashduty OpenAPI schema.
+type O11ySQLLimits struct {
+	// Default LIMIT applied when omitted.
+	DefaultLimit int64 `json:"default_limit" toon:"default_limit"`
+	// Maximum bytes allowed in a JOIN.
+	MaxBytesInJoin int64 `json:"max_bytes_in_join" toon:"max_bytes_in_join"`
+	// Maximum scanned bytes per query.
+	MaxBytesToRead int64 `json:"max_bytes_to_read" toon:"max_bytes_to_read"`
+	// Maximum allowed LIMIT.
+	MaxLimit int64 `json:"max_limit" toon:"max_limit"`
+	// Maximum memory usage in bytes per query.
+	MaxMemoryUsage int64 `json:"max_memory_usage" toon:"max_memory_usage"`
+	// Maximum query time window in seconds.
+	MaxRangeSeconds int64 `json:"max_range_seconds" toon:"max_range_seconds"`
+	// Maximum bytes returned in the response.
+	MaxResultBytes int64 `json:"max_result_bytes" toon:"max_result_bytes"`
+	// Maximum rows returned in the response.
+	MaxResultRows int64 `json:"max_result_rows" toon:"max_result_rows"`
+	// Maximum rows allowed in a JOIN.
+	MaxRowsInJoin int64 `json:"max_rows_in_join" toon:"max_rows_in_join"`
+	// Maximum SQL statement size in bytes.
+	MaxSQLBytes int64 `json:"max_sql_bytes" toon:"max_sql_bytes"`
+	// Per-query execution timeout in seconds.
+	TimeoutSeconds int64 `json:"timeout_seconds" toon:"timeout_seconds"`
+}
+
+// O11ySQLManagedItem is generated from the Flashduty OpenAPI schema.
+type O11ySQLManagedItem struct {
+	// Saved query ID.
+	ID string `json:"id" toon:"id"`
+	// Query name.
+	Name string `json:"name" toon:"name"`
+	// Owner member ID.
+	OwnerID int64 `json:"owner_id" toon:"owner_id"`
+	// Scope (team).
+	Scope string `json:"scope" toon:"scope"`
+	// Optimistic concurrency version.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11ySQLQueryItem is generated from the Flashduty OpenAPI schema.
+type O11ySQLQueryItem struct {
+	// True if the caller can delete this query.
+	CanDelete bool `json:"can_delete" toon:"can_delete"`
+	// True if the caller can edit this query.
+	CanEdit bool `json:"can_edit" toon:"can_edit"`
+	// True if the caller can transfer ownership of this query.
+	CanTransfer bool `json:"can_transfer" toon:"can_transfer"`
+	// Optional saved chart settings.
+	Chart O11ySQLChartConfig `json:"chart" toon:"chart"`
+	// Query description.
+	Description string `json:"description" toon:"description"`
+	// Unique saved query ID.
+	ID string `json:"id" toon:"id"`
+	// Query name.
+	Name string `json:"name" toon:"name"`
+	// Member ID of the query owner.
+	OwnerID int64 `json:"owner_id" toon:"owner_id"`
+	// Visibility scope: private, team, or account.
+	Scope string `json:"scope" toon:"scope"`
+	// SQL query text (omitted if empty).
+	SQL string `json:"sql" toon:"sql"`
+	// True when the list search matched inside the SQL text.
+	SQLMatch bool `json:"sql_match" toon:"sql_match"`
+	// True if starred by the current caller.
+	Starred bool `json:"starred" toon:"starred"`
+	// Target team IDs when scope is team.
+	TeamIDs []int64 `json:"team_ids" toon:"team_ids"`
+	// Unix timestamp in milliseconds of the last update.
+	UpdatedAt TimestampMilli `json:"updated_at" toon:"updated_at"`
+	// Optimistic concurrency version (starts at 1).
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11ySQLQueryRequest is generated from the Flashduty OpenAPI schema.
+type O11ySQLQueryRequest struct {
+	// Optional member ID for admin/account-principal access preview.
+	AsMemberID int64 `json:"as_member_id,omitempty" toon:"as_member_id,omitempty"`
+	// Range end (Unix timestamp in milliseconds or RFC 3339; defaults to now).
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Read-only SQL SELECT statement.
+	SQL string `json:"sql" toon:"sql"`
+	// Range start (Unix timestamp in milliseconds or RFC 3339; defaults to 15 minutes before end).
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// Optional interval in seconds exposed as $__interval_s (0 means unset).
+	Step int64 `json:"step,omitempty" toon:"step,omitempty"`
+	// IANA timezone used for calendar functions without an explicit timezone (default UTC).
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+	// Optional dashboard variable bindings substituted for $name placeholders.
+	Variables map[string]any `json:"variables,omitempty" toon:"variables,omitempty"`
+}
+
+// O11ySQLQueryResponse is generated from the Flashduty OpenAPI schema.
+type O11ySQLQueryResponse struct {
+	// Ordered output column definitions.
+	Columns []O11ySQLColumn `json:"columns" toon:"columns"`
+	// Input basis when the query reads spans (stored).
+	CountBasis string `json:"count_basis" toon:"count_basis"`
+	// Echoed query end as Unix timestamp in milliseconds.
+	End TimestampMilli `json:"end" toon:"end"`
+	// True when the result is partial.
+	Partial bool `json:"partial" toon:"partial"`
+	// Result rows; DateTime and DateTime64 cells are returned as Unix timestamps in milliseconds.
+	Rows [][]any `json:"rows" toon:"rows"`
+	// Echoed query start as Unix timestamp in milliseconds.
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Echoed IANA timezone used for execution.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// True if additional rows existed beyond the LIMIT cap.
+	Truncated bool `json:"truncated" toon:"truncated"`
+	// Optional warnings (for example limit_clamped, result_truncated, sql_time_filter_narrows_window).
+	Warnings []O11yMetricWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11ySQLSchemaResponse is generated from the Flashduty OpenAPI schema.
+type O11ySQLSchemaResponse struct {
+	// Allowlisted SQL functions.
+	Functions []O11ySQLFunctionSpec `json:"functions" toon:"functions"`
+	// Effective execution limits.
+	Limits O11ySQLLimits `json:"limits" toon:"limits"`
+	// SQL dialect version (for example sql/v1).
+	QueryLanguage string `json:"query_language" toon:"query_language"`
+	// Available virtual tables.
+	Tables []O11ySQLTableSchema `json:"tables" toon:"tables"`
+}
+
+// O11ySQLTableColumnSchema is generated from the Flashduty OpenAPI schema.
+type O11ySQLTableColumnSchema struct {
+	// Optional column aliases.
+	Aliases []string `json:"aliases" toon:"aliases"`
+	// Column description.
+	Description string `json:"description" toon:"description"`
+	// Column name.
+	Name string `json:"name" toon:"name"`
+	// Column type.
+	Type string `json:"type" toon:"type"`
+}
+
+// O11ySQLTableSchema is generated from the Flashduty OpenAPI schema.
+type O11ySQLTableSchema struct {
+	// Virtual columns available on the table.
+	Columns []O11ySQLTableColumnSchema `json:"columns" toon:"columns"`
+	// Table description.
+	Description string `json:"description" toon:"description"`
+	// Virtual table name (logs or spans).
+	Name string `json:"name" toon:"name"`
+}
+
+// O11ySQLToAlertDraftRequest is generated from the Flashduty OpenAPI schema.
+type O11ySQLToAlertDraftRequest struct {
+	// Calculated field definitions (up to 5).
+	Calculated []O11ySQLCalculatedField `json:"calculated" toon:"calculated"`
+	// Optional arithmetic formula combining named queries.
+	Formula string `json:"formula,omitempty" toon:"formula,omitempty"`
+	// Optional grouping fields.
+	GroupBy []string `json:"group_by,omitempty" toon:"group_by,omitempty"`
+	// Optional draft alert rule name.
+	Name string `json:"name,omitempty" toon:"name,omitempty"`
+	// Named structured queries to convert.
+	Queries []O11ySQLDraftQuery `json:"queries" toon:"queries"`
+	// Event signal to target: logs (default) or spans.
+	Signal string `json:"signal,omitempty" toon:"signal,omitempty"`
+	// Evaluation window in seconds (60-14400, default 300).
+	Window int64 `json:"window,omitempty" toon:"window,omitempty"`
+}
+
+// O11ySQLToAlertDraftResponse is generated from the Flashduty OpenAPI schema.
+type O11ySQLToAlertDraftResponse struct {
+	// Optional explanatory notes about conversion semantics.
+	Notes []string `json:"notes" toon:"notes"`
+	// SQL dialect version (for example sql/v1).
+	QueryLanguage string `json:"query_language" toon:"query_language"`
+	// Alert rule draft object ready for editing or creation.
+	Rule map[string]any `json:"rule" toon:"rule"`
+	// Generated read-only SQL statement.
+	SQL string `json:"sql" toon:"sql"`
+	// Numeric output column evaluated by the alert rule.
+	ValueColumn string `json:"value_column" toon:"value_column"`
+	// Optional warnings.
+	Warnings []O11yMetricWarning `json:"warnings" toon:"warnings"`
+	// Evaluation window in seconds.
+	Window int64 `json:"window" toon:"window"`
+}
+
+// O11ySemanticsAlias is generated from the Flashduty OpenAPI schema.
+type O11ySemanticsAlias struct {
+	// Historical or alternate metric name.
+	Name string `json:"name" toon:"name"`
+	// Additional migration note.
+	Note string `json:"note" toon:"note"`
+	// Conversion factor to the canonical row unit.
+	Scale float64 `json:"scale" toon:"scale"`
+	// Unit of the alias metric.
+	Unit string `json:"unit" toon:"unit"`
+}
+
+// O11ySemanticsEquivalenceRequest is generated from the Flashduty OpenAPI schema.
+type O11ySemanticsEquivalenceRequest struct {
+	// Optional filter by canonical concept name.
+	Concept *string `json:"concept,omitempty" toon:"concept,omitempty"`
+	// Optional filter by data source name.
+	DataSource *string `json:"data_source,omitempty" toon:"data_source,omitempty"`
+}
+
+// O11ySemanticsEquivalenceResponse is generated from the Flashduty OpenAPI schema.
+type O11ySemanticsEquivalenceResponse struct {
+	// Query service build version.
+	BuildVersion string `json:"build_version" toon:"build_version"`
+	// True when complete.
+	Complete bool `json:"complete" toon:"complete"`
+	// Known source components.
+	DataSources []O11ySemanticsSource `json:"data_sources" toon:"data_sources"`
+	// Equivalence mapping rows.
+	Items []O11ySemanticsEquivalenceRow `json:"items" toon:"items"`
+	// Semantic equivalence table version.
+	Version string `json:"version" toon:"version"`
+	// Request warnings.
+	Warnings []O11yObjectWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11ySemanticsEquivalenceRow is generated from the Flashduty OpenAPI schema.
+type O11ySemanticsEquivalenceRow struct {
+	// Default aggregation expression.
+	Aggregation string `json:"aggregation" toon:"aggregation"`
+	// Alternate or legacy metric names.
+	Aliases []O11ySemanticsAlias `json:"aliases" toon:"aliases"`
+	// Canonical semantic concept name.
+	Concept string `json:"concept" toon:"concept"`
+	// Data source name.
+	DataSource string `json:"data_source" toon:"data_source"`
+	// Optional default label filter.
+	Filter string `json:"filter" toon:"filter"`
+	// Mapping kind.
+	Kind string `json:"kind" toon:"kind"`
+	// Metric name in the data source.
+	Name string `json:"name" toon:"name"`
+	// Metric type (counter, gauge, histogram, etc.).
+	Type string `json:"type" toon:"type"`
+	// Canonical unit.
+	Unit string `json:"unit" toon:"unit"`
+}
+
+// O11ySemanticsPackGolden is generated from the Flashduty OpenAPI schema.
+type O11ySemanticsPackGolden struct {
+	// Canonical concepts referenced.
+	Concepts []string `json:"concepts" toon:"concepts"`
+	// Localized display name.
+	DisplayName O11yObjectText `json:"display_name" toon:"display_name"`
+	// Display format: ratio or count.
+	Format string `json:"format" toon:"format"`
+	// Golden metric name.
+	Name string `json:"name" toon:"name"`
+	// Unit of the golden metric.
+	Unit string `json:"unit" toon:"unit"`
+}
+
+// O11ySemanticsPackIdentity is generated from the Flashduty OpenAPI schema.
+type O11ySemanticsPackIdentity struct {
+	// Fallback identity label names.
+	FallbackLabels []string `json:"fallback_labels" toon:"fallback_labels"`
+	// Required identity label names.
+	Labels []string `json:"labels" toon:"labels"`
+	// Weak identity label names.
+	WeakLabels []string `json:"weak_labels" toon:"weak_labels"`
+}
+
+// O11ySemanticsPackItem is generated from the Flashduty OpenAPI schema.
+type O11ySemanticsPackItem struct {
+	// Collector or exporter components producing this data.
+	Components []string `json:"components" toon:"components"`
+	// Data source name.
+	DataSource string `json:"data_source" toon:"data_source"`
+	// Required metrics for this pack.
+	ExpectedMetrics []O11ySemanticsPackMetric `json:"expected_metrics" toon:"expected_metrics"`
+	// Golden metric definitions.
+	Golden []O11ySemanticsPackGolden `json:"golden" toon:"golden"`
+	// Identity matching rules.
+	Identity O11ySemanticsPackIdentity `json:"identity" toon:"identity"`
+	// Object type covered by the pack.
+	ObjectType string `json:"object_type" toon:"object_type"`
+	// True when publicly exposed.
+	Public bool `json:"public" toon:"public"`
+	// Pack version.
+	Version string `json:"version" toon:"version"`
+}
+
+// O11ySemanticsPackListRequest is generated from the Flashduty OpenAPI schema.
+type O11ySemanticsPackListRequest struct{}
+
+// O11ySemanticsPackListResponse is generated from the Flashduty OpenAPI schema.
+type O11ySemanticsPackListResponse struct {
+	// Query service build version.
+	BuildVersion string `json:"build_version" toon:"build_version"`
+	// True when complete.
+	Complete bool `json:"complete" toon:"complete"`
+	// Loaded content packs.
+	Items []O11ySemanticsPackItem `json:"items" toon:"items"`
+	// Semantics content version.
+	Version string `json:"version" toon:"version"`
+	// Request warnings.
+	Warnings []O11yObjectWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11ySemanticsPackMetric is generated from the Flashduty OpenAPI schema.
+type O11ySemanticsPackMetric struct {
+	// Expected label names on the metric.
+	Labels []string `json:"labels" toon:"labels"`
+	// Expected metric name.
+	Name string `json:"name" toon:"name"`
+}
+
+// O11ySemanticsSource is generated from the Flashduty OpenAPI schema.
+type O11ySemanticsSource struct {
+	// Description of the data source.
+	Description string `json:"description" toon:"description"`
+	// Source component name.
+	Name string `json:"name" toon:"name"`
+}
+
+// O11yServiceAlerts is generated from the Flashduty OpenAPI schema.
+type O11yServiceAlerts struct {
+	// Number of firing alerts for the service.
+	FiringCount int64 `json:"firing_count" toon:"firing_count"`
+	// Highest firing alert severity (Critical, Warning, Info, or empty).
+	HighestSeverity string `json:"highest_severity" toon:"highest_severity"`
+	// Failure message when status is error.
+	Message string `json:"message" toon:"message"`
+	// Failure reason code when status is error.
+	Reason string `json:"reason" toon:"reason"`
+	// Alert section status: ok or error.
+	Status string `json:"status" toon:"status"`
+}
+
+// O11yServiceAsyncBaseline is generated from the Flashduty OpenAPI schema.
+type O11yServiceAsyncBaseline struct {
+	// Baseline count.
+	Count float64 `json:"count" toon:"count"`
+	// Baseline window coverage state.
+	Coverage string `json:"coverage" toon:"coverage"`
+	// Difference from current window.
+	Delta float64 `json:"delta" toon:"delta"`
+	// Failure message when status is error.
+	Message string `json:"message" toon:"message"`
+	// Baseline rate per minute.
+	RatePerMin float64 `json:"rate_per_min" toon:"rate_per_min"`
+	// Ratio relative to baseline.
+	Ratio float64 `json:"ratio" toon:"ratio"`
+	// Failure reason code when status is error.
+	Reason string `json:"reason" toon:"reason"`
+	// True when baseline window was clamped by retention.
+	RetentionClamped bool `json:"retention_clamped" toon:"retention_clamped"`
+	// Section status: ok or error.
+	Status string `json:"status" toon:"status"`
+}
+
+// O11yServiceAsyncHint is generated from the Flashduty OpenAPI schema.
+type O11yServiceAsyncHint struct {
+	// Baseline count.
+	Baseline float64 `json:"baseline" toon:"baseline"`
+	// Evaluation basis.
+	Basis string `json:"basis" toon:"basis"`
+	// Current count.
+	Current float64 `json:"current" toon:"current"`
+	// Async hint kind.
+	Kind string `json:"kind" toon:"kind"`
+	// Human-readable hint message.
+	Message string `json:"message" toon:"message"`
+	// Current rate per minute.
+	RatePerMin float64 `json:"rate_per_min" toon:"rate_per_min"`
+	// Ratio relative to baseline.
+	Ratio float64 `json:"ratio" toon:"ratio"`
+	// Hint severity: warning or critical.
+	Severity string `json:"severity" toon:"severity"`
+	// Signal source: internal_spans or error_logs.
+	Signal string `json:"signal" toon:"signal"`
+	// Most frequent failing operation.
+	TopOperation string `json:"top_operation" toon:"top_operation"`
+}
+
+// O11yServiceDBInstance is generated from the Flashduty OpenAPI schema.
+type O11yServiceDBInstance struct {
+	// Data source identifier.
+	DataSource string `json:"data_source" toon:"data_source"`
+	// Object identity key-value labels.
+	Identity map[string]string `json:"identity" toon:"identity"`
+	// Object type identifier.
+	ObjectType string `json:"object_type" toon:"object_type"`
+	// Database system name.
+	System string `json:"system" toon:"system"`
+}
+
+// O11yServiceDeploy is generated from the Flashduty OpenAPI schema.
+type O11yServiceDeploy struct {
+	// Deployment environment name.
+	Env string `json:"env" toon:"env"`
+	// Previously observed version in the same environment, or null.
+	PreviousVersion string `json:"previous_version" toon:"previous_version"`
+	// Deployed service version.
+	ServiceVersion string `json:"service_version" toon:"service_version"`
+	// First observed deploy time (Unix timestamp in milliseconds).
+	Timestamp TimestampMilli `json:"timestamp" toon:"timestamp"`
+}
+
+// O11yServiceErrorGroup is generated from the Flashduty OpenAPI schema.
+type O11yServiceErrorGroup struct {
+	// Error category (e.g. 5xx, exception, 4xx).
+	Category string `json:"category" toon:"category"`
+	// Stored error span count in the window.
+	Count int64 `json:"count" toon:"count"`
+	// Exception type name if present.
+	ExceptionType string `json:"exception_type" toon:"exception_type"`
+	// Normalized error message.
+	Message string `json:"message" toon:"message"`
+	// Stored error span count in the previous comparison window.
+	PreviousCount int64 `json:"previous_count" toon:"previous_count"`
+}
+
+// O11yServiceExternalRollup is generated from the Flashduty OpenAPI schema.
+type O11yServiceExternalRollup struct {
+	// Average latency in milliseconds.
+	AvgMs float64 `json:"avg_ms" toon:"avg_ms"`
+	// Caller node ID.
+	CallerID string `json:"caller_id" toon:"caller_id"`
+	// Caller service name.
+	CallerServiceName string `json:"caller_service_name" toon:"caller_service_name"`
+	// Caller service namespace.
+	CallerServiceNamespace string `json:"caller_service_namespace" toon:"caller_service_namespace"`
+	// Total calls across rolled-up peers.
+	Calls float64 `json:"calls" toon:"calls"`
+	// Error ratio across rolled-up peers.
+	ErrorRate float64 `json:"error_rate" toon:"error_rate"`
+	// Total errors across rolled-up peers.
+	Errors float64 `json:"errors" toon:"errors"`
+	// Peer protocol type.
+	PeerType string `json:"peer_type" toon:"peer_type"`
+	// Sample peer names included in the rollup.
+	Peers []string `json:"peers" toon:"peers"`
+	// True when sample peer list was truncated.
+	PeersTruncated bool `json:"peers_truncated" toon:"peers_truncated"`
+	// Calls per second across rolled-up peers.
+	Rate float64 `json:"rate" toon:"rate"`
+	// Number of peers collapsed into this rollup node.
+	RolledUpPeers int64 `json:"rolled_up_peers" toon:"rolled_up_peers"`
+	// Coverage scope: observed or partial_upstream.
+	Scope string `json:"scope" toon:"scope"`
+	// Top-N threshold kept expanded per caller.
+	TopN int64 `json:"top_n" toon:"top_n"`
+	// Total external peers observed for this caller.
+	TotalPeers int64 `json:"total_peers" toon:"total_peers"`
+	// True when upstream graph query was truncated.
+	UpstreamTruncated bool `json:"upstream_truncated" toon:"upstream_truncated"`
+}
+
+// O11yServiceFiringAlertBrief is generated from the Flashduty OpenAPI schema.
+type O11yServiceFiringAlertBrief struct {
+	// Unique firing alert instance key.
+	AlertKey string `json:"alert_key" toon:"alert_key"`
+	// Alert rule ID.
+	RuleID string `json:"rule_id" toon:"rule_id"`
+	// Alert rule name (empty if rule was deleted).
+	RuleName string `json:"rule_name" toon:"rule_name"`
+	// Alert severity (Critical, Warning, Info).
+	Severity string `json:"severity" toon:"severity"`
+	// Alert firing start time (Unix timestamp in milliseconds).
+	StartedAt TimestampMilli `json:"started_at" toon:"started_at"`
+	// Rendered alert title.
+	Title string `json:"title" toon:"title"`
+}
+
+// O11yServiceGoldenValue is generated from the Flashduty OpenAPI schema.
+type O11yServiceGoldenValue struct {
+	// False when no chart should be rendered.
+	Chart bool `json:"chart" toon:"chart"`
+	// Error reason when the metric could not be computed.
+	Error string `json:"error" toon:"error"`
+	// Display format hint.
+	Format string `json:"format" toon:"format"`
+	// Golden metric name.
+	Name string `json:"name" toon:"name"`
+	// Underlying query expression.
+	Query string `json:"query" toon:"query"`
+	// Metric unit.
+	Unit string `json:"unit" toon:"unit"`
+	// Metric value, or null if unavailable.
+	Value float64 `json:"value" toon:"value"`
+}
+
+// O11yServiceHealth is generated from the Flashduty OpenAPI schema.
+type O11yServiceHealth struct {
+	// Reason day-over-day comparison was skipped or partial.
+	ComparisonSkipped string `json:"comparison_skipped" toon:"comparison_skipped"`
+	// Additional diagnostic insights (e.g. deploy regressions) not altering main status.
+	Diagnostics []O11yServiceInsight `json:"diagnostics" toon:"diagnostics"`
+	// Failure count in the health evaluation window.
+	Failures int64 `json:"failures" toon:"failures"`
+	// True when the window ends more than 5 minutes ago.
+	Historical bool `json:"historical" toon:"historical"`
+	// Structured evidence behind the health status.
+	Insights []O11yServiceInsight `json:"insights" toon:"insights"`
+	// Reason when status is unknown: red_unavailable, no_requests, or alerts_unavailable.
+	Reason string `json:"reason" toon:"reason"`
+	// True when a >24h window was evaluated using only the latest hour.
+	RecentHour bool `json:"recent_hour" toon:"recent_hour"`
+	// Request count in the health evaluation window.
+	Requests int64 `json:"requests" toon:"requests"`
+	// Overall health status: ok, warning, critical, or unknown.
+	Status string `json:"status" toon:"status"`
+}
+
+// O11yServiceHost is generated from the Flashduty OpenAPI schema.
+type O11yServiceHost struct {
+	// Host golden metrics.
+	Golden []O11yServiceGoldenValue `json:"golden" toon:"golden"`
+	// Host ID (host.id).
+	HostID string `json:"host_id" toon:"host_id"`
+	// Host name (host.name).
+	HostName string `json:"host_name" toon:"host_name"`
+	// Recognized host object, or null.
+	Object O11yServiceObject `json:"object" toon:"object"`
+	// Stored span count from this host in the window.
+	Spans int64 `json:"spans" toon:"spans"`
+}
+
+// O11yServiceInfoAlerts is generated from the Flashduty OpenAPI schema.
+type O11yServiceInfoAlerts struct {
+	// Total firing alert count.
+	FiringCount int64 `json:"firing_count" toon:"firing_count"`
+	// Highest severity among firing alerts.
+	HighestSeverity string `json:"highest_severity" toon:"highest_severity"`
+	// Firing alert briefs ordered by severity and duration.
+	Items []O11yServiceFiringAlertBrief `json:"items" toon:"items"`
+	// Failure message when status is error.
+	Message string `json:"message" toon:"message"`
+	// Failure reason code when status is error.
+	Reason string `json:"reason" toon:"reason"`
+	// Section status: ok or error.
+	Status string `json:"status" toon:"status"`
+}
+
+// O11yServiceInfoAsyncHints is generated from the Flashduty OpenAPI schema.
+type O11yServiceInfoAsyncHints struct {
+	// Baseline window end (Unix timestamp in milliseconds).
+	BaselineEnd TimestampMilli `json:"baseline_end" toon:"baseline_end"`
+	// Baseline selection mode (e.g. previous_day or previous_period).
+	BaselineMode string `json:"baseline_mode" toon:"baseline_mode"`
+	// Baseline window start (Unix timestamp in milliseconds).
+	BaselineStart TimestampMilli `json:"baseline_start" toon:"baseline_start"`
+	// ERROR/FATAL log hints.
+	ErrorLogs O11yServiceInfoErrorLogs `json:"error_logs" toon:"error_logs"`
+	// Triggered async anomaly hints.
+	Hints []O11yServiceAsyncHint `json:"hints" toon:"hints"`
+	// Internal ERROR span hints.
+	InternalErrors O11yServiceInfoInternalErrors `json:"internal_errors" toon:"internal_errors"`
+}
+
+// O11yServiceInfoDownstream is generated from the Flashduty OpenAPI schema.
+type O11yServiceInfoDownstream struct {
+	// Busiest downstream peers.
+	Items []O11yTraceDownstream `json:"items" toon:"items"`
+	// Failure message when status is error.
+	Message string `json:"message" toon:"message"`
+	// Failure reason code when status is error.
+	Reason string `json:"reason" toon:"reason"`
+	// Section status: ok or error.
+	Status string `json:"status" toon:"status"`
+	// True when more peers exist beyond the returned top list.
+	Truncated bool `json:"truncated" toon:"truncated"`
+}
+
+// O11yServiceInfoErrorLogs is generated from the Flashduty OpenAPI schema.
+type O11yServiceInfoErrorLogs struct {
+	// Baseline comparison.
+	Baseline O11yServiceAsyncBaseline `json:"baseline" toon:"baseline"`
+	// Total stored ERROR/FATAL log count.
+	Count float64 `json:"count" toon:"count"`
+	// Stored ERROR log count.
+	ErrorCount float64 `json:"error_count" toon:"error_count"`
+	// Stored FATAL log count.
+	FatalCount float64 `json:"fatal_count" toon:"fatal_count"`
+	// ERROR/FATAL log rate per minute.
+	RatePerMin float64 `json:"rate_per_min" toon:"rate_per_min"`
+	// True when clamped by retention.
+	RetentionClamped bool `json:"retention_clamped" toon:"retention_clamped"`
+	// Caveat describing sampling/drop effects on log counts.
+	SamplingNote string `json:"sampling_note" toon:"sampling_note"`
+	// Section status: ok or error.
+	Status string `json:"status" toon:"status"`
+}
+
+// O11yServiceInfoErrors is generated from the Flashduty OpenAPI schema.
+type O11yServiceInfoErrors struct {
+	// Bucket width in milliseconds for error trend counts.
+	BucketMs int64 `json:"bucket_ms" toon:"bucket_ms"`
+	// Count basis: stored.
+	CountBasis string `json:"count_basis" toon:"count_basis"`
+	// Top error groups.
+	Items []O11yServiceErrorGroup `json:"items" toon:"items"`
+	// Failure message when status is error.
+	Message string `json:"message" toon:"message"`
+	// Whether the previous window is fully inside retention.
+	PreviousComplete bool `json:"previous_complete" toon:"previous_complete"`
+	// Failure reason code when status is error.
+	Reason string `json:"reason" toon:"reason"`
+	// Section status: ok or error.
+	Status string `json:"status" toon:"status"`
+}
+
+// O11yServiceInfoInternalErrors is generated from the Flashduty OpenAPI schema.
+type O11yServiceInfoInternalErrors struct {
+	// Baseline comparison.
+	Baseline O11yServiceAsyncBaseline `json:"baseline" toon:"baseline"`
+	// Stored internal error span count.
+	Count float64 `json:"count" toon:"count"`
+	// Count basis: stored.
+	CountBasis string `json:"count_basis" toon:"count_basis"`
+	// Internal error span rate per minute.
+	RatePerMin float64 `json:"rate_per_min" toon:"rate_per_min"`
+	// True when clamped by retention.
+	RetentionClamped bool `json:"retention_clamped" toon:"retention_clamped"`
+	// Caveat describing sampling effects on counts.
+	SamplingNote string `json:"sampling_note" toon:"sampling_note"`
+	// Section status: ok or error.
+	Status string `json:"status" toon:"status"`
+	// Top failing internal operations.
+	TopOperations []O11yServiceInternalErrorOp `json:"top_operations" toon:"top_operations"`
+	// True when operations were truncated.
+	Truncated bool `json:"truncated" toon:"truncated"`
+}
+
+// O11yServiceInfoOperations is generated from the Flashduty OpenAPI schema.
+type O11yServiceInfoOperations struct {
+	// Operation-level RED breakdown.
+	Items []O11yTraceREDGroup `json:"items" toon:"items"`
+	// Failure message when status is error.
+	Message string `json:"message" toon:"message"`
+	// Failure reason code when status is error.
+	Reason string `json:"reason" toon:"reason"`
+	// Section status: ok or error.
+	Status string `json:"status" toon:"status"`
+	// True when more operations exist.
+	Truncated bool `json:"truncated" toon:"truncated"`
+}
+
+// O11yServiceInfoRequest is generated from the Flashduty OpenAPI schema.
+type O11yServiceInfoRequest struct {
+	// Range end (Unix timestamp in milliseconds or relative expression such as now).
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Environment filter; null or omit for all, empty string for unset.
+	Env *string `json:"env,omitempty" toon:"env,omitempty"`
+	// Optional mode; omit or pass overview for the service overview page.
+	Mode string `json:"mode,omitempty" toon:"mode,omitempty"`
+	// Service name (service.name).
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Service namespace (required when mode is overview; empty string for none).
+	ServiceNamespace string `json:"service_namespace,omitempty" toon:"service_namespace,omitempty"`
+	// Range start (Unix timestamp in milliseconds or relative expression such as -1h).
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name used for calendar alignment (default UTC).
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yServiceInfoResponse is generated from the Flashduty OpenAPI schema.
+type O11yServiceInfoResponse struct {
+	// Firing alerts for the service.
+	Alerts O11yServiceInfoAlerts `json:"alerts" toon:"alerts"`
+	// Background/non-entry error hints.
+	AsyncHints O11yServiceInfoAsyncHints `json:"async_hints" toon:"async_hints"`
+	// Top downstream peers.
+	Downstream O11yServiceInfoDownstream `json:"downstream" toon:"downstream"`
+	// Effective range end (Unix timestamp in milliseconds).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Echoed environment filter (null for all).
+	Env string `json:"env" toon:"env"`
+	// Rule-based health assessment.
+	Health O11yServiceHealth `json:"health" toon:"health"`
+	// Operation-level RED breakdown (overview mode, window <= 24h).
+	Operations O11yServiceInfoOperations `json:"operations" toon:"operations"`
+	// RED metrics in the requested window.
+	RED O11yServiceREDSummary `json:"red" toon:"red"`
+	// RED metrics in the same window one day earlier.
+	REDPreviousDay O11yServiceREDSummary `json:"red_previous_day" toon:"red_previous_day"`
+	// Service name.
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Resolved service namespace.
+	ServiceNamespace string `json:"service_namespace" toon:"service_namespace"`
+	// Effective range start (Unix timestamp in milliseconds).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Effective IANA timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Top error groups.
+	TopErrors O11yServiceInfoErrors `json:"top_errors" toon:"top_errors"`
+	// Current version and recent deployments.
+	Version O11yServiceVersionSummary `json:"version" toon:"version"`
+	// RED breakdown across recent versions.
+	Versions O11yServiceInfoVersions `json:"versions" toon:"versions"`
+	// Non-fatal warnings.
+	Warnings []O11yServiceWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yServiceInfoSection is generated from the Flashduty OpenAPI schema.
+type O11yServiceInfoSection struct {
+	// Failure message when status is error.
+	Message string `json:"message" toon:"message"`
+	// Failure reason code when status is error.
+	Reason string `json:"reason" toon:"reason"`
+	// Section status: ok or error.
+	Status string `json:"status" toon:"status"`
+}
+
+// O11yServiceInfoVersions is generated from the Flashduty OpenAPI schema.
+type O11yServiceInfoVersions struct {
+	// Top versions with RED stats.
+	Items []O11yTraceREDGroup `json:"items" toon:"items"`
+	// Failure message when status is error.
+	Message string `json:"message" toon:"message"`
+	// Failure reason code when status is error.
+	Reason string `json:"reason" toon:"reason"`
+	// Section status: ok or error.
+	Status string `json:"status" toon:"status"`
+}
+
+// O11yServiceInsight is generated from the Flashduty OpenAPI schema.
+type O11yServiceInsight struct {
+	// Current metric value.
+	Current float64 `json:"current" toon:"current"`
+	// Deployment time (Unix timestamp in milliseconds).
+	DeployedAt TimestampMilli `json:"deployed_at" toon:"deployed_at"`
+	// Firing alert count for alerts_firing insights.
+	FiringCount int64 `json:"firing_count" toon:"firing_count"`
+	// Highest firing alert severity.
+	HighestSeverity string `json:"highest_severity" toon:"highest_severity"`
+	// Insight kind: alerts_firing, deploy_regression, error_rate_high, error_rate_up, latency_up, or operation_hotspot.
+	Kind string `json:"kind" toon:"kind"`
+	// Compared metric name (e.g., server_fault_rate, error_rate, p95_ms).
+	Measure string `json:"measure" toon:"measure"`
+	// Human-readable explanation of the insight.
+	Message string `json:"message" toon:"message"`
+	// Operation name for operation_hotspot.
+	Operation string `json:"operation" toon:"operation"`
+	// Operation span kind.
+	OperationKind string `json:"operation_kind" toon:"operation_kind"`
+	// Baseline or previous metric value.
+	Previous float64 `json:"previous" toon:"previous"`
+	// Previous service version for deploy_regression.
+	PreviousVersion string `json:"previous_version" toon:"previous_version"`
+	// New service version for deploy_regression.
+	ServiceVersion string `json:"service_version" toon:"service_version"`
+	// Insight severity: warning or critical.
+	Severity string `json:"severity" toon:"severity"`
+	// Share of total change contributed by this operation (0 to 1).
+	Share float64 `json:"share" toon:"share"`
+}
+
+// O11yServiceInternalErrorOp is generated from the Flashduty OpenAPI schema.
+type O11yServiceInternalErrorOp struct {
+	// Stored error span count.
+	Count float64 `json:"count" toon:"count"`
+	// Internal span operation name.
+	Operation string `json:"operation" toon:"operation"`
+}
+
+// O11yServiceListItem is generated from the Flashduty OpenAPI schema.
+type O11yServiceListItem struct {
+	// Firing alert summary.
+	Alerts O11yServiceAlerts `json:"alerts" toon:"alerts"`
+	// Environments observed for the service.
+	Environments []string `json:"environments" toon:"environments"`
+	// Rule-based health assessment.
+	Health O11yServiceHealth `json:"health" toon:"health"`
+	// Last seen time (Unix timestamp in milliseconds).
+	LastSeenAt TimestampMilli `json:"last_seen_at" toon:"last_seen_at"`
+	// RED summary for the service.
+	RED O11yServiceREDSummary `json:"red" toon:"red"`
+	// Mini trend series, or null when omitted or unavailable.
+	Series O11yServiceREDSeries `json:"series" toon:"series"`
+	// Service name (service.name).
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Service namespace (service.namespace).
+	ServiceNamespace string `json:"service_namespace" toon:"service_namespace"`
+	// Version and recent deployment summary.
+	Version O11yServiceVersionSummary `json:"version" toon:"version"`
+}
+
+// O11yServiceListRequest is generated from the Flashduty OpenAPI schema.
+type O11yServiceListRequest struct {
+	// Pagination cursor (only supported when sort_by is name).
+	Cursor string `json:"cursor,omitempty" toon:"cursor,omitempty"`
+	// Range end (Unix timestamp in milliseconds or relative expression such as now).
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Environment filter; null or omit for all, empty string for unset.
+	Env *string `json:"env,omitempty" toon:"env,omitempty"`
+	// Maximum rows to return (1–1000, default 100).
+	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// Substring filter matched against service names.
+	Search string `json:"search,omitempty" toon:"search,omitempty"`
+	// Whether to include mini trend series (default true).
+	Series *bool `json:"series,omitempty" toon:"series,omitempty"`
+	// Namespace filter; null or omit for all, empty string for unset.
+	ServiceNamespace *string `json:"service_namespace,omitempty" toon:"service_namespace,omitempty"`
+	// Restrict results to these 1–100 specific services.
+	Services []O11yServiceRef `json:"services,omitempty" toon:"services,omitempty"`
+	// Sort field: attention (default), name, request_rate, error_rate, or p95.
+	SortBy string `json:"sort_by,omitempty" toon:"sort_by,omitempty"`
+	// Sort direction: asc or desc (not applicable to attention).
+	SortOrder string `json:"sort_order,omitempty" toon:"sort_order,omitempty"`
+	// Range start (Unix timestamp in milliseconds or relative expression such as -1h).
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name used for calendar alignment (default UTC).
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yServiceListResponse is generated from the Flashduty OpenAPI schema.
+type O11yServiceListResponse struct {
+	// Effective range end (Unix timestamp in milliseconds).
+	End TimestampMilli `json:"end" toon:"end"`
+	// All environment candidates in the window before filtering.
+	Environments []string `json:"environments" toon:"environments"`
+	// Matching services.
+	Items []O11yServiceListItem `json:"items" toon:"items"`
+	// All namespace candidates in the window before filtering.
+	Namespaces []string `json:"namespaces" toon:"namespaces"`
+	// Cursor for the next page when sort_by is name.
+	NextCursor string `json:"next_cursor" toon:"next_cursor"`
+	// Effective sort field.
+	SortBy string `json:"sort_by" toon:"sort_by"`
+	// Effective sort direction.
+	SortOrder string `json:"sort_order" toon:"sort_order"`
+	// Effective range start (Unix timestamp in milliseconds).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Effective IANA timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Total matching service count.
+	Total int64 `json:"total" toon:"total"`
+	// Non-fatal warnings.
+	Warnings []O11yServiceWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yServiceMapEdge is generated from the Flashduty OpenAPI schema.
+type O11yServiceMapEdge struct {
+	// Average latency in milliseconds.
+	AvgMs float64 `json:"avg_ms" toon:"avg_ms"`
+	// Total calls on the edge.
+	Calls float64 `json:"calls" toon:"calls"`
+	// Candidate services sharing a load-balanced edge.
+	Candidates []O11yServiceTarget `json:"candidates" toon:"candidates"`
+	// True when edge crosses environments.
+	CrossEnv bool `json:"cross_env" toon:"cross_env"`
+	// True when target environment is unknown.
+	EnvUnconfirmed bool `json:"env_unconfirmed" toon:"env_unconfirmed"`
+	// Error ratio (errors / calls).
+	ErrorRate float64 `json:"error_rate" toon:"error_rate"`
+	// Total errors on the edge.
+	Errors float64 `json:"errors" toon:"errors"`
+	// True for sampled/estimated upstream edges.
+	Estimated bool `json:"estimated" toon:"estimated"`
+	// Attribution evidence source.
+	Evidence string `json:"evidence" toon:"evidence"`
+	// True when the edge represents inference evidence without call volume.
+	EvidenceOnly bool `json:"evidence_only" toon:"evidence_only"`
+	// Peer protocol type.
+	PeerType string `json:"peer_type" toon:"peer_type"`
+	// Observed peer names behind this edge.
+	Peers []string `json:"peers" toon:"peers"`
+	// Calls per second.
+	Rate float64 `json:"rate" toon:"rate"`
+	// Edge resolution state.
+	Resolution string `json:"resolution" toon:"resolution"`
+	// Sample count for estimated upstream edges.
+	SampleCount int64 `json:"sample_count" toon:"sample_count"`
+	// Sample share (0 to 1) for estimated upstream edges.
+	SampleShare float64 `json:"sample_share" toon:"sample_share"`
+	// Sample window start (Unix timestamp in milliseconds).
+	SampledFrom TimestampMilli `json:"sampled_from" toon:"sampled_from"`
+	// Sample window end (Unix timestamp in milliseconds).
+	SampledTo TimestampMilli `json:"sampled_to" toon:"sampled_to"`
+	// Source node ID.
+	Source string `json:"source" toon:"source"`
+	// Target node ID.
+	Target string `json:"target" toon:"target"`
+}
+
+// O11yServiceMapNode is generated from the Flashduty OpenAPI schema.
+type O11yServiceMapNode struct {
+	// Alert summary for service nodes.
+	Alerts O11yServiceAlerts `json:"alerts" toon:"alerts"`
+	// True when the node belongs to a different environment.
+	CrossEnv bool `json:"cross_env" toon:"cross_env"`
+	// Database endpoint string.
+	DBEndpoint string `json:"db_endpoint" toon:"db_endpoint"`
+	// Matched database object instance.
+	DBInstance O11yServiceDBInstance `json:"db_instance" toon:"db_instance"`
+	// Database matching mode.
+	DBMatch string `json:"db_match" toon:"db_match"`
+	// True when DB node matched a configured endpoint.
+	DBViaConfigured bool `json:"db_via_configured" toon:"db_via_configured"`
+	// True when DB node matched by host IP.
+	DBViaHostIP bool `json:"db_via_host_ip" toon:"db_via_host_ip"`
+	// Environment for foreign-environment nodes.
+	Env string `json:"env" toon:"env"`
+	// Observed environments.
+	Environments []string `json:"environments" toon:"environments"`
+	// Health summary for service nodes.
+	Health O11yServiceHealth `json:"health" toon:"health"`
+	// Unique node ID within the map.
+	ID string `json:"id" toon:"id"`
+	// Node kind: service, database, queue, external, or ip.
+	Kind string `json:"kind" toon:"kind"`
+	// Peer name for dependency nodes.
+	Peer string `json:"peer" toon:"peer"`
+	// Peer protocol type (db, mq, rpc, http).
+	PeerType string `json:"peer_type" toon:"peer_type"`
+	// RED summary for service nodes.
+	RED O11yServiceREDSummary `json:"red" toon:"red"`
+	// External HTTP rollup summary.
+	Rollup O11yServiceExternalRollup `json:"rollup" toon:"rollup"`
+	// Service name for service nodes.
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Service namespace for service nodes.
+	ServiceNamespace string `json:"service_namespace" toon:"service_namespace"`
+}
+
+// O11yServiceMapRequest is generated from the Flashduty OpenAPI schema.
+type O11yServiceMapRequest struct {
+	// Range end (Unix timestamp in milliseconds or relative expression such as now).
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Environment filter; null or omit for all, empty string for unset.
+	Env *string `json:"env,omitempty" toon:"env,omitempty"`
+	// Keep top N external HTTP peers per caller and roll up the rest (0 disables rollup).
+	ExternalHTTPTopN *int64 `json:"external_http_top_n,omitempty" toon:"external_http_top_n,omitempty"`
+	// Call hops around service_name: 1 (default) or 2.
+	Hops *int64 `json:"hops,omitempty" toon:"hops,omitempty"`
+	// Optional node kinds filter; allowed values: service, database, queue, external, ip.
+	NodeKinds []string `json:"node_kinds,omitempty" toon:"node_kinds,omitempty"`
+	// Optional center service name for focused map view.
+	ServiceName string `json:"service_name,omitempty" toon:"service_name,omitempty"`
+	// Namespace filter; null or omit for all, empty string for unset.
+	ServiceNamespace *string `json:"service_namespace,omitempty" toon:"service_namespace,omitempty"`
+	// Range start (Unix timestamp in milliseconds or relative expression such as -1h).
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name used for calendar alignment (default UTC).
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yServiceMapResponse is generated from the Flashduty OpenAPI schema.
+type O11yServiceMapResponse struct {
+	// Count basis: weighted.
+	CountBasis string `json:"count_basis" toon:"count_basis"`
+	// True when downstream graph results were truncated.
+	DownstreamTruncated bool `json:"downstream_truncated" toon:"downstream_truncated"`
+	// Map edges.
+	Edges []O11yServiceMapEdge `json:"edges" toon:"edges"`
+	// Effective range end (Unix timestamp in milliseconds).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Echoed environment filter.
+	Env string `json:"env" toon:"env"`
+	// All environment candidates in the window.
+	Environments []string `json:"environments" toon:"environments"`
+	// Effective external HTTP top-N rollup threshold.
+	ExternalHTTPTopN int64 `json:"external_http_top_n" toon:"external_http_top_n"`
+	// Number of edges removed by node_kinds filter.
+	FilteredEdges int64 `json:"filtered_edges" toon:"filtered_edges"`
+	// Number of nodes removed by node_kinds filter.
+	FilteredNodes int64 `json:"filtered_nodes" toon:"filtered_nodes"`
+	// Effective hop count when focused.
+	Hops int64 `json:"hops" toon:"hops"`
+	// All namespace candidates in the window.
+	Namespaces []string `json:"namespaces" toon:"namespaces"`
+	// Normalized node kinds filter.
+	NodeKinds []string `json:"node_kinds" toon:"node_kinds"`
+	// Map nodes.
+	Nodes []O11yServiceMapNode `json:"nodes" toon:"nodes"`
+	// True when lower-priority nodes were trimmed.
+	PriorityTruncated bool `json:"priority_truncated" toon:"priority_truncated"`
+	// Map scope: global, namespace_outgoing, or focused.
+	Scope string `json:"scope" toon:"scope"`
+	// Center service name when focused.
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Echoed namespace filter.
+	ServiceNamespace string `json:"service_namespace" toon:"service_namespace"`
+	// Effective range start (Unix timestamp in milliseconds).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Effective IANA timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Total nodes before node-budget truncation.
+	TotalNodes int64 `json:"total_nodes" toon:"total_nodes"`
+	// True when total_nodes exceeded the map limit.
+	Truncated bool `json:"truncated" toon:"truncated"`
+	// True when upstream samples were truncated.
+	UpstreamTruncated bool `json:"upstream_truncated" toon:"upstream_truncated"`
+	// Non-fatal warnings.
+	Warnings []O11yServiceWarning `json:"warnings" toon:"warnings"`
+	// Weighted sampling threshold coverage.
+	WeightedCoverage float64 `json:"weighted_coverage" toon:"weighted_coverage"`
+}
+
+// O11yServiceObject is generated from the Flashduty OpenAPI schema.
+type O11yServiceObject struct {
+	// Declared object attributes.
+	Attributes map[string]string `json:"attributes" toon:"attributes"`
+	// Data source identifier.
+	DataSource string `json:"data_source" toon:"data_source"`
+	// Observed environments.
+	Environments []string `json:"environments" toon:"environments"`
+	// Object identity key-value labels.
+	Identity map[string]string `json:"identity" toon:"identity"`
+	// Identity key kind.
+	IdentityKind string `json:"identity_kind" toon:"identity_kind"`
+	// Object sub-kind.
+	Kind string `json:"kind" toon:"kind"`
+	// Last seen time (Unix timestamp in milliseconds).
+	LastSeenAt TimestampMilli `json:"last_seen_at" toon:"last_seen_at"`
+	// Object display name.
+	Name string `json:"name" toon:"name"`
+	// Object type identifier.
+	ObjectType string `json:"object_type" toon:"object_type"`
+	// Object health status when available.
+	Status string `json:"status" toon:"status"`
+}
+
+// O11yServiceObjectRef is generated from the Flashduty OpenAPI schema.
+type O11yServiceObjectRef struct {
+	// Data source identifier.
+	DataSource string `json:"data_source" toon:"data_source"`
+	// Object identity key-value labels.
+	Identity map[string]string `json:"identity" toon:"identity"`
+	// Object display name.
+	Name string `json:"name" toon:"name"`
+	// Object type identifier.
+	ObjectType string `json:"object_type" toon:"object_type"`
+}
+
+// O11yServicePod is generated from the Flashduty OpenAPI schema.
+type O11yServicePod struct {
+	// Kubernetes cluster name.
+	Cluster string `json:"cluster" toon:"cluster"`
+	// Containers belonging to the service in this pod.
+	Containers []string `json:"containers" toon:"containers"`
+	// Pod resource golden metrics.
+	Golden []O11yServiceGoldenValue `json:"golden" toon:"golden"`
+	// Kubernetes namespace.
+	Namespace string `json:"namespace" toon:"namespace"`
+	// Kubernetes node name.
+	Node string `json:"node" toon:"node"`
+	// CPU and memory golden metrics of the node host.
+	NodeGolden []O11yServiceGoldenValue `json:"node_golden" toon:"node_golden"`
+	// Host object backing the node, or null.
+	NodeHost O11yServiceObjectRef `json:"node_host" toon:"node_host"`
+	// Recognized K8s pod object, or null.
+	Object O11yServiceObject `json:"object" toon:"object"`
+	// Other services sharing this pod.
+	OtherServices []O11yServiceRef `json:"other_services" toon:"other_services"`
+	// Pod name.
+	Pod string `json:"pod" toon:"pod"`
+	// Stored span count from this pod in the window.
+	Spans int64 `json:"spans" toon:"spans"`
+}
+
+// O11yServicePodListRequest is generated from the Flashduty OpenAPI schema.
+type O11yServicePodListRequest struct {
+	// Range end (Unix timestamp in milliseconds or relative expression such as now).
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Environment filter; null or omit for all, empty string for unset.
+	Env *string `json:"env,omitempty" toon:"env,omitempty"`
+	// Service name (service.name).
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Service namespace (service.namespace); empty string for none.
+	ServiceNamespace string `json:"service_namespace,omitempty" toon:"service_namespace,omitempty"`
+	// Range start (Unix timestamp in milliseconds or relative expression such as -1h).
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name used for calendar alignment (default UTC).
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yServicePodListResponse is generated from the Flashduty OpenAPI schema.
+type O11yServicePodListResponse struct {
+	// Whether the response covers the full requested window and data.
+	Complete bool `json:"complete" toon:"complete"`
+	// Host metrics availability status.
+	HostMetrics string `json:"host_metrics" toon:"host_metrics"`
+	// Hosts running spans without pod attributes.
+	Hosts []O11yServiceHost `json:"hosts" toon:"hosts"`
+	// True when host list exceeded its limit.
+	HostsTruncated bool `json:"hosts_truncated" toon:"hosts_truncated"`
+	// Pods running the service in the window (up to 50).
+	Items []O11yServicePod `json:"items" toon:"items"`
+	// Node metrics availability status.
+	NodeMetrics string `json:"node_metrics" toon:"node_metrics"`
+	// Pod metrics state: ok, no_pod_metrics, or no_k8s_spans.
+	PodMetrics string `json:"pod_metrics" toon:"pod_metrics"`
+	// Aggregated pod CPU and memory series, or null.
+	PodSeries O11yServicePodSeries `json:"pod_series" toon:"pod_series"`
+	// Stored spans with neither pod attributes nor host.id.
+	SpansWithoutHost int64 `json:"spans_without_host" toon:"spans_without_host"`
+	// Stored spans without Kubernetes pod attributes.
+	SpansWithoutPod int64 `json:"spans_without_pod" toon:"spans_without_pod"`
+	// True when more than 50 pods matched.
+	Truncated bool `json:"truncated" toon:"truncated"`
+	// Non-fatal warnings produced while executing the query.
+	Warnings []O11yServiceWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yServicePodSeries is generated from the Flashduty OpenAPI schema.
+type O11yServicePodSeries struct {
+	// Whether the response covers the full requested window and data.
+	Complete bool `json:"complete" toon:"complete"`
+	// CPU and memory series.
+	Metrics []O11yServiceSeriesMetric `json:"metrics" toon:"metrics"`
+	// Number of pods aggregated.
+	Pods int64 `json:"pods" toon:"pods"`
+	// Seconds between series points.
+	Step int64 `json:"step" toon:"step"`
+	// Non-fatal warnings produced while executing the query.
+	Warnings []O11yServiceWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yServiceREDSeries is generated from the Flashduty OpenAPI schema.
+type O11yServiceREDSeries struct {
+	// Error rate per bucket; null when no requests.
+	ErrorRate []float64 `json:"error_rate" toon:"error_rate"`
+	// Request rate per bucket (calls/s).
+	RequestRate []float64 `json:"request_rate" toon:"request_rate"`
+	// Bucket step width in milliseconds.
+	StepMs int64 `json:"step_ms" toon:"step_ms"`
+}
+
+// O11yServiceREDStats is generated from the Flashduty OpenAPI schema.
+type O11yServiceREDStats struct {
+	// Average latency in milliseconds.
+	AvgMs float64 `json:"avg_ms" toon:"avg_ms"`
+	// Total call count in the window.
+	Calls float64 `json:"calls" toon:"calls"`
+	// Client-side error ratio (client_errors / calls).
+	ClientErrorRate float64 `json:"client_error_rate" toon:"client_error_rate"`
+	// Client-side error count when fault classification is complete.
+	ClientErrors float64 `json:"client_errors" toon:"client_errors"`
+	// Error ratio (errors / calls); null when calls is 0.
+	ErrorRate float64 `json:"error_rate" toon:"error_rate"`
+	// Total error call count in the window.
+	Errors float64 `json:"errors" toon:"errors"`
+	// Fault classification coverage: complete, partial, or unavailable.
+	FaultClassification string `json:"fault_classification" toon:"fault_classification"`
+	// P50 latency in milliseconds.
+	P50Ms float64 `json:"p50_ms" toon:"p50_ms"`
+	// P90 latency in milliseconds.
+	P90Ms float64 `json:"p90_ms" toon:"p90_ms"`
+	// P95 latency in milliseconds.
+	P95Ms float64 `json:"p95_ms" toon:"p95_ms"`
+	// P99 latency in milliseconds.
+	P99Ms float64 `json:"p99_ms" toon:"p99_ms"`
+	// Call rate in calls per second.
+	Rate float64 `json:"rate" toon:"rate"`
+	// Server-side fault ratio (server_faults / calls).
+	ServerFaultRate float64 `json:"server_fault_rate" toon:"server_fault_rate"`
+	// Server-side fault count when fault classification is complete.
+	ServerFaults float64 `json:"server_faults" toon:"server_faults"`
+}
+
+// O11yServiceREDSummary is generated from the Flashduty OpenAPI schema.
+type O11yServiceREDSummary struct {
+	// Client error ratio (0 to 1).
+	ClientErrorRate float64 `json:"client_error_rate" toon:"client_error_rate"`
+	// Error ratio (0 to 1).
+	ErrorRate float64 `json:"error_rate" toon:"error_rate"`
+	// Fault classification coverage: complete, partial, or unavailable.
+	FaultClassification string `json:"fault_classification" toon:"fault_classification"`
+	// Failure message when status is error.
+	Message string `json:"message" toon:"message"`
+	// P95 latency in milliseconds.
+	P95Ms float64 `json:"p95_ms" toon:"p95_ms"`
+	// Failure reason code when status is error.
+	Reason string `json:"reason" toon:"reason"`
+	// Request rate in requests per second.
+	RequestRate float64 `json:"request_rate" toon:"request_rate"`
+	// Server fault ratio (0 to 1).
+	ServerFaultRate float64 `json:"server_fault_rate" toon:"server_fault_rate"`
+	// Section status: ok or error.
+	Status string `json:"status" toon:"status"`
+}
+
+// O11yServiceRef is generated from the Flashduty OpenAPI schema.
+type O11yServiceRef struct {
+	// Service name (service.name).
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Service namespace (service.namespace); empty string for none.
+	ServiceNamespace string `json:"service_namespace" toon:"service_namespace"`
+}
+
+// O11yServiceSeriesMetric is generated from the Flashduty OpenAPI schema.
+type O11yServiceSeriesMetric struct {
+	// Average across pods.
+	Avg [][]float64 `json:"avg" toon:"avg"`
+	// Error message when lines are missing or incomplete.
+	Error string `json:"error" toon:"error"`
+	// Display format hint.
+	Format string `json:"format" toon:"format"`
+	// Maximum across pods.
+	Max [][]float64 `json:"max" toon:"max"`
+	// Metric name.
+	Name string `json:"name" toon:"name"`
+	// Query used for avg line.
+	QueryAvg string `json:"query_avg" toon:"query_avg"`
+	// Query used for max line.
+	QueryMax string `json:"query_max" toon:"query_max"`
+	// Metric unit.
+	Unit string `json:"unit" toon:"unit"`
+}
+
+// O11yServiceStarListRequest is generated from the Flashduty OpenAPI schema.
+type O11yServiceStarListRequest struct{}
+
+// O11yServiceStarListResponse is generated from the Flashduty OpenAPI schema.
+type O11yServiceStarListResponse struct {
+	// Currently starred services (up to 100).
+	Items []O11yServiceRef `json:"items" toon:"items"`
+}
+
+// O11yServiceStarRequest is generated from the Flashduty OpenAPI schema.
+type O11yServiceStarRequest struct {
+	// Service name to star or unstar.
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Service namespace (empty string for none).
+	ServiceNamespace string `json:"service_namespace" toon:"service_namespace"`
+	// True to star the service, false to unstar it.
+	Starred *bool `json:"starred,omitempty" toon:"starred,omitempty"`
+}
+
+// O11yServiceTarget is generated from the Flashduty OpenAPI schema.
+type O11yServiceTarget struct {
+	// Observed deployment environment, or null if unknown.
+	Env string `json:"env" toon:"env"`
+	// Target service name.
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Target service namespace.
+	ServiceNamespace string `json:"service_namespace" toon:"service_namespace"`
+}
+
+// O11yServiceVersionSummary is generated from the Flashduty OpenAPI schema.
+type O11yServiceVersionSummary struct {
+	// First observed time of current_version (Unix timestamp in milliseconds), or null.
+	CurrentSince TimestampMilli `json:"current_since" toon:"current_since"`
+	// Current service version.
+	CurrentVersion string `json:"current_version" toon:"current_version"`
+	// Deployments observed in the window.
+	Deploys []O11yServiceDeploy `json:"deploys" toon:"deploys"`
+	// Failure message when status is error.
+	Message string `json:"message" toon:"message"`
+	// Failure reason code when status is error.
+	Reason string `json:"reason" toon:"reason"`
+	// Section status: ok or error.
+	Status string `json:"status" toon:"status"`
+}
+
+// O11yServiceWarning is generated from the Flashduty OpenAPI schema.
+type O11yServiceWarning struct {
+	// Stable warning reason code.
+	Code string `json:"code" toon:"code"`
+	// Optional request or response field path associated with the warning.
+	Field string `json:"field" toon:"field"`
+	// Human-readable warning explanation.
+	Message string `json:"message" toon:"message"`
+}
+
+// O11yTraceAggregateQuery is generated from the Flashduty OpenAPI schema.
+type O11yTraceAggregateQuery struct {
+	Aggregate O11yLogAggregateSpec `json:"aggregate" toon:"aggregate"`
+	// Query alias referenced in formula (e.g. a, b).
+	Name string `json:"name" toon:"name"`
+	// Span search query string.
+	Query string `json:"query,omitempty" toon:"query,omitempty"`
+}
+
+// O11yTraceBreakdownItem is generated from the Flashduty OpenAPI schema.
+type O11yTraceBreakdownItem struct {
+	// Average calls per request.
+	CallsPerRequest float64 `json:"calls_per_request" toon:"calls_per_request"`
+	// True for direct IP calls.
+	IP bool `json:"ip" toon:"ip"`
+	// Item kind: self, peer, or other.
+	Kind string `json:"kind" toon:"kind"`
+	// Average milliseconds spent here per request.
+	MsPerRequest float64 `json:"ms_per_request" toon:"ms_per_request"`
+	// Peer name when not resolved to a service.
+	Peer string `json:"peer" toon:"peer"`
+	// Peer type: db, mq, rpc, or http.
+	PeerType string `json:"peer_type" toon:"peer_type"`
+	// Requests that invoked this item.
+	Requests int64 `json:"requests" toon:"requests"`
+	// Resolved callee service when recognized.
+	Service O11yServiceTarget `json:"service" toon:"service"`
+	// Fraction of average request latency (0 to 1).
+	Share float64 `json:"share" toon:"share"`
+}
+
+// O11yTraceBreakdownResponse is generated from the Flashduty OpenAPI schema.
+type O11yTraceBreakdownResponse struct {
+	// Description of concurrent-call time attribution algorithm.
+	Algorithm string `json:"algorithm" toon:"algorithm"`
+	// Average latency of sampled requests in milliseconds.
+	AvgMs float64 `json:"avg_ms" toon:"avg_ms"`
+	// True when only the latest sample cap was analyzed.
+	Capped bool `json:"capped" toon:"capped"`
+	// Whether the response covers the full requested window and data.
+	Complete bool `json:"complete" toon:"complete"`
+	// Count and quantile basis: pre_sampling, stored, or weighted.
+	CountBasis string `json:"count_basis" toon:"count_basis"`
+	// Oldest Unix timestamp in milliseconds covered when complete is false.
+	CoveredFrom TimestampMilli `json:"covered_from" toon:"covered_from"`
+	// Effective range end (Unix timestamp in milliseconds).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Breakdown items ordered by latency share descending.
+	Items []O11yTraceBreakdownItem `json:"items" toon:"items"`
+	// Operation filter echoed if set.
+	Operation string `json:"operation" toon:"operation"`
+	// Sampled request count.
+	Requests int64 `json:"requests" toon:"requests"`
+	// Earliest sampled request start (Unix timestamp in milliseconds).
+	SampledFrom TimestampMilli `json:"sampled_from" toon:"sampled_from"`
+	// Latest sampled request start (Unix timestamp in milliseconds).
+	SampledTo TimestampMilli `json:"sampled_to" toon:"sampled_to"`
+	// Service name.
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Service namespace.
+	ServiceNamespace string `json:"service_namespace" toon:"service_namespace"`
+	// Whether the query used a full-scan substring search.
+	Slow bool `json:"slow" toon:"slow"`
+	// Effective span set filter: entry, root, or all.
+	SpanSet string `json:"span_set" toon:"span_set"`
+	// Effective range start (Unix timestamp in milliseconds).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Effective IANA timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Non-fatal warnings produced while executing the query.
+	Warnings []O11yServiceWarning `json:"warnings" toon:"warnings"`
+	// Share of spans carrying a valid sampling threshold when count_basis is weighted.
+	WeightedCoverage float64 `json:"weighted_coverage" toon:"weighted_coverage"`
+}
+
+// O11yTraceCalculatedDef is generated from the Flashduty OpenAPI schema.
+type O11yTraceCalculatedDef struct {
+	// Calculated field expression.
+	Expr string `json:"expr" toon:"expr"`
+	// Calculated field name.
+	Name string `json:"name" toon:"name"`
+}
+
+// O11yTraceChange is generated from the Flashduty OpenAPI schema.
+type O11yTraceChange struct {
+	// Deployment details when type is deploy.
+	Deploy O11yTraceDeployChange `json:"deploy" toon:"deploy"`
+	// Deployment environment name.
+	Env string `json:"env" toon:"env"`
+	// Change marker time (Unix timestamp in milliseconds).
+	Timestamp TimestampMilli `json:"timestamp" toon:"timestamp"`
+	// Change marker type: deploy.
+	Type string `json:"type" toon:"type"`
+}
+
+// O11yTraceChangeListResponse is generated from the Flashduty OpenAPI schema.
+type O11yTraceChangeListResponse struct {
+	// Whether the response covers the full requested window and data.
+	Complete bool `json:"complete" toon:"complete"`
+	// Count and quantile basis: pre_sampling, stored, or weighted.
+	CountBasis string `json:"count_basis" toon:"count_basis"`
+	// Oldest Unix timestamp in milliseconds covered when complete is false.
+	CoveredFrom TimestampMilli `json:"covered_from" toon:"covered_from"`
+	// Effective range end (Unix timestamp in milliseconds).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Change markers ordered oldest first.
+	Items []O11yTraceChange `json:"items" toon:"items"`
+	// Service name.
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Service namespace.
+	ServiceNamespace string `json:"service_namespace" toon:"service_namespace"`
+	// Whether the query used a full-scan substring search.
+	Slow bool `json:"slow" toon:"slow"`
+	// Effective span set filter: entry, root, or all.
+	SpanSet string `json:"span_set" toon:"span_set"`
+	// Effective range start (Unix timestamp in milliseconds).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Effective IANA timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// True when more than 1000 changes existed.
+	Truncated bool `json:"truncated" toon:"truncated"`
+	// Non-fatal warnings produced while executing the query.
+	Warnings []O11yServiceWarning `json:"warnings" toon:"warnings"`
+	// Share of spans carrying a valid sampling threshold when count_basis is weighted.
+	WeightedCoverage float64 `json:"weighted_coverage" toon:"weighted_coverage"`
+}
+
+// O11yTraceCompareItem is generated from the Flashduty OpenAPI schema.
+type O11yTraceCompareItem struct {
+	// Attribute or field name.
+	Attribute string `json:"attribute" toon:"attribute"`
+	// Matching count in focus requests.
+	FocusCount float64 `json:"focus_count" toon:"focus_count"`
+	// Share within focus requests (0 to 1).
+	FocusShare float64 `json:"focus_share" toon:"focus_share"`
+	// Human-readable comparison summary.
+	Message string `json:"message" toon:"message"`
+	// Matching count in baseline requests.
+	RestCount float64 `json:"rest_count" toon:"rest_count"`
+	// Share within baseline requests (0 to 1).
+	RestShare float64 `json:"rest_share" toon:"rest_share"`
+	// Other attributes matching the exact same request subset.
+	Same []string `json:"same" toon:"same"`
+	// Attribute scope: resource or span.
+	Scope string `json:"scope" toon:"scope"`
+	// Attribute value.
+	Value string `json:"value" toon:"value"`
+}
+
+// O11yTraceCompareRequest is generated from the Flashduty OpenAPI schema.
+type O11yTraceCompareRequest struct {
+	// Range end (Unix timestamp in milliseconds or relative expression such as now).
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Environment filter; null or omit for all, empty string for unset.
+	Env *string `json:"env,omitempty" toon:"env,omitempty"`
+	// Comparison focus: errors or slow.
+	Focus string `json:"focus" toon:"focus"`
+	// Optional operation span name filter.
+	Operation string `json:"operation,omitempty" toon:"operation,omitempty"`
+	// Slow-request threshold percentile when focus is slow: 90, 95 (default), or 99.
+	Percentile int64 `json:"percentile,omitempty" toon:"percentile,omitempty"`
+	// Service name (service.name).
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Service namespace; null to auto-resolve, empty string for none.
+	ServiceNamespace *string `json:"service_namespace,omitempty" toon:"service_namespace,omitempty"`
+	// Range start (Unix timestamp in milliseconds or relative expression such as -1h).
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// Explicit slow-request threshold in milliseconds (overrides percentile when >0).
+	ThresholdMs float64 `json:"threshold_ms,omitempty" toon:"threshold_ms,omitempty"`
+	// IANA timezone name used for calendar alignment (default UTC).
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yTraceCompareResponse is generated from the Flashduty OpenAPI schema.
+type O11yTraceCompareResponse struct {
+	// True when only the latest sample cap was compared.
+	Capped bool `json:"capped" toon:"capped"`
+	// Whether the response covers the full requested window and data.
+	Complete bool `json:"complete" toon:"complete"`
+	// Count and quantile basis: pre_sampling, stored, or weighted.
+	CountBasis string `json:"count_basis" toon:"count_basis"`
+	// Oldest Unix timestamp in milliseconds covered when complete is false.
+	CoveredFrom TimestampMilli `json:"covered_from" toon:"covered_from"`
+	// Effective range end (Unix timestamp in milliseconds).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Comparison focus: errors or slow.
+	Focus string `json:"focus" toon:"focus"`
+	// Requests in the focus group.
+	FocusRequests int64 `json:"focus_requests" toon:"focus_requests"`
+	// Differentiating attribute values ordered by divergence.
+	Items []O11yTraceCompareItem `json:"items" toon:"items"`
+	// Operation filter echoed if set.
+	Operation string `json:"operation" toon:"operation"`
+	// Percentile used to derive threshold_ms (0 when explicit).
+	Percentile int64 `json:"percentile" toon:"percentile"`
+	// Total sampled requests compared.
+	Requests int64 `json:"requests" toon:"requests"`
+	// Earliest sampled request start (Unix timestamp in milliseconds).
+	SampledFrom TimestampMilli `json:"sampled_from" toon:"sampled_from"`
+	// Latest sampled request start (Unix timestamp in milliseconds).
+	SampledTo TimestampMilli `json:"sampled_to" toon:"sampled_to"`
+	// Service name.
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Service namespace.
+	ServiceNamespace string `json:"service_namespace" toon:"service_namespace"`
+	// Whether the query used a full-scan substring search.
+	Slow bool `json:"slow" toon:"slow"`
+	// Effective span set filter: entry, root, or all.
+	SpanSet string `json:"span_set" toon:"span_set"`
+	// Effective range start (Unix timestamp in milliseconds).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Effective slow-request threshold in milliseconds.
+	ThresholdMs float64 `json:"threshold_ms" toon:"threshold_ms"`
+	// Effective IANA timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Non-fatal warnings produced while executing the query.
+	Warnings []O11yServiceWarning `json:"warnings" toon:"warnings"`
+	// Share of spans carrying a valid sampling threshold when count_basis is weighted.
+	WeightedCoverage float64 `json:"weighted_coverage" toon:"weighted_coverage"`
+}
+
+// O11yTraceDeployChange is generated from the Flashduty OpenAPI schema.
+type O11yTraceDeployChange struct {
+	// Last seen time for this version (Unix timestamp in milliseconds).
+	LastSeenAt TimestampMilli `json:"last_seen_at" toon:"last_seen_at"`
+	// Previously observed version in the same environment, or null.
+	PreviousVersion string `json:"previous_version" toon:"previous_version"`
+	// Newly observed service version.
+	ServiceVersion string `json:"service_version" toon:"service_version"`
+	// Stored span count for this version so far (0 if seen only pre-sampling).
+	Spans int64 `json:"spans" toon:"spans"`
+}
+
+// O11yTraceDownstream is generated from the Flashduty OpenAPI schema.
+type O11yTraceDownstream struct {
+	// Average latency in milliseconds.
+	AvgMs float64 `json:"avg_ms" toon:"avg_ms"`
+	// Total call count.
+	Calls float64 `json:"calls" toon:"calls"`
+	// Error ratio (errors / calls).
+	ErrorRate float64 `json:"error_rate" toon:"error_rate"`
+	// Total error count.
+	Errors float64 `json:"errors" toon:"errors"`
+	// Whether counts are estimated (kept false for conserved totals).
+	Estimated bool `json:"estimated" toon:"estimated"`
+	// Attribution evidence source: paired, address_book, or mixed.
+	Evidence string `json:"evidence" toon:"evidence"`
+	// True for calls made directly by IP address.
+	IP bool `json:"ip" toon:"ip"`
+	// P50 latency in milliseconds.
+	P50Ms float64 `json:"p50_ms" toon:"p50_ms"`
+	// P90 latency in milliseconds.
+	P90Ms float64 `json:"p90_ms" toon:"p90_ms"`
+	// P95 latency in milliseconds.
+	P95Ms float64 `json:"p95_ms" toon:"p95_ms"`
+	// P99 latency in milliseconds.
+	P99Ms float64 `json:"p99_ms" toon:"p99_ms"`
+	// Peer address or declared name (empty for IP rollup or unknown peer).
+	Peer string `json:"peer" toon:"peer"`
+	// Peer protocol type: db, mq, rpc, or http.
+	PeerType string `json:"peer_type" toon:"peer_type"`
+	// Call rate in calls per second.
+	Rate float64 `json:"rate" toon:"rate"`
+	// Peer resolution state: resolved, inferred, multiple, unresolved, not_applicable, or unchecked.
+	Resolution string `json:"resolution" toon:"resolution"`
+	// Sample window start for IP rows (Unix timestamp in milliseconds).
+	SampledFrom TimestampMilli `json:"sampled_from" toon:"sampled_from"`
+	// Sample window end for IP rows (Unix timestamp in milliseconds).
+	SampledTo TimestampMilli `json:"sampled_to" toon:"sampled_to"`
+	// Instrumented services matched to this peer.
+	Services []O11yServiceTarget `json:"services" toon:"services"`
+}
+
+// O11yTraceDownstreamResponse is generated from the Flashduty OpenAPI schema.
+type O11yTraceDownstreamResponse struct {
+	// Whether the response covers the full requested window and data.
+	Complete bool `json:"complete" toon:"complete"`
+	// Count and quantile basis: pre_sampling, stored, or weighted.
+	CountBasis string `json:"count_basis" toon:"count_basis"`
+	// Oldest Unix timestamp in milliseconds covered when complete is false.
+	CoveredFrom TimestampMilli `json:"covered_from" toon:"covered_from"`
+	// Effective range end (Unix timestamp in milliseconds).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Downstream peers ordered by call count descending.
+	Items []O11yTraceDownstream `json:"items" toon:"items"`
+	// Service name.
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Service namespace.
+	ServiceNamespace string `json:"service_namespace" toon:"service_namespace"`
+	// Whether the query used a full-scan substring search.
+	Slow bool `json:"slow" toon:"slow"`
+	// Effective span set filter: entry, root, or all.
+	SpanSet string `json:"span_set" toon:"span_set"`
+	// Effective range start (Unix timestamp in milliseconds).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Effective IANA timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// True when more than 200 peers existed.
+	Truncated bool `json:"truncated" toon:"truncated"`
+	// Non-fatal warnings produced while executing the query.
+	Warnings []O11yServiceWarning `json:"warnings" toon:"warnings"`
+	// Share of spans carrying a valid sampling threshold when count_basis is weighted.
+	WeightedCoverage float64 `json:"weighted_coverage" toon:"weighted_coverage"`
+}
+
+// O11yTraceFacetKey is generated from the Flashduty OpenAPI schema.
+type O11yTraceFacetKey struct {
+	// Sampled rows containing this key.
+	Count int64 `json:"count" toon:"count"`
+	// Field name usable in search queries.
+	Field string `json:"field" toon:"field"`
+	// Raw attribute key name.
+	Key string `json:"key" toon:"key"`
+	// Key kind: resource or attr.
+	Kind string `json:"kind" toon:"kind"`
+	// Dominant value type: string, number, or bool.
+	Type string `json:"type" toon:"type"`
+}
+
+// O11yTraceFacetValue is generated from the Flashduty OpenAPI schema.
+type O11yTraceFacetValue struct {
+	// Sampled occurrence count.
+	Count int64 `json:"count" toon:"count"`
+	// Field value.
+	Value string `json:"value" toon:"value"`
+}
+
+// O11yTraceGroupBy is generated from the Flashduty OpenAPI schema.
+type O11yTraceGroupBy struct {
+	// Optional numeric bucket width.
+	Bucket *float64 `json:"bucket,omitempty" toon:"bucket,omitempty"`
+	// Field name to group by.
+	Field string `json:"field" toon:"field"`
+}
+
+// O11yTraceHistogramBucket is generated from the Flashduty OpenAPI schema.
+type O11yTraceHistogramBucket struct {
+	// Matching span count in this bucket.
+	Count int64 `json:"count" toon:"count"`
+	// Per-status span counts when breakdown is status.
+	Statuses map[string]int64 `json:"statuses" toon:"statuses"`
+	// Bucket start (Unix timestamp in milliseconds).
+	Timestamp TimestampMilli `json:"timestamp" toon:"timestamp"`
+}
+
+// O11yTraceInfoRequest is generated from the Flashduty OpenAPI schema.
+type O11yTraceInfoRequest struct {
+	// Maximum spans to return (default 10000, max 50000).
+	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// 32-character hexadecimal trace ID.
+	TraceID string `json:"trace_id" toon:"trace_id"`
+}
+
+// O11yTraceInfoResponse is generated from the Flashduty OpenAPI schema.
+type O11yTraceInfoResponse struct {
+	// Whether the response covers the full requested window and data.
+	Complete bool `json:"complete" toon:"complete"`
+	// Latest span end time (Unix timestamp in milliseconds).
+	End TimestampMilli `json:"end" toon:"end"`
+	// True when error summaries exceeded their byte budget.
+	ErrorSummaryTruncated bool `json:"error_summary_truncated" toon:"error_summary_truncated"`
+	// True when at least one span has missing_parent=true.
+	HasMissingParents bool `json:"has_missing_parents" toon:"has_missing_parents"`
+	// Waterfall spans ordered by start time.
+	Spans []O11yTraceWaterfallSpan `json:"spans" toon:"spans"`
+	// Earliest span start time (Unix timestamp in milliseconds).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Total distinct spans in the trace.
+	TotalSpans int64 `json:"total_spans" toon:"total_spans"`
+	// Normalized lowercase trace ID.
+	TraceID string `json:"trace_id" toon:"trace_id"`
+	// True when spans were truncated by limit or byte budget.
+	Truncated bool `json:"truncated" toon:"truncated"`
+	// Non-fatal warnings produced while executing the query.
+	Warnings []O11yServiceWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yTraceLogRow is generated from the Flashduty OpenAPI schema.
+type O11yTraceLogRow struct {
+	// Merged log attributes (string, number, bool).
+	Attributes map[string]any `json:"attributes" toon:"attributes"`
+	// Log body message.
+	Body string `json:"body" toon:"body"`
+	// Log row ID.
+	ID string `json:"id" toon:"id"`
+	// OTel resource attributes.
+	Resource map[string]string `json:"resource" toon:"resource"`
+	// Service name.
+	Service string `json:"service" toon:"service"`
+	// Service namespace.
+	ServiceNamespace string `json:"service_namespace" toon:"service_namespace"`
+	// Service version.
+	ServiceVersion string `json:"service_version" toon:"service_version"`
+	// OTel severity number.
+	SeverityNumber int64 `json:"severity_number" toon:"severity_number"`
+	// Original severity text.
+	SeverityText string `json:"severity_text" toon:"severity_text"`
+	// Span ID.
+	SpanID string `json:"span_id" toon:"span_id"`
+	// Normalized log level name.
+	Status string `json:"status" toon:"status"`
+	// Log timestamp (Unix timestamp in milliseconds, UTC).
+	Timestamp TimestampMilli `json:"timestamp" toon:"timestamp"`
+	// Trace ID.
+	TraceID string `json:"trace_id" toon:"trace_id"`
+}
+
+// O11yTraceLogsRequest is generated from the Flashduty OpenAPI schema.
+type O11yTraceLogsRequest struct {
+	// Pagination cursor.
+	Cursor string `json:"cursor,omitempty" toon:"cursor,omitempty"`
+	// Widen the lookup window from ±5 minutes to ±1 hour around the trace.
+	Expand bool `json:"expand,omitempty" toon:"expand,omitempty"`
+	// Maximum log rows per page.
+	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// Fallback span start time (Unix timestamp in milliseconds or RFC3339) when trace cannot be located.
+	SpanTime *int64 `json:"span_time,omitempty" toon:"span_time,omitempty"`
+	// IANA timezone for parsing span_time.
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+	// 32-character hexadecimal trace ID.
+	TraceID string `json:"trace_id" toon:"trace_id"`
+}
+
+// O11yTraceLogsResponse is generated from the Flashduty OpenAPI schema.
+type O11yTraceLogsResponse struct {
+	// Whether the response covers the full requested window and data.
+	Complete bool `json:"complete" toon:"complete"`
+	// Count and quantile basis: pre_sampling, stored, or weighted.
+	CountBasis string `json:"count_basis" toon:"count_basis"`
+	// Oldest Unix timestamp in milliseconds covered when complete is false.
+	CoveredFrom TimestampMilli `json:"covered_from" toon:"covered_from"`
+	// Effective range end (Unix timestamp in milliseconds).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Correlated log rows.
+	Items []O11yTraceLogRow `json:"items" toon:"items"`
+	// Cursor for the next page.
+	NextCursor string `json:"next_cursor" toon:"next_cursor"`
+	// Whether the query used a full-scan substring search.
+	Slow bool `json:"slow" toon:"slow"`
+	// Effective span set filter: entry, root, or all.
+	SpanSet string `json:"span_set" toon:"span_set"`
+	// Effective range start (Unix timestamp in milliseconds).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Effective IANA timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Non-fatal warnings produced while executing the query.
+	Warnings []O11yServiceWarning `json:"warnings" toon:"warnings"`
+	// Share of spans carrying a valid sampling threshold when count_basis is weighted.
+	WeightedCoverage float64 `json:"weighted_coverage" toon:"weighted_coverage"`
+	// Time window basis used: trace or span.
+	Window string `json:"window" toon:"window"`
+}
+
+// O11yTraceREDGroup is generated from the Flashduty OpenAPI schema.
+type O11yTraceREDGroup struct {
+	// Average latency in milliseconds.
+	AvgMs float64 `json:"avg_ms" toon:"avg_ms"`
+	// Total call count.
+	Calls float64 `json:"calls" toon:"calls"`
+	// Error ratio (errors / calls).
+	ErrorRate float64 `json:"error_rate" toon:"error_rate"`
+	// Total error count.
+	Errors float64 `json:"errors" toon:"errors"`
+	// Operation span kind (server or consumer).
+	Kind string `json:"kind" toon:"kind"`
+	// Operation span name when split by name.
+	Name string `json:"name" toon:"name"`
+	// P50 latency in milliseconds.
+	P50Ms float64 `json:"p50_ms" toon:"p50_ms"`
+	// P90 latency in milliseconds.
+	P90Ms float64 `json:"p90_ms" toon:"p90_ms"`
+	// P95 latency in milliseconds.
+	P95Ms float64 `json:"p95_ms" toon:"p95_ms"`
+	// P99 latency in milliseconds.
+	P99Ms float64 `json:"p99_ms" toon:"p99_ms"`
+	// Time-series points (only for split_by service_version).
+	Points []O11yTraceREDPoint `json:"points" toon:"points"`
+	// Call rate in calls per second.
+	Rate float64 `json:"rate" toon:"rate"`
+	// Service version when split by service_version.
+	ServiceVersion string `json:"service_version" toon:"service_version"`
+}
+
+// O11yTraceREDLatencyBin is generated from the Flashduty OpenAPI schema.
+type O11yTraceREDLatencyBin struct {
+	// Total calls in this bin.
+	Calls float64 `json:"calls" toon:"calls"`
+	// Error calls in this bin.
+	Errors float64 `json:"errors" toon:"errors"`
+	// Inclusive lower latency bound in milliseconds.
+	LowerMs float64 `json:"lower_ms" toon:"lower_ms"`
+	// Exclusive upper latency bound in milliseconds.
+	UpperMs float64 `json:"upper_ms" toon:"upper_ms"`
+}
+
+// O11yTraceREDPoint is generated from the Flashduty OpenAPI schema.
+type O11yTraceREDPoint struct {
+	// Average latency in milliseconds.
+	AvgMs float64 `json:"avg_ms" toon:"avg_ms"`
+	// Total call count in the bucket.
+	Calls float64 `json:"calls" toon:"calls"`
+	// Client-side error ratio.
+	ClientErrorRate float64 `json:"client_error_rate" toon:"client_error_rate"`
+	// Client-side error count.
+	ClientErrors float64 `json:"client_errors" toon:"client_errors"`
+	// Error ratio (errors / calls).
+	ErrorRate float64 `json:"error_rate" toon:"error_rate"`
+	// Total error call count in the bucket.
+	Errors float64 `json:"errors" toon:"errors"`
+	// Fault classification coverage: complete, partial, or unavailable.
+	FaultClassification string `json:"fault_classification" toon:"fault_classification"`
+	// P50 latency in milliseconds.
+	P50Ms float64 `json:"p50_ms" toon:"p50_ms"`
+	// P90 latency in milliseconds.
+	P90Ms float64 `json:"p90_ms" toon:"p90_ms"`
+	// P95 latency in milliseconds.
+	P95Ms float64 `json:"p95_ms" toon:"p95_ms"`
+	// P99 latency in milliseconds.
+	P99Ms float64 `json:"p99_ms" toon:"p99_ms"`
+	// Call rate in calls per second.
+	Rate float64 `json:"rate" toon:"rate"`
+	// Server-side fault ratio.
+	ServerFaultRate float64 `json:"server_fault_rate" toon:"server_fault_rate"`
+	// Server-side fault count.
+	ServerFaults float64 `json:"server_faults" toon:"server_faults"`
+	// Bucket start (Unix timestamp in milliseconds).
+	Timestamp TimestampMilli `json:"timestamp" toon:"timestamp"`
+}
+
+// O11yTraceRangeBucket is generated from the Flashduty OpenAPI schema.
+type O11yTraceRangeBucket struct {
+	// Sampled values in this bucket.
+	Count int64 `json:"count" toon:"count"`
+	// Bucket lower bound.
+	From float64 `json:"from" toon:"from"`
+	// Bucket upper bound.
+	To float64 `json:"to" toon:"to"`
+}
+
+// O11yTraceSeriesGroup is generated from the Flashduty OpenAPI schema.
+type O11yTraceSeriesGroup struct {
+	// Time-series points.
+	Points []O11yTraceSeriesPoint `json:"points" toon:"points"`
+	// Per-query time-series points keyed by query name.
+	QueryPoints map[string][]O11yTraceSeriesPoint `json:"query_points" toon:"query_points"`
+	// Per-query aggregate values keyed by query name.
+	QueryValues map[string]float64 `json:"query_values" toon:"query_values"`
+	// Aggregate value over the whole range.
+	Value float64 `json:"value" toon:"value"`
+	// Group key values matching group_by order.
+	Values []string `json:"values" toon:"values"`
+}
+
+// O11yTraceSeriesSummary is generated from the Flashduty OpenAPI schema.
+type O11yTraceSeriesSummary struct {
+	// Per-query total aggregate values keyed by query name.
+	QueryValues map[string]float64 `json:"query_values" toon:"query_values"`
+	// Total aggregate value over all groups.
+	Value float64 `json:"value" toon:"value"`
+}
+
+// O11yTraceServiceFilterRequest is generated from the Flashduty OpenAPI schema.
+type O11yTraceServiceFilterRequest struct {
+	// Range end (Unix timestamp in milliseconds or relative expression such as now).
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Environment filter; null or omit for all, empty string for unset.
+	Env *string `json:"env,omitempty" toon:"env,omitempty"`
+	// Service name (service.name).
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Service namespace; null to auto-resolve, empty string for none.
+	ServiceNamespace *string `json:"service_namespace,omitempty" toon:"service_namespace,omitempty"`
+	// Range start (Unix timestamp in milliseconds or relative expression such as -1h).
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name used for calendar alignment (default UTC).
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yTraceServiceREDRequest is generated from the Flashduty OpenAPI schema.
+type O11yTraceServiceREDRequest struct {
+	// Include latency distribution histogram bins (only without split_by).
+	Distribution bool `json:"distribution,omitempty" toon:"distribution,omitempty"`
+	// Return only latency distribution bins without time-series points.
+	DistributionOnly bool `json:"distribution_only,omitempty" toon:"distribution_only,omitempty"`
+	// Range end (Unix timestamp in milliseconds or relative expression such as now).
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Environment filter; null or omit for all, empty string for unset.
+	Env *string `json:"env,omitempty" toon:"env,omitempty"`
+	// Optional span operation name filter.
+	Operation string `json:"operation,omitempty" toon:"operation,omitempty"`
+	// Optional operation kind: server or consumer.
+	OperationKind string `json:"operation_kind,omitempty" toon:"operation_kind,omitempty"`
+	// Service name (service.name).
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Service namespace; null to auto-resolve, empty string for none.
+	ServiceNamespace *string `json:"service_namespace,omitempty" toon:"service_namespace,omitempty"`
+	// Version filter; null for all, empty string for unset.
+	ServiceVersion *string `json:"service_version,omitempty" toon:"service_version,omitempty"`
+	// Omit per-version time-series points when split_by is service_version.
+	SkipPoints bool `json:"skip_points,omitempty" toon:"skip_points,omitempty"`
+	// Optional grouping dimension: name or service_version.
+	SplitBy string `json:"split_by,omitempty" toon:"split_by,omitempty"`
+	// Range start (Unix timestamp in milliseconds or relative expression such as -1h).
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// Bucket step in whole-minute seconds (0 for automatic, max 86400).
+	Step int64 `json:"step,omitempty" toon:"step,omitempty"`
+	// IANA timezone name used for calendar alignment (default UTC).
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yTraceServiceREDResponse is generated from the Flashduty OpenAPI schema.
+type O11yTraceServiceREDResponse struct {
+	// Whether the response covers the full requested window and data.
+	Complete bool `json:"complete" toon:"complete"`
+	// Count and quantile basis: pre_sampling, stored, or weighted.
+	CountBasis string `json:"count_basis" toon:"count_basis"`
+	// Oldest Unix timestamp in milliseconds covered when complete is false.
+	CoveredFrom TimestampMilli `json:"covered_from" toon:"covered_from"`
+	// Latency distribution histogram bins.
+	Distribution []O11yTraceREDLatencyBin `json:"distribution" toon:"distribution"`
+	// Effective range end (Unix timestamp in milliseconds).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Grouped RED stats when split_by is set.
+	Groups []O11yTraceREDGroup `json:"groups" toon:"groups"`
+	// Time-series RED points when split_by is empty.
+	Points []O11yTraceREDPoint `json:"points" toon:"points"`
+	// Service name.
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Service namespace.
+	ServiceNamespace string `json:"service_namespace" toon:"service_namespace"`
+	// Whether the query used a full-scan substring search.
+	Slow bool `json:"slow" toon:"slow"`
+	// Effective span set filter: entry, root, or all.
+	SpanSet string `json:"span_set" toon:"span_set"`
+	// Effective range start (Unix timestamp in milliseconds).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Effective bucket step in seconds.
+	Step int64 `json:"step" toon:"step"`
+	// Effective IANA timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// True when groups were truncated.
+	Truncated bool `json:"truncated" toon:"truncated"`
+	// Non-fatal warnings produced while executing the query.
+	Warnings []O11yServiceWarning `json:"warnings" toon:"warnings"`
+	// Share of spans carrying a valid sampling threshold when count_basis is weighted.
+	WeightedCoverage float64 `json:"weighted_coverage" toon:"weighted_coverage"`
+}
+
+// O11yTraceServiceSampleRequest is generated from the Flashduty OpenAPI schema.
+type O11yTraceServiceSampleRequest struct {
+	// Range end (Unix timestamp in milliseconds or relative expression such as now).
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Environment filter; null or omit for all, empty string for unset.
+	Env *string `json:"env,omitempty" toon:"env,omitempty"`
+	// Optional operation span name filter.
+	Operation string `json:"operation,omitempty" toon:"operation,omitempty"`
+	// Service name (service.name).
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Service namespace; null to auto-resolve, empty string for none.
+	ServiceNamespace *string `json:"service_namespace,omitempty" toon:"service_namespace,omitempty"`
+	// Range start (Unix timestamp in milliseconds or relative expression such as -1h).
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name used for calendar alignment (default UTC).
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yTraceSpanAggregateRequest is generated from the Flashduty OpenAPI schema.
+type O11yTraceSpanAggregateRequest struct {
+	// Calculated field definitions.
+	Calculated []O11yTraceCalculatedDef `json:"calculated,omitempty" toon:"calculated,omitempty"`
+	// Range end (Unix timestamp in milliseconds or relative expression such as now).
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Optional arithmetic formula combining named queries.
+	Formula string `json:"formula,omitempty" toon:"formula,omitempty"`
+	// Grouping dimensions.
+	GroupBy []O11yTraceGroupBy `json:"group_by,omitempty" toon:"group_by,omitempty"`
+	// Maximum groups to return.
+	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// Return only time-series points when step is set and group_by is empty.
+	PointsOnly bool `json:"points_only,omitempty" toon:"points_only,omitempty"`
+	// One or more named aggregation queries.
+	Queries []O11yTraceAggregateQuery `json:"queries" toon:"queries"`
+	// Sort direction: desc (default) or asc.
+	SortOrder string `json:"sort_order,omitempty" toon:"sort_order,omitempty"`
+	// Span set filter: entry (default), root, or all.
+	SpanSet string `json:"span_set,omitempty" toon:"span_set,omitempty"`
+	// Range start (Unix timestamp in milliseconds or relative expression such as -1h).
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// Step in seconds (omit/null for summary only, 0 for automatic).
+	Step *int64 `json:"step,omitempty" toon:"step,omitempty"`
+	// IANA timezone name used for calendar alignment (default UTC).
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yTraceSpanAggregateResponse is generated from the Flashduty OpenAPI schema.
+type O11yTraceSpanAggregateResponse struct {
+	// Whether the response covers the full requested window and data.
+	Complete bool `json:"complete" toon:"complete"`
+	// Count and quantile basis: pre_sampling, stored, or weighted.
+	CountBasis string `json:"count_basis" toon:"count_basis"`
+	// Oldest Unix timestamp in milliseconds covered when complete is false.
+	CoveredFrom TimestampMilli `json:"covered_from" toon:"covered_from"`
+	// Effective range end (Unix timestamp in milliseconds).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Total groups that produced a value.
+	GroupCount int64 `json:"group_count" toon:"group_count"`
+	// Top groups ordered by value.
+	Groups []O11yTraceSeriesGroup `json:"groups" toon:"groups"`
+	// Aggregated bucket for remaining groups beyond limit.
+	Other O11yTraceSeriesGroup `json:"other" toon:"other"`
+	// Whether the query used a full-scan substring search.
+	Slow bool `json:"slow" toon:"slow"`
+	// Effective span set filter: entry, root, or all.
+	SpanSet string `json:"span_set" toon:"span_set"`
+	// Effective range start (Unix timestamp in milliseconds).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Effective step in seconds (omitted for summary-only queries).
+	Step int64 `json:"step" toon:"step"`
+	// Effective IANA timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Additive totals across all groups.
+	Total O11yTraceSeriesSummary `json:"total" toon:"total"`
+	// Unit for values (e.g. ms for span duration aggregates).
+	Unit string `json:"unit" toon:"unit"`
+	// Non-fatal warnings produced while executing the query.
+	Warnings []O11yServiceWarning `json:"warnings" toon:"warnings"`
+	// Share of spans carrying a valid sampling threshold when count_basis is weighted.
+	WeightedCoverage float64 `json:"weighted_coverage" toon:"weighted_coverage"`
+}
+
+// O11yTraceSpanEvent is generated from the Flashduty OpenAPI schema.
+type O11yTraceSpanEvent struct {
+	// Event attributes.
+	Attributes map[string]string `json:"attributes" toon:"attributes"`
+	// Event name.
+	Name string `json:"name" toon:"name"`
+	// Event time (Unix timestamp in milliseconds, UTC).
+	Timestamp TimestampMilli `json:"timestamp" toon:"timestamp"`
+}
+
+// O11yTraceSpanFacetKeysRequest is generated from the Flashduty OpenAPI schema.
+type O11yTraceSpanFacetKeysRequest struct {
+	// Range end (Unix timestamp in milliseconds or relative expression such as now).
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Maximum keys to return (default 100).
+	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// Optional span search query string.
+	Query string `json:"query,omitempty" toon:"query,omitempty"`
+	// Span set filter: entry (default), root, or all.
+	SpanSet string `json:"span_set,omitempty" toon:"span_set,omitempty"`
+	// Range start (Unix timestamp in milliseconds or relative expression such as -1h).
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name used for calendar alignment (default UTC).
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yTraceSpanFacetKeysResponse is generated from the Flashduty OpenAPI schema.
+type O11yTraceSpanFacetKeysResponse struct {
+	// True when key counts are approximate.
+	Approximate bool `json:"approximate" toon:"approximate"`
+	// Whether the response covers the full requested window and data.
+	Complete bool `json:"complete" toon:"complete"`
+	// Count and quantile basis: pre_sampling, stored, or weighted.
+	CountBasis string `json:"count_basis" toon:"count_basis"`
+	// Oldest Unix timestamp in milliseconds covered when complete is false.
+	CoveredFrom TimestampMilli `json:"covered_from" toon:"covered_from"`
+	// Effective range end (Unix timestamp in milliseconds).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Discovered facet keys ordered by frequency.
+	Items []O11yTraceFacetKey `json:"items" toon:"items"`
+	// Number of rows sampled.
+	SampleRows int64 `json:"sample_rows" toon:"sample_rows"`
+	// True when sample cap was reached.
+	Sampled bool `json:"sampled" toon:"sampled"`
+	// Whether the query used a full-scan substring search.
+	Slow bool `json:"slow" toon:"slow"`
+	// Effective span set filter: entry, root, or all.
+	SpanSet string `json:"span_set" toon:"span_set"`
+	// Effective range start (Unix timestamp in milliseconds).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Effective IANA timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Non-fatal warnings produced while executing the query.
+	Warnings []O11yServiceWarning `json:"warnings" toon:"warnings"`
+	// Share of spans carrying a valid sampling threshold when count_basis is weighted.
+	WeightedCoverage float64 `json:"weighted_coverage" toon:"weighted_coverage"`
+}
+
+// O11yTraceSpanFacetRangeRequest is generated from the Flashduty OpenAPI schema.
+type O11yTraceSpanFacetRangeRequest struct {
+	// Range end (Unix timestamp in milliseconds or relative expression such as now).
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Numeric field name (e.g. duration or @http.response.status_code).
+	Field string `json:"field" toon:"field"`
+	// Optional span search query string.
+	Query string `json:"query,omitempty" toon:"query,omitempty"`
+	// Span set filter: entry (default), root, or all.
+	SpanSet string `json:"span_set,omitempty" toon:"span_set,omitempty"`
+	// Range start (Unix timestamp in milliseconds or relative expression such as -1h).
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name used for calendar alignment (default UTC).
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yTraceSpanFacetRangeResponse is generated from the Flashduty OpenAPI schema.
+type O11yTraceSpanFacetRangeResponse struct {
+	// Distribution buckets.
+	Buckets []O11yTraceRangeBucket `json:"buckets" toon:"buckets"`
+	// Whether the response covers the full requested window and data.
+	Complete bool `json:"complete" toon:"complete"`
+	// Count and quantile basis: pre_sampling, stored, or weighted.
+	CountBasis string `json:"count_basis" toon:"count_basis"`
+	// Oldest Unix timestamp in milliseconds covered when complete is false.
+	CoveredFrom TimestampMilli `json:"covered_from" toon:"covered_from"`
+	// Effective range end (Unix timestamp in milliseconds).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Field name.
+	Field string `json:"field" toon:"field"`
+	// Maximum sampled value.
+	Max float64 `json:"max" toon:"max"`
+	// Minimum sampled value.
+	Min float64 `json:"min" toon:"min"`
+	// Quantiles keyed by p5, p25, p50, p75, and p95.
+	Quantiles map[string]float64 `json:"quantiles" toon:"quantiles"`
+	// Sampled rows containing a numeric value.
+	SampleRows int64 `json:"sample_rows" toon:"sample_rows"`
+	// True when sample cap was reached.
+	Sampled bool `json:"sampled" toon:"sampled"`
+	// Histogram bucket scale: linear or log.
+	Scale string `json:"scale" toon:"scale"`
+	// Whether the query used a full-scan substring search.
+	Slow bool `json:"slow" toon:"slow"`
+	// Effective span set filter: entry, root, or all.
+	SpanSet string `json:"span_set" toon:"span_set"`
+	// Effective range start (Unix timestamp in milliseconds).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Effective IANA timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Unit (e.g. ms for duration).
+	Unit string `json:"unit" toon:"unit"`
+	// Non-fatal warnings produced while executing the query.
+	Warnings []O11yServiceWarning `json:"warnings" toon:"warnings"`
+	// Share of spans carrying a valid sampling threshold when count_basis is weighted.
+	WeightedCoverage float64 `json:"weighted_coverage" toon:"weighted_coverage"`
+}
+
+// O11yTraceSpanFacetValuesRequest is generated from the Flashduty OpenAPI schema.
+type O11yTraceSpanFacetValuesRequest struct {
+	// Range end (Unix timestamp in milliseconds or relative expression such as now).
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Field name whose values to count.
+	Field string `json:"field" toon:"field"`
+	// Maximum values to return (default 10).
+	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// Optional span search query string.
+	Query string `json:"query,omitempty" toon:"query,omitempty"`
+	// Span set filter: entry (default), root, or all.
+	SpanSet string `json:"span_set,omitempty" toon:"span_set,omitempty"`
+	// Range start (Unix timestamp in milliseconds or relative expression such as -1h).
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name used for calendar alignment (default UTC).
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yTraceSpanFacetValuesResponse is generated from the Flashduty OpenAPI schema.
+type O11yTraceSpanFacetValuesResponse struct {
+	// True when counts are approximate.
+	Approximate bool `json:"approximate" toon:"approximate"`
+	// Whether the response covers the full requested window and data.
+	Complete bool `json:"complete" toon:"complete"`
+	// Count and quantile basis: pre_sampling, stored, or weighted.
+	CountBasis string `json:"count_basis" toon:"count_basis"`
+	// Oldest Unix timestamp in milliseconds covered when complete is false.
+	CoveredFrom TimestampMilli `json:"covered_from" toon:"covered_from"`
+	// Effective range end (Unix timestamp in milliseconds).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Top field values ordered by count descending.
+	Items []O11yTraceFacetValue `json:"items" toon:"items"`
+	// Matching sampled rows carrying this field.
+	SampleRows int64 `json:"sample_rows" toon:"sample_rows"`
+	// True when sample cap was reached.
+	Sampled bool `json:"sampled" toon:"sampled"`
+	// Whether the query used a full-scan substring search.
+	Slow bool `json:"slow" toon:"slow"`
+	// Effective span set filter: entry, root, or all.
+	SpanSet string `json:"span_set" toon:"span_set"`
+	// Effective range start (Unix timestamp in milliseconds).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Effective IANA timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Non-fatal warnings produced while executing the query.
+	Warnings []O11yServiceWarning `json:"warnings" toon:"warnings"`
+	// Share of spans carrying a valid sampling threshold when count_basis is weighted.
+	WeightedCoverage float64 `json:"weighted_coverage" toon:"weighted_coverage"`
+}
+
+// O11yTraceSpanHistogramRequest is generated from the Flashduty OpenAPI schema.
+type O11yTraceSpanHistogramRequest struct {
+	// Optional breakdown dimension (e.g. status).
+	Breakdown string `json:"breakdown,omitempty" toon:"breakdown,omitempty"`
+	// Calculated field definitions.
+	Calculated []O11yTraceCalculatedDef `json:"calculated,omitempty" toon:"calculated,omitempty"`
+	// Range end (Unix timestamp in milliseconds or relative expression such as now).
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Optional span search query string.
+	Query string `json:"query,omitempty" toon:"query,omitempty"`
+	// Span set filter: entry (default), root, or all.
+	SpanSet string `json:"span_set,omitempty" toon:"span_set,omitempty"`
+	// Range start (Unix timestamp in milliseconds or relative expression such as -1h).
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// Bucket step in seconds (0 for automatic).
+	Step int64 `json:"step,omitempty" toon:"step,omitempty"`
+	// IANA timezone name used for calendar alignment (default UTC).
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yTraceSpanHistogramResponse is generated from the Flashduty OpenAPI schema.
+type O11yTraceSpanHistogramResponse struct {
+	// Time buckets ordered oldest first.
+	Buckets []O11yTraceHistogramBucket `json:"buckets" toon:"buckets"`
+	// Whether the response covers the full requested window and data.
+	Complete bool `json:"complete" toon:"complete"`
+	// Count and quantile basis: pre_sampling, stored, or weighted.
+	CountBasis string `json:"count_basis" toon:"count_basis"`
+	// Oldest Unix timestamp in milliseconds covered when complete is false.
+	CoveredFrom TimestampMilli `json:"covered_from" toon:"covered_from"`
+	// Effective range end (Unix timestamp in milliseconds).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Whether the query used a full-scan substring search.
+	Slow bool `json:"slow" toon:"slow"`
+	// Effective span set filter: entry, root, or all.
+	SpanSet string `json:"span_set" toon:"span_set"`
+	// Effective range start (Unix timestamp in milliseconds).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Status keys in display order when breakdown is status.
+	Statuses []string `json:"statuses" toon:"statuses"`
+	// Effective bucket step in seconds.
+	Step int64 `json:"step" toon:"step"`
+	// Effective IANA timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Total matching spans across all buckets.
+	Total int64 `json:"total" toon:"total"`
+	// Non-fatal warnings produced while executing the query.
+	Warnings []O11yServiceWarning `json:"warnings" toon:"warnings"`
+	// Share of spans carrying a valid sampling threshold when count_basis is weighted.
+	WeightedCoverage float64 `json:"weighted_coverage" toon:"weighted_coverage"`
+}
+
+// O11yTraceSpanInfoRequest is generated from the Flashduty OpenAPI schema.
+type O11yTraceSpanInfoRequest struct {
+	// 16-character hexadecimal span ID.
+	SpanID string `json:"span_id" toon:"span_id"`
+	// 32-character hexadecimal trace ID.
+	TraceID string `json:"trace_id" toon:"trace_id"`
+}
+
+// O11yTraceSpanInfoResponse is generated from the Flashduty OpenAPI schema.
+type O11yTraceSpanInfoResponse struct {
+	// Merged span attributes (string, number, bool).
+	Attributes map[string]any `json:"attributes" toon:"attributes"`
+	// Whether the response covers the full requested window and data.
+	Complete bool `json:"complete" toon:"complete"`
+	// Span duration in nanoseconds.
+	DurationNs int64 `json:"duration_ns" toon:"duration_ns"`
+	// Span events.
+	Events []O11yTraceSpanEvent `json:"events" toon:"events"`
+	// Span kind.
+	Kind string `json:"kind" toon:"kind"`
+	// Span links.
+	Links []O11yTraceSpanLink `json:"links" toon:"links"`
+	// Span operation name.
+	Name string `json:"name" toon:"name"`
+	// Parent span ID.
+	ParentSpanID string `json:"parent_span_id" toon:"parent_span_id"`
+	// OTel resource attributes.
+	Resource map[string]string `json:"resource" toon:"resource"`
+	// Instrumentation scope name.
+	ScopeName string `json:"scope_name" toon:"scope_name"`
+	// Instrumentation scope version.
+	ScopeVersion string `json:"scope_version" toon:"scope_version"`
+	// Service name.
+	Service string `json:"service" toon:"service"`
+	// Service namespace.
+	ServiceNamespace string `json:"service_namespace" toon:"service_namespace"`
+	// Service version.
+	ServiceVersion string `json:"service_version" toon:"service_version"`
+	// Span ID.
+	SpanID string `json:"span_id" toon:"span_id"`
+	// Span status: ok, error, or unset.
+	Status string `json:"status" toon:"status"`
+	// Span status description message.
+	StatusMessage string `json:"status_message" toon:"status_message"`
+	// Span start time (Unix timestamp in milliseconds, UTC).
+	Timestamp TimestampMilli `json:"timestamp" toon:"timestamp"`
+	// Trace ID.
+	TraceID string `json:"trace_id" toon:"trace_id"`
+	// W3C trace_state header value.
+	TraceState string `json:"trace_state" toon:"trace_state"`
+	// Non-fatal warnings produced while executing the query.
+	Warnings []O11yServiceWarning `json:"warnings" toon:"warnings"`
+}
+
+// O11yTraceSpanLink is generated from the Flashduty OpenAPI schema.
+type O11yTraceSpanLink struct {
+	// Link attributes.
+	Attributes map[string]string `json:"attributes" toon:"attributes"`
+	// Linked span ID.
+	SpanID string `json:"span_id" toon:"span_id"`
+	// Linked trace ID.
+	TraceID string `json:"trace_id" toon:"trace_id"`
+}
+
+// O11yTraceSpanListRequest is generated from the Flashduty OpenAPI schema.
+type O11yTraceSpanListRequest struct {
+	// Calculated field definitions.
+	Calculated []O11yTraceCalculatedDef `json:"calculated,omitempty" toon:"calculated,omitempty"`
+	// Pagination cursor from previous response.
+	Cursor string `json:"cursor,omitempty" toon:"cursor,omitempty"`
+	// Range end (Unix timestamp in milliseconds or relative expression such as now).
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Maximum spans per page.
+	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
+	// Optional span search query string.
+	Query string `json:"query,omitempty" toon:"query,omitempty"`
+	// Sort field: time (default) or duration.
+	SortBy string `json:"sort_by,omitempty" toon:"sort_by,omitempty"`
+	// Sort direction: desc (default) or asc.
+	SortOrder string `json:"sort_order,omitempty" toon:"sort_order,omitempty"`
+	// Span set filter: entry (default), root, or all.
+	SpanSet string `json:"span_set,omitempty" toon:"span_set,omitempty"`
+	// Range start (Unix timestamp in milliseconds or relative expression such as -1h).
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name used for calendar alignment (default UTC).
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yTraceSpanListResponse is generated from the Flashduty OpenAPI schema.
+type O11yTraceSpanListResponse struct {
+	// Whether the response covers the full requested window and data.
+	Complete bool `json:"complete" toon:"complete"`
+	// Count and quantile basis: pre_sampling, stored, or weighted.
+	CountBasis string `json:"count_basis" toon:"count_basis"`
+	// Oldest Unix timestamp in milliseconds covered when complete is false.
+	CoveredFrom TimestampMilli `json:"covered_from" toon:"covered_from"`
+	// Effective range end (Unix timestamp in milliseconds).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Matching spans.
+	Items []O11yTraceSpanRow `json:"items" toon:"items"`
+	// Pagination cursor for the next page.
+	NextCursor string `json:"next_cursor" toon:"next_cursor"`
+	// Whether the query used a full-scan substring search.
+	Slow bool `json:"slow" toon:"slow"`
+	// Effective span set filter: entry, root, or all.
+	SpanSet string `json:"span_set" toon:"span_set"`
+	// Effective range start (Unix timestamp in milliseconds).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Effective IANA timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// Non-fatal warnings produced while executing the query.
+	Warnings []O11yServiceWarning `json:"warnings" toon:"warnings"`
+	// Share of spans carrying a valid sampling threshold when count_basis is weighted.
+	WeightedCoverage float64 `json:"weighted_coverage" toon:"weighted_coverage"`
+}
+
+// O11yTraceSpanRow is generated from the Flashduty OpenAPI schema.
+type O11yTraceSpanRow struct {
+	// Merged span attributes (string, number, bool).
+	Attributes map[string]any `json:"attributes" toon:"attributes"`
+	// Evaluated calculated field values.
+	Calculated map[string]any `json:"calculated" toon:"calculated"`
+	// Span duration in nanoseconds.
+	DurationNs int64 `json:"duration_ns" toon:"duration_ns"`
+	// Span kind: unspecified, internal, server, client, producer, or consumer.
+	Kind string `json:"kind" toon:"kind"`
+	// Span operation name.
+	Name string `json:"name" toon:"name"`
+	// Parent span ID (empty for root spans).
+	ParentSpanID string `json:"parent_span_id" toon:"parent_span_id"`
+	// OTel resource attributes.
+	Resource map[string]string `json:"resource" toon:"resource"`
+	// Service name.
+	Service string `json:"service" toon:"service"`
+	// Service namespace.
+	ServiceNamespace string `json:"service_namespace" toon:"service_namespace"`
+	// Service version.
+	ServiceVersion string `json:"service_version" toon:"service_version"`
+	// 16-character lowercase hex span ID.
+	SpanID string `json:"span_id" toon:"span_id"`
+	// Span status: ok, error, or unset.
+	Status string `json:"status" toon:"status"`
+	// Span start time (Unix timestamp in milliseconds, UTC).
+	Timestamp TimestampMilli `json:"timestamp" toon:"timestamp"`
+	// 32-character lowercase hex trace ID.
+	TraceID string `json:"trace_id" toon:"trace_id"`
+}
+
+// O11yTraceUpstreamItem is generated from the Flashduty OpenAPI schema.
+type O11yTraceUpstreamItem struct {
+	// Observed caller environment, or null.
+	Env string `json:"env" toon:"env"`
+	// Number of sampled entry spans attributed to this caller.
+	Samples int64 `json:"samples" toon:"samples"`
+	// Caller service name when type is service.
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Caller service namespace when type is service.
+	ServiceNamespace string `json:"service_namespace" toon:"service_namespace"`
+	// Share of sampled entry spans (0 to 1).
+	Share float64 `json:"share" toon:"share"`
+	// Messaging system/destination when type is topic.
+	Topic string `json:"topic" toon:"topic"`
+	// Caller type: service, topic, external, unknown, unchecked, or ambiguous.
+	Type string `json:"type" toon:"type"`
+}
+
+// O11yTraceUpstreamResponse is generated from the Flashduty OpenAPI schema.
+type O11yTraceUpstreamResponse struct {
+	// True when derived from graph relations instead of entry-span sampling.
+	Aggregated bool `json:"aggregated" toon:"aggregated"`
+	// Whether the response covers the full requested window and data.
+	Complete bool `json:"complete" toon:"complete"`
+	// Count and quantile basis: pre_sampling, stored, or weighted.
+	CountBasis string `json:"count_basis" toon:"count_basis"`
+	// Oldest Unix timestamp in milliseconds covered when complete is false.
+	CoveredFrom TimestampMilli `json:"covered_from" toon:"covered_from"`
+	// Effective range end (Unix timestamp in milliseconds).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Upstream callers ordered by share descending.
+	Items []O11yTraceUpstreamItem `json:"items" toon:"items"`
+	// Earliest sampled span time (Unix timestamp in milliseconds).
+	SampledFrom TimestampMilli `json:"sampled_from" toon:"sampled_from"`
+	// Latest sampled span time (Unix timestamp in milliseconds).
+	SampledTo TimestampMilli `json:"sampled_to" toon:"sampled_to"`
+	// Total sampled entry spans inspected.
+	Samples int64 `json:"samples" toon:"samples"`
+	// Service name.
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Service namespace.
+	ServiceNamespace string `json:"service_namespace" toon:"service_namespace"`
+	// Whether the query used a full-scan substring search.
+	Slow bool `json:"slow" toon:"slow"`
+	// Effective span set filter: entry, root, or all.
+	SpanSet string `json:"span_set" toon:"span_set"`
+	// Effective range start (Unix timestamp in milliseconds).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Effective IANA timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+	// True when caller list was truncated.
+	Truncated bool `json:"truncated" toon:"truncated"`
+	// Non-fatal warnings produced while executing the query.
+	Warnings []O11yServiceWarning `json:"warnings" toon:"warnings"`
+	// Share of spans carrying a valid sampling threshold when count_basis is weighted.
+	WeightedCoverage float64 `json:"weighted_coverage" toon:"weighted_coverage"`
+}
+
+// O11yTraceUsageAmount is generated from the Flashduty OpenAPI schema.
+type O11yTraceUsageAmount struct {
+	// Normalized data size in bytes.
+	Bytes int64 `json:"bytes" toon:"bytes"`
+	// Record (span) count.
+	Records int64 `json:"records" toon:"records"`
+}
+
+// O11yTraceUsageItem is generated from the Flashduty OpenAPI schema.
+type O11yTraceUsageItem struct {
+	// Ingestion credential ID when grouped by credential.
+	CredentialID string `json:"credential_id" toon:"credential_id"`
+	// Ingestion credential prefix when grouped by credential.
+	CredentialPrefix string `json:"credential_prefix" toon:"credential_prefix"`
+	// Spans and bytes dropped or sampled out.
+	Dropped O11yTraceUsageAmount `json:"dropped" toon:"dropped"`
+	// Hour bucket start (Unix timestamp in milliseconds); omitted in summary rows.
+	Hour TimestampMilli `json:"hour" toon:"hour"`
+	// Ingestion protocol when grouped by protocol.
+	Protocol string `json:"protocol" toon:"protocol"`
+	// Received spans and bytes.
+	Received O11yTraceUsageAmount `json:"received" toon:"received"`
+	// Rejected spans and bytes keyed by rejection reason.
+	Rejected map[string]O11yTraceUsageAmount `json:"rejected" toon:"rejected"`
+	// Total rejected spans and bytes.
+	RejectedTotal O11yTraceUsageAmount `json:"rejected_total" toon:"rejected_total"`
+	// Retained spans and bytes keyed by retention days.
+	Retained map[string]O11yTraceUsageAmount `json:"retained" toon:"retained"`
+	// Total retained spans and bytes.
+	RetainedTotal O11yTraceUsageAmount `json:"retained_total" toon:"retained_total"`
+	// Bytes removed by rewrite rules (negative if bytes grew).
+	RewriteRemovedBytes int64 `json:"rewrite_removed_bytes" toon:"rewrite_removed_bytes"`
+	// Subset of dropped spans excluded by sampling (group_by=service).
+	Sampled O11yTraceUsageAmount `json:"sampled" toon:"sampled"`
+	// Service name when grouped by service.
+	ServiceName string `json:"service_name" toon:"service_name"`
+	// Service namespace when grouped by service.
+	ServiceNamespace string `json:"service_namespace" toon:"service_namespace"`
+	// True for the overflow bucket when hourly services exceed the limit.
+	ServiceOther bool `json:"service_other" toon:"service_other"`
+}
+
+// O11yTraceUsageListRequest is generated from the Flashduty OpenAPI schema.
+type O11yTraceUsageListRequest struct {
+	// Range end (Unix timestamp in milliseconds or relative expression such as now).
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Optional grouping dimension: credential, protocol, or service.
+	GroupBy string `json:"group_by,omitempty" toon:"group_by,omitempty"`
+	// Range start (Unix timestamp in milliseconds or relative expression such as -1h).
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone name used for calendar alignment (default UTC).
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yTraceUsageListResponse is generated from the Flashduty OpenAPI schema.
+type O11yTraceUsageListResponse struct {
+	// Effective range end (Unix timestamp in milliseconds).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Hourly usage breakdown rows.
+	Items []O11yTraceUsageItem `json:"items" toon:"items"`
+	// Maximum per-hour tracked services when group_by is service (500).
+	ServiceLimit int64 `json:"service_limit" toon:"service_limit"`
+	// Effective range start (Unix timestamp in milliseconds).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Window-total usage rows.
+	Summary []O11yTraceUsageItem `json:"summary" toon:"summary"`
+	// Effective IANA timezone name.
+	Timezone string `json:"timezone" toon:"timezone"`
+}
+
+// O11yTraceWaterfallSpan is generated from the Flashduty OpenAPI schema.
+type O11yTraceWaterfallSpan struct {
+	// Span duration in nanoseconds.
+	DurationNs int64 `json:"duration_ns" toon:"duration_ns"`
+	// Truncated error message for error spans.
+	ErrorMessage string `json:"error_message" toon:"error_message"`
+	// Exception type for error spans.
+	ExceptionType string `json:"exception_type" toon:"exception_type"`
+	// HTTP status code when present.
+	HTTPStatusCode int64 `json:"http_status_code" toon:"http_status_code"`
+	// Span kind.
+	Kind string `json:"kind" toon:"kind"`
+	// True when parent_span_id is absent from the returned spans.
+	MissingParent bool `json:"missing_parent" toon:"missing_parent"`
+	// Span operation name.
+	Name string `json:"name" toon:"name"`
+	// Offset from trace start in nanoseconds.
+	OffsetNs int64 `json:"offset_ns" toon:"offset_ns"`
+	// Parent span ID.
+	ParentSpanID string `json:"parent_span_id" toon:"parent_span_id"`
+	// Service name.
+	Service string `json:"service" toon:"service"`
+	// Service namespace.
+	ServiceNamespace string `json:"service_namespace" toon:"service_namespace"`
+	// Span ID.
+	SpanID string `json:"span_id" toon:"span_id"`
+	// Span status: ok, error, or unset.
+	Status string `json:"status" toon:"status"`
+	// Span start time (Unix timestamp in milliseconds, UTC).
+	Timestamp TimestampMilli `json:"timestamp" toon:"timestamp"`
+}
+
+// O11yUsageDailyCapUpdateRequest is generated from the Flashduty OpenAPI schema.
+type O11yUsageDailyCapUpdateRequest struct {
+	// Daily cap value; null or 0 removes the cap.
+	Cap *int64 `json:"cap,omitempty" toon:"cap,omitempty"`
+	// If true, reject writes after reaching the cap (console member only); false or omitted for alert-only.
+	Reject *bool `json:"reject,omitempty" toon:"reject,omitempty"`
+	// Telemetry signal: metrics, logs, or traces.
+	Signal string `json:"signal" toon:"signal"`
+}
+
+// O11yUsageDailyCapUpdateResponse is generated from the Flashduty OpenAPI schema.
+type O11yUsageDailyCapUpdateResponse struct {
+	// Caller management permission summary.
+	Access O11yUsageManageAccess `json:"access" toon:"access"`
+	// True if the cap configuration changed.
+	Changed bool `json:"changed" toon:"changed"`
+	// Updated daily usage and quota status for all signals.
+	Items []O11yUsageDailyLimitItem `json:"items" toon:"items"`
+}
+
+// O11yUsageDailyEmptyRequest is generated from the Flashduty OpenAPI schema.
+type O11yUsageDailyEmptyRequest struct{}
+
+// O11yUsageDailyInfoResponse is generated from the Flashduty OpenAPI schema.
+type O11yUsageDailyInfoResponse struct {
+	// Caller management permission summary.
+	Access O11yUsageManageAccess `json:"access" toon:"access"`
+	// Daily usage and quota status for metrics, logs, and traces.
+	Items []O11yUsageDailyLimitItem `json:"items" toon:"items"`
+}
+
+// O11yUsageDailyLimitItem is generated from the Flashduty OpenAPI schema.
+type O11yUsageDailyLimitItem struct {
+	// Accepted volume written today (UTC+8 day; metering may lag by up to ~1 minute).
+	Amount int64 `json:"amount" toon:"amount"`
+	// Customer-configured daily cap (0 means unset).
+	Cap int64 `json:"cap" toon:"cap"`
+	// False when cap is at or above the platform quota and therefore inactive.
+	CapEffective bool `json:"cap_effective" toon:"cap_effective"`
+	// Cap threshold level: 0 normal, 1 approaching (80%), 2 reached.
+	CapLevel int64 `json:"cap_level" toon:"cap_level"`
+	// If true, writes are rejected once the cap is reached; otherwise alert only.
+	CapReject bool `json:"cap_reject" toon:"cap_reject"`
+	// Platform daily quota (0 means unlimited).
+	Quota int64 `json:"quota" toon:"quota"`
+	// Quota threshold level: 0 normal, 1 approaching (80%), 2 reached.
+	QuotaLevel int64 `json:"quota_level" toon:"quota_level"`
+	// Source of the quota: default, platform, or account.
+	QuotaSource string `json:"quota_source" toon:"quota_source"`
+	// True when ingestion is currently refusing writes for this signal.
+	Refused bool `json:"refused" toon:"refused"`
+	// When daily counters reset (next midnight UTC+8, Unix timestamp in milliseconds).
+	ResetsAt TimestampMilli `json:"resets_at" toon:"resets_at"`
+	// Telemetry signal: metrics, logs, or traces.
+	Signal string `json:"signal" toon:"signal"`
+	// Unit for amount, quota, and cap: data_points or bytes.
+	Unit string `json:"unit" toon:"unit"`
+}
+
+// O11yUsageEventRow is generated from the Flashduty OpenAPI schema.
+type O11yUsageEventRow struct {
+	// Write credential UUID when grouped by credential.
+	CredentialID string `json:"credential_id" toon:"credential_id"`
+	// Write credential prefix when grouped by credential.
+	CredentialPrefix string `json:"credential_prefix" toon:"credential_prefix"`
+	// Volume dropped by pipeline rules.
+	Dropped O11yUsageLogAmount `json:"dropped" toon:"dropped"`
+	// Start of the usage hour bucket (Unix timestamp in milliseconds); omitted in summary rows.
+	Hour TimestampMilli `json:"hour" toon:"hour"`
+	// Ingestion protocol when grouped by protocol.
+	Protocol string `json:"protocol" toon:"protocol"`
+	// Total received records and bytes.
+	Received O11yUsageLogAmount `json:"received" toon:"received"`
+	// Rejected volume keyed by reason code.
+	Rejected map[string]any `json:"rejected" toon:"rejected"`
+	// Total rejected records and bytes.
+	RejectedTotal O11yUsageLogAmount `json:"rejected_total" toon:"rejected_total"`
+	// Retained volume keyed by retention days.
+	Retained map[string]any `json:"retained" toon:"retained"`
+	// Total retained records and bytes.
+	RetainedTotal O11yUsageLogAmount `json:"retained_total" toon:"retained_total"`
+	// Bytes removed by rewrite rules (negative if rewrites grew payload size).
+	RewriteRemovedBytes int64 `json:"rewrite_removed_bytes" toon:"rewrite_removed_bytes"`
+}
+
+// O11yUsageItem is generated from the Flashduty OpenAPI schema.
+type O11yUsageItem struct {
+	// Collector type when grouped by source.
+	CollectorType string `json:"collector_type" toon:"collector_type"`
+	// Collector version when grouped by source.
+	CollectorVersion string `json:"collector_version" toon:"collector_version"`
+	// Write credential UUID when grouped by credential or source.
+	CredentialID string `json:"credential_id" toon:"credential_id"`
+	// Write credential prefix when grouped by credential or source.
+	CredentialPrefix string `json:"credential_prefix" toon:"credential_prefix"`
+	// Derived metric rule ID when grouped by derived.
+	DeriveID string `json:"derive_id" toon:"derive_id"`
+	// Start of the usage hour bucket (Unix timestamp in milliseconds).
+	Hour TimestampMilli `json:"hour" toon:"hour"`
+	// Metric name for derived or recording rule grouping.
+	Metric string `json:"metric" toon:"metric"`
+	// Metric sample counters for this bucket.
+	MetricSamples O11yUsageMetricSamples `json:"metric_samples" toon:"metric_samples"`
+	// Query scan counters for this bucket, if present.
+	QuerySamples O11yUsageQuerySamples `json:"query_samples" toon:"query_samples"`
+	// Recording rule ID when grouped by recording_rule.
+	RecordingRuleID string `json:"recording_rule_id" toon:"recording_rule_id"`
+	// Retention period in days when grouped by retention.
+	RetentionDays int64 `json:"retention_days" toon:"retention_days"`
+}
+
+// O11yUsageListRequest is generated from the Flashduty OpenAPI schema.
+type O11yUsageListRequest struct {
+	// Range end time, Unix timestamp in milliseconds (hour-aligned UTC, max 31 days window).
+	End int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Grouping dimension: empty string, credential, source, derived, recording_rule, or retention.
+	GroupBy string `json:"group_by,omitempty" toon:"group_by,omitempty"`
+	// Range start time, Unix timestamp in milliseconds (hour-aligned UTC, max 31 days window).
+	Start int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone for interpreting relative boundaries.
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yUsageListResponse is generated from the Flashduty OpenAPI schema.
+type O11yUsageListResponse struct {
+	// Effective range end (Unix timestamp in milliseconds).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Hourly usage rows.
+	Items []O11yUsageItem `json:"items" toon:"items"`
+	// Effective range start (Unix timestamp in milliseconds).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Usage totals aggregated over the full window using the same group_by key (no hour field).
+	Summary []map[string]any `json:"summary" toon:"summary"`
+	// Effective timezone used for the range.
+	Timezone string `json:"timezone" toon:"timezone"`
+}
+
+// O11yUsageLogAmount is generated from the Flashduty OpenAPI schema.
+type O11yUsageLogAmount struct {
+	// Normalized uncompressed byte count.
+	Bytes int64 `json:"bytes" toon:"bytes"`
+	// Number of records (log records, spans, or process snapshots).
+	Records int64 `json:"records" toon:"records"`
+}
+
+// O11yUsageManageAccess is generated from the Flashduty OpenAPI schema.
+type O11yUsageManageAccess struct {
+	// Whether the caller has administrator permission to modify the daily write cap.
+	CanManage bool `json:"can_manage" toon:"can_manage"`
+}
+
+// O11yUsageMetricSamples is generated from the Flashduty OpenAPI schema.
+type O11yUsageMetricSamples struct {
+	// Billable metric samples.
+	Billable int64 `json:"billable" toon:"billable"`
+	// Metric samples derived from logs (included in billable).
+	Derived int64 `json:"derived" toon:"derived"`
+	// Metric samples dropped by the account's metric pipeline.
+	Dropped int64 `json:"dropped" toon:"dropped"`
+	// Platform-generated metric samples.
+	Platform int64 `json:"platform" toon:"platform"`
+	// Total metric samples received.
+	Received int64 `json:"received" toon:"received"`
+	// Metric samples produced by recording rules (included in billable).
+	RecordingRule int64 `json:"recording_rule" toon:"recording_rule"`
+	// Rejected sample counts keyed by reason code.
+	Rejected map[string]any `json:"rejected" toon:"rejected"`
+	// Metric samples written to storage.
+	Written int64 `json:"written" toon:"written"`
+}
+
+// O11yUsageProcessListRequest is generated from the Flashduty OpenAPI schema.
+type O11yUsageProcessListRequest struct {
+	// Range end time, Unix timestamp in milliseconds (hour-aligned UTC, max 31 days window).
+	End int64 `json:"end,omitempty" toon:"end,omitempty"`
+	// Grouping dimension: empty string, credential, or protocol.
+	GroupBy string `json:"group_by,omitempty" toon:"group_by,omitempty"`
+	// Range start time, Unix timestamp in milliseconds (hour-aligned UTC, max 31 days window).
+	Start int64 `json:"start,omitempty" toon:"start,omitempty"`
+	// IANA timezone for interpreting relative boundaries.
+	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
+}
+
+// O11yUsageProcessListResponse is generated from the Flashduty OpenAPI schema.
+type O11yUsageProcessListResponse struct {
+	// Effective range end (Unix timestamp in milliseconds).
+	End TimestampMilli `json:"end" toon:"end"`
+	// Hourly process snapshot usage rows.
+	Items []O11yUsageEventRow `json:"items" toon:"items"`
+	// Effective range start (Unix timestamp in milliseconds).
+	Start TimestampMilli `json:"start" toon:"start"`
+	// Aggregated totals over the full window.
+	Summary []O11yUsageEventRow `json:"summary" toon:"summary"`
+	// Effective timezone used for the range.
+	Timezone string `json:"timezone" toon:"timezone"`
+}
+
+// O11yUsageQuerySamples is generated from the Flashduty OpenAPI schema.
+type O11yUsageQuerySamples struct {
+	// Samples scanned by alert evaluations.
+	Alert int64 `json:"alert" toon:"alert"`
+	// Samples scanned by API and AI agent queries.
+	APIAgent int64 `json:"api_agent" toon:"api_agent"`
+	// Samples scanned by human console queries.
+	Human int64 `json:"human" toon:"human"`
+}
+
 // OnceTimeFilter is generated from the Flashduty OpenAPI schema.
 type OnceTimeFilter struct {
 	// Window end, Unix timestamp in seconds. Must be greater than 0.
@@ -11510,7 +23551,7 @@ type RUMDataQueryDefinition struct {
 	// Cursor from a previous response's `search_after_ctx`, to fetch the next page of the same `table` query. Only used by non-aggregate queries with `ORDER BY` and no `OFFSET`. An invalid value makes this query fail.
 	SearchAfterCtx string `json:"search_after_ctx,omitempty" toon:"search_after_ctx,omitempty"`
 	// RUM SQL `SELECT` statement. `FROM` names a scope table (`sessions`, `views`, `actions`, `errors`, `resources`, `long_tasks`, `vitals`, `issues`, `sourcemaps`); columns are `field_key` values from `POST /rum/field/list`. The server adds the account and time-range filters. A value list in a filter (`field IN (...)`) may hold at most 100 values.
-	Sql string `json:"sql" toon:"sql"`
+	SQL string `json:"sql" toon:"sql"`
 	// IANA time zone name, such as `Asia/Shanghai`, used to align `time_series` bucket boundaries to local time. Defaults to UTC alignment. Ignored for `table` queries; an unknown name fails the request with `InvalidParameter`.
 	TimeZone string `json:"time_zone,omitempty" toon:"time_zone,omitempty"`
 }
@@ -11751,7 +23792,7 @@ type RUMFacetCountRequest struct {
 	// | `sourcemap` | Sourcemap / symbol files |
 	Scope string `json:"scope" toon:"scope"`
 	// Bare SQL `WHERE` condition (without the `WHERE` keyword) for extra filtering, such as `env = 'prod'`. A second statement, a subquery or a `UNION` is rejected; a value that merely contains the word `select` is plain text. A value list in a filter (`field IN (...)`) may hold at most 100 values.
-	Sql string `json:"sql,omitempty" toon:"sql,omitempty"`
+	SQL string `json:"sql,omitempty" toon:"sql,omitempty"`
 	// Start of the time range, Unix epoch milliseconds.
 	StartTime int64 `json:"start_time" toon:"start_time"`
 	// Symbol-store platform, used only when `scope` is `sourcemap`. Defaults to `browser` when omitted; `web` and `javascript` are accepted aliases of `browser`.
@@ -12565,7 +24606,7 @@ type RUMIssueExportRequest struct {
 	// | `severity` | Severity rank (`Critical` > `Warning` > `Info`) |
 	Orderby string `json:"orderby,omitempty" toon:"orderby,omitempty"`
 	// SQL-style WHERE condition for advanced filtering, without the `WHERE` keyword (for example `error_count > 100`). Field names must be fields of the `issue` scope; a second statement, a subquery or a `UNION` is rejected. Cannot be used with `dql`. A value list in a filter (`field IN (...)`) may hold at most 100 values.
-	Sql string `json:"sql,omitempty" toon:"sql,omitempty"`
+	SQL string `json:"sql,omitempty" toon:"sql,omitempty"`
 	// Start of the time range, Unix timestamp in milliseconds (a value that looks like seconds is rejected). Issues are matched by creation time unless `by_intersection` is `true`.
 	StartTime int64 `json:"start_time" toon:"start_time"`
 	// Filter by triage status; any other value is rejected with a parameter error.
@@ -12685,7 +24726,7 @@ type RUMIssueListRequest struct {
 	// | `severity` | Severity rank (`Critical` > `Warning` > `Info`) |
 	Orderby string `json:"orderby,omitempty" toon:"orderby,omitempty"`
 	// SQL-style WHERE condition for advanced filtering, without the `WHERE` keyword (for example `error_count > 100`). Field names must be fields of the `issue` scope; a second statement, a subquery or a `UNION` is rejected. Cannot be used with `dql`. A value list in a filter (`field IN (...)`) may hold at most 100 values.
-	Sql string `json:"sql,omitempty" toon:"sql,omitempty"`
+	SQL string `json:"sql,omitempty" toon:"sql,omitempty"`
 	// Start of the time range, Unix timestamp in milliseconds (a value that looks like seconds is rejected). Issues are matched by creation time unless `by_intersection` is `true`.
 	StartTime int64 `json:"start_time" toon:"start_time"`
 	// Filter by triage status; any other value is rejected with a parameter error.

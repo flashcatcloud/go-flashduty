@@ -13,6 +13,7 @@ var initialisms = map[string]string{
 	"sso": "SSO", "saml": "SAML", "oidc": "OIDC", "ldap": "LDAP", "ts": "TS",
 	"ack": "Ack", "ok": "OK", "ttl": "TTL", "cpu": "CPU", "qps": "QPS",
 	"sla": "SLA", "mttr": "MTTR", "utc": "UTC", "tz": "TZ", "ui": "UI",
+	"o11y": "O11y", "slo": "SLO", "slos": "SLOs", "sql": "SQL", "k8s": "K8s", "promql": "PromQL", "red": "RED",
 }
 
 // tokens splits an identifier (kebab, snake, or camelCase) into lowercase words.
@@ -99,6 +100,9 @@ func serviceName(tag string) string {
 	// Monitors and RUM both tag "Dashboards"; Monitors keeps the published name.
 	if tag == "RUM/Dashboards" {
 		return "RumDashboards"
+	}
+	if strings.HasPrefix(tag, "Observability/") {
+		return "O11y" + pascal(tokens(strings.TrimPrefix(tag, "Observability/")))
 	}
 	seg := tag
 	if i := strings.LastIndex(tag, "/"); i >= 0 {
