@@ -9485,11 +9485,11 @@ type O11yAlertInstanceSeriesRequest struct {
 	// Alert instance identifier.
 	AlertKey string `json:"alert_key" toon:"alert_key"`
 	// Range end (Unix timestamp in milliseconds or RFC 3339 / relative time string).
-	End any `json:"end" toon:"end"`
+	End int64 `json:"end" toon:"end"`
 	// Optional maximum number of points.
 	MaxPoints *int64 `json:"max_points,omitempty" toon:"max_points,omitempty"`
 	// Range start (Unix timestamp in milliseconds or RFC 3339 / relative time string).
-	Start any `json:"start" toon:"start"`
+	Start int64 `json:"start" toon:"start"`
 	// Optional IANA timezone.
 	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
 }
@@ -10090,14 +10090,14 @@ type O11yAlertRuleListResponse struct {
 
 // O11yAlertRulePreviewRequest is generated from the Flashduty OpenAPI schema.
 type O11yAlertRulePreviewRequest struct {
-	// Optional range end (default now).
-	End any `json:"end,omitempty" toon:"end,omitempty"`
+	// Optional range end, Unix timestamp in milliseconds (default now).
+	End int64 `json:"end,omitempty" toon:"end,omitempty"`
 	// Maximum top groups to return (1 to 20, default 6).
 	Limit *int64 `json:"limit,omitempty" toon:"limit,omitempty"`
 	// Draft alert rule payload (same shape as `/o11y/alert/rule/create`; metadata fields are not required for preview).
 	Rule map[string]any `json:"rule" toon:"rule"`
-	// Optional range start (default 6h ago, max 7d).
-	Start any `json:"start,omitempty" toon:"start,omitempty"`
+	// Optional range start, Unix timestamp in milliseconds (default 6h ago, max 7d).
+	Start int64 `json:"start,omitempty" toon:"start,omitempty"`
 	// Optional IANA timezone.
 	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
 }
@@ -10825,8 +10825,8 @@ type O11yCollectorListResponse struct {
 	Total int64 `json:"total" toon:"total"`
 	// Number of unhealthy collectors in the account.
 	Unhealthy int64 `json:"unhealthy" toon:"unhealthy"`
-	// Collector count breakdown by version.
-	VersionStats []map[string]any `json:"version_stats" toon:"version_stats"`
+	// Summary of collector versions and upgrade states matching the filter.
+	VersionStats O11yCollectorVersionStats `json:"version_stats" toon:"version_stats"`
 }
 
 // O11yCollectorLocalDiscovery is generated from the Flashduty OpenAPI schema.
@@ -10931,6 +10931,36 @@ type O11yCollectorUpgradeSettingsResponse struct {
 type O11yCollectorUpgradeUpdateRequest struct {
 	// Whether automatic collector upgrades are enabled for the account.
 	AutoUpgrade bool `json:"auto_upgrade" toon:"auto_upgrade"`
+}
+
+// O11yCollectorVersionCount is generated from the Flashduty OpenAPI schema.
+type O11yCollectorVersionCount struct {
+	// Number of collectors running this version.
+	Count int64 `json:"count" toon:"count"`
+	// Collector version string.
+	Version string `json:"version" toon:"version"`
+}
+
+// O11yCollectorVersionStats is generated from the Flashduty OpenAPI schema.
+type O11yCollectorVersionStats struct {
+	// Collectors with failed upgrades.
+	Failed int64 `json:"failed" toon:"failed"`
+	// Offline collectors.
+	Offline int64 `json:"offline" toon:"offline"`
+	// Collectors behind the target version.
+	Outdated int64 `json:"outdated" toon:"outdated"`
+	// Outdated collectors blocked from upgrading.
+	OutdatedBlocked int64 `json:"outdated_blocked" toon:"outdated_blocked"`
+	// Online outdated collectors with auto-upgrade enabled.
+	OutdatedOnlineAutoEnabled int64 `json:"outdated_online_auto_enabled" toon:"outdated_online_auto_enabled"`
+	// Collectors in upgrade probation.
+	Probation int64 `json:"probation" toon:"probation"`
+	// Collectors rolled back after upgrade.
+	RolledBack int64 `json:"rolled_back" toon:"rolled_back"`
+	// Collectors with unknown version.
+	Unknown int64 `json:"unknown" toon:"unknown"`
+	// Collector counts grouped by version.
+	Versions []O11yCollectorVersionCount `json:"versions" toon:"versions"`
 }
 
 // O11yCredentialEmptyRequest is generated from the Flashduty OpenAPI schema.
@@ -11926,7 +11956,7 @@ type O11yInfraTypeCategory struct {
 // O11yInfraTypeListRequest is generated from the Flashduty OpenAPI schema.
 type O11yInfraTypeListRequest struct {
 	// End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
-	End any `json:"end,omitempty" toon:"end,omitempty"`
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
 	// When true, include account-wide abnormal summary per object type.
 	IncludeSummary *bool `json:"include_summary,omitempty" toon:"include_summary,omitempty"`
 	// Optional subset of object types to summarize (up to 32).
@@ -11934,7 +11964,7 @@ type O11yInfraTypeListRequest struct {
 	// Maximum abnormal samples per type (1 to 20, default 5).
 	SampleLimit *int64 `json:"sample_limit,omitempty" toon:"sample_limit,omitempty"`
 	// Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
-	Start any `json:"start,omitempty" toon:"start,omitempty"`
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
 	// IANA timezone name (e.g. Asia/Shanghai).
 	Timezone *string `json:"timezone,omitempty" toon:"timezone,omitempty"`
 }
@@ -12195,9 +12225,9 @@ type O11yIngestText struct {
 // O11yIngestTimeRangeRequest is generated from the Flashduty OpenAPI schema.
 type O11yIngestTimeRangeRequest struct {
 	// Range end time (relative expression like now, RFC3339, or Unix timestamp in milliseconds).
-	End string `json:"end,omitempty" toon:"end,omitempty"`
+	End int64 `json:"end,omitempty" toon:"end,omitempty"`
 	// Range start time (relative expression like now-1h, RFC3339, or Unix timestamp in milliseconds).
-	Start string `json:"start,omitempty" toon:"start,omitempty"`
+	Start int64 `json:"start,omitempty" toon:"start,omitempty"`
 	// IANA timezone for interpreting relative boundaries.
 	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
 }
@@ -12615,7 +12645,7 @@ type O11yLogAggregateRequest struct {
 	// Inline calculated field definitions.
 	Calculated []O11yLogCalculatedDef `json:"calculated,omitempty" toon:"calculated,omitempty"`
 	// End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now.
-	End *string `json:"end,omitempty" toon:"end,omitempty"`
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
 	// Optional arithmetic formula combining named queries (e.g. a / b * 100).
 	Formula string `json:"formula,omitempty" toon:"formula,omitempty"`
 	// Up to 3 grouping dimensions.
@@ -12629,7 +12659,7 @@ type O11yLogAggregateRequest struct {
 	// Span selection mode (spans only; rejected on logs).
 	SpanSet string `json:"span_set,omitempty" toon:"span_set,omitempty"`
 	// Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end.
-	Start *string `json:"start,omitempty" toon:"start,omitempty"`
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
 	// Bucket step in seconds. Omit or null for summary only; 0 for automatic step; positive integer seconds for fixed buckets.
 	Step *int64 `json:"step,omitempty" toon:"step,omitempty"`
 	// IANA timezone name used for relative times and calendar buckets (e.g. Asia/Shanghai). Defaults to UTC.
@@ -12787,13 +12817,13 @@ type O11yLogExportCSVRequest struct {
 	// Optional ordered list of columns to include in the CSV.
 	Columns []string `json:"columns,omitempty" toon:"columns,omitempty"`
 	// End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now.
-	End *string `json:"end,omitempty" toon:"end,omitempty"`
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
 	// Maximum number of rows to export.
 	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
 	// Log search query expression.
 	Query string `json:"query,omitempty" toon:"query,omitempty"`
 	// Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end.
-	Start *string `json:"start,omitempty" toon:"start,omitempty"`
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
 	// IANA timezone name used for relative times and calendar buckets (e.g. Asia/Shanghai). Defaults to UTC.
 	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
 }
@@ -12852,13 +12882,13 @@ type O11yLogExportTaskCreateRequest struct {
 	// Optional ordered list of columns to export.
 	Columns []string `json:"columns,omitempty" toon:"columns,omitempty"`
 	// End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now.
-	End *string `json:"end,omitempty" toon:"end,omitempty"`
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
 	// Output file format: csv (default) or jsonl.
 	Format string `json:"format,omitempty" toon:"format,omitempty"`
 	// Log search query expression.
 	Query string `json:"query,omitempty" toon:"query,omitempty"`
 	// Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end.
-	Start *string `json:"start,omitempty" toon:"start,omitempty"`
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
 	// IANA timezone name used for relative times and calendar buckets (e.g. Asia/Shanghai). Defaults to UTC.
 	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
 }
@@ -12918,7 +12948,7 @@ type O11yLogFacetKeyListRequest struct {
 	// Inline calculated field definitions evaluated at query time.
 	Calculated []O11yLogCalculatedDef `json:"calculated,omitempty" toon:"calculated,omitempty"`
 	// End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now.
-	End *string `json:"end,omitempty" toon:"end,omitempty"`
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
 	// Maximum number of facet keys to return (default 100).
 	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
 	// When true, discover attribute keys only from rows matching the current non-empty query.
@@ -12926,7 +12956,7 @@ type O11yLogFacetKeyListRequest struct {
 	// Log search query expression.
 	Query string `json:"query,omitempty" toon:"query,omitempty"`
 	// Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end.
-	Start *string `json:"start,omitempty" toon:"start,omitempty"`
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
 	// IANA timezone name used for relative times and calendar buckets (e.g. Asia/Shanghai). Defaults to UTC.
 	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
 }
@@ -12966,13 +12996,13 @@ type O11yLogFacetRangeRequest struct {
 	// Inline calculated field definitions evaluated at query time.
 	Calculated []O11yLogCalculatedDef `json:"calculated,omitempty" toon:"calculated,omitempty"`
 	// End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now.
-	End *string `json:"end,omitempty" toon:"end,omitempty"`
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
 	// Numeric attribute field name (e.g. @latency_ms, severity_number).
 	Field string `json:"field" toon:"field"`
 	// Log search query expression.
 	Query string `json:"query,omitempty" toon:"query,omitempty"`
 	// Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end.
-	Start *string `json:"start,omitempty" toon:"start,omitempty"`
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
 	// IANA timezone name used for relative times and calendar buckets (e.g. Asia/Shanghai). Defaults to UTC.
 	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
 }
@@ -13028,7 +13058,7 @@ type O11yLogFacetValueListRequest struct {
 	// Inline calculated field definitions evaluated at query time.
 	Calculated []O11yLogCalculatedDef `json:"calculated,omitempty" toon:"calculated,omitempty"`
 	// End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now.
-	End *string `json:"end,omitempty" toon:"end,omitempty"`
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
 	// Field name to summarize values for.
 	Field string `json:"field" toon:"field"`
 	// Maximum number of values to return (default 10).
@@ -13036,7 +13066,7 @@ type O11yLogFacetValueListRequest struct {
 	// Log search query expression.
 	Query string `json:"query,omitempty" toon:"query,omitempty"`
 	// Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end.
-	Start *string `json:"start,omitempty" toon:"start,omitempty"`
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
 	// IANA timezone name used for relative times and calendar buckets (e.g. Asia/Shanghai). Defaults to UTC.
 	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
 }
@@ -13094,11 +13124,11 @@ type O11yLogHistogramRequest struct {
 	// Inline calculated field definitions evaluated at query time.
 	Calculated []O11yLogCalculatedDef `json:"calculated,omitempty" toon:"calculated,omitempty"`
 	// End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now.
-	End *string `json:"end,omitempty" toon:"end,omitempty"`
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
 	// Log search query expression.
 	Query string `json:"query,omitempty" toon:"query,omitempty"`
 	// Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end.
-	Start *string `json:"start,omitempty" toon:"start,omitempty"`
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
 	// Bucket step in seconds (0 chooses an automatic step).
 	Step int64 `json:"step,omitempty" toon:"step,omitempty"`
 	// IANA timezone name used for relative times and calendar buckets (e.g. Asia/Shanghai). Defaults to UTC.
@@ -13142,13 +13172,13 @@ type O11yLogListRequest struct {
 	// Pagination cursor from previous next_cursor.
 	Cursor string `json:"cursor,omitempty" toon:"cursor,omitempty"`
 	// End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now.
-	End *string `json:"end,omitempty" toon:"end,omitempty"`
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
 	// Maximum number of log rows to return (1..1000, default 100).
 	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
 	// Log search query expression.
 	Query string `json:"query,omitempty" toon:"query,omitempty"`
 	// Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end.
-	Start *string `json:"start,omitempty" toon:"start,omitempty"`
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
 	// IANA timezone name used for relative times and calendar buckets (e.g. Asia/Shanghai). Defaults to UTC.
 	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
 }
@@ -13221,7 +13251,7 @@ type O11yLogPatternInfoRequest struct {
 	// Inline calculated field definitions evaluated at query time.
 	Calculated []O11yLogCalculatedDef `json:"calculated,omitempty" toon:"calculated,omitempty"`
 	// End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now.
-	End *string `json:"end,omitempty" toon:"end,omitempty"`
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
 	// Actual clustered field from the pattern list item.
 	Field string `json:"field,omitempty" toon:"field,omitempty"`
 	// Grouping dimensions (null defaults to [service, status]; [] disables grouping).
@@ -13239,7 +13269,7 @@ type O11yLogPatternInfoRequest struct {
 	// Whether siblings was truncated by the list limit.
 	SiblingsIncomplete bool `json:"siblings_incomplete,omitempty" toon:"siblings_incomplete,omitempty"`
 	// Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end.
-	Start *string `json:"start,omitempty" toon:"start,omitempty"`
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
 	// IANA timezone name used for relative times and calendar buckets (e.g. Asia/Shanghai). Defaults to UTC.
 	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
 	// Group dimension values from the pattern list item.
@@ -13341,7 +13371,7 @@ type O11yLogPatternListRequest struct {
 	// Inline calculated field definitions evaluated at query time.
 	Calculated []O11yLogCalculatedDef `json:"calculated,omitempty" toon:"calculated,omitempty"`
 	// End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now.
-	End *string `json:"end,omitempty" toon:"end,omitempty"`
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
 	// Field to cluster (empty defaults to body).
 	Field string `json:"field,omitempty" toon:"field,omitempty"`
 	// Grouping dimensions (null defaults to [service, status]; [] disables grouping).
@@ -13351,7 +13381,7 @@ type O11yLogPatternListRequest struct {
 	// Log search query expression.
 	Query string `json:"query,omitempty" toon:"query,omitempty"`
 	// Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end.
-	Start *string `json:"start,omitempty" toon:"start,omitempty"`
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
 	// IANA timezone name used for relative times and calendar buckets (e.g. Asia/Shanghai). Defaults to UTC.
 	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
 }
@@ -13425,7 +13455,7 @@ type O11yLogPatternSimulateRequest struct {
 	// Optional member ID to preview under that member's access scope (Admin only).
 	AsMemberID int64 `json:"as_member_id,omitempty" toon:"as_member_id,omitempty"`
 	// End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now.
-	End *string `json:"end,omitempty" toon:"end,omitempty"`
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
 	// Actual clustered field of the target pattern.
 	Field string `json:"field,omitempty" toon:"field,omitempty"`
 	// Grouping dimensions (null defaults to [service, status]; [] disables grouping).
@@ -13445,7 +13475,7 @@ type O11yLogPatternSimulateRequest struct {
 	// Whether siblings was truncated by the list limit.
 	SiblingsIncomplete bool `json:"siblings_incomplete,omitempty" toon:"siblings_incomplete,omitempty"`
 	// Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end.
-	Start *string `json:"start,omitempty" toon:"start,omitempty"`
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
 	// IANA timezone name used for relative times and calendar buckets (e.g. Asia/Shanghai). Defaults to UTC.
 	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
 	// Maximum number of misfire pattern classes to return (default 5, max 20).
@@ -13713,11 +13743,11 @@ type O11yLogSeriesSummary struct {
 // O11yLogUsageListRequest is generated from the Flashduty OpenAPI schema.
 type O11yLogUsageListRequest struct {
 	// End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now.
-	End *string `json:"end,omitempty" toon:"end,omitempty"`
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
 	// Optional grouping dimension: empty, credential, protocol, or service.
 	GroupBy string `json:"group_by,omitempty" toon:"group_by,omitempty"`
 	// Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end.
-	Start *string `json:"start,omitempty" toon:"start,omitempty"`
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
 	// IANA timezone name used for relative times and calendar buckets (e.g. Asia/Shanghai). Defaults to UTC.
 	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
 }
@@ -14235,13 +14265,13 @@ type O11yObjectConceptQueryRequest struct {
 	// Data source name (required for non-service objects).
 	DataSource *string `json:"data_source,omitempty" toon:"data_source,omitempty"`
 	// End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
-	End any `json:"end,omitempty" toon:"end,omitempty"`
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
 	// Identity labels of the target object.
 	Identity map[string]string `json:"identity" toon:"identity"`
 	// Object type identifier (e.g. host, k8s_pod, service).
 	ObjectType *string `json:"object_type,omitempty" toon:"object_type,omitempty"`
 	// Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
-	Start any `json:"start,omitempty" toon:"start,omitempty"`
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
 	// IANA timezone name.
 	Timezone *string `json:"timezone,omitempty" toon:"timezone,omitempty"`
 }
@@ -14321,7 +14351,7 @@ type O11yObjectFilterValueFilter struct {
 // O11yObjectFilterValueListRequest is generated from the Flashduty OpenAPI schema.
 type O11yObjectFilterValueListRequest struct {
 	// End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
-	End any `json:"end,omitempty" toon:"end,omitempty"`
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
 	// Filter field to enumerate: cluster, namespace, node, kind, or workload.
 	Field string `json:"field" toon:"field"`
 	// Parent scope filters.
@@ -14333,7 +14363,7 @@ type O11yObjectFilterValueListRequest struct {
 	// Optional case-insensitive substring filter.
 	Search string `json:"search,omitempty" toon:"search,omitempty"`
 	// Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
-	Start any `json:"start,omitempty" toon:"start,omitempty"`
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
 	// IANA timezone name.
 	Timezone *string `json:"timezone,omitempty" toon:"timezone,omitempty"`
 }
@@ -14481,7 +14511,7 @@ type O11yObjectInfoRequest struct {
 	// Data source name (required for non-service objects).
 	DataSource *string `json:"data_source,omitempty" toon:"data_source,omitempty"`
 	// End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
-	End any `json:"end,omitempty" toon:"end,omitempty"`
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
 	// Identity labels of the object.
 	Identity map[string]string `json:"identity" toon:"identity"`
 	// Object type identifier.
@@ -14489,7 +14519,7 @@ type O11yObjectInfoRequest struct {
 	// When true for service objects, skip RED golden queries.
 	SkipGolden bool `json:"skip_golden,omitempty" toon:"skip_golden,omitempty"`
 	// Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
-	Start any `json:"start,omitempty" toon:"start,omitempty"`
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
 	// IANA timezone name.
 	Timezone *string `json:"timezone,omitempty" toon:"timezone,omitempty"`
 }
@@ -14617,7 +14647,7 @@ type O11yObjectK8sEventListRequest struct {
 	// Data source name.
 	DataSource *string `json:"data_source,omitempty" toon:"data_source,omitempty"`
 	// End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
-	End any `json:"end,omitempty" toon:"end,omitempty"`
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
 	// Identity labels of the Kubernetes object.
 	Identity map[string]string `json:"identity" toon:"identity"`
 	// Maximum events to return (1 to 500, default 100).
@@ -14625,7 +14655,7 @@ type O11yObjectK8sEventListRequest struct {
 	// Kubernetes object type (k8s_cluster, k8s_node, k8s_workload, k8s_pod).
 	ObjectType *string `json:"object_type,omitempty" toon:"object_type,omitempty"`
 	// Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
-	Start any `json:"start,omitempty" toon:"start,omitempty"`
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
 	// IANA timezone name.
 	Timezone *string `json:"timezone,omitempty" toon:"timezone,omitempty"`
 	// When true, return only Warning events.
@@ -14655,13 +14685,13 @@ type O11yObjectK8sIdentityRequest struct {
 	// Data source name.
 	DataSource *string `json:"data_source,omitempty" toon:"data_source,omitempty"`
 	// End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
-	End any `json:"end,omitempty" toon:"end,omitempty"`
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
 	// Identity labels of the Kubernetes object.
 	Identity map[string]string `json:"identity" toon:"identity"`
 	// Kubernetes object type (e.g. k8s_pod, k8s_workload).
 	ObjectType *string `json:"object_type,omitempty" toon:"object_type,omitempty"`
 	// Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
-	Start any `json:"start,omitempty" toon:"start,omitempty"`
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
 	// IANA timezone name.
 	Timezone *string `json:"timezone,omitempty" toon:"timezone,omitempty"`
 }
@@ -14763,7 +14793,7 @@ type O11yObjectListRequest struct {
 	// Pagination cursor from previous response (name sort only).
 	Cursor string `json:"cursor,omitempty" toon:"cursor,omitempty"`
 	// End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
-	End any `json:"end,omitempty" toon:"end,omitempty"`
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
 	// Filter conditions.
 	Filter O11yObjectListFilter `json:"filter,omitzero" toon:"filter,omitempty"`
 	// Page size (1 to 1000, default 100).
@@ -14775,7 +14805,7 @@ type O11yObjectListRequest struct {
 	// Sort direction: asc or desc.
 	SortOrder string `json:"sort_order,omitempty" toon:"sort_order,omitempty"`
 	// Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
-	Start any `json:"start,omitempty" toon:"start,omitempty"`
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
 	// IANA timezone name.
 	Timezone *string `json:"timezone,omitempty" toon:"timezone,omitempty"`
 }
@@ -14993,13 +15023,13 @@ type O11yObjectOverviewRequest struct {
 	// Data source name.
 	DataSource string `json:"data_source" toon:"data_source"`
 	// End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
-	End any `json:"end,omitempty" toon:"end,omitempty"`
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
 	// Identity labels of the object.
 	Identity map[string]string `json:"identity" toon:"identity"`
 	// Non-service object type (e.g. host, k8s_workload, mysql_instance).
 	ObjectType string `json:"object_type" toon:"object_type"`
 	// Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
-	Start any `json:"start,omitempty" toon:"start,omitempty"`
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
 	// IANA timezone name.
 	Timezone *string `json:"timezone,omitempty" toon:"timezone,omitempty"`
 }
@@ -15189,7 +15219,7 @@ type O11yObjectProcessSeriesRequest struct {
 	// Data source name.
 	DataSource *string `json:"data_source,omitempty" toon:"data_source,omitempty"`
 	// End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
-	End any `json:"end,omitempty" toon:"end,omitempty"`
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
 	// Identity labels of the host.
 	Identity map[string]string `json:"identity" toon:"identity"`
 	// Object type (must be host).
@@ -15199,7 +15229,7 @@ type O11yObjectProcessSeriesRequest struct {
 	// Process start Unix timestamp in milliseconds from started_at in /o11y/object/process/list.
 	ProcessStartedAt int64 `json:"process_started_at" toon:"process_started_at"`
 	// Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
-	Start any `json:"start,omitempty" toon:"start,omitempty"`
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
 	// IANA timezone name.
 	Timezone *string `json:"timezone,omitempty" toon:"timezone,omitempty"`
 }
@@ -15307,7 +15337,7 @@ type O11yObjectServiceListRequest struct {
 	// Data source name.
 	DataSource *string `json:"data_source,omitempty" toon:"data_source,omitempty"`
 	// End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
-	End any `json:"end,omitempty" toon:"end,omitempty"`
+	End *int64 `json:"end,omitempty" toon:"end,omitempty"`
 	// Optional environment filter (empty string matches unset).
 	Env *string `json:"env,omitempty" toon:"env,omitempty"`
 	// Identity labels of the object.
@@ -15315,7 +15345,7 @@ type O11yObjectServiceListRequest struct {
 	// Object type: host or k8s_workload.
 	ObjectType *string `json:"object_type,omitempty" toon:"object_type,omitempty"`
 	// Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. "1h", "now").
-	Start any `json:"start,omitempty" toon:"start,omitempty"`
+	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
 	// IANA timezone name.
 	Timezone *string `json:"timezone,omitempty" toon:"timezone,omitempty"`
 }
@@ -19558,8 +19588,7 @@ type O11yServiceWarning struct {
 
 // O11yTraceAggregateQuery is generated from the Flashduty OpenAPI schema.
 type O11yTraceAggregateQuery struct {
-	// Aggregation expression (e.g. count(), p99(duration), avg(duration)).
-	Aggregate string `json:"aggregate" toon:"aggregate"`
+	Aggregate O11yLogAggregateSpec `json:"aggregate" toon:"aggregate"`
 	// Query alias referenced in formula (e.g. a, b).
 	Name string `json:"name" toon:"name"`
 	// Span search query string.
@@ -20925,12 +20954,12 @@ type O11yUsageItem struct {
 
 // O11yUsageListRequest is generated from the Flashduty OpenAPI schema.
 type O11yUsageListRequest struct {
-	// Range end time (hour-aligned, max 31 days window).
-	End string `json:"end,omitempty" toon:"end,omitempty"`
+	// Range end time, Unix timestamp in milliseconds (hour-aligned UTC, max 31 days window).
+	End int64 `json:"end,omitempty" toon:"end,omitempty"`
 	// Grouping dimension: empty string, credential, source, derived, recording_rule, or retention.
 	GroupBy string `json:"group_by,omitempty" toon:"group_by,omitempty"`
-	// Range start time (hour-aligned, max 31 days window).
-	Start string `json:"start,omitempty" toon:"start,omitempty"`
+	// Range start time, Unix timestamp in milliseconds (hour-aligned UTC, max 31 days window).
+	Start int64 `json:"start,omitempty" toon:"start,omitempty"`
 	// IANA timezone for interpreting relative boundaries.
 	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
 }
@@ -20985,12 +21014,12 @@ type O11yUsageMetricSamples struct {
 
 // O11yUsageProcessListRequest is generated from the Flashduty OpenAPI schema.
 type O11yUsageProcessListRequest struct {
-	// Range end time (hour-aligned, max 31 days window).
-	End string `json:"end,omitempty" toon:"end,omitempty"`
+	// Range end time, Unix timestamp in milliseconds (hour-aligned UTC, max 31 days window).
+	End int64 `json:"end,omitempty" toon:"end,omitempty"`
 	// Grouping dimension: empty string, credential, or protocol.
 	GroupBy string `json:"group_by,omitempty" toon:"group_by,omitempty"`
-	// Range start time (hour-aligned, max 31 days window).
-	Start string `json:"start,omitempty" toon:"start,omitempty"`
+	// Range start time, Unix timestamp in milliseconds (hour-aligned UTC, max 31 days window).
+	Start int64 `json:"start,omitempty" toon:"start,omitempty"`
 	// IANA timezone for interpreting relative boundaries.
 	Timezone string `json:"timezone,omitempty" toon:"timezone,omitempty"`
 }

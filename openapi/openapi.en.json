@@ -9165,11 +9165,6 @@
             "type": "string",
             "description": "Human-readable error message in the response language (`locale` / `lang` query parameter or `Accept-Language` header). May name the offending field; do not parse it.",
             "example": "The specified parameter template_id is not valid."
-          },
-          "reason": {
-            "description": "Optional machine-readable rejection reason, including datasource tool failures. Inspect alongside HTTP status and code.",
-            "type": "string",
-            "x-flashduty-preserve-absence": true
           }
         },
         "required": [
@@ -46364,26 +46359,18 @@
             "description": "Alert instance identifier."
           },
           "start": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "description": "Range start (Unix timestamp in milliseconds or RFC 3339 / relative time string)."
+            "description": "Range start (Unix timestamp in milliseconds or RFC 3339 / relative time string).",
+            "type": [
+              "integer",
+              "string"
+            ]
           },
           "end": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "description": "Range end (Unix timestamp in milliseconds or RFC 3339 / relative time string)."
+            "description": "Range end (Unix timestamp in milliseconds or RFC 3339 / relative time string).",
+            "type": [
+              "integer",
+              "string"
+            ]
           },
           "timezone": {
             "type": "string",
@@ -48080,26 +48067,18 @@
             "description": "Draft alert rule payload (same shape as `/o11y/alert/rule/create`; metadata fields are not required for preview)."
           },
           "start": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "description": "Optional range start (default 6h ago, max 7d)."
+            "description": "Optional range start, Unix timestamp in milliseconds (default 6h ago, max 7d).",
+            "type": [
+              "integer",
+              "string"
+            ]
           },
           "end": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "description": "Optional range end (default now)."
+            "description": "Optional range end, Unix timestamp in milliseconds (default now).",
+            "type": [
+              "integer",
+              "string"
+            ]
           },
           "timezone": {
             "type": "string",
@@ -50003,13 +49982,8 @@
             "description": "Number of outdated collectors in the account."
           },
           "version_stats": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {},
-              "additionalProperties": true
-            },
-            "description": "Collector count breakdown by version."
+            "$ref": "#/components/schemas/O11yCollectorVersionStats",
+            "description": "Summary of collector versions and upgrade states matching the filter."
           },
           "latest_version": {
             "type": "string",
@@ -52913,32 +52887,20 @@
             "description": "When true, include account-wide abnormal summary per object type."
           },
           "start": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\")."
+            "description": "Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\").",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "end": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\")."
+            "description": "End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\").",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "timezone": {
             "type": [
@@ -53629,15 +53591,15 @@
         "properties": {
           "start": {
             "type": [
-              "string",
-              "integer"
+              "integer",
+              "string"
             ],
             "description": "Range start time (relative expression like now-1h, RFC3339, or Unix timestamp in milliseconds)."
           },
           "end": {
             "type": [
-              "string",
-              "integer"
+              "integer",
+              "string"
             ],
             "description": "Range end time (relative expression like now, RFC3339, or Unix timestamp in milliseconds)."
           },
@@ -54711,16 +54673,16 @@
         "properties": {
           "start": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end."
           },
           "end": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now."
@@ -55165,16 +55127,16 @@
         "properties": {
           "start": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end."
           },
           "end": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now."
@@ -55341,16 +55303,16 @@
         "properties": {
           "start": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end."
           },
           "end": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now."
@@ -55511,16 +55473,16 @@
         "properties": {
           "start": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end."
           },
           "end": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now."
@@ -55629,16 +55591,16 @@
         "properties": {
           "start": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end."
           },
           "end": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now."
@@ -55800,16 +55762,16 @@
         "properties": {
           "start": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end."
           },
           "end": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now."
@@ -55960,16 +55922,16 @@
         "properties": {
           "start": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end."
           },
           "end": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now."
@@ -56080,16 +56042,16 @@
         "properties": {
           "start": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end."
           },
           "end": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now."
@@ -56299,16 +56261,16 @@
         "properties": {
           "start": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end."
           },
           "end": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now."
@@ -56648,16 +56610,16 @@
         "properties": {
           "start": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end."
           },
           "end": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now."
@@ -56876,16 +56838,16 @@
         "properties": {
           "start": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end."
           },
           "end": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now."
@@ -57681,16 +57643,16 @@
         "properties": {
           "start": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "Start of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like -15m). Defaults to 15 minutes before end."
           },
           "end": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "End of the time range (Unix timestamp in milliseconds, RFC 3339, or relative expression like now). Defaults to now."
@@ -59074,32 +59036,20 @@
             "description": "Golden metric concept name to render and evaluate."
           },
           "start": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\")."
+            "description": "Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\").",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "end": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\")."
+            "description": "End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\").",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "timezone": {
             "type": [
@@ -59335,32 +59285,20 @@
             "description": "Maximum candidate values (1 to 1000, default 100)."
           },
           "start": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\")."
+            "description": "Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\").",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "end": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\")."
+            "description": "End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\").",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "timezone": {
             "type": [
@@ -59754,32 +59692,20 @@
             "description": "When true for service objects, skip RED golden queries."
           },
           "start": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\")."
+            "description": "Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\").",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "end": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\")."
+            "description": "End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\").",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "timezone": {
             "type": [
@@ -60145,32 +60071,20 @@
             "description": "Maximum events to return (1 to 500, default 100)."
           },
           "start": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\")."
+            "description": "Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\").",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "end": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\")."
+            "description": "End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\").",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "timezone": {
             "type": [
@@ -60261,32 +60175,20 @@
             "description": "Identity labels of the Kubernetes object."
           },
           "start": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\")."
+            "description": "Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\").",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "end": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\")."
+            "description": "End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\").",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "timezone": {
             "type": [
@@ -60583,32 +60485,20 @@
             "description": "When true on the first page, compute attention summary."
           },
           "start": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\")."
+            "description": "Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\").",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "end": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\")."
+            "description": "End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\").",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "timezone": {
             "type": [
@@ -61210,32 +61100,20 @@
             "description": "Identity labels of the object."
           },
           "start": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\")."
+            "description": "Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\").",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "end": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\")."
+            "description": "End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\").",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "timezone": {
             "type": [
@@ -61781,32 +61659,20 @@
             "description": "Process start Unix timestamp in milliseconds from started_at in /o11y/object/process/list."
           },
           "start": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\")."
+            "description": "Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\").",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "end": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\")."
+            "description": "End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\").",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "timezone": {
             "type": [
@@ -62120,32 +61986,20 @@
             "description": "Optional environment filter (empty string matches unset)."
           },
           "start": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\")."
+            "description": "Start time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\").",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "end": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\")."
+            "description": "End time: Unix timestamp in milliseconds, RFC 3339 string, or relative duration (e.g. \"1h\", \"now\").",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "timezone": {
             "type": [
@@ -73074,8 +72928,7 @@
             "description": "Span search query string."
           },
           "aggregate": {
-            "type": "string",
-            "description": "Aggregation expression (e.g. count(), p99(duration), avg(duration))."
+            "$ref": "#/components/schemas/O11yLogAggregateSpec"
           }
         },
         "required": [
@@ -76570,17 +76423,17 @@
         "properties": {
           "start": {
             "type": [
-              "string",
-              "integer"
+              "integer",
+              "string"
             ],
-            "description": "Range start time (hour-aligned, max 31 days window)."
+            "description": "Range start time, Unix timestamp in milliseconds (hour-aligned UTC, max 31 days window)."
           },
           "end": {
             "type": [
-              "string",
-              "integer"
+              "integer",
+              "string"
             ],
-            "description": "Range end time (hour-aligned, max 31 days window)."
+            "description": "Range end time, Unix timestamp in milliseconds (hour-aligned UTC, max 31 days window)."
           },
           "timezone": {
             "type": "string",
@@ -76725,17 +76578,17 @@
         "properties": {
           "start": {
             "type": [
-              "string",
-              "integer"
+              "integer",
+              "string"
             ],
-            "description": "Range start time (hour-aligned, max 31 days window)."
+            "description": "Range start time, Unix timestamp in milliseconds (hour-aligned UTC, max 31 days window)."
           },
           "end": {
             "type": [
-              "string",
-              "integer"
+              "integer",
+              "string"
             ],
-            "description": "Range end time (hour-aligned, max 31 days window)."
+            "description": "Range end time, Unix timestamp in milliseconds (hour-aligned UTC, max 31 days window)."
           },
           "timezone": {
             "type": "string",
@@ -76811,6 +76664,67 @@
           "alert",
           "api_agent"
         ]
+      },
+      "O11yCollectorVersionCount": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "description": "Collector version string."
+          },
+          "count": {
+            "type": "integer",
+            "description": "Number of collectors running this version."
+          }
+        },
+        "required": [
+          "version",
+          "count"
+        ]
+      },
+      "O11yCollectorVersionStats": {
+        "type": "object",
+        "properties": {
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/O11yCollectorVersionCount"
+            },
+            "description": "Collector counts grouped by version."
+          },
+          "outdated": {
+            "type": "integer",
+            "description": "Collectors behind the target version."
+          },
+          "outdated_online_auto_enabled": {
+            "type": "integer",
+            "description": "Online outdated collectors with auto-upgrade enabled."
+          },
+          "outdated_blocked": {
+            "type": "integer",
+            "description": "Outdated collectors blocked from upgrading."
+          },
+          "offline": {
+            "type": "integer",
+            "description": "Offline collectors."
+          },
+          "unknown": {
+            "type": "integer",
+            "description": "Collectors with unknown version."
+          },
+          "probation": {
+            "type": "integer",
+            "description": "Collectors in upgrade probation."
+          },
+          "rolled_back": {
+            "type": "integer",
+            "description": "Collectors rolled back after upgrade."
+          },
+          "failed": {
+            "type": "integer",
+            "description": "Collectors with failed upgrades."
+          }
+        }
       }
     },
     "securitySchemes": {
@@ -128999,12 +128913,22 @@
                     "offline": 0,
                     "unhealthy": 0,
                     "outdated": 0,
-                    "version_stats": [
-                      {
-                        "version": "0.12.0",
-                        "count": 1
-                      }
-                    ],
+                    "version_stats": {
+                      "versions": [
+                        {
+                          "version": "0.11.0",
+                          "count": 1
+                        }
+                      ],
+                      "outdated": 0,
+                      "outdated_online_auto_enabled": 0,
+                      "outdated_blocked": 0,
+                      "offline": 0,
+                      "unknown": 0,
+                      "probation": 0,
+                      "rolled_back": 0,
+                      "failed": 0
+                    },
                     "latest_version": "0.12.0",
                     "next_cursor": "",
                     "collector_limit": 1000,
@@ -143858,7 +143782,9 @@
                   {
                     "name": "a",
                     "query": "service:checkout",
-                    "aggregate": "p95(duration)"
+                    "aggregate": {
+                      "fn": "count"
+                    }
                   }
                 ],
                 "group_by": [

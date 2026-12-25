@@ -9165,11 +9165,6 @@
             "type": "string",
             "description": "按响应语言（query 参数 `locale` / `lang` 或请求头 `Accept-Language`）返回的错误描述，可能包含出错的字段名，请不要解析它。",
             "example": "The specified parameter template_id is not valid."
-          },
-          "reason": {
-            "description": "可选的机器可读拒绝原因，包含数据源工具错误；结合 HTTP 状态及 code 判断。",
-            "type": "string",
-            "x-flashduty-preserve-absence": true
           }
         },
         "required": [
@@ -46364,26 +46359,18 @@
             "description": "告警实例唯一标识。"
           },
           "start": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "description": "时间范围起点（Unix 时间戳（毫秒）或 RFC 3339 / 相对时间字符串）。"
+            "description": "时间范围起点（Unix 时间戳（毫秒）或 RFC 3339 / 相对时间字符串）。",
+            "type": [
+              "integer",
+              "string"
+            ]
           },
           "end": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "description": "时间范围终点（Unix 时间戳（毫秒）或 RFC 3339 / 相对时间字符串）。"
+            "description": "时间范围终点（Unix 时间戳（毫秒）或 RFC 3339 / 相对时间字符串）。",
+            "type": [
+              "integer",
+              "string"
+            ]
           },
           "timezone": {
             "type": "string",
@@ -48080,26 +48067,18 @@
             "description": "待预览的告警规则草稿（结构同 `/o11y/alert/rule/create`；预览不校验名称/目录/渠道等元数据）。"
           },
           "start": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "description": "可选的时间起点（默认 6 小时前，最长 7 天）。"
+            "description": "可选查询开始时间，Unix 毫秒时间戳（默认 6 小时前，最长 7 天）。",
+            "type": [
+              "integer",
+              "string"
+            ]
           },
           "end": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "description": "可选的时间终点（默认当前）。"
+            "description": "可选查询结束时间，Unix 毫秒时间戳（默认当前时间）。",
+            "type": [
+              "integer",
+              "string"
+            ]
           },
           "timezone": {
             "type": "string",
@@ -50003,13 +49982,8 @@
             "description": "账户内版本过旧的采集器数量。"
           },
           "version_stats": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {},
-              "additionalProperties": true
-            },
-            "description": "按版本统计的采集器数量分布。"
+            "$ref": "#/components/schemas/O11yCollectorVersionStats",
+            "description": "命中当前筛选条件的采集器版本与升级状态汇总。"
           },
           "latest_version": {
             "type": "string",
@@ -52913,32 +52887,20 @@
             "description": "为 true 时附带全账户各对象类型的异常汇总。"
           },
           "start": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "开始时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。"
+            "description": "开始时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "end": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "结束时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。"
+            "description": "结束时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "timezone": {
             "type": [
@@ -53629,15 +53591,15 @@
         "properties": {
           "start": {
             "type": [
-              "string",
-              "integer"
+              "integer",
+              "string"
             ],
             "description": "查询起始时间（相对时间如 now-1h、RFC3339 或 Unix 时间戳（毫秒））。"
           },
           "end": {
             "type": [
-              "string",
-              "integer"
+              "integer",
+              "string"
             ],
             "description": "查询结束时间（相对时间如 now、RFC3339 或 Unix 时间戳（毫秒））。"
           },
@@ -54711,16 +54673,16 @@
         "properties": {
           "start": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "时间范围起点（Unix 时间戳（毫秒）、RFC 3339 字符串，或相对时间如 -15m）。默认为 end 前 15 分钟。"
           },
           "end": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "时间范围终点（Unix 时间戳（毫秒）、RFC 3339 字符串，或相对时间如 now）。默认为当前时间。"
@@ -55165,16 +55127,16 @@
         "properties": {
           "start": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "时间范围起点（Unix 时间戳（毫秒）、RFC 3339 字符串，或相对时间如 -15m）。默认为 end 前 15 分钟。"
           },
           "end": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "时间范围终点（Unix 时间戳（毫秒）、RFC 3339 字符串，或相对时间如 now）。默认为当前时间。"
@@ -55341,16 +55303,16 @@
         "properties": {
           "start": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "时间范围起点（Unix 时间戳（毫秒）、RFC 3339 字符串，或相对时间如 -15m）。默认为 end 前 15 分钟。"
           },
           "end": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "时间范围终点（Unix 时间戳（毫秒）、RFC 3339 字符串，或相对时间如 now）。默认为当前时间。"
@@ -55511,16 +55473,16 @@
         "properties": {
           "start": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "时间范围起点（Unix 时间戳（毫秒）、RFC 3339 字符串，或相对时间如 -15m）。默认为 end 前 15 分钟。"
           },
           "end": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "时间范围终点（Unix 时间戳（毫秒）、RFC 3339 字符串，或相对时间如 now）。默认为当前时间。"
@@ -55629,16 +55591,16 @@
         "properties": {
           "start": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "时间范围起点（Unix 时间戳（毫秒）、RFC 3339 字符串，或相对时间如 -15m）。默认为 end 前 15 分钟。"
           },
           "end": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "时间范围终点（Unix 时间戳（毫秒）、RFC 3339 字符串，或相对时间如 now）。默认为当前时间。"
@@ -55800,16 +55762,16 @@
         "properties": {
           "start": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "时间范围起点（Unix 时间戳（毫秒）、RFC 3339 字符串，或相对时间如 -15m）。默认为 end 前 15 分钟。"
           },
           "end": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "时间范围终点（Unix 时间戳（毫秒）、RFC 3339 字符串，或相对时间如 now）。默认为当前时间。"
@@ -55960,16 +55922,16 @@
         "properties": {
           "start": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "时间范围起点（Unix 时间戳（毫秒）、RFC 3339 字符串，或相对时间如 -15m）。默认为 end 前 15 分钟。"
           },
           "end": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "时间范围终点（Unix 时间戳（毫秒）、RFC 3339 字符串，或相对时间如 now）。默认为当前时间。"
@@ -56080,16 +56042,16 @@
         "properties": {
           "start": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "时间范围起点（Unix 时间戳（毫秒）、RFC 3339 字符串，或相对时间如 -15m）。默认为 end 前 15 分钟。"
           },
           "end": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "时间范围终点（Unix 时间戳（毫秒）、RFC 3339 字符串，或相对时间如 now）。默认为当前时间。"
@@ -56299,16 +56261,16 @@
         "properties": {
           "start": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "时间范围起点（Unix 时间戳（毫秒）、RFC 3339 字符串，或相对时间如 -15m）。默认为 end 前 15 分钟。"
           },
           "end": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "时间范围终点（Unix 时间戳（毫秒）、RFC 3339 字符串，或相对时间如 now）。默认为当前时间。"
@@ -56648,16 +56610,16 @@
         "properties": {
           "start": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "时间范围起点（Unix 时间戳（毫秒）、RFC 3339 字符串，或相对时间如 -15m）。默认为 end 前 15 分钟。"
           },
           "end": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "时间范围终点（Unix 时间戳（毫秒）、RFC 3339 字符串，或相对时间如 now）。默认为当前时间。"
@@ -56876,16 +56838,16 @@
         "properties": {
           "start": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "时间范围起点（Unix 时间戳（毫秒）、RFC 3339 字符串，或相对时间如 -15m）。默认为 end 前 15 分钟。"
           },
           "end": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "时间范围终点（Unix 时间戳（毫秒）、RFC 3339 字符串，或相对时间如 now）。默认为当前时间。"
@@ -57681,16 +57643,16 @@
         "properties": {
           "start": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "时间范围起点（Unix 时间戳（毫秒）、RFC 3339 字符串，或相对时间如 -15m）。默认为 end 前 15 分钟。"
           },
           "end": {
             "type": [
-              "string",
               "integer",
+              "string",
               "null"
             ],
             "description": "时间范围终点（Unix 时间戳（毫秒）、RFC 3339 字符串，或相对时间如 now）。默认为当前时间。"
@@ -59074,32 +59036,20 @@
             "description": "待渲染和计算的黄金指标概念名。"
           },
           "start": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "开始时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。"
+            "description": "开始时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "end": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "结束时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。"
+            "description": "结束时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "timezone": {
             "type": [
@@ -59335,32 +59285,20 @@
             "description": "候选值返回上限（1~1000，默认 100）。"
           },
           "start": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "开始时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。"
+            "description": "开始时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "end": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "结束时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。"
+            "description": "结束时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "timezone": {
             "type": [
@@ -59754,32 +59692,20 @@
             "description": "服务对象传 true 时跳过 RED 黄金指标查询。"
           },
           "start": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "开始时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。"
+            "description": "开始时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "end": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "结束时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。"
+            "description": "结束时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "timezone": {
             "type": [
@@ -60145,32 +60071,20 @@
             "description": "事件返回上限（1~500，默认 100）。"
           },
           "start": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "开始时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。"
+            "description": "开始时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "end": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "结束时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。"
+            "description": "结束时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "timezone": {
             "type": [
@@ -60261,32 +60175,20 @@
             "description": "K8s 对象的身份标签。"
           },
           "start": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "开始时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。"
+            "description": "开始时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "end": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "结束时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。"
+            "description": "结束时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "timezone": {
             "type": [
@@ -60583,32 +60485,20 @@
             "description": "首页传 true 时返回需要关注的对象汇总。"
           },
           "start": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "开始时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。"
+            "description": "开始时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "end": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "结束时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。"
+            "description": "结束时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "timezone": {
             "type": [
@@ -61210,32 +61100,20 @@
             "description": "对象的身份标签。"
           },
           "start": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "开始时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。"
+            "description": "开始时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "end": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "结束时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。"
+            "description": "结束时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "timezone": {
             "type": [
@@ -61781,32 +61659,20 @@
             "description": "进程启动的 Unix 时间戳（毫秒），取自进程列表的 started_at。"
           },
           "start": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "开始时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。"
+            "description": "开始时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "end": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "结束时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。"
+            "description": "结束时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "timezone": {
             "type": [
@@ -62120,32 +61986,20 @@
             "description": "可选的环境筛选（空字符串匹配未设置环境）。"
           },
           "start": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "开始时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。"
+            "description": "开始时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "end": {
-            "oneOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "结束时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。"
+            "description": "结束时间：Unix 时间戳（毫秒）、RFC 3339 字符串或相对时长（如 \"1h\"、\"now\"）。",
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
           },
           "timezone": {
             "type": [
@@ -73074,8 +72928,7 @@
             "description": "Span 搜索条件表达式。"
           },
           "aggregate": {
-            "type": "string",
-            "description": "聚合表达式（如 count()、p99(duration)、avg(duration)）。"
+            "$ref": "#/components/schemas/O11yLogAggregateSpec"
           }
         },
         "required": [
@@ -76570,17 +76423,17 @@
         "properties": {
           "start": {
             "type": [
-              "string",
-              "integer"
+              "integer",
+              "string"
             ],
-            "description": "查询起始时间（按小时对齐，最大跨度 31 天）。"
+            "description": "查询开始时间，Unix 毫秒时间戳（需按 UTC 整点对齐，窗口最长 31 天）。"
           },
           "end": {
             "type": [
-              "string",
-              "integer"
+              "integer",
+              "string"
             ],
-            "description": "查询结束时间（按小时对齐，最大跨度 31 天）。"
+            "description": "查询结束时间，Unix 毫秒时间戳（需按 UTC 整点对齐，窗口最长 31 天）。"
           },
           "timezone": {
             "type": "string",
@@ -76725,17 +76578,17 @@
         "properties": {
           "start": {
             "type": [
-              "string",
-              "integer"
+              "integer",
+              "string"
             ],
-            "description": "查询起始时间（按小时对齐，最大跨度 31 天）。"
+            "description": "查询开始时间，Unix 毫秒时间戳（需按 UTC 整点对齐，窗口最长 31 天）。"
           },
           "end": {
             "type": [
-              "string",
-              "integer"
+              "integer",
+              "string"
             ],
-            "description": "查询结束时间（按小时对齐，最大跨度 31 天）。"
+            "description": "查询结束时间，Unix 毫秒时间戳（需按 UTC 整点对齐，窗口最长 31 天）。"
           },
           "timezone": {
             "type": "string",
@@ -76811,6 +76664,67 @@
           "alert",
           "api_agent"
         ]
+      },
+      "O11yCollectorVersionCount": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "description": "采集器版本号。"
+          },
+          "count": {
+            "type": "integer",
+            "description": "该版本的采集器数量。"
+          }
+        },
+        "required": [
+          "version",
+          "count"
+        ]
+      },
+      "O11yCollectorVersionStats": {
+        "type": "object",
+        "properties": {
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/O11yCollectorVersionCount"
+            },
+            "description": "按版本号分组的采集器数量列表。"
+          },
+          "outdated": {
+            "type": "integer",
+            "description": "版本落后于目标版本的采集器数。"
+          },
+          "outdated_online_auto_enabled": {
+            "type": "integer",
+            "description": "在线且开启自动升级的落后采集器数。"
+          },
+          "outdated_blocked": {
+            "type": "integer",
+            "description": "无法升级的落后采集器数。"
+          },
+          "offline": {
+            "type": "integer",
+            "description": "离线采集器数。"
+          },
+          "unknown": {
+            "type": "integer",
+            "description": "版本未知的采集器数。"
+          },
+          "probation": {
+            "type": "integer",
+            "description": "升级观察期中的采集器数。"
+          },
+          "rolled_back": {
+            "type": "integer",
+            "description": "已回滚的采集器数。"
+          },
+          "failed": {
+            "type": "integer",
+            "description": "升级失败的采集器数。"
+          }
+        }
       }
     },
     "securitySchemes": {
@@ -128999,12 +128913,22 @@
                     "offline": 0,
                     "unhealthy": 0,
                     "outdated": 0,
-                    "version_stats": [
-                      {
-                        "version": "0.12.0",
-                        "count": 1
-                      }
-                    ],
+                    "version_stats": {
+                      "versions": [
+                        {
+                          "version": "0.11.0",
+                          "count": 1
+                        }
+                      ],
+                      "outdated": 0,
+                      "outdated_online_auto_enabled": 0,
+                      "outdated_blocked": 0,
+                      "offline": 0,
+                      "unknown": 0,
+                      "probation": 0,
+                      "rolled_back": 0,
+                      "failed": 0
+                    },
                     "latest_version": "0.12.0",
                     "next_cursor": "",
                     "collector_limit": 1000,
@@ -143858,7 +143782,9 @@
                   {
                     "name": "a",
                     "query": "service:checkout",
-                    "aggregate": "p95(duration)"
+                    "aggregate": {
+                      "fn": "count"
+                    }
                   }
                 ],
                 "group_by": [

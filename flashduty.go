@@ -249,6 +249,18 @@ func (c *Client) processResponse(httpResp *http.Response, out any) (*Response, e
 	var env envelope
 	if len(bytes.TrimSpace(raw)) > 0 {
 		if err := json.Unmarshal(raw, &env); err != nil {
+			// Native Prometheus HTTP API endpoints (/o11y/api/v1/*, /monit/prometheus/api/v1/*)
+			// report errors as {"status":"error","errorType":"...","error":"..."}, where
+			// "error" is a string instead of the Flashduty envelope object.
+			var promErr struct {
+				Status    string `json:"status"`
+				ErrorType string `json:"errorType"`
+				Error     string `json:"error"`
+			}
+			if json.Unmarshal(raw, &promErr) == nil && promErr.Status == "error" && (promErr.Error != "" || promErr.ErrorType != "") {
+				apiErr := &ErrorResponse{Response: httpResp, Code: promErr.ErrorType, Message: promErr.Error, RequestID: resp.RequestID}
+				return resp, asAPIError(apiErr, resp.RateLimit)
+			}
 			// Some success endpoints return a non-JSON body (e.g. CSV/file
 			// downloads from the *export endpoints, despite the spec declaring
 			// JSON). Surface those bytes on Response.Raw instead of erroring.
