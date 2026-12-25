@@ -21,6 +21,19 @@ type genServices struct {
 	DataSources              *DataSourcesService
 	Diagnostics              *DiagnosticsService
 	RuleFolders              *RuleFoldersService
+	O11yAlerts               *O11yAlertsService
+	O11yDashboards           *O11yDashboardsService
+	O11yFolders              *O11yFoldersService
+	O11yInfrastructure       *O11yInfrastructureService
+	O11yIngestion            *O11yIngestionService
+	O11yIntegrations         *O11yIntegrationsService
+	O11yLogs                 *O11yLogsService
+	O11yMetrics              *O11yMetricsService
+	O11yPipelines            *O11yPipelinesService
+	O11ySLOs                 *O11ySLOsService
+	O11ySQL                  *O11ySQLService
+	O11yServices             *O11yServicesService
+	O11yTraces               *O11yTracesService
 	AlertEnrichment          *AlertEnrichmentService
 	Alerts                   *AlertsService
 	Analytics                *AnalyticsService
@@ -72,6 +85,19 @@ func (c *Client) initServices() {
 	c.DataSources = (*DataSourcesService)(&c.common)
 	c.Diagnostics = (*DiagnosticsService)(&c.common)
 	c.RuleFolders = (*RuleFoldersService)(&c.common)
+	c.O11yAlerts = (*O11yAlertsService)(&c.common)
+	c.O11yDashboards = (*O11yDashboardsService)(&c.common)
+	c.O11yFolders = (*O11yFoldersService)(&c.common)
+	c.O11yInfrastructure = (*O11yInfrastructureService)(&c.common)
+	c.O11yIngestion = (*O11yIngestionService)(&c.common)
+	c.O11yIntegrations = (*O11yIntegrationsService)(&c.common)
+	c.O11yLogs = (*O11yLogsService)(&c.common)
+	c.O11yMetrics = (*O11yMetricsService)(&c.common)
+	c.O11yPipelines = (*O11yPipelinesService)(&c.common)
+	c.O11ySLOs = (*O11ySLOsService)(&c.common)
+	c.O11ySQL = (*O11ySQLService)(&c.common)
+	c.O11yServices = (*O11yServicesService)(&c.common)
+	c.O11yTraces = (*O11yTracesService)(&c.common)
 	c.AlertEnrichment = (*AlertEnrichmentService)(&c.common)
 	c.Alerts = (*AlertsService)(&c.common)
 	c.Analytics = (*AnalyticsService)(&c.common)
