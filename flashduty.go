@@ -246,6 +246,17 @@ func (c *Client) processResponse(httpResp *http.Response, out any) (*Response, e
 		"body", truncateBody(sanitizeBody(string(raw))),
 	)
 
+	// Raw file downloads (CSV, NDJSON/JSONL, binary) set out == nil and return a
+	// non-JSON Content-Type. Surface those bytes directly on Response.Raw before
+	// envelope unmarshaling so a single-line JSONL body is not mistaken for an
+	// empty API envelope and dropped.
+	if out == nil && httpResp.StatusCode/100 == 2 && len(raw) > 0 {
+		if ct := strings.ToLower(httpResp.Header.Get("Content-Type")); strings.Contains(ct, "ndjson") || strings.Contains(ct, "text/csv") || strings.Contains(ct, "application/octet-stream") {
+			resp.Raw = raw
+			return resp, nil
+		}
+	}
+
 	var env envelope
 	if len(bytes.TrimSpace(raw)) > 0 {
 		if err := json.Unmarshal(raw, &env); err != nil {

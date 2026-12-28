@@ -604,3 +604,23 @@ func TestEmitStructNamedMapRefPreserveAbsenceUsesOmitZero(t *testing.T) {
 		t.Fatalf("preserve-absence bool must generate as *bool;\nwant: %s\ngot:\n%s", wantBool, cfgSrc)
 	}
 }
+
+func TestTypeStrMultiTypeAndSkewDuration(t *testing.T) {
+	if got := typeStr(map[string]any{"type": []any{"string", "number", "boolean", "object", "array", "null"}}); got != "" {
+		t.Fatalf("multi-type union typeStr = %q, want empty (any)", got)
+	}
+	if got := typeStr(map[string]any{"type": []any{"integer", "string", "null"}}); got != "integer" {
+		t.Fatalf("integer|string union typeStr = %q, want integer", got)
+	}
+	if got := timestampType("Timestamp skew relative to receive time in nanoseconds."); got != "" {
+		t.Fatalf("skew duration timestampType = %q, want empty (int64)", got)
+	}
+	g := newTestGen(nil)
+	gotMap := g.goTypeOf(map[string]any{
+		"type":                 "object",
+		"additionalProperties": map[string]any{"type": []any{"boolean", "null"}},
+	}, "Formats")
+	if gotMap != "map[string]*bool" {
+		t.Fatalf("nullable boolean map = %q, want map[string]*bool", gotMap)
+	}
+}

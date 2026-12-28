@@ -2742,6 +2742,14 @@
         "type": "object",
         "description": "Filter and paginate the artifact gallery.",
         "properties": {
+          "session_id": {
+            "type": "string",
+            "description": "Session ID; lists the artifacts that one session published (the session details card). The caller must be able to view that session, otherwise the call returns `AccessDenied`."
+          },
+          "share_token": {
+            "type": "string",
+            "description": "Share token of a public artifact link; lists artifacts visible through that share link."
+          },
           "scope": {
             "type": "string",
             "enum": [
@@ -3605,6 +3613,10 @@
             "type": "string",
             "description": "BYOC runner ID when `environment_kind=byoc`; empty string otherwise."
           },
+          "environment_name": {
+            "type": "string",
+            "description": "Display name of the runtime environment the rule pins, resolved from `environment_id` on single-rule responses (create, get, update); omitted on list rows and when the rule pins no environment."
+          },
           "schedule_trigger_id": {
             "type": "string",
             "description": "Schedule trigger ID. Omitted if the rule has no schedule trigger."
@@ -4462,10 +4474,23 @@
           "session_id": {
             "type": "string",
             "description": "AI SRE session started for this run. Omitted when the rule executes in an IM chat (`execution_place=im`)."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "skipped"
+            ],
+            "description": "Run state when the request returns: `running` (the run started) or `skipped` (the destination declined it; see `reason`)."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why the run was skipped when `status` is `skipped`; omitted otherwise."
           }
         },
         "required": [
-          "run_id"
+          "run_id",
+          "status"
         ]
       },
       "AutomationTemplateItem": {
@@ -7041,7 +7066,7 @@
           },
           "custom_domain": {
             "type": "string",
-            "description": "Custom domain; allowed only for public pages and must not be used by another status page. Must be a valid public hostname (at least two labels, no IP literal). Rejected: the platform's console and API hosts (`flashcat.cloud`, `flashduty.com`, `flashcat.cn`, `console.flashcat.cloud`, `api.flashcat.cloud`, `console.flashduty.com`, `api.flashduty.com`); the deployment's own status page, account-domain, API and one-click-unsubscribe hosts, its DNS-01 zone, and their subdomains; and internal-use suffixes such as `localhost`, `.internal` and `.local`. Business subdomains of the corporate domains (for example `status.flashcat.cloud`) stay claimable.",
+            "description": "Custom domain; allowed only for public pages and must not be used by another status page. Must be a valid public hostname (at least two labels, no IP literal). Rejected: the platform's console and API hosts (`flashcat.cloud`, `flashduty.com`, `flashcat.cn`, `console.flashcat.cloud`, `api.flashcat.cloud`, `console.flashduty.com`, `api.flashduty.com`); the deployment's own status page, account-domain, API and one-click-unsubscribe hosts, its DNS-01 zone, and their subdomains; and internal-use suffixes such as `localhost`, `.internal` and `.local`. Business subdomains of the corporate domains (for example `status.flashduty.com`) stay claimable.",
             "maxLength": 255
           },
           "page_title": {
@@ -9165,6 +9190,11 @@
             "type": "string",
             "description": "Human-readable error message in the response language (`locale` / `lang` query parameter or `Accept-Language` header). May name the offending field; do not parse it.",
             "example": "The specified parameter template_id is not valid."
+          },
+          "reason": {
+            "description": "Optional machine-readable rejection reason, including datasource tool failures. Inspect alongside HTTP status and code.",
+            "type": "string",
+            "x-flashduty-preserve-absence": true
           }
         },
         "required": [
@@ -9462,6 +9492,10 @@
               "rebuilding",
               "expired"
             ]
+          },
+          "personal": {
+            "type": "boolean",
+            "description": "Present and `true` when the binding is a BYOC personal environment (one member's own machine); omitted otherwise."
           }
         },
         "required": [
@@ -13131,6 +13165,10 @@
             "format": "int64",
             "description": "Number of matching incidents, capped at 1,000. For `POST /incident/list-by-ids`, the number of incidents found."
           },
+          "total_capped": {
+            "type": "boolean",
+            "description": "Present and `true` when the result set is larger than the search count cap (150), in which case `total` is capped at 150 and is a lower bound. Omitted otherwise."
+          },
           "has_next_page": {
             "type": "boolean",
             "description": "Whether another page exists. Reflects the real data with both `p`/`limit` and `search_after_ctx` paging, including past the 1,000 cap of `total`. Always `false` for `POST /incident/list-by-ids`."
@@ -13935,6 +13973,14 @@
               "format": "uint64"
             },
             "description": "Role IDs to assign: built-in `2` (Admin), `6` (Responder), `8` (Viewer), or custom role IDs from `POST /role/list`. Defaults to Viewer (`8`) when omitted; an ID that does not exist returns `400`."
+          },
+          "team_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "uint64"
+            },
+            "description": "Teams to add the invited member to after the member is created or accepts the invitation; at most 20 teams, all of which must exist and be editable by the caller. Omit to invite without a team."
           },
           "locale": {
             "type": "string",
@@ -14852,6 +14898,10 @@
             "type": "integer",
             "description": "Total number of matching changes.",
             "format": "int64"
+          },
+          "total_capped": {
+            "type": "boolean",
+            "description": "Present and `true` when the result set is larger than the search count cap (150), in which case `total` is capped at 150 and is a lower bound. Omitted otherwise."
           },
           "has_next_page": {
             "type": "boolean",
@@ -16499,6 +16549,21 @@
             "format": "int64",
             "description": "Time of the last connection test, Unix timestamp in milliseconds; omitted if the server was never tested."
           },
+          "skill_update_count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Number of skills imported from this connector that the connector last published with different content (seen on a test or save). Omitted when zero."
+          },
+          "skill_count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Number of skills the connector published at its last successful skills listing. Returned by get and list; omitted when zero."
+          },
+          "imported_skill_count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Number of live skills imported from this connector. Returned by get and list; omitted when zero."
+          },
           "created_by": {
             "type": "integer",
             "description": "Member ID that created the server.",
@@ -17520,6 +17585,13 @@
         "type": "object",
         "description": "Current member profile",
         "properties": {
+          "enabled_products": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Products enabled for the account (for example `on-call`, `rum`, `monitors`), as resolved by the deployment's product rollout configuration."
+          },
           "account_id": {
             "type": "integer",
             "format": "uint64",
@@ -17646,26 +17718,22 @@
         ]
       },
       "MemberInviteRequest": {
+        "type": "object",
         "description": "Invite members request",
-        "properties": {
-          "from": {
-            "description": "Invite source. Only takes effect when the account has member invites disabled and the value is `api`: members are created directly in the enabled state with email/phone marked verified and no invitation sent. Any other value follows the normal invite flow",
-            "type": "string"
-          },
-          "members": {
-            "description": "Members to invite in one call (at least 1). Each entry needs either an `email`, or `member_name` + `phone` together. At most 20 items per request; split larger sets into several calls.",
-            "items": {
-              "$ref": "#/components/schemas/InviteMemberItem"
-            },
-            "maxItems": 20,
-            "minItems": 1,
-            "type": "array"
-          }
-        },
         "required": [
           "members"
         ],
-        "type": "object"
+        "properties": {
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InviteMemberItem"
+            },
+            "description": "Members to invite in one call (at least 1). Each entry needs either an `email`, or `member_name` + `phone` together. At most 20 items per request; split larger sets into several calls.",
+            "minItems": 1,
+            "maxItems": 20
+          }
+        }
       },
       "MemberInviteResponse": {
         "type": "object",
@@ -17887,6 +17955,11 @@
         }
       },
       "MemberResetInfoRequest": {
+        "type": "object",
+        "description": "Reset member info request. Top-level fields identify the member, and updates contains the profile fields to write.",
+        "required": [
+          "updates"
+        ],
         "anyOf": [
           {
             "required": [
@@ -17914,46 +17987,37 @@
             ]
           }
         ],
-        "description": "Reset member info request. Top-level fields identify the member, and updates contains the profile fields to write.",
         "properties": {
-          "country_code": {
-            "description": "Region hint for parsing `phone` when it has no \"+\" prefix — an ISO 3166-1 alpha-2 code such as \"CN\" (the default when omitted). Legacy digit calling codes like \"86\" are still accepted in this parsing context.",
-            "type": "string"
-          },
-          "email": {
-            "description": "Email address used to identify the member.",
-            "type": "string"
-          },
-          "from": {
-            "description": "Set to `api` to mark an updated phone or email as verified. Only takes effect when the account has member invites disabled and the member is not the caller; any other value is ignored.",
-            "type": "string"
-          },
           "member_id": {
-            "description": "Member ID used to identify the member.",
+            "type": "integer",
             "format": "uint64",
-            "type": "integer"
+            "description": "Member ID used to identify the member."
           },
           "member_name": {
-            "description": "Member name used to identify the member.",
-            "type": "string"
+            "type": "string",
+            "description": "Member name used to identify the member."
+          },
+          "email": {
+            "type": "string",
+            "description": "Email address used to identify the member."
           },
           "phone": {
-            "description": "Phone number used to identify the member. Include country_code when the number is not in E.164 format.",
-            "type": "string"
+            "type": "string",
+            "description": "Phone number used to identify the member. Include country_code when the number is not in E.164 format."
+          },
+          "country_code": {
+            "type": "string",
+            "description": "Region hint for parsing `phone` when it has no \"+\" prefix — an ISO 3166-1 alpha-2 code such as \"CN\" (the default when omitted). Legacy digit calling codes like \"86\" are still accepted in this parsing context."
           },
           "ref_id": {
-            "description": "External reference ID used to identify the member.",
-            "type": "string"
+            "type": "string",
+            "description": "External reference ID used to identify the member."
           },
           "updates": {
             "$ref": "#/components/schemas/MemberResetInfoUpdates",
             "description": "New profile values to write. Must include at least one field."
           }
-        },
-        "required": [
-          "updates"
-        ],
-        "type": "object"
+        }
       },
       "MemberResetInfoUpdates": {
         "type": "object",
@@ -19116,6 +19180,25 @@
           "incident_card_hidden_fields": {
             "$ref": "#/components/schemas/IncidentCardHiddenFields",
             "description": "Incident card fields to hide per IM app when previewing."
+          },
+          "incident_card_inline_actions": {
+            "$ref": "#/components/schemas/IncidentCardInlineActionsInput",
+            "description": "Per-IM-app incident-card action placement to render in the preview. A null value for an app uses the IM app's defaults."
+          },
+          "incident_card_closed_action_apps": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "feishu_app",
+                "dingtalk_app",
+                "wecom_app",
+                "slack_app",
+                "teams_app",
+                "zoom_app"
+              ]
+            },
+            "description": "IM apps whose closed-incident cards keep the custom action buttons in the preview. Supported values: `feishu_app`, `dingtalk_app`, `wecom_app`, `slack_app`, `teams_app`, `zoom_app`. Omitted uses the template's stored value; an empty list hides the buttons on every app."
           },
           "incident_card_footers": {
             "oneOf": [
@@ -21883,6 +21966,10 @@
             "description": "Sort ascending if `true`; default `false` (descending).",
             "type": "boolean"
           },
+          "is_my_starred": {
+            "type": "boolean",
+            "description": "When true, return only applications the caller starred. Cannot be combined with `is_my_team: true`."
+          },
           "is_my_team": {
             "description": "If `true`, return only applications owned by teams the caller belongs to. When the caller belongs to no team, the list is empty.",
             "type": "boolean"
@@ -21902,9 +21989,10 @@
             "type": "string"
           },
           "p": {
-            "description": "Page number (1-based). Default: 1.",
+            "description": "Page number, starting at 1. Defaults to 1; at most 100000 (page × limit is bounded to avoid int overflow).",
             "minimum": 1,
-            "type": "integer"
+            "type": "integer",
+            "maximum": 100000
           },
           "query": {
             "description": "Substring match on the application name (SQL `LIKE`, so `%` and `_` act as wildcards).",
@@ -23162,6 +23250,10 @@
       },
       "RumIssueIDRequest": {
         "properties": {
+          "include_latest_error": {
+            "description": "Whether to also return `latest_error`: the issue's most recent error event with its stack symbolicated. Defaults to `false`.",
+            "type": "boolean"
+          },
           "issue_id": {
             "description": "Issue ID. Get issue IDs via `POST /rum/issue/list`.",
             "type": "string"
@@ -23254,6 +23346,64 @@
               }
             },
             "type": "object"
+          },
+          "latest_error": {
+            "description": "The issue's most recent error event. Returned only by `POST /rum/issue/info` with `include_latest_error: true`; omitted when the event is past its retention period.",
+            "properties": {
+              "error_id": {
+                "description": "Unique ID of the error event.",
+                "type": "string"
+              },
+              "frames": {
+                "description": "Stack frames after symbolication, the same as `POST /sourcemap/stack/enrich` returns; a frame with no matching symbols has `converted: false`. Empty array when the event carries no stack or version, or symbolication failed; use `stack` then.",
+                "items": {
+                  "$ref": "#/components/schemas/SourcemapEnrichedFrame"
+                },
+                "type": "array"
+              },
+              "message": {
+                "description": "Error message of this event.",
+                "type": "string"
+              },
+              "session_id": {
+                "description": "ID of the session the error occurred in.",
+                "type": "string"
+              },
+              "stack": {
+                "description": "Raw stack trace as reported, before symbolication.",
+                "type": "string"
+              },
+              "timestamp": {
+                "description": "Client time of the error event, Unix timestamp in milliseconds.",
+                "format": "int64",
+                "type": "integer"
+              },
+              "type": {
+                "description": "Error type reported by the SDK.",
+                "type": "string"
+              },
+              "version": {
+                "description": "Application version of the error event; empty string when the event carries no version.",
+                "type": "string"
+              },
+              "view_url": {
+                "description": "URL of the view the error occurred in.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "error_id",
+              "timestamp",
+              "version",
+              "session_id",
+              "view_url",
+              "type",
+              "message",
+              "stack",
+              "frames"
+            ],
+            "type": "object",
+            "x-flashduty-preserve-absence": true
           },
           "regression": {
             "description": "Regression record. Present only after a resolved issue was reopened because its error recurred; cleared when the issue is resolved again.",
@@ -26372,17 +26522,14 @@
           },
           "mode": {
             "type": "string",
-            "enum": [
-              "mate"
-            ],
-            "description": "\"mate\" when the session was opened as a Mate (`mode: \"mate\"` on session create or message); omitted for a classic session. A Mate answers from what it can read and runs investigations as tasks, each a session of its own."
+            "description": "`mate` when this is a Mate (router) session; omitted for a classic session."
           },
           "workers": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SessionWorker"
             },
-            "description": "Investigation tasks this Mate dispatched, the 32 most recently updated first; each is a session of its own (read it with this endpoint). Action tasks are not listed. Mate sessions only; omitted otherwise."
+            "description": "Tasks a Mate session dispatched, newest first; each worker is a session of its own. Mate sessions only."
           }
         },
         "required": [
@@ -27153,6 +27300,10 @@
           "is_modified": {
             "type": "boolean",
             "description": "True when a marketplace-installed skill was changed locally (for example by uploading a new archive); automatic marketplace updates skip it."
+          },
+          "source_mcp_server_id": {
+            "type": "string",
+            "description": "ID of the MCP connector this skill was imported from; omitted for every other skill. Whether the connector's copy has changed is reported on `update_available`."
           },
           "created": {
             "type": "boolean",
@@ -29013,14 +29164,11 @@
         ],
         "properties": {
           "items": {
-            "type": [
-              "array",
-              "null"
-            ],
+            "type": "array",
             "items": {
               "$ref": "#/components/schemas/TeamBriefItem"
             },
-            "description": "Brief info for the matched teams, including deleted ones; `null` when no ID matches."
+            "description": "Brief info for the matched teams, including deleted ones; empty array when no ID matches."
           }
         }
       },
@@ -29389,14 +29537,19 @@
                 "dingtalk_app",
                 "wecom_app",
                 "slack_app",
-                "teams_app"
+                "teams_app",
+                "zoom_app"
               ]
             },
-            "description": "IM apps whose closed-incident cards keep the custom action buttons. Supported values: `feishu_app`, `dingtalk_app`, `wecom_app`, `slack_app`, `teams_app`. An empty list hides the buttons on every app."
+            "description": "IM apps whose closed-incident cards keep the custom action buttons. Supported values: `feishu_app`, `dingtalk_app`, `wecom_app`, `slack_app`, `teams_app`, `zoom_app`. An empty list hides the buttons on every app."
           },
           "incident_card_hidden_fields": {
             "$ref": "#/components/schemas/IncidentCardHiddenFields",
             "description": "Incident card fields to hide per IM app type."
+          },
+          "incident_card_inline_actions": {
+            "$ref": "#/components/schemas/IncidentCardInlineActionsInput",
+            "description": "Per-IM-app incident-card action placement. Keys are IM app types; a null value for an app resets it to the IM app's defaults."
           },
           "incident_card_footers": {
             "oneOf": [
@@ -29617,14 +29770,19 @@
                 "dingtalk_app",
                 "wecom_app",
                 "slack_app",
-                "teams_app"
+                "teams_app",
+                "zoom_app"
               ]
             },
-            "description": "IM apps whose cards for closed incidents keep the custom action buttons (open incidents always show them). Values: `feishu_app`, `dingtalk_app`, `wecom_app`, `slack_app`, `teams_app`. Empty or `null` hides the buttons on closed-incident cards in every app."
+            "description": "IM apps whose cards for closed incidents keep the custom action buttons (open incidents always show them). Values: `feishu_app`, `dingtalk_app`, `wecom_app`, `slack_app`, `teams_app`, `zoom_app`. Empty or `null` hides the buttons on closed-incident cards in every app."
           },
           "incident_card_hidden_fields": {
             "$ref": "#/components/schemas/IncidentCardHiddenFields",
             "description": "Incident card fields hidden per IM app type; an empty object when none are configured."
+          },
+          "incident_card_inline_actions": {
+            "$ref": "#/components/schemas/IncidentCardInlineActions",
+            "description": "Per-IM-app inline action configuration stored on the template's incident cards."
           },
           "incident_card_footers": {
             "oneOf": [
@@ -29967,14 +30125,19 @@
                 "dingtalk_app",
                 "wecom_app",
                 "slack_app",
-                "teams_app"
+                "teams_app",
+                "zoom_app"
               ]
             },
-            "description": "Replaces the retained-app list when sent. Supported values: `feishu_app`, `dingtalk_app`, `wecom_app`, `slack_app`, `teams_app`. Omit the field to leave it unchanged."
+            "description": "Replaces the retained-app list when sent. Supported values: `feishu_app`, `dingtalk_app`, `wecom_app`, `slack_app`, `teams_app`, `zoom_app`. Omit the field to leave it unchanged."
           },
           "incident_card_hidden_fields": {
             "$ref": "#/components/schemas/IncidentCardHiddenFields",
             "description": "Incident card fields to hide per IM app type. When sent, replaces the stored value as a whole; omit to keep."
+          },
+          "incident_card_inline_actions": {
+            "$ref": "#/components/schemas/IncidentCardInlineActionsInput",
+            "description": "Per-IM-app incident-card action placement. Keys are IM app types; a null value for an app resets it to the IM app's defaults."
           },
           "incident_card_footers": {
             "oneOf": [
@@ -31631,6 +31794,10 @@
               "slack_app",
               ""
             ]
+          },
+          "share_link": {
+            "type": "string",
+            "description": "Invite link for the war-room chat, set only when the platform issues one (Zoom app chats expose their channel URL). Omitted when the platform has no share link."
           },
           "chat_name": {
             "type": "string",
@@ -40535,6 +40702,10 @@
             "description": "Funnel ID (a short UUID assigned at creation).",
             "type": "string"
           },
+          "group": {
+            "type": "string",
+            "description": "Group name the funnel is filed under; empty when the funnel has no group."
+          },
           "name": {
             "description": "Funnel name. 1-128 characters.",
             "maxLength": 128,
@@ -41266,6 +41437,10 @@
             "maxLength": 128,
             "minLength": 1,
             "type": "string"
+          },
+          "group": {
+            "type": "string",
+            "description": "Optional group name used to file the funnel in the list, up to 64 characters after trimming. Empty files it without a group."
           }
         },
         "required": [
@@ -41295,6 +41470,10 @@
             "maxLength": 128,
             "minLength": 1,
             "type": "string"
+          },
+          "group": {
+            "type": "string",
+            "description": "Optional group name used to file the funnel in the list, up to 64 characters after trimming. Empty files it without a group."
           }
         },
         "required": [
@@ -42579,7 +42758,7 @@
           },
           "app_credentials_disabled": {
             "type": "boolean",
-            "description": "`true` when this Runner withholds every App credential — GitHub/GitLab tokens, the Kubernetes kubectl proxy token, and the github/gitlab skills; omitted otherwise."
+            "description": "`true` when every App credential — GitHub/GitLab tokens and the Kubernetes kubectl proxy token — is withheld from this Runner; omitted otherwise."
           }
         }
       },
@@ -44591,43 +44770,6 @@
             "description": "Model of the tasks Mate dispatches without naming one: `lite`, `pro` or `max`. Account owner or admin only. Omit to keep the current value; pass `\"\"` to restore the deployment default."
           }
         }
-      },
-      "SessionWorker": {
-        "type": "object",
-        "description": "One task a Mate session dispatched.",
-        "properties": {
-          "session_id": {
-            "type": "string",
-            "description": "Session ID of the task."
-          },
-          "title": {
-            "type": "string",
-            "description": "Task title the Mate gave it."
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "running",
-              "idle",
-              "following",
-              "completed",
-              "stopped",
-              "failed"
-            ],
-            "description": "Task status: running, idle, following, completed, stopped or failed."
-          },
-          "updated_at": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Last update time, Unix milliseconds."
-          }
-        },
-        "required": [
-          "session_id",
-          "title",
-          "status",
-          "updated_at"
-        ]
       },
       "InsightBreakdownRequest": {
         "allOf": [
@@ -50039,19 +50181,20 @@
           },
           "ports": {
             "type": "object",
-            "additional": {
+            "description": "Discovered listening ports keyed by integration or service type.",
+            "additionalProperties": {
               "type": "array",
               "items": {
                 "type": "integer",
                 "description": "TCP port number."
               },
               "description": "Port numbers."
-            },
-            "description": "Discovered listening ports keyed by integration or service type."
+            }
           },
           "instances": {
             "type": "object",
-            "additional": {
+            "description": "Discovered local instances keyed by type.",
+            "additionalProperties": {
               "type": "array",
               "items": {
                 "type": "object",
@@ -50059,8 +50202,7 @@
                 "additionalProperties": true
               },
               "description": "Instances."
-            },
-            "description": "Discovered local instances keyed by type."
+            }
           },
           "found": {
             "type": "array",
@@ -51765,11 +51907,11 @@
           },
           "identity": {
             "type": "object",
-            "additional": {
+            "description": "Object identity label map.",
+            "additionalProperties": {
               "type": "string",
               "description": "Label value."
-            },
-            "description": "Object identity label map."
+            }
           },
           "instance_uid": {
             "type": "string",
@@ -51781,8 +51923,8 @@
           },
           "params": {
             "type": "object",
-            "additional": true,
-            "description": "Tool-specific input parameters."
+            "description": "Tool-specific input parameters.",
+            "additionalProperties": true
           }
         },
         "required": [
@@ -51806,8 +51948,8 @@
           },
           "data": {
             "type": "object",
-            "additional": true,
-            "description": "Tool-specific structured diagnostic payload."
+            "description": "Tool-specific structured diagnostic payload.",
+            "additionalProperties": true
           },
           "warnings": {
             "type": "array",
@@ -51846,11 +51988,11 @@
           },
           "identity": {
             "type": "object",
-            "additional": {
+            "description": "Object identity label map.",
+            "additionalProperties": {
               "type": "string",
               "description": "Label value."
-            },
-            "description": "Object identity label map."
+            }
           },
           "instance_uid": {
             "type": "string",
@@ -53282,8 +53424,8 @@
           },
           "context": {
             "type": "object",
-            "additional": true,
-            "description": "Structured diagnostic context payload, if present."
+            "description": "Structured diagnostic context payload, if present.",
+            "additionalProperties": true
           }
         },
         "required": [
@@ -53309,11 +53451,11 @@
           },
           "totals": {
             "type": "object",
-            "additional": {
+            "description": "Total affected object count keyed by reason code (including unreturned rows).",
+            "additionalProperties": {
               "type": "integer",
               "description": "Object count."
-            },
-            "description": "Total affected object count keyed by reason code (including unreturned rows)."
+            }
           },
           "incomplete": {
             "type": "array",
@@ -53426,11 +53568,11 @@
           },
           "reasons": {
             "type": "object",
-            "additional": {
+            "description": "Failure or skip counts keyed by reason.",
+            "additionalProperties": {
               "type": "integer",
               "description": "Count."
-            },
-            "description": "Failure or skip counts keyed by reason."
+            }
           }
         },
         "required": [
@@ -53492,11 +53634,11 @@
           },
           "reasons": {
             "type": "object",
-            "additional": {
+            "description": "Counts keyed by reason.",
+            "additionalProperties": {
               "type": "integer",
               "description": "Count."
-            },
-            "description": "Counts keyed by reason."
+            }
           }
         },
         "required": [
@@ -53683,13 +53825,13 @@
               "object",
               "null"
             ],
-            "additional": true,
-            "description": "Optional mapping back to an infrastructure object detail page."
+            "description": "Optional mapping back to an infrastructure object detail page.",
+            "additionalProperties": true
           },
           "definition": {
             "type": "object",
-            "additional": true,
-            "description": "Full dashboard definition payload."
+            "description": "Full dashboard definition payload.",
+            "additionalProperties": true
           }
         },
         "required": [
@@ -53811,8 +53953,8 @@
           },
           "data_volume": {
             "type": "object",
-            "additional": true,
-            "description": "Estimated data volume metadata."
+            "description": "Estimated data volume metadata.",
+            "additionalProperties": true
           },
           "metrics": {
             "type": "array",
@@ -53992,11 +54134,11 @@
           },
           "setup": {
             "type": "object",
-            "additional": {
+            "description": "Preset setup selections applied by this entry.",
+            "additionalProperties": {
               "type": "string",
               "description": "Option ID."
-            },
-            "description": "Preset setup selections applied by this entry."
+            }
           },
           "status": {
             "type": "string",
@@ -54102,8 +54244,8 @@
           },
           "result": {
             "type": "object",
-            "additional": true,
-            "description": "Expected parsed output (body, severity, time, attributes, failed)."
+            "description": "Expected parsed output (body, severity, time, attributes, failed).",
+            "additionalProperties": true
           }
         },
         "required": [
@@ -54353,27 +54495,27 @@
           },
           "choices": {
             "type": "object",
-            "additional": {
+            "description": "Selected choice option IDs keyed by choice ID.",
+            "additionalProperties": {
               "type": "string",
               "description": "Option ID."
-            },
-            "description": "Selected choice option IDs keyed by choice ID."
+            }
           },
           "inputs": {
             "type": "object",
-            "additional": {
+            "description": "User-entered input values keyed by input ID.",
+            "additionalProperties": {
               "type": "string",
               "description": "Input value."
-            },
-            "description": "User-entered input values keyed by input ID."
+            }
           },
           "toggles": {
             "type": "object",
-            "additional": {
+            "description": "Toggle states keyed by toggle ID.",
+            "additionalProperties": {
               "type": "boolean",
               "description": "Toggle value."
-            },
-            "description": "Toggle states keyed by toggle ID."
+            }
           },
           "verify_targets": {
             "type": "boolean",
@@ -54396,8 +54538,8 @@
               "object",
               "null"
             ],
-            "additional": true,
-            "description": "Optional local verification request payload."
+            "description": "Optional local verification request payload.",
+            "additionalProperties": true
           }
         },
         "required": [
@@ -54409,8 +54551,8 @@
         "properties": {
           "form": {
             "type": "object",
-            "additional": true,
-            "description": "Normalized visible setup form state (choices, inputs with optional validation errors, toggles)."
+            "description": "Normalized visible setup form state (choices, inputs with optional validation errors, toggles).",
+            "additionalProperties": true
           },
           "steps": {
             "type": "array",
@@ -54444,8 +54586,8 @@
           },
           "target_manifests": {
             "type": "object",
-            "additional": true,
-            "description": "Optional rendered remote target manifests."
+            "description": "Optional rendered remote target manifests.",
+            "additionalProperties": true
           },
           "target_status": {
             "type": "array",
@@ -62231,25 +62373,9 @@
             "description": "Changed field name or path."
           },
           "old": {
-            "type": [
-              "string",
-              "number",
-              "boolean",
-              "object",
-              "array",
-              "null"
-            ],
             "description": "Previous JSON value."
           },
           "new": {
-            "type": [
-              "string",
-              "number",
-              "boolean",
-              "object",
-              "array",
-              "null"
-            ],
             "description": "New JSON value."
           }
         },
@@ -62720,23 +62846,23 @@
           },
           "formats": {
             "type": "object",
-            "additional": {
+            "description": "Optional map of built-in log format ID to enabled boolean.",
+            "additionalProperties": {
               "type": [
                 "boolean",
                 "null"
               ]
-            },
-            "description": "Optional map of built-in log format ID to enabled boolean."
+            }
           },
           "integrations": {
             "type": "object",
-            "additional": {
+            "description": "Optional map of integration ID to built-in log parsing enabled boolean.",
+            "additionalProperties": {
               "type": [
                 "boolean",
                 "null"
               ]
-            },
-            "description": "Optional map of integration ID to built-in log parsing enabled boolean."
+            }
           }
         }
       },
@@ -62760,17 +62886,17 @@
           },
           "formats": {
             "type": "object",
-            "additional": {
+            "description": "Resulting enabled states for listed built-in log formats.",
+            "additionalProperties": {
               "type": "boolean"
-            },
-            "description": "Resulting enabled states for listed built-in log formats."
+            }
           },
           "integrations": {
             "type": "object",
-            "additional": {
+            "description": "Resulting enabled states for listed integration log parsers.",
+            "additionalProperties": {
               "type": "boolean"
-            },
-            "description": "Resulting enabled states for listed integration log parsers."
+            }
           },
           "affected_alerts": {
             "type": "array",
@@ -62822,23 +62948,23 @@
           },
           "formats": {
             "type": "object",
-            "additional": {
+            "description": "Optional draft built-in log format toggles.",
+            "additionalProperties": {
               "type": [
                 "boolean",
                 "null"
               ]
-            },
-            "description": "Optional draft built-in log format toggles."
+            }
           },
           "integrations": {
             "type": "object",
-            "additional": {
+            "description": "Optional draft integration log parsing toggles.",
+            "additionalProperties": {
               "type": [
                 "boolean",
                 "null"
               ]
-            },
-            "description": "Optional draft integration log parsing toggles."
+            }
           }
         },
         "required": [
@@ -63666,8 +63792,8 @@
           },
           "attributes": {
             "type": "object",
-            "additional": true,
-            "description": "Extracted attributes map."
+            "description": "Extracted attributes map.",
+            "additionalProperties": true
           },
           "failed": {
             "type": "boolean",
@@ -63912,10 +64038,10 @@
           },
           "scope": {
             "type": "object",
-            "additional": {
+            "description": "Map of scope key to string value.",
+            "additionalProperties": {
               "type": "string"
-            },
-            "description": "Map of scope key to string value."
+            }
           },
           "partial": {
             "type": "boolean",
@@ -64181,10 +64307,10 @@
           },
           "reasons": {
             "type": "object",
-            "additional": {
+            "description": "Counts grouped by failure or skip reason.",
+            "additionalProperties": {
               "type": "integer"
-            },
-            "description": "Counts grouped by failure or skip reason."
+            }
           }
         },
         "required": [
@@ -64901,10 +65027,10 @@
           },
           "scope": {
             "type": "object",
-            "additional": {
+            "description": "Optional scope filter map (requires service.name for per-service volume).",
+            "additionalProperties": {
               "type": "string"
-            },
-            "description": "Optional scope filter map (requires service.name for per-service volume)."
+            }
           }
         },
         "required": [
@@ -64928,10 +65054,10 @@
           },
           "scope": {
             "type": "object",
-            "additional": {
+            "description": "Echoed scope filter when provided.",
+            "additionalProperties": {
               "type": "string"
-            },
-            "description": "Echoed scope filter when provided."
+            }
           },
           "volume": {
             "$ref": "#/components/schemas/O11yPipelineOverviewVolume",
@@ -65359,10 +65485,10 @@
           },
           "scope": {
             "type": "object",
-            "additional": {
+            "description": "Scope map to drill down into this service.",
+            "additionalProperties": {
               "type": "string"
-            },
-            "description": "Scope map to drill down into this service."
+            }
           },
           "rank": {
             "type": "integer",
@@ -65567,13 +65693,13 @@
       },
       "O11yPipelineReference": {
         "type": "object",
-        "additional": true,
-        "description": "Field reference change requiring confirmation."
+        "description": "Field reference change requiring confirmation.",
+        "additionalProperties": true
       },
       "O11yPipelineRemapConfirmation": {
         "type": "object",
-        "additional": true,
-        "description": "Service name remapping change requiring confirmation."
+        "description": "Service name remapping change requiring confirmation.",
+        "additionalProperties": true
       },
       "O11yPipelineRevisionInfoReq": {
         "type": "object",
@@ -66185,13 +66311,13 @@
         "properties": {
           "input": {
             "type": "object",
-            "additional": true,
-            "description": "Record snapshot before focus_step."
+            "description": "Record snapshot before focus_step.",
+            "additionalProperties": true
           },
           "output": {
             "type": "object",
-            "additional": true,
-            "description": "Record snapshot after focus_step."
+            "description": "Record snapshot after focus_step.",
+            "additionalProperties": true
           }
         },
         "required": [
@@ -66245,8 +66371,8 @@
           },
           "input": {
             "type": "object",
-            "additional": true,
-            "description": "Record state after prior saved processing."
+            "description": "Record state after prior saved processing.",
+            "additionalProperties": true
           },
           "prior": {
             "type": "array",
@@ -66268,8 +66394,8 @@
           },
           "output": {
             "type": "object",
-            "additional": true,
-            "description": "Record state after the draft ran."
+            "description": "Record state after the draft ran.",
+            "additionalProperties": true
           },
           "bytes_before": {
             "type": "integer",
@@ -66600,10 +66726,10 @@
           },
           "labels": {
             "type": "object",
-            "additional": {
+            "description": "Resolved label key-value pairs.",
+            "additionalProperties": {
               "type": "string"
-            },
-            "description": "Resolved label key-value pairs."
+            }
           },
           "count": {
             "type": "integer",
@@ -66661,10 +66787,10 @@
           },
           "labels": {
             "type": "object",
-            "additional": {
+            "description": "Series labels.",
+            "additionalProperties": {
               "type": "string"
-            },
-            "description": "Series labels."
+            }
           },
           "count": {
             "type": "integer",
@@ -66751,8 +66877,8 @@
           },
           "params": {
             "type": "object",
-            "additional": true,
-            "description": "Structured parameters for localized rendering."
+            "description": "Structured parameters for localized rendering.",
+            "additionalProperties": true
           },
           "message": {
             "type": "string",
@@ -66876,8 +67002,8 @@
           },
           "draft": {
             "type": "object",
-            "additional": true,
-            "description": "Draft pipeline or single global pipeline entry being edited."
+            "description": "Draft pipeline or single global pipeline entry being edited.",
+            "additionalProperties": true
           },
           "samples": {
             "type": "array",
@@ -66972,23 +67098,23 @@
           },
           "formats": {
             "type": "object",
-            "additional": {
+            "description": "Optional draft built-in log format toggles.",
+            "additionalProperties": {
               "type": [
                 "boolean",
                 "null"
               ]
-            },
-            "description": "Optional draft built-in log format toggles."
+            }
           },
           "integrations": {
             "type": "object",
-            "additional": {
+            "description": "Optional draft integration log parsing toggles.",
+            "additionalProperties": {
               "type": [
                 "boolean",
                 "null"
               ]
-            },
-            "description": "Optional draft integration log parsing toggles."
+            }
           }
         },
         "required": [
@@ -67089,8 +67215,8 @@
         "properties": {
           "output": {
             "type": "object",
-            "additional": true,
-            "description": "Record state after pipeline processing (or at rejection)."
+            "description": "Record state after pipeline processing (or at rejection).",
+            "additionalProperties": true
           },
           "outcome": {
             "type": "string",
@@ -70870,12 +70996,50 @@
             "description": "Normalized error message."
           },
           "count": {
-            "type": "integer",
+            "type": "number",
             "description": "Stored error span count in the window."
           },
           "previous_count": {
-            "type": "integer",
+            "type": "number",
             "description": "Stored error span count in the previous comparison window."
+          },
+          "sample_message": {
+            "type": "string",
+            "description": "Representative sample error message."
+          },
+          "http_status_code": {
+            "type": "integer",
+            "description": "Associated HTTP status code, if applicable."
+          },
+          "first_seen": {
+            "type": "integer",
+            "description": "First seen Unix timestamp in milliseconds within the window."
+          },
+          "last_seen": {
+            "type": "integer",
+            "description": "Last seen Unix timestamp in milliseconds within the window."
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Affected operation names."
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Bucketed error count time series across the window."
+          },
+          "sample_trace_id": {
+            "type": "string",
+            "description": "Trace ID of a representative sample."
+          },
+          "sample_span_id": {
+            "type": "string",
+            "description": "Span ID of a representative sample."
           }
         }
       },
@@ -70983,6 +71147,13 @@
           "started_at": {
             "type": "integer",
             "description": "Alert firing start time (Unix timestamp in milliseconds)."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Alert instance label key-value pairs."
           }
         }
       },
@@ -76303,10 +76474,10 @@
           },
           "retained": {
             "type": "object",
-            "additional": {
+            "description": "Retained volume keyed by retention days.",
+            "additionalProperties": {
               "$ref": "#/components/schemas/O11yUsageLogAmount"
-            },
-            "description": "Retained volume keyed by retention days."
+            }
           },
           "retained_total": {
             "$ref": "#/components/schemas/O11yUsageLogAmount",
@@ -76318,10 +76489,10 @@
           },
           "rejected": {
             "type": "object",
-            "additional": {
+            "description": "Rejected volume keyed by reason code.",
+            "additionalProperties": {
               "$ref": "#/components/schemas/O11yUsageLogAmount"
-            },
-            "description": "Rejected volume keyed by reason code."
+            }
           },
           "rejected_total": {
             "$ref": "#/components/schemas/O11yUsageLogAmount",
@@ -76555,11 +76726,11 @@
           },
           "rejected": {
             "type": "object",
-            "additional": {
+            "description": "Rejected sample counts keyed by reason code.",
+            "additionalProperties": {
               "type": "integer",
               "description": "Sample count."
-            },
-            "description": "Rejected sample counts keyed by reason code."
+            }
           }
         },
         "required": [
@@ -76723,6 +76894,548 @@
           "failed": {
             "type": "integer",
             "description": "Collectors with failed upgrades."
+          }
+        }
+      },
+      "MaintenanceWindowCreateRequest": {
+        "type": "object",
+        "description": "Parameters for creating a maintenance window. Set exactly one of `time_filter` (one-off) or `time_filters` (recurring).",
+        "required": [
+          "rule_name",
+          "scope_type"
+        ],
+        "properties": {
+          "rule_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "description": "Maintenance window name, 1 to 60 characters; leading and trailing spaces are trimmed."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "What the window is for, up to 500 characters; leading and trailing spaces are trimmed."
+          },
+          "scope_type": {
+            "type": "string",
+            "enum": [
+              "account",
+              "team"
+            ],
+            "description": "Window scope: `account` covers every channel in the account and is restricted to the account owner or an admin; `team` covers the teams in `team_ids`."
+          },
+          "channel_scope": {
+            "type": "string",
+            "enum": [
+              "all_in_teams",
+              "selected"
+            ],
+            "description": "For `scope_type=team`, which channels the window covers: `all_in_teams` (default; every channel of the selected teams, including channels created later) or `selected` (only the channels in `channel_ids`). Ignored and stored empty for account scope."
+          },
+          "team_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "Teams the window covers; at most 10 teams. Required when `scope_type` is `team`; cleared for account scope."
+          },
+          "channel_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "Channels the window covers; at most 50 channels, each belonging to one of `team_ids`. Required when `channel_scope` is `selected`; cleared for `all_in_teams` and account scope."
+          },
+          "time_filters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimeFilter"
+            },
+            "description": "Recurring windows. Set exactly one of `time_filters` or `time_filter`."
+          },
+          "time_filter": {
+            "$ref": "#/components/schemas/OnceTimeFilter",
+            "description": "One-off window, Unix seconds. Only one-off windows can be extended or ended early."
+          },
+          "filters": {
+            "$ref": "#/components/schemas/FilterGroup",
+            "description": "Alert event conditions (OR of AND groups); a matching event is silenced during the window. Empty matches every event in scope."
+          },
+          "is_directly_discard": {
+            "type": "boolean",
+            "description": "When true, matching alert events are discarded entirely; when false, matching alerts are still recorded but marked as muted by this window."
+          },
+          "retention_days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "enum": [
+              0,
+              1,
+              30
+            ],
+            "description": "Days to keep the window record after it expires: `0`, `1` or `30`. Defaults to `30` when omitted or null."
+          }
+        }
+      },
+      "MaintenanceWindowUpdateRequest": {
+        "type": "object",
+        "description": "Parameters for replacing a maintenance window's configuration. `description`, `is_directly_discard` and `retention_days` are always overwritten, so omitting them resets them to empty, false and `30`.",
+        "required": [
+          "rule_id",
+          "rule_name",
+          "scope_type"
+        ],
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$",
+            "description": "Maintenance window ID (MongoDB ObjectID hex), from `POST /maintenance/window/list`."
+          },
+          "rule_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "description": "Maintenance window name, 1 to 60 characters; leading and trailing spaces are trimmed."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "What the window is for, up to 500 characters; leading and trailing spaces are trimmed."
+          },
+          "scope_type": {
+            "type": "string",
+            "enum": [
+              "account",
+              "team"
+            ],
+            "description": "Window scope: `account` covers every channel in the account and is restricted to the account owner or an admin; `team` covers the teams in `team_ids`."
+          },
+          "channel_scope": {
+            "type": "string",
+            "enum": [
+              "all_in_teams",
+              "selected"
+            ],
+            "description": "For `scope_type=team`, which channels the window covers: `all_in_teams` (default; every channel of the selected teams, including channels created later) or `selected` (only the channels in `channel_ids`). Ignored and stored empty for account scope."
+          },
+          "team_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "Teams the window covers; at most 10 teams. Required when `scope_type` is `team`; cleared for account scope."
+          },
+          "channel_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "Channels the window covers; at most 50 channels, each belonging to one of `team_ids`. Required when `channel_scope` is `selected`; cleared for `all_in_teams` and account scope."
+          },
+          "time_filters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimeFilter"
+            },
+            "description": "Recurring windows. Set exactly one of `time_filters` or `time_filter`."
+          },
+          "time_filter": {
+            "$ref": "#/components/schemas/OnceTimeFilter",
+            "description": "One-off window, Unix seconds. Only one-off windows can be extended or ended early."
+          },
+          "filters": {
+            "$ref": "#/components/schemas/FilterGroup",
+            "description": "Alert event conditions (OR of AND groups); a matching event is silenced during the window. Empty matches every event in scope."
+          },
+          "is_directly_discard": {
+            "type": "boolean",
+            "description": "When true, matching alert events are discarded entirely; when false, matching alerts are still recorded but marked as muted by this window."
+          },
+          "retention_days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "enum": [
+              0,
+              1,
+              30
+            ],
+            "description": "Days to keep the window record after it expires: `0`, `1` or `30`. Defaults to `30` when omitted or null."
+          }
+        }
+      },
+      "MaintenanceWindowIDRequest": {
+        "type": "object",
+        "description": "Identifies one maintenance window.",
+        "required": [
+          "rule_id"
+        ],
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$",
+            "description": "Maintenance window ID (MongoDB ObjectID hex), from `POST /maintenance/window/list`."
+          }
+        }
+      },
+      "MaintenanceWindowExtendRequest": {
+        "type": "object",
+        "description": "Parameters for extending a one-off maintenance window.",
+        "required": [
+          "rule_id"
+        ],
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$",
+            "description": "Maintenance window ID (MongoDB ObjectID hex); must be a window configured with a one-off `time_filter`."
+          },
+          "extend_seconds": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 60,
+            "maximum": 86400,
+            "description": "Seconds to add to the window's end time, 60 to 86400. Omitted or `0` extends by 1800 seconds."
+          }
+        }
+      },
+      "MaintenanceWindowPurgeExpiredRequest": {
+        "type": "object",
+        "description": "Parameters for removing expired maintenance window records.",
+        "properties": {
+          "older_than_days": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 365,
+            "description": "Remove expired windows whose end time is older than this many days, 1 to 365. Defaults to 30 when omitted or `0`."
+          }
+        }
+      },
+      "MaintenanceWindowListRequest": {
+        "type": "object",
+        "description": "Filters for listing maintenance windows. All given filters combine with AND.",
+        "properties": {
+          "channel_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Only return windows that cover this channel."
+          },
+          "channel_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "Only return windows that cover at least one of these channels; combined with `channel_id` when both are given."
+          },
+          "scope_type": {
+            "type": "string",
+            "description": "Only return windows of this scope: `account` or `team`."
+          },
+          "lifecycle_status": {
+            "type": "string",
+            "description": "Only return windows in this lifecycle state: `active`, `scheduled` or `expired`."
+          },
+          "query": {
+            "type": "string",
+            "description": "Case-insensitive substring match against the window name or description."
+          }
+        }
+      },
+      "MaintenanceWindowItem": {
+        "type": "object",
+        "description": "A maintenance window with its lifecycle state computed at response time.",
+        "required": [
+          "rule_id",
+          "account_id",
+          "rule_name",
+          "description",
+          "scope_type",
+          "channel_scope",
+          "team_ids",
+          "channel_ids",
+          "filters",
+          "time_filters",
+          "time_filter",
+          "is_directly_discard",
+          "retention_days",
+          "lifecycle_status",
+          "is_effective",
+          "can_edit",
+          "creator_id",
+          "updated_by",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$",
+            "description": "Maintenance window ID (MongoDB ObjectID hex)."
+          },
+          "account_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "ID of the account the window belongs to."
+          },
+          "rule_name": {
+            "type": "string",
+            "description": "Maintenance window name."
+          },
+          "description": {
+            "type": "string",
+            "description": "Window description; empty when none was given."
+          },
+          "scope_type": {
+            "type": "string",
+            "enum": [
+              "account",
+              "team"
+            ],
+            "description": "Window scope: `account` (every channel in the account) or `team` (the teams in `team_ids`)."
+          },
+          "channel_scope": {
+            "type": "string",
+            "description": "Channel coverage for a team-scoped window: `all_in_teams` or `selected`; empty for account-scope windows."
+          },
+          "team_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "Team IDs the window covers; empty for account-scope windows."
+          },
+          "channel_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "Channel IDs the window covers; non-empty only when `channel_scope` is `selected`."
+          },
+          "filters": {
+            "$ref": "#/components/schemas/FilterGroup",
+            "description": "Alert event conditions (OR of AND groups) the window matches; an empty list matches every event in scope."
+          },
+          "time_filters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimeFilter"
+            },
+            "description": "Recurring windows; empty when the window uses a one-off `time_filter`."
+          },
+          "time_filter": {
+            "$ref": "#/components/schemas/OnceTimeFilter",
+            "description": "One-off window; present with zero values when the window uses recurring `time_filters`."
+          },
+          "is_directly_discard": {
+            "type": "boolean",
+            "description": "When true, matching alert events are discarded entirely; when false, matching alerts are still recorded but marked as muted by this window."
+          },
+          "retention_days": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Days the window record is kept after it expires: `0`, `1` or `30`."
+          },
+          "lifecycle_status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "scheduled",
+              "expired"
+            ],
+            "description": "Time-driven lifecycle state computed at response time: `active` (now falls inside a configured window), `scheduled` (a one-off window has not started, or a recurring window is currently outside its time slots), `expired` (a one-off window has ended)."
+          },
+          "is_effective": {
+            "type": "boolean",
+            "description": "True when `lifecycle_status` is `active`."
+          },
+          "can_edit": {
+            "type": "boolean",
+            "description": "Whether the calling member may update, extend, end early or delete this window."
+          },
+          "creator_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Person ID of the member who created the window."
+          },
+          "updated_by": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Person ID of the member who last updated the window."
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Creation time, Unix timestamp in seconds."
+          },
+          "updated_at": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Last update time, Unix timestamp in seconds."
+          }
+        }
+      },
+      "MaintenanceWindowCreateResponse": {
+        "type": "object",
+        "description": "Identifiers of the maintenance window that was created.",
+        "required": [
+          "rule_id",
+          "rule_name"
+        ],
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{24}$",
+            "description": "ID of the created maintenance window (MongoDB ObjectID hex)."
+          },
+          "rule_name": {
+            "type": "string",
+            "description": "Name of the created maintenance window."
+          }
+        }
+      },
+      "MaintenanceWindowExtendResponse": {
+        "type": "object",
+        "description": "Result of extending a maintenance window.",
+        "required": [
+          "end_time"
+        ],
+        "properties": {
+          "end_time": {
+            "type": "integer",
+            "format": "int64",
+            "description": "New end time of the window, Unix timestamp in seconds."
+          }
+        }
+      },
+      "MaintenanceWindowPurgeExpiredResponse": {
+        "type": "object",
+        "description": "Result of purging expired maintenance windows.",
+        "required": [
+          "removed"
+        ],
+        "properties": {
+          "removed": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Number of expired maintenance windows removed."
+          }
+        }
+      },
+      "MaintenanceWindowListResponse": {
+        "type": "object",
+        "description": "Maintenance windows visible to the caller, in the order they are stored.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MaintenanceWindowItem"
+            },
+            "description": "Maintenance windows matching the filters; empty when none match or the feature is not enabled for the account."
+          }
+        }
+      },
+      "IncidentCardInlineActions": {
+        "type": "object",
+        "description": "Per-IM-app incident-card action placement stored on the template, keyed by IM app type.",
+        "propertyNames": {
+          "type": "string",
+          "enum": [
+            "feishu_app",
+            "dingtalk_app",
+            "slack_app",
+            "teams_app",
+            "wecom_app",
+            "zoom_app"
+          ]
+        },
+        "additionalProperties": {
+          "$ref": "#/components/schemas/IncidentCardAppActionConfig"
+        }
+      },
+      "IncidentCardInlineActionsInput": {
+        "type": "object",
+        "description": "Per-IM-app incident-card action placement to write, keyed by IM app type; a null value for an app resets it to that IM app's defaults.",
+        "propertyNames": {
+          "type": "string",
+          "enum": [
+            "feishu_app",
+            "dingtalk_app",
+            "slack_app",
+            "teams_app",
+            "wecom_app",
+            "zoom_app"
+          ]
+        },
+        "additionalProperties": {
+          "$ref": "#/components/schemas/IncidentCardAppActionConfig"
+        }
+      },
+      "IncidentCardAppActionConfig": {
+        "type": "object",
+        "description": "Action placement overrides for one IM app's incident card.",
+        "properties": {
+          "inline": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Action keys promoted to the card's outer action row: `unack`, `snooze`, or `custom:<integration_id>` (at most 200 per app). Omitted or null keeps the IM app's legacy defaults; an explicit empty array demotes every configurable action to the \"more\" menu."
+          },
+          "hidden": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Built-in actions hidden on this IM app: `unack`, `snooze` (at most 16 entries before deduplication)."
+          },
+          "quick_silence_enabled": {
+            "type": "boolean",
+            "description": "When true, the card shows the Quick Silence link button for this IM app. Defaults to false so existing cards are unchanged."
+          }
+        }
+      },
+      "SessionWorker": {
+        "type": "object",
+        "description": "One task a Mate session dispatched to a worker session.",
+        "required": [
+          "session_id",
+          "title",
+          "status",
+          "updated_at"
+        ],
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "description": "ID of the worker session running this task."
+          },
+          "title": {
+            "type": "string",
+            "description": "Task title shown on the Chat Board."
+          },
+          "status": {
+            "type": "string",
+            "description": "Current status of the worker task as stored on the Chat Board."
+          },
+          "updated_at": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Last update time of the worker task, Unix timestamp in milliseconds."
           }
         }
       }
@@ -81116,7 +81829,7 @@
           "On-call/Channels"
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | **Channels Manage** (`on-call`) |\n\n## Usage\n\n- Set exactly one of `time_filter` (one-off window) or `time_filters` (recurring windows), and give `filters` at least one condition; otherwise `InvalidParameter`.\n- Each incoming event is checked against drop rules first, then silence rules, then inhibit rules. The first enabled silence rule whose window covers the current time and whose `filters` match is applied.\n- With `from_incident_id`, only one enabled silence rule may exist per incident; creating a second returns `InvalidParameter`.\n- An unknown `channel_id` returns `InvalidParameter`.\n- The caller must also be able to edit the channel: the account owner or an admin, the channel creator, or a member of its managing teams (of its owning team when `managing_team_ids` is empty). Otherwise the call returns `AccessDenied`.\n- Every call is recorded in the account audit log.",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | **Channels Manage** (`on-call`) |\n\n## Usage\n\n- Set exactly one of `time_filter` (one-off window) or `time_filters` (recurring windows), and give `filters` at least one condition; otherwise `InvalidParameter`.\n- Each incoming event is checked against drop rules first, then silence rules, then inhibit rules. The first enabled silence rule whose window covers the current time and whose `filters` match is applied.\n- With `from_incident_id`, the incident must belong to the selected `channel_id` and only one enabled silence rule may exist per incident; otherwise `InvalidParameter`.\n- An unknown `channel_id` returns `InvalidParameter`.\n- The caller must also be able to edit the channel: the account owner or an admin, the channel creator, or a member of its managing teams (of its owning team when `managing_team_ids` is empty). Otherwise the call returns `AccessDenied`.\n- Every call is recorded in the account audit log.",
           "href": "/en/api-reference/on-call/channels/channel-silence-rule-create",
           "metadata": {
             "sidebarTitle": "Create silence rule"
@@ -90860,7 +91573,7 @@
           "Platform/Members"
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | None — any valid `app_key` can call this operation |\n\n## Usage\n\n- Identify the member with one of `member_id`, `member_name`, `email`, `phone`, or `ref_id`. If multiple identifiers are present, the server checks them in that order.\n- The caller must be the account owner, the member themself, or hold the Admin role; otherwise the call returns `403 AccessDenied`.\n- Put the fields to write under `updates`: `member_name`, `password`, `phone`, `country_code`, `email`, `avatar`, `locale`, `time_zone`, or `ref_id`. Omitted or `null` fields keep their current value; `updates` must carry at least one field.\n- A new `member_name`, `email`, or `phone` must not belong to another member of the account; a conflict returns `400`. A changed `email` or `phone` is marked unverified unless `from` is `api`, the account has member invitations disabled, and the member is not the caller.\n- `updates.time_zone` set to an empty string clears the member's own time zone, so the member follows the account's.\n- `updates.country_code` is an ISO 3166-1 alpha-2 region code (e.g. \"CN\", \"US\"). It is an independently updatable field: `updates.phone` is not required, and the new region is stored even when the phone is unchanged. An explicit empty string is rejected with a 400.\n- When `updates.phone` has no \"+\" prefix, it is parsed with `updates.country_code` as the region hint, falling back to the member's stored region and then to \"CN\". Legacy digit calling codes such as \"86\" remain accepted only as parsing hints — stored values are always ISO region codes.\n- The top-level `country_code` is only a parsing hint for the identifying `phone`; it is never stored.\n- Fields are written one at a time; if a later field fails validation, the fields written before it in the same call stay saved.\n- Members provisioned through SSO cannot be changed while the SSO configuration marks them non-editable or the account has no active SSO configuration.\n- Concurrent profile updates or invitations in the same account can return `429 RequestTooFrequently`; retry after a moment.\n- Every call is recorded in the account audit log. Don't put secrets in request fields.",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | None — any valid `app_key` can call this operation |\n\n## Usage\n\n- Identify the member with one of `member_id`, `member_name`, `email`, `phone`, or `ref_id`. If multiple identifiers are present, the server checks them in that order.\n- The caller must be the account owner, the member themself, or hold the Admin role; otherwise the call returns `403 AccessDenied`.\n- Put the fields to write under `updates`: `member_name`, `password`, `phone`, `country_code`, `email`, `avatar`, `locale`, `time_zone`, or `ref_id`. Omitted or `null` fields keep their current value; `updates` must carry at least one field.\n- A new `member_name`, `email`, or `phone` must not belong to another member of the account; a conflict returns `400`. A changed `email` or `phone` is marked unverified unless the account has member invitations disabled and the caller is the account owner or is editing another member.\n- `updates.time_zone` set to an empty string clears the member's own time zone, so the member follows the account's.\n- `updates.country_code` is an ISO 3166-1 alpha-2 region code (e.g. \"CN\", \"US\"). It is an independently updatable field: `updates.phone` is not required, and the new region is stored even when the phone is unchanged. An explicit empty string is rejected with a 400.\n- When `updates.phone` has no \"+\" prefix, it is parsed with `updates.country_code` as the region hint, falling back to the member's stored region and then to \"CN\". Legacy digit calling codes such as \"86\" remain accepted only as parsing hints — stored values are always ISO region codes.\n- The top-level `country_code` is only a parsing hint for the identifying `phone`; it is never stored.\n- Fields are written one at a time; if a later field fails validation, the fields written before it in the same call stay saved.\n- Members provisioned through SSO cannot be changed while the SSO configuration marks them non-editable or the account has no active SSO configuration.\n- Concurrent profile updates or invitations in the same account can return `429 RequestTooFrequently`; retry after a moment.\n- Every call is recorded in the account audit log. Don't put secrets in request fields.",
           "href": "/en/api-reference/platform/members/member-reset-info",
           "metadata": {
             "sidebarTitle": "Reset member info"
@@ -90939,7 +91652,7 @@
           "Platform/Members"
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | **Members Manage** (`organization`) |\n\n## Usage\n\n- Each entry needs `email`, or `member_name` together with `phone`.\n- Entries whose email or phone already belongs to a member of the account are skipped silently; `items` lists only the members created by this call and is `null` when none were created.\n- New members are created in `pending` status and are sent an invitation by email or SMS.\n- Emails are stored in lower case. If the account restricts member email domains, an address outside the allowlist returns `400`; duplicate emails or phones within one request also return `400`.\n- `country_code` must be an ISO 3166-1 alpha-2 region code (e.g. \"CN\"). It is validated and normalized to upper case before storage; invalid values are rejected with a 400.\n- When a member's `phone` has no \"+\" prefix, it is parsed with that member's `country_code` as the region hint (defaults to \"CN\" when omitted).\n- Every call is recorded in the account audit log. Don't put secrets in request fields.",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | **Members Manage** (`organization`) |\n\n## Usage\n\n- Each entry needs `email`, or `member_name` together with `phone`.\n- Entries whose email or phone already belongs to a member of the account are skipped silently; `items` lists only the members created by this call and is `null` when none were created.\n- New members are created in `pending` status and are sent an invitation by email or SMS.\n- Emails are stored in lower case. If the account restricts member email domains, an address outside the allowlist returns `400`; duplicate emails or phones within one request also return `400`.\n- `country_code` must be an ISO 3166-1 alpha-2 region code (e.g. \"CN\"). It is validated and normalized to upper case before storage; invalid values are rejected with a 400.\n- When a member's `phone` has no \"+\" prefix, it is parsed with that member's `country_code` as the region hint (defaults to \"CN\" when omitted).\n- `team_ids` adds the invited member to those teams once the member is created or accepts the invitation; at most 20 teams per member, all must exist and be active, otherwise `400`. Non-admin callers need the Team Manage permission and must belong to every team they do not own, otherwise `AccessDenied`.\n- Every call is recorded in the account audit log. Don't put secrets in request fields.",
           "href": "/en/api-reference/platform/members/member-invite",
           "metadata": {
             "sidebarTitle": "Invite members"
@@ -95986,7 +96699,7 @@
           "RUM/Applications"
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **1,000 requests/minute**; **50 requests/second** per account |\n| Permissions | None — any valid `app_key` can call this operation |\n\n## Usage\n\n- Private applications the caller cannot access are left out; the account owner and account admins see every application.\n- `is_my_team: true` keeps only applications owned by the caller's teams. If the caller's teams own no application, or the caller belongs to no team, the list is empty.\n- `team_id`, `query` and `is_my_team` combine with AND.\n- Sorted by `updated_at` descending unless `orderby`/`asc` say otherwise.",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **1,000 requests/minute**; **50 requests/second** per account |\n| Permissions | None — any valid `app_key` can call this operation |\n\n## Usage\n\n- Private applications the caller cannot access are left out; the account owner and account admins see every application.\n- `is_my_team: true` keeps only applications owned by the caller's teams. If the caller's teams own no application, or the caller belongs to no team, the list is empty.\n- `team_id`, `query` and `is_my_team` combine with AND. `is_my_team: true` and `is_my_starred: true` cannot be used together.\n- Sorted by `updated_at` descending unless `orderby`/`asc` say otherwise.",
           "href": "/en/api-reference/rum/applications/rum-application-read-list",
           "metadata": {
             "sidebarTitle": "List applications"
@@ -103388,7 +104101,7 @@
           "RUM/Issues"
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **1,000 requests/minute**; **50 requests/second** per account |\n| Permissions | None — any valid `app_key` can call this operation |\n\n## Usage\n\n- `team_id` is the owning application's **current** team; `POST /rum/issue/list` and `POST /rum/issue/export` report the team recorded when the issue was first seen, which differs once the application moves to another team.\n- An unknown or deleted `issue_id` returns `InvalidParameter` (\"The specified issue does not exist\"), not `ResourceNotFound`.\n- An issue of a private application the caller cannot access returns `AccessDenied` (\"You do not have permission to access this application\").",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **1,000 requests/minute**; **50 requests/second** per account |\n| Permissions | None — any valid `app_key` can call this operation |\n\n## Usage\n\n- `team_id` is the owning application's **current** team; `POST /rum/issue/list` and `POST /rum/issue/export` report the team recorded when the issue was first seen, which differs once the application moves to another team.\n- An unknown or deleted `issue_id` returns `InvalidParameter` (\"The specified issue does not exist\"), not `ResourceNotFound`.\n- An issue of a private application the caller cannot access returns `AccessDenied` (\"You do not have permission to access this application\").\n- `include_latest_error: true` adds `latest_error`, the most recent error event with its stack mapped back to source where sourcemaps or symbols were uploaded. The first symbolication of a native crash can take tens of seconds. After 20 seconds the call returns the raw stack with empty `frames` and the symbolication continues in the background; call again later to get the result.\n- Symbolicated results are cached for up to 24 hours. To symbolicate again right after uploading a sourcemap or symbol file, call `POST /sourcemap/stack/enrich` with `no_cache: true`.",
           "href": "/en/api-reference/rum/issues/rum-issue-read-info",
           "metadata": {
             "sidebarTitle": "Get issue detail"
@@ -106698,7 +107411,7 @@
           }
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | None — any valid `app_key` can call this operation |\n\n## Usage\n\n- The public link is anonymous: anyone with it can view the content, and the link may be forwarded. The content is copied to public CDN objects, so viewing the link does not go through this API.\n- Requires `can_edit` on the artifact (the creator, any member of its owning team, or anyone who can manage its source session); otherwise the call fails with `AccessDenied`.\n- Idempotent: enabling an already-shared artifact returns the existing state unchanged, and re-enabling after a revoke brings the same link back, because the link is keyed by artifact ID.\n- On deployments where public sharing is not configured, the call fails with `InternalError`.\n- Sharing is a snapshot: later republishes do not update the public content until you call `/safari/artifact/gallery/share/sync`.\n- Every call is recorded in the account audit log.\n",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | None — any valid `app_key` can call this operation |\n\n## Usage\n\n- The public link is anonymous: anyone with it can view the content, and the link may be forwarded. The content is copied to public CDN objects, so viewing the link does not go through this API.\n- Requires `can_edit` on the artifact (the creator, any member of its owning team, or anyone who can manage its source session); otherwise the call fails with `AccessDenied`.\n- Idempotent: enabling an already-shared artifact returns the existing state unchanged, and re-enabling after a revoke brings the same link back, because the link is keyed by artifact ID.\n- On deployments where public sharing is not configured, the call fails with `InternalError`.\n- Auto-sync is enabled by default (`auto_sync=true`), so updating the artifact automatically updates the public link. Pass `auto_sync: false` (or turn it off via `/safari/artifact/gallery/share/update-policy`) to lock a snapshot and sync manually with `/safari/artifact/gallery/share/sync`.\n- Every call is recorded in the account audit log.\n",
           "href": "/en/api-reference/ai-sre/artifacts/artifact-write-share-enable",
           "metadata": {
             "sidebarTitle": "Enable public sharing"
@@ -107947,7 +108660,8 @@
                     },
                     "run": {
                       "run_id": "trun_5oDvqiG64uur6sBNsTc4u",
-                      "session_id": "sess_f8oDvqiG64uur6sBNsTc4u"
+                      "session_id": "sess_f8oDvqiG64uur6sBNsTc4u",
+                      "status": "running"
                     }
                   }
                 }
@@ -114072,7 +114786,7 @@
           "On-call/Status pages"
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | **Status Pages Manage** (`on-call`) |\n\n## Usage\n\n- Page quota by On-call plan: public pages, 1 on Free and Standard and 5 on Professional; internal pages, Professional only, up to 20. Exceeding the quota returns `InvalidParameter`.\n- `url_name` is normalized to a lowercase slug and must be unique among the account's pages of the same type; `page_url_name` in the response is the final value.\n- Public pages support only email subscription and are the only type that can use `custom_domain`; internal pages support only IM subscription.\n- `custom_domain` must be a valid public hostname (at least two labels, no IP literal). Rejected: the platform's console and API hosts (`flashcat.cloud`, `flashduty.com`, `flashcat.cn`, `console.flashcat.cloud`, `api.flashcat.cloud`, `console.flashduty.com`, `api.flashduty.com`); the deployment's own status page, account-domain, API and one-click-unsubscribe hosts, its DNS-01 zone, and their subdomains; and internal-use suffixes such as `localhost`, `.internal` and `.local`. Business subdomains of the corporate domains (for example `status.flashcat.cloud`) stay claimable.\n- Every call is recorded in the account audit log. Don't put secrets in request fields.",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | **Status Pages Manage** (`on-call`) |\n\n## Usage\n\n- Page quota by On-call plan: public pages, 1 on Free and Standard and 5 on Professional; internal pages, Professional only, up to 20. Exceeding the quota returns `InvalidParameter`.\n- `url_name` is normalized to a lowercase slug and must be unique among the account's pages of the same type; `page_url_name` in the response is the final value.\n- Public pages support only email subscription and are the only type that can use `custom_domain`; internal pages support only IM subscription.\n- `custom_domain` must be a valid public hostname (at least two labels, no IP literal). Rejected: the platform's console and API hosts (`flashcat.cloud`, `flashduty.com`, `flashcat.cn`, `console.flashcat.cloud`, `api.flashcat.cloud`, `console.flashduty.com`, `api.flashduty.com`); the deployment's own status page, account-domain, API and one-click-unsubscribe hosts, its DNS-01 zone, and their subdomains; and internal-use suffixes such as `localhost`, `.internal` and `.local`. Business subdomains of the corporate domains (for example `status.flashduty.com`) stay claimable.\n- Every call is recorded in the account audit log. Don't put secrets in request fields.",
           "href": "/en/api-reference/on-call/status-pages/status-page-create",
           "metadata": {
             "sidebarTitle": "Create status page"
@@ -115915,7 +116629,7 @@
           "Platform/Teams"
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **1,000 requests/minute**; **50 requests/second** per account |\n| Permissions | None — any valid `app_key` can call this operation |\n\n## Usage\n\n- Duplicate IDs are deduplicated; IDs that match no team in the account are ignored.\n- Deleted teams are still returned (with an empty `person_ids`), so team IDs stored in older records still resolve to a name.\n- When no ID matches, `items` is `null`.",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **1,000 requests/minute**; **50 requests/second** per account |\n| Permissions | None — any valid `app_key` can call this operation |\n\n## Usage\n\n- Duplicate IDs are deduplicated; IDs that match no team in the account are ignored.\n- Deleted teams are still returned (with an empty `person_ids`), so team IDs stored in older records still resolve to a name.\n- When no ID matches, `items` is an empty array (`[]`).",
           "href": "/en/api-reference/platform/teams/team-read-infos",
           "metadata": {
             "sidebarTitle": "Batch get teams"
@@ -123815,7 +124529,7 @@
           }
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | Requires `can_edit` on the artifact |\n",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | Requires `can_edit` on the artifact |\n\n## Usage\n\n- Fails with `InvalidParameter` when public sharing is not enabled.\n- Setting or clearing the password immediately invalidates existing visitor sessions; changing `auto_sync` alone does not affect active viewers.\n- Every call is recorded in the account audit log.\n",
           "href": "/en/api-reference/ai-sre/artifacts/artifact-write-share-update-policy",
           "metadata": {
             "sidebarTitle": "Update public share policy"
@@ -132502,8 +133216,8 @@
                 "$ref": "#/components/schemas/O11yIngestTimeRangeRequest"
               },
               "example": {
-                "start": "now-1h",
-                "end": "now"
+                "start": 1718434800000,
+                "end": 1718438400000
               }
             }
           }
@@ -132613,8 +133327,8 @@
                 "$ref": "#/components/schemas/O11yIngestTimeRangeRequest"
               },
               "example": {
-                "start": "now-1h",
-                "end": "now"
+                "start": 1718434800000,
+                "end": 1718438400000
               }
             }
           }
@@ -133700,8 +134414,8 @@
                 "$ref": "#/components/schemas/O11yLogAggregateRequest"
               },
               "example": {
-                "start": "-1h",
-                "end": "now",
+                "start": 1718434800000,
+                "end": 1718438400000,
                 "step": 60,
                 "queries": [
                   {
@@ -134037,8 +134751,8 @@
                 "$ref": "#/components/schemas/O11yLogExportCSVRequest"
               },
               "example": {
-                "start": "-15m",
-                "end": "now",
+                "start": 1718434800000,
+                "end": 1718438400000,
                 "query": "service:payment-api status:error",
                 "limit": 1000
               }
@@ -134205,8 +134919,8 @@
                 "$ref": "#/components/schemas/O11yLogExportTaskCreateRequest"
               },
               "example": {
-                "start": "-1h",
-                "end": "now",
+                "start": 1718434800000,
+                "end": 1718438400000,
                 "query": "status:error",
                 "format": "csv"
               }
@@ -134582,8 +135296,8 @@
                 "$ref": "#/components/schemas/O11yLogFacetKeyListRequest"
               },
               "example": {
-                "start": "-15m",
-                "end": "now",
+                "start": 1718434800000,
+                "end": 1718438400000,
                 "limit": 100
               }
             }
@@ -134682,8 +135396,8 @@
                 "$ref": "#/components/schemas/O11yLogFacetRangeRequest"
               },
               "example": {
-                "start": "-15m",
-                "end": "now",
+                "start": 1718434800000,
+                "end": 1718438400000,
                 "query": "service:payment-api",
                 "field": "@duration_ms"
               }
@@ -134792,8 +135506,8 @@
                 "$ref": "#/components/schemas/O11yLogFacetValueListRequest"
               },
               "example": {
-                "start": "-15m",
-                "end": "now",
+                "start": 1718434800000,
+                "end": 1718438400000,
                 "field": "service",
                 "limit": 10
               }
@@ -134890,8 +135604,8 @@
                 "$ref": "#/components/schemas/O11yLogHistogramRequest"
               },
               "example": {
-                "start": "-15m",
-                "end": "now",
+                "start": 1718434800000,
+                "end": 1718438400000,
                 "query": "",
                 "step": 60,
                 "breakdown": "status"
@@ -134996,8 +135710,8 @@
                 "$ref": "#/components/schemas/O11yLogListRequest"
               },
               "example": {
-                "start": "-15m",
-                "end": "now",
+                "start": 1718434800000,
+                "end": 1718438400000,
                 "query": "status:error",
                 "limit": 50
               }
@@ -135107,8 +135821,8 @@
                 "$ref": "#/components/schemas/O11yLogPatternInfoRequest"
               },
               "example": {
-                "start": "-1h",
-                "end": "now",
+                "start": 1718434800000,
+                "end": 1718438400000,
                 "pattern": "timeout connecting to <IP>",
                 "field": "body",
                 "requested_field": "body",
@@ -135233,8 +135947,8 @@
                 "$ref": "#/components/schemas/O11yLogPatternListRequest"
               },
               "example": {
-                "start": "-1h",
-                "end": "now",
+                "start": 1718434800000,
+                "end": 1718438400000,
                 "query": "status:error",
                 "limit": 50
               }
@@ -135362,8 +136076,8 @@
                 "$ref": "#/components/schemas/O11yLogPatternSimulateRequest"
               },
               "example": {
-                "start": "-1h",
-                "end": "now",
+                "start": 1718434800000,
+                "end": 1718438400000,
                 "match": [
                   {
                     "field": "service",
@@ -135806,8 +136520,8 @@
                 "$ref": "#/components/schemas/O11yLogUsageListRequest"
               },
               "example": {
-                "start": "-24h",
-                "end": "now",
+                "start": 1718434800000,
+                "end": 1718438400000,
                 "group_by": "protocol"
               }
             }
@@ -140414,8 +141128,8 @@
                 "$ref": "#/components/schemas/O11yUsageProcessListRequest"
               },
               "example": {
-                "start": "now-24h/h",
-                "end": "now/h",
+                "start": 1718434800000,
+                "end": 1718438400000,
                 "group_by": "credential"
               }
             }
@@ -144885,8 +145599,8 @@
                 "$ref": "#/components/schemas/O11yUsageListRequest"
               },
               "example": {
-                "start": "now-24h/h",
-                "end": "now/h",
+                "start": 1718434800000,
+                "end": 1718438400000,
                 "group_by": "source"
               }
             }
@@ -144974,6 +145688,734 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/maintenance/window/create": {
+      "post": {
+        "operationId": "maintenance-window-write-create",
+        "summary": "Create maintenance window",
+        "description": "Create a maintenance window that silences matching alerts across channels or teams during a planned period.",
+        "tags": [
+          "On-call/Maintenance windows"
+        ],
+        "x-mint": {
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | **Channels Manage** (`on-call`) |\n\n## Usage\n\n- The maintenance-window feature must be enabled for the account; otherwise the call returns `AccessDenied`.\n- `scope_type=account` is global and restricted to the account owner or an admin; `team` requires `team_ids` and covers only teams the caller belongs to or created, otherwise `AccessDenied`.\n- Set exactly one of `time_filter` or `time_filters`, never both; `filters` may be omitted to match every event in scope.\n- At most 100 active or scheduled windows are allowed per account; `retention_days` must be `0`, `1` or `30`.\n- Every call is recorded in the account audit log.",
+          "href": "/en/api-reference/on-call/maintenance-windows/maintenance-window-write-create",
+          "metadata": {
+            "sidebarTitle": "Create maintenance window"
+          }
+        },
+        "x-flashduty-access": "write",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SuccessEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/MaintenanceWindowCreateResponse"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "request_id": "01HK8XQE3Z7JM2NTFQ5YJ8P9R4",
+                  "data": {
+                    "rule_id": "69db2f66a0fe7db6448b1503",
+                    "rule_name": "Production release 2.4.0"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaintenanceWindowCreateRequest"
+              },
+              "example": {
+                "rule_name": "Production release 2.4.0",
+                "description": "Silence alerts while releasing api-server 2.4.0",
+                "scope_type": "team",
+                "channel_scope": "all_in_teams",
+                "team_ids": [
+                  1001
+                ],
+                "time_filter": {
+                  "start_time": 1798200000,
+                  "end_time": 1798210800
+                },
+                "filters": [
+                  [
+                    {
+                      "key": "severity",
+                      "oper": "IN",
+                      "vals": [
+                        "Critical",
+                        "Warning"
+                      ]
+                    }
+                  ]
+                ],
+                "is_directly_discard": false,
+                "retention_days": 30
+              }
+            }
+          }
+        }
+      }
+    },
+    "/maintenance/window/update": {
+      "post": {
+        "operationId": "maintenance-window-write-update",
+        "summary": "Update maintenance window",
+        "description": "Replace the configuration of an existing maintenance window.",
+        "tags": [
+          "On-call/Maintenance windows"
+        ],
+        "x-mint": {
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | **Channels Manage** (`on-call`) |\n\n## Usage\n\n- All create-time validation applies: exactly one of `time_filter` or `time_filters`, `retention_days` must be `0`, `1` or `30`, and `channel_ids` must belong to the selected teams.\n- `description`, `is_directly_discard` and `retention_days` are always overwritten, so omitting them resets them to empty, false and `30`.\n- Account-scope windows can only be edited by the account owner or an admin; a team window can be edited by its creator or a member of every team it covers, otherwise `AccessDenied`.\n- An unknown or invisible `rule_id` returns `InvalidParameter` (\"maintenance window not found\").\n- Every call is recorded in the account audit log.",
+          "href": "/en/api-reference/on-call/maintenance-windows/maintenance-window-write-update",
+          "metadata": {
+            "sidebarTitle": "Update maintenance window"
+          }
+        },
+        "x-flashduty-access": "write",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SuccessEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/EmptyResponse"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "request_id": "01HK8XQE3Z7JM2NTFQ5YJ8P9R4",
+                  "data": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaintenanceWindowUpdateRequest"
+              },
+              "example": {
+                "rule_id": "69db2f66a0fe7db6448b1503",
+                "rule_name": "Production release 2.4.1",
+                "description": "Silence alerts while releasing api-server 2.4.1",
+                "scope_type": "team",
+                "channel_scope": "all_in_teams",
+                "team_ids": [
+                  1001
+                ],
+                "time_filter": {
+                  "start_time": 1798203600,
+                  "end_time": 1798210800
+                },
+                "filters": [
+                  [
+                    {
+                      "key": "severity",
+                      "oper": "IN",
+                      "vals": [
+                        "Critical",
+                        "Warning"
+                      ]
+                    }
+                  ]
+                ],
+                "is_directly_discard": false,
+                "retention_days": 30
+              }
+            }
+          }
+        }
+      }
+    },
+    "/maintenance/window/delete": {
+      "post": {
+        "operationId": "maintenance-window-write-delete",
+        "summary": "Delete maintenance window",
+        "description": "Delete a maintenance window so it stops silencing alerts.",
+        "tags": [
+          "On-call/Maintenance windows"
+        ],
+        "x-mint": {
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | **Channels Manage** (`on-call`) |\n\n## Usage\n\n- Deletes the window permanently; the caller must have edit permission on it, otherwise `AccessDenied`.\n- Account-scope windows can only be deleted by the account owner or an admin.\n- An unknown or invisible `rule_id` returns `InvalidParameter` (\"maintenance window not found\").\n- Every call is recorded in the account audit log.",
+          "href": "/en/api-reference/on-call/maintenance-windows/maintenance-window-write-delete",
+          "metadata": {
+            "sidebarTitle": "Delete maintenance window"
+          }
+        },
+        "x-flashduty-access": "write",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SuccessEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/EmptyResponse"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "request_id": "01HK8XQE3Z7JM2NTFQ5YJ8P9R4",
+                  "data": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaintenanceWindowIDRequest"
+              },
+              "example": {
+                "rule_id": "69db2f66a0fe7db6448b1503"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/maintenance/window/extend": {
+      "post": {
+        "operationId": "maintenance-window-write-extend",
+        "summary": "Extend maintenance window",
+        "description": "Push out the end time of a one-off maintenance window by a number of seconds.",
+        "tags": [
+          "On-call/Maintenance windows"
+        ],
+        "x-mint": {
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | **Channels Manage** (`on-call`) |\n\n## Usage\n\n- Only windows configured with a one-off `time_filter` can be extended; recurring windows return `InvalidParameter` (\"only once maintenance windows can be extended\").\n- `extend_seconds` defaults to 1800 when omitted or `0`; the allowed range is 60–86400.\n- The caller must have edit permission on the window, otherwise `AccessDenied`.\n- Every call is recorded in the account audit log.",
+          "href": "/en/api-reference/on-call/maintenance-windows/maintenance-window-write-extend",
+          "metadata": {
+            "sidebarTitle": "Extend maintenance window"
+          }
+        },
+        "x-flashduty-access": "write",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SuccessEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/MaintenanceWindowExtendResponse"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "request_id": "01HK8XQE3Z7JM2NTFQ5YJ8P9R4",
+                  "data": {
+                    "end_time": 1798214400
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaintenanceWindowExtendRequest"
+              },
+              "example": {
+                "rule_id": "69db2f66a0fe7db6448b1503",
+                "extend_seconds": 3600
+              }
+            }
+          }
+        }
+      }
+    },
+    "/maintenance/window/end-early": {
+      "post": {
+        "operationId": "maintenance-window-write-end-early",
+        "summary": "End maintenance window early",
+        "description": "End a one-off maintenance window immediately instead of waiting for its end time.",
+        "tags": [
+          "On-call/Maintenance windows"
+        ],
+        "x-mint": {
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | **Channels Manage** (`on-call`) |\n\n## Usage\n\n- Only windows configured with a one-off `time_filter` can be ended early; recurring windows return `InvalidParameter` (\"only once maintenance windows can be ended early\").\n- The window's `end_time` is set to just before the current time, so it stops being active immediately.\n- The caller must have edit permission on the window, otherwise `AccessDenied`.\n- Every call is recorded in the account audit log.",
+          "href": "/en/api-reference/on-call/maintenance-windows/maintenance-window-write-end-early",
+          "metadata": {
+            "sidebarTitle": "End maintenance window early"
+          }
+        },
+        "x-flashduty-access": "write",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SuccessEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/EmptyResponse"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "request_id": "01HK8XQE3Z7JM2NTFQ5YJ8P9R4",
+                  "data": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaintenanceWindowIDRequest"
+              },
+              "example": {
+                "rule_id": "69db2f66a0fe7db6448b1503"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/maintenance/window/purge-expired": {
+      "post": {
+        "operationId": "maintenance-window-write-purge-expired",
+        "summary": "Purge expired maintenance windows",
+        "description": "Delete expired maintenance window records that ended more than a number of days ago.",
+        "tags": [
+          "On-call/Maintenance windows"
+        ],
+        "x-mint": {
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **60 requests/minute**; **10 requests/second** per account |\n| Permissions | **Channels Manage** (`on-call`) |\n\n## Usage\n\n- Restricted to the account owner or an admin; other callers get `AccessDenied`.\n- Removes expired windows whose end time is older than `older_than_days` (default 30, range 1–365) and returns how many were removed.\n- Every call is recorded in the account audit log.",
+          "href": "/en/api-reference/on-call/maintenance-windows/maintenance-window-write-purge-expired",
+          "metadata": {
+            "sidebarTitle": "Purge expired maintenance windows"
+          }
+        },
+        "x-flashduty-access": "write",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SuccessEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/MaintenanceWindowPurgeExpiredResponse"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "request_id": "01HK8XQE3Z7JM2NTFQ5YJ8P9R4",
+                  "data": {
+                    "removed": 2
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaintenanceWindowPurgeExpiredRequest"
+              },
+              "example": {
+                "older_than_days": 30
+              }
+            }
+          }
+        }
+      }
+    },
+    "/maintenance/window/info": {
+      "post": {
+        "operationId": "maintenance-window-read-info",
+        "summary": "Get maintenance window detail",
+        "description": "Get one maintenance window with its computed lifecycle state and the caller's edit permission.",
+        "tags": [
+          "On-call/Maintenance windows"
+        ],
+        "x-mint": {
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **1,000 requests/minute**; **50 requests/second** per account |\n| Permissions | **Channels Read** (`on-call`) or **Channels Manage** (`on-call`) |\n\n## Usage\n\n- Returns `InvalidParameter` (\"maintenance window not found\") when the window does not exist, the caller cannot view it, or the feature is not enabled for the account.\n- `lifecycle_status` and `is_effective` are computed at response time; `can_edit` reflects the caller's edit permission.",
+          "href": "/en/api-reference/on-call/maintenance-windows/maintenance-window-read-info",
+          "metadata": {
+            "sidebarTitle": "Get maintenance window detail"
+          }
+        },
+        "x-flashduty-access": "read",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SuccessEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/MaintenanceWindowItem"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "request_id": "01HK8XQE3Z7JM2NTFQ5YJ8P9R4",
+                  "data": {
+                    "rule_id": "69db2f66a0fe7db6448b1503",
+                    "account_id": 2451002751131,
+                    "rule_name": "Production release 2.4.0",
+                    "description": "Silence alerts while releasing api-server 2.4.0",
+                    "scope_type": "team",
+                    "channel_scope": "all_in_teams",
+                    "team_ids": [
+                      1001
+                    ],
+                    "channel_ids": [],
+                    "filters": [
+                      [
+                        {
+                          "key": "severity",
+                          "oper": "IN",
+                          "vals": [
+                            "Critical",
+                            "Warning"
+                          ]
+                        }
+                      ]
+                    ],
+                    "time_filters": [],
+                    "time_filter": {
+                      "start_time": 1798200000,
+                      "end_time": 1798210800
+                    },
+                    "is_directly_discard": false,
+                    "retention_days": 30,
+                    "lifecycle_status": "scheduled",
+                    "is_effective": false,
+                    "can_edit": true,
+                    "creator_id": 3790925372131,
+                    "updated_by": 3790925372131,
+                    "created_at": 1798187782,
+                    "updated_at": 1798187782
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaintenanceWindowIDRequest"
+              },
+              "example": {
+                "rule_id": "69db2f66a0fe7db6448b1503"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/maintenance/window/list": {
+      "post": {
+        "operationId": "maintenance-window-read-list",
+        "summary": "List maintenance windows",
+        "description": "List the maintenance windows visible to the caller, filtered by scope, lifecycle state and channel.",
+        "tags": [
+          "On-call/Maintenance windows"
+        ],
+        "x-mint": {
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **1,000 requests/minute**; **50 requests/second** per account |\n| Permissions | **Channels Read** (`on-call`) or **Channels Manage** (`on-call`) |\n\n## Usage\n\n- Returns account-scope windows plus windows of the caller's teams, each with `can_edit` and its computed lifecycle state.\n- When the feature is not enabled for the account, returns an empty `items` list.\n- All given filters combine with AND; a `channel_id` that matches no window yields an empty list rather than an error.",
+          "href": "/en/api-reference/on-call/maintenance-windows/maintenance-window-read-list",
+          "metadata": {
+            "sidebarTitle": "List maintenance windows"
+          }
+        },
+        "x-flashduty-access": "read",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SuccessEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/MaintenanceWindowListResponse"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "request_id": "01HK8XQE3Z7JM2NTFQ5YJ8P9R4",
+                  "data": {
+                    "items": [
+                      {
+                        "rule_id": "69db2f66a0fe7db6448b1503",
+                        "account_id": 2451002751131,
+                        "rule_name": "Database migration 2026-12",
+                        "description": "Primary database migration window",
+                        "scope_type": "team",
+                        "channel_scope": "all_in_teams",
+                        "team_ids": [
+                          1001
+                        ],
+                        "channel_ids": [],
+                        "filters": [
+                          [
+                            {
+                              "key": "severity",
+                              "oper": "IN",
+                              "vals": [
+                                "Critical",
+                                "Warning"
+                              ]
+                            }
+                          ]
+                        ],
+                        "time_filters": [],
+                        "time_filter": {
+                          "start_time": 1798180000,
+                          "end_time": 1798190000
+                        },
+                        "is_directly_discard": false,
+                        "retention_days": 30,
+                        "lifecycle_status": "active",
+                        "is_effective": true,
+                        "can_edit": true,
+                        "creator_id": 3790925372131,
+                        "updated_by": 3790925372131,
+                        "created_at": 1798187782,
+                        "updated_at": 1798187782
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaintenanceWindowListRequest"
+              },
+              "example": {
+                "scope_type": "team",
+                "lifecycle_status": "active"
+              }
+            }
           }
         }
       }
@@ -145156,6 +146598,10 @@
     {
       "name": "On-call/Dedicated integrations",
       "description": "Manage alert integrations owned by individual channels."
+    },
+    {
+      "name": "On-call/Maintenance windows",
+      "description": ""
     },
     {
       "description": "Define and inspect the behavior events that saved rules turn raw RUM actions into.",
