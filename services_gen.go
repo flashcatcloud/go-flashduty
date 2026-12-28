@@ -45,6 +45,7 @@ type genServices struct {
 	Incidents                *IncidentsService
 	Integrations             *IntegrationsService
 	Licenses                 *LicensesService
+	MaintenanceWindows       *MaintenanceWindowsService
 	NotificationTemplates    *NotificationTemplatesService
 	Schedules                *SchedulesService
 	StatusPages              *StatusPagesService
@@ -109,6 +110,7 @@ func (c *Client) initServices() {
 	c.Incidents = (*IncidentsService)(&c.common)
 	c.Integrations = (*IntegrationsService)(&c.common)
 	c.Licenses = (*LicensesService)(&c.common)
+	c.MaintenanceWindows = (*MaintenanceWindowsService)(&c.common)
 	c.NotificationTemplates = (*NotificationTemplatesService)(&c.common)
 	c.Schedules = (*SchedulesService)(&c.common)
 	c.StatusPages = (*StatusPagesService)(&c.common)

@@ -462,7 +462,7 @@ func collectRefs(v any, visit func(string)) {
 var (
 	tsWordRe     = regexp.MustCompile(`(?i)\b(unix|epoch|timestamp)\b`)
 	tsMilliRe    = regexp.MustCompile(`(?i)\bmilli`)
-	tsDurationRe = regexp.MustCompile(`(?i)\b(duration|interval|offset|elapsed)\b`)
+	tsDurationRe = regexp.MustCompile(`(?i)\b(duration|interval|offset|elapsed|skew)\b`)
 )
 
 // timestampType classifies an integer field's description as an absolute epoch
@@ -1008,7 +1008,11 @@ func (g *Gen) goTypeOf(s map[string]any, hint string) string {
 			return g.queue(hint, s)
 		}
 		if apm := asMap(s["additionalProperties"]); apm != nil {
-			return "map[string]" + g.goTypeOf(apm, hint+"Value")
+			val := g.goTypeOf(apm, hint+"Value")
+			if isNullable(apm) && pointerizableScalar(val) {
+				val = "*" + val
+			}
+			return "map[string]" + val
 		}
 		// A typeless schema (no `type`, no $ref/allOf/oneOf/properties/
 		// additionalProperties — those are handled above) is "any JSON value":
@@ -1177,10 +1181,17 @@ func typeStr(s map[string]any) string {
 	case string:
 		return t
 	case []any:
+		var nonNull []string
 		for _, v := range t {
 			if name, ok := v.(string); ok && name != "null" {
-				return name
+				nonNull = append(nonNull, name)
 			}
+		}
+		if len(nonNull) == 1 {
+			return nonNull[0]
+		}
+		if len(nonNull) == 2 && nonNull[0] == "integer" && nonNull[1] == "string" {
+			return "integer"
 		}
 	}
 	return ""
@@ -1405,7 +1416,15 @@ func fileName(svc string) string {
 			b.WriteRune(r)
 		}
 	}
-	return b.String()
+	name := b.String()
+	// Avoid Go's implicit GOOS filename build constraint (e.g. *_windows.go is
+	// skipped on macOS/Linux).
+	for _, osSuffix := range []string{"_windows", "_linux", "_darwin", "_freebsd", "_openbsd", "_netbsd", "_unix", "_android", "_ios", "_js", "_wasip1"} {
+		if strings.HasSuffix(name, osSuffix) {
+			return name + "_service"
+		}
+	}
+	return name
 }
 
 func writeGo(path, src string) error {

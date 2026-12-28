@@ -378,6 +378,21 @@ func TestDoEmptyBodySuccess(t *testing.T) {
 	}
 }
 
+func TestDoPreservesSingleLineNDJSONDownload(t *testing.T) {
+	want := `{"service":"api","body":"hello"}` + "\n"
+	c := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/x-ndjson")
+		_, _ = io.WriteString(w, want)
+	})
+	resp, err := c.do(context.Background(), "/o11y/log/export/task/download", map[string]any{}, nil)
+	if err != nil {
+		t.Fatalf("single-line NDJSON download failed: %v", err)
+	}
+	if string(resp.Raw) != want {
+		t.Fatalf("resp.Raw = %q, want %q", string(resp.Raw), want)
+	}
+}
+
 func TestDoTreatsOKCodeAsSuccess(t *testing.T) {
 	c := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		// Some success envelopes carry error.code "OK" rather than a null error.
