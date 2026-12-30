@@ -9,7 +9,7 @@ English | [中文](README_zh.md)
 
 **go-flashduty** is the official Go SDK for the [Flashduty](https://www.flashduty.com) Open API. Flashduty is an incident management and on-call platform; this client gives Go programs typed access to every public endpoint: incidents, alerts, channels, on-call schedules, status pages, monitors, RUM, and the AI SRE.
 
-[Website](https://www.flashduty.com) · [API reference](https://docs.flashduty.com/en/openapi/introduction) · [Go package docs](https://pkg.go.dev/github.com/flashcatcloud/go-flashduty) · [Console](https://console.flashcat.cloud) · [Flashduty CLI](https://github.com/flashcatcloud/flashduty-cli)
+[Website](https://www.flashduty.com) · [API reference](https://docs.flashduty.com/en/openapi/introduction) · [Go package docs](https://pkg.go.dev/github.com/flashcatcloud/go-flashduty) · [Console](https://console.flashduty.com) · [Flashduty CLI](https://github.com/flashcatcloud/flashduty-cli)
 
 > **Status:** Typed API operations are generated from the Flashduty OpenAPI specification, covered by unit tests, and validated end-to-end against the live API.
 
@@ -56,7 +56,7 @@ func main() {
 
 ## Authentication
 
-Create an APP key in the [console](https://console.flashcat.cloud) (My → APP Key); the [API reference](https://docs.flashduty.com/en/openapi/introduction) describes the steps. `NewClient` sends it as the `app_key` query parameter.
+Create an APP key in the [console](https://console.flashduty.com) (My → APP Key); the [API reference](https://docs.flashduty.com/en/openapi/introduction) describes the steps. `NewClient` sends it as the `app_key` query parameter.
 
 To call the API with an OAuth access token instead, use `NewClientWithAccessToken`; it sends `Authorization: Bearer <token>` and accepts the same options:
 
@@ -88,7 +88,7 @@ Dedicated updates preserve omitted fields. Set `Description` to a pointer to `""
 
 ```go
 client, err := flashduty.NewClient("YOUR_APP_KEY",
-	flashduty.WithBaseURL("https://api.flashcat.cloud"),
+	flashduty.WithBaseURL("https://api.flashduty.com"),
 	flashduty.WithTimeout(10*time.Second),
 	flashduty.WithUserAgent("my-app/1.0"),
 	flashduty.WithHTTPClient(customHTTPClient),

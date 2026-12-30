@@ -13,7 +13,7 @@ import (
 )
 
 const (
-	defaultBaseURL      = "https://api.flashcat.cloud"
+	defaultBaseURL      = "https://api.flashduty.com"
 	defaultUserAgent    = "go-flashduty"
 	maxResponseBodySize = 10 << 20 // 10MB guard against OOM
 )
