@@ -11,7 +11,7 @@ import (
 // Option configures a Client during NewClient.
 type Option func(*Client)
 
-// WithBaseURL overrides the API base URL (default https://api.flashcat.cloud).
+// WithBaseURL overrides the API base URL (default https://api.flashduty.com).
 // A path prefix is preserved: with "https://gateway.example.com/api", requests
 // go to /api/<endpoint>. The path is normalized to end with "/" so that
 // relative resolution appends endpoint paths instead of replacing the last

@@ -9,7 +9,7 @@
 
 **go-flashduty** 是 [Flashduty](https://www.flashduty.com) Open API 的官方 Go SDK。Flashduty 是故障管理与值班平台；这个 SDK 让 Go 程序以强类型方式调用全部公开接口：故障、告警、协作空间、值班、状态页、监控、RUM 和 AI SRE。
 
-[官网](https://www.flashduty.com) · [API 参考](https://docs.flashduty.com/zh/openapi/introduction) · [Go 包文档](https://pkg.go.dev/github.com/flashcatcloud/go-flashduty) · [控制台](https://console.flashcat.cloud) · [Flashduty CLI](https://github.com/flashcatcloud/flashduty-cli)
+[官网](https://www.flashduty.com) · [API 参考](https://docs.flashduty.com/zh/openapi/introduction) · [Go 包文档](https://pkg.go.dev/github.com/flashcatcloud/go-flashduty) · [控制台](https://console.flashduty.com) · [Flashduty CLI](https://github.com/flashcatcloud/flashduty-cli)
 
 > **状态：** 类型化的接口方法由 Flashduty OpenAPI 规范生成，有单元测试覆盖，并在线上 API 上做过端到端验证。
 
@@ -56,7 +56,7 @@ func main() {
 
 ## 认证
 
-在[控制台](https://console.flashcat.cloud)创建 APP Key（我的 → APP Key），步骤见 [API 参考](https://docs.flashduty.com/zh/openapi/introduction)。`NewClient` 把它放在 `app_key` 查询参数里发送。
+在[控制台](https://console.flashduty.com)创建 APP Key（我的 → APP Key），步骤见 [API 参考](https://docs.flashduty.com/zh/openapi/introduction)。`NewClient` 把它放在 `app_key` 查询参数里发送。
 
 如果要用 OAuth access token 调用，改用 `NewClientWithAccessToken`：它发送 `Authorization: Bearer <token>`，其余选项相同：
 
@@ -88,7 +88,7 @@ integrations, _, err := client.DedicatedIntegrations.ReadList(ctx, req)
 
 ```go
 client, err := flashduty.NewClient("YOUR_APP_KEY",
-	flashduty.WithBaseURL("https://api.flashcat.cloud"),
+	flashduty.WithBaseURL("https://api.flashduty.com"),
 	flashduty.WithTimeout(10*time.Second),
 	flashduty.WithUserAgent("my-app/1.0"),
 	flashduty.WithHTTPClient(customHTTPClient),
