@@ -21660,7 +21660,7 @@ type PreviewRemoteConfigRequest struct {
 	// RUM application ID. Get application IDs via `POST /rum/application/list`.
 	ApplicationID string `json:"application_id" toon:"application_id"`
 	// Draft configuration to evaluate, validated like `POST /rum/application/remote-config/update`. Omit to evaluate the live configuration.
-	Config RemoteConfig `json:"config,omitzero" toon:"config,omitempty"`
+	Config json.RawMessage `json:"config,omitzero" toon:"config,omitempty"`
 	// Environment the simulated client reports, compared exactly with rules' `match.env`. Omitted = not reported, so rules that test `env` cannot match.
 	Env string `json:"env,omitempty" toon:"env,omitempty"`
 	// SDK identifier the simulated client reports, e.g. `web@2.4.1`, compared exactly with rules' `match.sdk`. Omitted = not reported.
@@ -21992,8 +21992,8 @@ type RemoteConfig struct {
 	Custom map[string]any `json:"custom,omitempty" toon:"custom,omitempty"`
 	// Values every client receives unless a matching rule overrides them.
 	Default RemoteConfigValues `json:"default,omitzero" toon:"default,omitempty"`
-	// Kill switch. When `false` the SDK config endpoint returns no values and SDKs fall back to their init values; `default` and `rules` are kept. Treated as `false` when omitted.
-	Enabled bool `json:"enabled,omitempty" toon:"enabled,omitempty"`
+	// Kill switch. When `false` the SDK config endpoint returns no values and SDKs fall back to their init values; `default` and `rules` are kept. Required when publishing or previewing a configuration: a request without it is rejected.
+	Enabled *bool `json:"enabled,omitempty" toon:"enabled,omitempty"`
 	// If `true`, clients re-check the configuration when they return to the foreground instead of waiting for the next poll. Default `false`; omitted from responses when `false`.
 	RefreshOnForeground bool `json:"refresh_on_foreground,omitempty" toon:"refresh_on_foreground,omitempty"`
 	// Targeting rules, evaluated in order; the first match wins. At most 20. Can be `null` when the configuration was saved without rules.
@@ -23394,9 +23394,9 @@ type RUMDashboardQueryArgs struct {
 	ApplicationID string `json:"application_id" toon:"application_id"`
 	// How the series is drawn: `line` or `bar`.
 	DrawStyle string `json:"draw_style,omitempty" toon:"draw_style,omitempty"`
-	// Field key the aggregation reads. Required unless `agg` is `count`.
+	// Field key the aggregation reads. Must be a field of `scope` (`POST /rum/field/list`). Required unless `agg` is `count`.
 	Field string `json:"field,omitempty" toon:"field,omitempty"`
-	// Field key to group by, 1-255 characters. Cannot be an event ID such as `session_id` or `view_id`. For a high-cardinality field, `agg` must be `count` or `sum`.
+	// Field key to group by, 1-255 characters. Must be a field of `scope`. Cannot be an event ID such as `session_id` or `view_id`. For a high-cardinality field, `agg` must be `count` or `sum`.
 	GroupBy string `json:"group_by,omitempty" toon:"group_by,omitempty"`
 	// Maximum number of series returned. One of `5`, `10`, `20`, `50`.
 	Limit string `json:"limit,omitempty" toon:"limit,omitempty"`
@@ -23780,7 +23780,7 @@ type RUMDataQueryDefinition struct {
 type RUMDataQueryOutput struct {
 	// Query result. Omitted when the query failed.
 	Data RUMDataQueryResult `json:"data" toon:"data"`
-	// Set when this query failed after request validation (unknown table or column, invalid `search_after_ctx`, database error). The code is `InternalError`, `InvalidParameter` when `dql` cannot be parsed, or `BadRequest` when the query times out. Omitted when the query succeeded.
+	// Set when this query failed after request validation (unknown table or column, invalid `search_after_ctx`, database error). The code is `InternalError`, `InvalidParameter` when the table or a column does not exist or `dql` cannot be parsed, or `BadRequest` when the query times out. Omitted when the query succeeded.
 	Error any `json:"error" toon:"error"`
 }
 
@@ -23802,8 +23802,10 @@ type RUMDataQueryResult struct {
 	Interval int64 `json:"interval" toon:"interval"`
 	// Sampling metadata. Omitted when the query did not use sampling.
 	Sampling RUMDataSamplingDecision `json:"sampling" toon:"sampling"`
-	// Cursor for the next page of a non-aggregate `table` query with `ORDER BY` and no `OFFSET`. Present only when this page returned as many rows as the `LIMIT`; omitted otherwise.
+	// Cursor for the next page of a non-aggregate `table` query with `ORDER BY` and no `OFFSET`. Present only when this page returned as many rows as the `LIMIT` (at most 1,000); omitted otherwise.
 	SearchAfterCtx string `json:"search_after_ctx" toon:"search_after_ctx"`
+	// `true` when the query hit the 1,000-row cap with no `LIMIT`, or with a `LIMIT` above 1,000: more rows may match. Read on with `search_after_ctx` when it is returned; otherwise narrow the query. Omitted otherwise.
+	Truncated bool `json:"truncated" toon:"truncated"`
 	// Result values in column-major order: `values[i]` is the list of every row's value for column `fields[i]`. A column is `null` when the query returned no rows. Datetime values are returned as RFC 3339 strings.
 	Values [][]any `json:"values" toon:"values"`
 }
@@ -28153,7 +28155,7 @@ type UpdateRemoteConfigRequest struct {
 	// RUM application ID. Get application IDs via `POST /rum/application/list`.
 	ApplicationID string `json:"application_id" toon:"application_id"`
 	// The complete configuration to publish.
-	Config RemoteConfig `json:"config" toon:"config"`
+	Config json.RawMessage `json:"config" toon:"config"`
 	// Optional free-text note (not an enum) on why this version was published, at most 255 characters; stored verbatim and returned as `reason` by `POST /rum/application/remote-config/history/list`.
 	Reason string `json:"reason,omitempty" toon:"reason,omitempty"`
 }
