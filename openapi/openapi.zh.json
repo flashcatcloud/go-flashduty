@@ -52235,6 +52235,13 @@
             "type": "integer",
             "format": "uint64",
             "description": "所属团队 ID（可选，0 表示未关联团队）。"
+          },
+          "owner_id": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0,
+            "description": "仅账户主体或管理员可设置。指定本账户已启用的成员 ID，或传 0 不设个人负责人。省略时由创建成员负责，账户主体创建时默认为 0。",
+            "x-flashduty-preserve-absence": true
           }
         },
         "required": [
@@ -52404,11 +52411,17 @@
           },
           "mine": {
             "type": "boolean",
-            "description": "该目录是否属于调用方「我的」目录范围。"
+            "description": "本人或所在团队是否负责本目录或任一上级目录。账户主体的范围包含全部目录。"
           },
           "team_lookup_failed": {
             "type": "boolean",
             "description": "若团队成员关系查询失败（writable/mine 按无团队降级计算）则为 true。"
+          },
+          "owner_id": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0,
+            "description": "直接负责人的成员 ID。0 表示未指定。创建记录不额外授予权限。"
           }
         },
         "required": [
@@ -52424,7 +52437,8 @@
           "updated_at",
           "writable",
           "mine",
-          "team_lookup_failed"
+          "team_lookup_failed",
+          "owner_id"
         ],
         "description": "/o11y/folder/info 返回的目录详情。"
       },
@@ -52454,11 +52468,16 @@
           "team_lookup_failed": {
             "type": "boolean",
             "description": "若团队成员关系查询失败（writable/mine 按无团队降级计算）则为 true。"
+          },
+          "can_transfer": {
+            "type": "boolean",
+            "description": "调用方是否为管理员或账户主体。写入时仍需具备目录管理权限和相应的 App Key 授权范围。"
           }
         },
         "required": [
           "items",
-          "team_lookup_failed"
+          "team_lookup_failed",
+          "can_transfer"
         ]
       },
       "O11yFolderMoveRequest": {
@@ -52614,6 +52633,75 @@
           "summary"
         ]
       },
+      "O11yFolderTransferItem": {
+        "type": "object",
+        "properties": {
+          "folder_id": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 1,
+            "description": "目录 ID。"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "当前目录版本。"
+          }
+        },
+        "required": [
+          "folder_id",
+          "version"
+        ],
+        "description": "选中交接的目录。",
+        "additionalProperties": false
+      },
+      "O11yFolderTransferRequest": {
+        "type": "object",
+        "properties": {
+          "from_owner_id": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 1,
+            "description": "当前直接负责人 ID，可为已离职成员。"
+          },
+          "owner_id": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0,
+            "description": "本账户另一位已启用成员的 ID，传 0 清空个人负责人。"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2000,
+            "items": {
+              "$ref": "#/components/schemas/O11yFolderTransferItem"
+            },
+            "description": "同一目录 ID 只能出现一次。"
+          }
+        },
+        "required": [
+          "from_owner_id",
+          "owner_id",
+          "items"
+        ],
+        "description": "批量交接目录负责人",
+        "additionalProperties": false
+      },
+      "O11yFolderTransferResponse": {
+        "type": "object",
+        "properties": {
+          "changed": {
+            "type": "boolean",
+            "description": "整批交接成功时为 true。"
+          }
+        },
+        "required": [
+          "changed"
+        ],
+        "description": "交接结果。"
+      },
       "O11yFolderUpdateRequest": {
         "type": "object",
         "additionalProperties": false,
@@ -52640,6 +52728,13 @@
             "type": "integer",
             "format": "int64",
             "description": "用于乐观锁校验的当前版本号。"
+          },
+          "owner_id": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0,
+            "description": "仅账户主体或管理员可设置。指定本账户已启用的成员 ID，或传 0 不设个人负责人。省略时保留原负责人。",
+            "x-flashduty-preserve-absence": true
           }
         },
         "required": [
@@ -52705,7 +52800,13 @@
           },
           "mine": {
             "type": "boolean",
-            "description": "该目录是否属于调用方「我的」目录范围。"
+            "description": "本人或所在团队是否负责本目录或任一上级目录。账户主体的范围包含全部目录。"
+          },
+          "owner_id": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0,
+            "description": "直接负责人的成员 ID。0 表示未指定。创建记录不额外授予权限。"
           }
         },
         "required": [
@@ -52720,7 +52821,8 @@
           "created_at",
           "updated_at",
           "writable",
-          "mine"
+          "mine",
+          "owner_id"
         ],
         "description": "包含调用方权限与归属标记的目录信息。"
       },
@@ -52781,11 +52883,21 @@
           },
           "mine": {
             "type": "boolean",
-            "description": "该目录是否属于调用方「我的」目录范围。"
+            "description": "本人或所在团队是否负责本目录或任一上级目录。账户主体的范围包含全部目录。"
           },
           "changed": {
             "type": "boolean",
             "description": "本次操作是否实际修改了目录并递增了版本号。"
+          },
+          "owner_id": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0,
+            "description": "直接负责人的成员 ID。0 表示未指定。创建记录不额外授予权限。"
+          },
+          "team_lookup_failed": {
+            "type": "boolean",
+            "description": "若团队成员关系查询失败（writable/mine 按无团队降级计算）则为 true。"
           }
         },
         "required": [
@@ -52801,7 +52913,9 @@
           "updated_at",
           "writable",
           "mine",
-          "changed"
+          "changed",
+          "owner_id",
+          "team_lookup_failed"
         ],
         "description": "创建、更新和移动目录接口返回的目录详情与变更标记。"
       },
@@ -132210,7 +132324,7 @@
           }
         ],
         "x-mint": {
-          "content": "## 使用限制\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 限流 | 单账户每分钟 **60 次**，每秒 **5 次** |\n| 权限 | 账户任意已认证成员 |\n| 审计 | 每次调用均记入账户审计日志 |\n\n## 使用说明\n\n- 仍包含子目录（未在本批删除）、规则、仪表盘或 SLO 的目录将失败并返回阻塞对象清单。\n- 传 dry_run: true 可安全预演删除结果。\n",
+          "content": "## 使用限制\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 限流 | 单账户每分钟 **60 次**，每秒 **5 次** |\n| 权限 | 目录管理权限及相关目录的编辑权 |\n| 审计 | 每次调用均记入账户审计日志 |\n\n## 使用说明\n\n- 仍包含子目录（未在本批删除）、规则、仪表盘或 SLO 的目录将失败并返回阻塞对象清单。\n- 传 dry_run: true 可安全预演删除结果。\n",
           "href": "/zh/api-reference/observability/folders/o11y-folder-write-batch-delete",
           "metadata": {
             "sidebarTitle": "批量删除目录"
@@ -132319,7 +132433,7 @@
           }
         ],
         "x-mint": {
-          "content": "## 使用限制\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 限流 | 单账户每分钟 **300 次**，每秒 **20 次** |\n| 权限 | 账户任意已认证成员 |\n| 审计 | 每次调用均记入账户审计日志 |\n\n## 使用说明\n\n- 单个账户最多支持 2000 个目录，最深 10 层。\n- 同一父目录下的目录名称必须唯一。\n",
+          "content": "## 使用限制\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 限流 | 单账户每分钟 **300 次**，每秒 **20 次** |\n| 权限 | 目录管理权限 |\n| 审计 | 每次调用均记入账户审计日志 |\n\n## 使用说明\n\n- 单个账户最多支持 2000 个目录，最深 10 层。\n- 同一父目录下的目录名称必须唯一。\n- `owner_id` 仅账户主体或管理员可设置。指定本账户已启用的成员 ID，或传 0 不设个人负责人。省略时由创建成员负责，账户主体创建时默认为 0。\n",
           "href": "/zh/api-reference/observability/folders/o11y-folder-write-create",
           "metadata": {
             "sidebarTitle": "创建目录"
@@ -132377,7 +132491,9 @@
                     "updated_at": 1735119182000,
                     "writable": true,
                     "mine": true,
-                    "changed": true
+                    "changed": true,
+                    "team_lookup_failed": false,
+                    "owner_id": 1001
                   }
                 }
               }
@@ -132415,7 +132531,7 @@
           }
         ],
         "x-mint": {
-          "content": "## 使用限制\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 限流 | 单账户每分钟 **300 次**，每秒 **20 次** |\n| 权限 | 账户任意已认证成员 |\n| 审计 | 每次调用均记入账户审计日志 |\n\n## 使用说明\n\n- 若目录仍包含子目录、告警规则、记录规则组、仪表盘或 SLO，将返回 HTTP 409 folder_not_empty。\n",
+          "content": "## 使用限制\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 限流 | 单账户每分钟 **300 次**，每秒 **20 次** |\n| 权限 | 目录管理权限及相关目录的编辑权 |\n| 审计 | 每次调用均记入账户审计日志 |\n\n## 使用说明\n\n- 若目录仍包含子目录、告警规则、记录规则组、仪表盘或 SLO，将返回 HTTP 409 folder_not_empty。\n",
           "href": "/zh/api-reference/observability/folders/o11y-folder-write-delete",
           "metadata": {
             "sidebarTitle": "删除目录"
@@ -132644,7 +132760,8 @@
                     "updated_at": 1735119182000,
                     "writable": true,
                     "mine": true,
-                    "team_lookup_failed": false
+                    "team_lookup_failed": false,
+                    "owner_id": 1001
                   }
                 }
               }
@@ -132738,10 +132855,12 @@
                         "created_at": 1735119182000,
                         "updated_at": 1735119182000,
                         "writable": true,
-                        "mine": true
+                        "mine": true,
+                        "owner_id": 1001
                       }
                     ],
-                    "team_lookup_failed": false
+                    "team_lookup_failed": false,
+                    "can_transfer": true
                   }
                 }
               }
@@ -132779,7 +132898,7 @@
           }
         ],
         "x-mint": {
-          "content": "## 使用限制\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 限流 | 单账户每分钟 **300 次**，每秒 **20 次** |\n| 权限 | 账户任意已认证成员 |\n| 审计 | 每次调用均记入账户审计日志 |\n\n## 使用说明\n\n- 传 parent_id: 0 可将目录移动到顶层。\n- 须拥有该目录及非零目标父目录的编辑权限。\n",
+          "content": "## 使用限制\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 限流 | 单账户每分钟 **300 次**，每秒 **20 次** |\n| 权限 | 目录管理权限及相关目录的编辑权 |\n| 审计 | 每次调用均记入账户审计日志 |\n\n## 使用说明\n\n- 传 parent_id: 0 可将目录移动到顶层。\n- 须拥有该目录及非零目标父目录的编辑权限。\n",
           "href": "/zh/api-reference/observability/folders/o11y-folder-write-move",
           "metadata": {
             "sidebarTitle": "移动目录"
@@ -132836,7 +132955,9 @@
                     "updated_at": 1735119182000,
                     "writable": true,
                     "mine": true,
-                    "changed": true
+                    "changed": true,
+                    "team_lookup_failed": false,
+                    "owner_id": 1001
                   }
                 }
               }
@@ -132874,7 +132995,7 @@
           }
         ],
         "x-mint": {
-          "content": "## 使用限制\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 限流 | 单账户每分钟 **60 次**，每秒 **5 次** |\n| 权限 | 账户任意已认证成员 |\n| 审计 | 每次调用均记入账户审计日志 |\n\n## 使用说明\n\n- 同批次中新建的目录可被后续文档作为 parent 引用。\n- 新建时省略 id 和 version；更新时两者必填。省略 description 或 team_id 会重置为默认值。\n",
+          "content": "## 使用限制\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 限流 | 单账户每分钟 **60 次**，每秒 **5 次** |\n| 权限 | 目录管理权限及相关目录的编辑权 |\n| 审计 | 每次调用均记入账户审计日志 |\n\n## 使用说明\n\n- 同批次中新建的目录可被后续文档作为 parent 引用。\n- 新建时省略 id 和 version；更新时两者必填。省略 description 或 team_id 会重置为默认值。\n- 新建目录默认由创建成员负责，保存已有目录时保留原负责人。\n",
           "href": "/zh/api-reference/observability/folders/o11y-folder-write-save",
           "metadata": {
             "sidebarTitle": "批量保存目录"
@@ -132982,11 +133103,11 @@
         }
       }
     },
-    "/o11y/folder/update": {
+    "/o11y/folder/transfer": {
       "post": {
-        "operationId": "o11y-folder-write-update",
-        "summary": "更新目录",
-        "description": "基于乐观锁替换目录的名称、描述和所属团队。",
+        "operationId": "o11y-folder-write-transfer",
+        "summary": "批量交接目录负责人",
+        "description": "一次转交或清空选中目录的个人负责人。所属团队和未选目录的设置保持不变，子目录继承的权限随之变化。",
         "tags": [
           "Observability/目录"
         ],
@@ -132996,7 +133117,101 @@
           }
         ],
         "x-mint": {
-          "content": "## 使用限制\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 限流 | 单账户每分钟 **300 次**，每秒 **20 次** |\n| 权限 | 账户任意已认证成员 |\n| 审计 | 每次调用均记入账户审计日志 |\n\n## 使用说明\n\n- 省略 description 或 team_id 会分别重置为空字符串或 0。\n- 若内容无变化，返回 changed: false 且不递增版本号。\n",
+          "content": "## 使用限制\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 限流 | 单账户每分钟 **60 次**，每秒 **5 次** |\n| 权限 | 目录管理权限及相关目录的编辑权 |\n| 审计 | 每次调用均记入账户审计日志 |\n\n## 使用说明\n\n- 调用 `/o11y/folder/list` 列出全部目录，选取直接负责人 `owner_id` 相同的目录，提交对应的 ID 和版本。\n- 目录不存在、版本或原负责人不匹配时，整批不生效。请刷新列表后再确认。\n",
+          "href": "/zh/api-reference/observability/folders/o11y-folder-write-transfer",
+          "metadata": {
+            "sidebarTitle": "批量交接目录负责人"
+          }
+        },
+        "x-flashduty-access": "write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/O11yFolderTransferRequest"
+              },
+              "example": {
+                "from_owner_id": 1001,
+                "owner_id": 1002,
+                "items": [
+                  {
+                    "folder_id": 12,
+                    "version": 2
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/O11yFolderTransferResponse"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "request_id": "01JABCDEF0123456789GHJKLMN",
+                  "data": {
+                    "changed": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "description": "目录不存在、负责人或版本已变化，整批未交接。"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "description": "暂时无法校验接手人，请稍后重试。"
+          }
+        }
+      }
+    },
+    "/o11y/folder/update": {
+      "post": {
+        "operationId": "o11y-folder-write-update",
+        "summary": "更新目录",
+        "description": "按当前版本更新目录名称、描述、所属团队，可同时变更个人负责人。",
+        "tags": [
+          "Observability/目录"
+        ],
+        "security": [
+          {
+            "AppKeyAuth": []
+          }
+        ],
+        "x-mint": {
+          "content": "## 使用限制\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 限流 | 单账户每分钟 **300 次**，每秒 **20 次** |\n| 权限 | 目录管理权限 |\n| 审计 | 每次调用均记入账户审计日志 |\n\n## 使用说明\n\n- 省略 description 或 team_id 会分别重置为空字符串或 0。\n- 若内容无变化，返回 changed: false 且不递增版本号。\n- `owner_id` 仅账户主体或管理员可设置。指定本账户已启用的成员 ID，或传 0 不设个人负责人。省略时保留原负责人。\n- 仅变更负责人时，可调用 `/o11y/folder/transfer` 并只提交一个目录。\n",
           "href": "/zh/api-reference/observability/folders/o11y-folder-write-update",
           "metadata": {
             "sidebarTitle": "更新目录"
@@ -133055,7 +133270,9 @@
                     "updated_at": 1735119182000,
                     "writable": true,
                     "mine": true,
-                    "changed": true
+                    "changed": true,
+                    "team_lookup_failed": false,
+                    "owner_id": 1001
                   }
                 }
               }

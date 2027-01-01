@@ -52235,6 +52235,13 @@
             "type": "integer",
             "format": "uint64",
             "description": "Optional owning team ID (0 means unassigned)."
+          },
+          "owner_id": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0,
+            "description": "Only the account owner or an admin can set this field. Use an active member ID or 0 for no individual owner. Defaults to the creator, or 0 for the account principal.",
+            "x-flashduty-preserve-absence": true
           }
         },
         "required": [
@@ -52404,11 +52411,17 @@
           },
           "mine": {
             "type": "boolean",
-            "description": "Whether this folder belongs to the caller's scope."
+            "description": "True if the caller or one of their teams manages this folder or an ancestor. Includes all folders for the account principal."
           },
           "team_lookup_failed": {
             "type": "boolean",
             "description": "True if team membership lookup failed and writable/mine fell back to no teams."
+          },
+          "owner_id": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0,
+            "description": "Direct owner ID, or 0 if unset. The creator has no separate grant."
           }
         },
         "required": [
@@ -52424,7 +52437,8 @@
           "updated_at",
           "writable",
           "mine",
-          "team_lookup_failed"
+          "team_lookup_failed",
+          "owner_id"
         ],
         "description": "Folder detail returned by /o11y/folder/info."
       },
@@ -52454,11 +52468,16 @@
           "team_lookup_failed": {
             "type": "boolean",
             "description": "True if team membership lookup failed and writable/mine fell back to no teams."
+          },
+          "can_transfer": {
+            "type": "boolean",
+            "description": "Whether the caller is an admin or the account principal. Write permission and App Key scope still apply."
           }
         },
         "required": [
           "items",
-          "team_lookup_failed"
+          "team_lookup_failed",
+          "can_transfer"
         ]
       },
       "O11yFolderMoveRequest": {
@@ -52614,6 +52633,75 @@
           "summary"
         ]
       },
+      "O11yFolderTransferItem": {
+        "type": "object",
+        "properties": {
+          "folder_id": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 1,
+            "description": "Folder ID."
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "Current folder version."
+          }
+        },
+        "required": [
+          "folder_id",
+          "version"
+        ],
+        "description": "A folder selected for transfer.",
+        "additionalProperties": false
+      },
+      "O11yFolderTransferRequest": {
+        "type": "object",
+        "properties": {
+          "from_owner_id": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 1,
+            "description": "Current direct owner ID, including a former member."
+          },
+          "owner_id": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0,
+            "description": "A different active member of this account, or 0 to clear ownership."
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2000,
+            "items": {
+              "$ref": "#/components/schemas/O11yFolderTransferItem"
+            },
+            "description": "Each folder ID must appear once."
+          }
+        },
+        "required": [
+          "from_owner_id",
+          "owner_id",
+          "items"
+        ],
+        "description": "Transfer folder ownership",
+        "additionalProperties": false
+      },
+      "O11yFolderTransferResponse": {
+        "type": "object",
+        "properties": {
+          "changed": {
+            "type": "boolean",
+            "description": "True when the whole transfer succeeds."
+          }
+        },
+        "required": [
+          "changed"
+        ],
+        "description": "Transfer result."
+      },
       "O11yFolderUpdateRequest": {
         "type": "object",
         "additionalProperties": false,
@@ -52640,6 +52728,13 @@
             "type": "integer",
             "format": "int64",
             "description": "Current folder version for optimistic concurrency check."
+          },
+          "owner_id": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0,
+            "description": "Only the account owner or an admin can set this field. Use an active member ID or 0 for no individual owner. Omit to keep the current owner.",
+            "x-flashduty-preserve-absence": true
           }
         },
         "required": [
@@ -52705,7 +52800,13 @@
           },
           "mine": {
             "type": "boolean",
-            "description": "Whether this folder belongs to the caller's personal or team scope."
+            "description": "True if the caller or one of their teams manages this folder or an ancestor. Includes all folders for the account principal."
+          },
+          "owner_id": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0,
+            "description": "Direct owner ID, or 0 if unset. The creator has no separate grant."
           }
         },
         "required": [
@@ -52720,7 +52821,8 @@
           "created_at",
           "updated_at",
           "writable",
-          "mine"
+          "mine",
+          "owner_id"
         ],
         "description": "Folder metadata with caller-specific permission and ownership flags."
       },
@@ -52781,11 +52883,21 @@
           },
           "mine": {
             "type": "boolean",
-            "description": "Whether this folder belongs to the caller's scope."
+            "description": "True if the caller or one of their teams manages this folder or an ancestor. Includes all folders for the account principal."
           },
           "changed": {
             "type": "boolean",
             "description": "Whether the operation changed the folder and incremented its version."
+          },
+          "owner_id": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0,
+            "description": "Direct owner ID, or 0 if unset. The creator has no separate grant."
+          },
+          "team_lookup_failed": {
+            "type": "boolean",
+            "description": "True if team membership lookup failed and writable/mine fell back to no teams."
           }
         },
         "required": [
@@ -52801,7 +52913,9 @@
           "updated_at",
           "writable",
           "mine",
-          "changed"
+          "changed",
+          "owner_id",
+          "team_lookup_failed"
         ],
         "description": "Folder view returned by create, update, and move operations."
       },
@@ -132210,7 +132324,7 @@
           }
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **60 requests/minute**; **5 requests/second** per account |\n| Permissions | Any authenticated account member |\n| Audit log | Every call is recorded in the account audit log |\n\n## Usage\n\n- Folders holding subfolders (not in the same delete batch), rules, dashboards, or SLOs fail with folder_not_empty and list blocking contents.\n- Use dry_run: true to preview deletions safely.\n",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **60 requests/minute**; **5 requests/second** per account |\n| Permissions | Folder management permission and access to the affected folders |\n| Audit log | Every call is recorded in the account audit log |\n\n## Usage\n\n- Folders holding subfolders (not in the same delete batch), rules, dashboards, or SLOs fail with folder_not_empty and list blocking contents.\n- Use dry_run: true to preview deletions safely.\n",
           "href": "/en/api-reference/observability/folders/o11y-folder-write-batch-delete",
           "metadata": {
             "sidebarTitle": "Batch delete folders"
@@ -132319,7 +132433,7 @@
           }
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | Any authenticated account member |\n| Audit log | Every call is recorded in the account audit log |\n\n## Usage\n\n- An account supports up to 2000 folders and up to 10 nesting levels.\n- Folder names must be unique among siblings under the same parent.\n",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | Folder management permission |\n| Audit log | Every call is recorded in the account audit log |\n\n## Usage\n\n- An account supports up to 2000 folders and up to 10 nesting levels.\n- Folder names must be unique among siblings under the same parent.\n- `owner_id` Only the account owner or an admin can set this field. Use an active member ID or 0 for no individual owner. Defaults to the creator, or 0 for the account principal.\n",
           "href": "/en/api-reference/observability/folders/o11y-folder-write-create",
           "metadata": {
             "sidebarTitle": "Create a folder"
@@ -132377,7 +132491,9 @@
                     "updated_at": 1735119182000,
                     "writable": true,
                     "mine": true,
-                    "changed": true
+                    "changed": true,
+                    "team_lookup_failed": false,
+                    "owner_id": 1001
                   }
                 }
               }
@@ -132415,7 +132531,7 @@
           }
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | Any authenticated account member |\n| Audit log | Every call is recorded in the account audit log |\n\n## Usage\n\n- Fails with HTTP 409 folder_not_empty if the folder still contains subfolders, alert rules, recording rule groups, dashboards, or SLOs.\n",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | Folder management permission and access to the affected folders |\n| Audit log | Every call is recorded in the account audit log |\n\n## Usage\n\n- Fails with HTTP 409 folder_not_empty if the folder still contains subfolders, alert rules, recording rule groups, dashboards, or SLOs.\n",
           "href": "/en/api-reference/observability/folders/o11y-folder-write-delete",
           "metadata": {
             "sidebarTitle": "Delete a folder"
@@ -132644,7 +132760,8 @@
                     "updated_at": 1735119182000,
                     "writable": true,
                     "mine": true,
-                    "team_lookup_failed": false
+                    "team_lookup_failed": false,
+                    "owner_id": 1001
                   }
                 }
               }
@@ -132738,10 +132855,12 @@
                         "created_at": 1735119182000,
                         "updated_at": 1735119182000,
                         "writable": true,
-                        "mine": true
+                        "mine": true,
+                        "owner_id": 1001
                       }
                     ],
-                    "team_lookup_failed": false
+                    "team_lookup_failed": false,
+                    "can_transfer": true
                   }
                 }
               }
@@ -132779,7 +132898,7 @@
           }
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | Any authenticated account member |\n| Audit log | Every call is recorded in the account audit log |\n\n## Usage\n\n- Pass parent_id: 0 to move a folder to the top level.\n- Requires edit permission on the folder and the destination parent (if non-zero).\n",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | Folder management permission and access to the affected folders |\n| Audit log | Every call is recorded in the account audit log |\n\n## Usage\n\n- Pass parent_id: 0 to move a folder to the top level.\n- Requires edit permission on the folder and the destination parent (if non-zero).\n",
           "href": "/en/api-reference/observability/folders/o11y-folder-write-move",
           "metadata": {
             "sidebarTitle": "Move a folder"
@@ -132836,7 +132955,9 @@
                     "updated_at": 1735119182000,
                     "writable": true,
                     "mine": true,
-                    "changed": true
+                    "changed": true,
+                    "team_lookup_failed": false,
+                    "owner_id": 1001
                   }
                 }
               }
@@ -132874,7 +132995,7 @@
           }
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **60 requests/minute**; **5 requests/second** per account |\n| Permissions | Any authenticated account member |\n| Audit log | Every call is recorded in the account audit log |\n\n## Usage\n\n- A folder created earlier in the same batch can be referenced as parent by later documents.\n- Omit id and version to create; pass both to update. Missing optional fields (description, team_id) reset to defaults.\n",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **60 requests/minute**; **5 requests/second** per account |\n| Permissions | Folder management permission and access to the affected folders |\n| Audit log | Every call is recorded in the account audit log |\n\n## Usage\n\n- A folder created earlier in the same batch can be referenced as parent by later documents.\n- Omit id and version to create; pass both to update. Missing optional fields (description, team_id) reset to defaults.\n- New folders default to the creator. Saving existing folders preserves their owners.\n",
           "href": "/en/api-reference/observability/folders/o11y-folder-write-save",
           "metadata": {
             "sidebarTitle": "Batch save folders"
@@ -132982,11 +133103,11 @@
         }
       }
     },
-    "/o11y/folder/update": {
+    "/o11y/folder/transfer": {
       "post": {
-        "operationId": "o11y-folder-write-update",
-        "summary": "Update a folder",
-        "description": "Replace a folder's name, description, and owning team using optimistic concurrency checking.",
+        "operationId": "o11y-folder-write-transfer",
+        "summary": "Transfer folder ownership",
+        "description": "Change or clear the direct owner of selected folders in one transaction. Team grants and unselected folders keep their settings. Descendants inherit the new permissions.",
         "tags": [
           "Observability/Folders"
         ],
@@ -132996,7 +133117,101 @@
           }
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | Any authenticated account member |\n| Audit log | Every call is recorded in the account audit log |\n\n## Usage\n\n- Omitted description or team_id resets to empty string or 0 respectively.\n- Returns changed: false without incrementing version if nothing changed.\n",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **60 requests/minute**; **5 requests/second** per account |\n| Permissions | Folder management permission and access to the affected folders |\n| Audit log | Every call is recorded in the account audit log |\n\n## Usage\n\n- List all folders with `/o11y/folder/list`. Select those with the same direct `owner_id` and send their IDs and versions.\n- If any folder is missing or its version or owner has changed, no folders change. Refresh the list before retrying.\n",
+          "href": "/en/api-reference/observability/folders/o11y-folder-write-transfer",
+          "metadata": {
+            "sidebarTitle": "Transfer folder ownership"
+          }
+        },
+        "x-flashduty-access": "write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/O11yFolderTransferRequest"
+              },
+              "example": {
+                "from_owner_id": 1001,
+                "owner_id": 1002,
+                "items": [
+                  {
+                    "folder_id": 12,
+                    "version": 2
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResponseEnvelope"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/O11yFolderTransferResponse"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "request_id": "01JABCDEF0123456789GHJKLMN",
+                  "data": {
+                    "changed": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "description": "A folder is missing or its owner or version changed. No transfer was applied."
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "description": "Could not verify the new owner. Retry later."
+          }
+        }
+      }
+    },
+    "/o11y/folder/update": {
+      "post": {
+        "operationId": "o11y-folder-write-update",
+        "summary": "Update a folder",
+        "description": "Update the folder name, description, team and optional individual owner using its current version.",
+        "tags": [
+          "Observability/Folders"
+        ],
+        "security": [
+          {
+            "AppKeyAuth": []
+          }
+        ],
+        "x-mint": {
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **300 requests/minute**; **20 requests/second** per account |\n| Permissions | Folder management permission |\n| Audit log | Every call is recorded in the account audit log |\n\n## Usage\n\n- Omitted description or team_id resets to empty string or 0 respectively.\n- Returns changed: false without incrementing version if nothing changed.\n- `owner_id` Only the account owner or an admin can set this field. Use an active member ID or 0 for no individual owner. Omit to keep the current owner.\n- To change only the owner, use `/o11y/folder/transfer` with one item.\n",
           "href": "/en/api-reference/observability/folders/o11y-folder-write-update",
           "metadata": {
             "sidebarTitle": "Update a folder"
@@ -133055,7 +133270,9 @@
                     "updated_at": 1735119182000,
                     "writable": true,
                     "mine": true,
-                    "changed": true
+                    "changed": true,
+                    "team_lookup_failed": false,
+                    "owner_id": 1001
                   }
                 }
               }

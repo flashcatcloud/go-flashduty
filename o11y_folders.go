@@ -119,9 +119,23 @@ func (s *O11yFoldersService) WriteSave(ctx context.Context, req *O11yFolderSaveR
 	return out, resp, nil
 }
 
+// Transfer folder ownership.
+//
+// Change or clear the direct owner of selected folders in one transaction. Team grants and unselected folders keep their settings. Descendants inherit the new permissions.
+//
+// API: POST /o11y/folder/transfer (o11y-folder-write-transfer).
+func (s *O11yFoldersService) WriteTransfer(ctx context.Context, req *O11yFolderTransferRequest) (*O11yFolderTransferResponse, *Response, error) {
+	out := new(O11yFolderTransferResponse)
+	resp, err := s.client.do(ctx, "/o11y/folder/transfer", req, out)
+	if err != nil {
+		return nil, resp, err
+	}
+	return out, resp, nil
+}
+
 // Update a folder.
 //
-// Replace a folder's name, description, and owning team using optimistic concurrency checking.
+// Update the folder name, description, team and optional individual owner using its current version.
 //
 // API: POST /o11y/folder/update (o11y-folder-write-update).
 func (s *O11yFoldersService) WriteUpdate(ctx context.Context, req *O11yFolderUpdateRequest) (*O11yFolderWriteView, *Response, error) {

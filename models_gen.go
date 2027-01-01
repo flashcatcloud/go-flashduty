@@ -11850,6 +11850,8 @@ type O11yFolderCreateRequest struct {
 	Description string `json:"description,omitempty" toon:"description,omitempty"`
 	// Folder name (required, 1 to 100 characters).
 	Name string `json:"name" toon:"name"`
+	// Only the account owner or an admin can set this field. Use an active member ID or 0 for no individual owner. Defaults to the creator, or 0 for the account principal.
+	OwnerID *uint64 `json:"owner_id,omitempty" toon:"owner_id,omitempty"`
 	// Parent folder ID (0 or omitted creates a top-level folder).
 	ParentID uint64 `json:"parent_id,omitempty" toon:"parent_id,omitempty"`
 	// Optional owning team ID (0 means unassigned).
@@ -11910,10 +11912,12 @@ type O11yFolderInfoView struct {
 	Description string `json:"description" toon:"description"`
 	// Folder ID.
 	ID uint64 `json:"id" toon:"id"`
-	// Whether this folder belongs to the caller's scope.
+	// True if the caller or one of their teams manages this folder or an ancestor. Includes all folders for the account principal.
 	Mine bool `json:"mine" toon:"mine"`
 	// Folder name.
 	Name string `json:"name" toon:"name"`
+	// Direct owner ID, or 0 if unset. The creator has no separate grant.
+	OwnerID uint64 `json:"owner_id" toon:"owner_id"`
 	// Parent folder ID (0 for top-level folders).
 	ParentID uint64 `json:"parent_id" toon:"parent_id"`
 	// Owning team ID (0 if not assigned to a team).
@@ -11938,6 +11942,8 @@ type O11yFolderListRequest struct {
 
 // O11yFolderListResponse is generated from the Flashduty OpenAPI schema.
 type O11yFolderListResponse struct {
+	// Whether the caller is an admin or the account principal. Write permission and App Key scope still apply.
+	CanTransfer bool `json:"can_transfer" toon:"can_transfer"`
 	// Matching folders.
 	Items []O11yFolderView `json:"items" toon:"items"`
 	// True if team membership lookup failed and writable/mine fell back to no teams.
@@ -11995,6 +12001,30 @@ type O11yFolderSaveResponse struct {
 	Summary O11yDashboardApplySummary `json:"summary" toon:"summary"`
 }
 
+// O11yFolderTransferItem is generated from the Flashduty OpenAPI schema.
+type O11yFolderTransferItem struct {
+	// Folder ID.
+	FolderID uint64 `json:"folder_id" toon:"folder_id"`
+	// Current folder version.
+	Version int64 `json:"version" toon:"version"`
+}
+
+// O11yFolderTransferRequest is generated from the Flashduty OpenAPI schema.
+type O11yFolderTransferRequest struct {
+	// Current direct owner ID, including a former member.
+	FromOwnerID uint64 `json:"from_owner_id" toon:"from_owner_id"`
+	// Each folder ID must appear once.
+	Items []O11yFolderTransferItem `json:"items" toon:"items"`
+	// A different active member of this account, or 0 to clear ownership.
+	OwnerID uint64 `json:"owner_id" toon:"owner_id"`
+}
+
+// O11yFolderTransferResponse is generated from the Flashduty OpenAPI schema.
+type O11yFolderTransferResponse struct {
+	// True when the whole transfer succeeds.
+	Changed bool `json:"changed" toon:"changed"`
+}
+
 // O11yFolderUpdateRequest is generated from the Flashduty OpenAPI schema.
 type O11yFolderUpdateRequest struct {
 	// Folder description (up to 1000 characters; defaults to empty when omitted).
@@ -12003,6 +12033,8 @@ type O11yFolderUpdateRequest struct {
 	FolderID uint64 `json:"folder_id" toon:"folder_id"`
 	// Folder name (required, 1 to 100 characters).
 	Name string `json:"name" toon:"name"`
+	// Only the account owner or an admin can set this field. Use an active member ID or 0 for no individual owner. Omit to keep the current owner.
+	OwnerID *uint64 `json:"owner_id,omitempty" toon:"owner_id,omitempty"`
 	// Owning team ID (defaults to 0 when omitted).
 	TeamID uint64 `json:"team_id,omitempty" toon:"team_id,omitempty"`
 	// Current folder version for optimistic concurrency check.
@@ -12019,10 +12051,12 @@ type O11yFolderView struct {
 	Description string `json:"description" toon:"description"`
 	// Folder ID.
 	ID uint64 `json:"id" toon:"id"`
-	// Whether this folder belongs to the caller's personal or team scope.
+	// True if the caller or one of their teams manages this folder or an ancestor. Includes all folders for the account principal.
 	Mine bool `json:"mine" toon:"mine"`
 	// Folder name (1 to 100 characters, unique within its parent).
 	Name string `json:"name" toon:"name"`
+	// Direct owner ID, or 0 if unset. The creator has no separate grant.
+	OwnerID uint64 `json:"owner_id" toon:"owner_id"`
 	// Parent folder ID (0 for top-level folders).
 	ParentID uint64 `json:"parent_id" toon:"parent_id"`
 	// Owning team ID (0 if not assigned to a team).
@@ -12049,14 +12083,18 @@ type O11yFolderWriteView struct {
 	Description string `json:"description" toon:"description"`
 	// Folder ID.
 	ID uint64 `json:"id" toon:"id"`
-	// Whether this folder belongs to the caller's scope.
+	// True if the caller or one of their teams manages this folder or an ancestor. Includes all folders for the account principal.
 	Mine bool `json:"mine" toon:"mine"`
 	// Folder name.
 	Name string `json:"name" toon:"name"`
+	// Direct owner ID, or 0 if unset. The creator has no separate grant.
+	OwnerID uint64 `json:"owner_id" toon:"owner_id"`
 	// Parent folder ID (0 for top-level folders).
 	ParentID uint64 `json:"parent_id" toon:"parent_id"`
 	// Owning team ID (0 if not assigned to a team).
 	TeamID uint64 `json:"team_id" toon:"team_id"`
+	// True if team membership lookup failed and writable/mine fell back to no teams.
+	TeamLookupFailed bool `json:"team_lookup_failed" toon:"team_lookup_failed"`
 	// Last update time as a Unix timestamp in milliseconds.
 	UpdatedAt TimestampMilli `json:"updated_at" toon:"updated_at"`
 	// Member ID of the last updater.
