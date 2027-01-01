@@ -19106,7 +19106,8 @@
           },
           "config": {
             "$ref": "#/components/schemas/RemoteConfig",
-            "description": "要评估的草稿配置，按 `POST /rum/application/remote-config/update` 的规则校验。不传则评估线上配置。"
+            "description": "要评估的草稿配置，按 `POST /rum/application/remote-config/update` 的规则校验。不传则评估线上配置。",
+            "x-flashduty-raw-json": true
           },
           "env": {
             "description": "模拟客户端上报的环境，与规则的 `match.env` 精确比较。不传表示未上报，依赖 `env` 的规则不会命中。",
@@ -19889,8 +19890,9 @@
             "description": "所有客户端都会收到的值，命中的规则可覆盖其中的字段。"
           },
           "enabled": {
-            "description": "总开关。为 `false` 时 SDK 配置下发端不返回任何值，SDK 回退到初始化参数；`default` 和 `rules` 仍会保留。不传时视为 `false`。",
-            "type": "boolean"
+            "description": "总开关。为 `false` 时 SDK 配置下发端不返回任何值，SDK 回退到初始化参数；`default` 和 `rules` 仍会保留。发布或预览配置时必传，缺少时请求会被拒绝。",
+            "type": "boolean",
+            "x-flashduty-preserve-absence": true
           },
           "refresh_on_foreground": {
             "description": "为 `true` 时，客户端回到前台时会重新拉取配置，而不是等待下一次轮询。默认 `false`；为 `false` 时响应中省略。",
@@ -22259,7 +22261,7 @@
           },
           "error": {
             "$ref": "#/components/schemas/DutyError",
-            "description": "查询在请求校验通过后失败时返回（表或列不存在、`search_after_ctx` 无效、数据库报错），错误码为 `InternalError`；`dql` 解析失败时为 `InvalidParameter`；查询超时时为 `BadRequest`。查询成功时不返回。"
+            "description": "查询在请求校验通过后失败时返回（表或列不存在、`search_after_ctx` 无效、数据库报错），错误码为 `InternalError`；表或列不存在、`dql` 解析失败时为 `InvalidParameter`；查询超时时为 `BadRequest`。查询成功时不返回。"
           }
         },
         "type": "object"
@@ -22323,7 +22325,7 @@
             "description": "采样元信息；查询未使用采样时省略。"
           },
           "search_after_ctx": {
-            "description": "不含聚合、带 `ORDER BY` 且无 `OFFSET` 的 `table` 查询的下一页游标。仅当本页行数达到 `LIMIT` 时返回，否则不返回。",
+            "description": "不含聚合、带 `ORDER BY` 且无 `OFFSET` 的 `table` 查询的下一页游标。仅当本页行数达到 `LIMIT`（最多 1,000）时返回，否则不返回。",
             "type": "string"
           },
           "values": {
@@ -22336,6 +22338,10 @@
               ]
             },
             "type": "array"
+          },
+          "truncated": {
+            "description": "查询未写 `LIMIT` 或 `LIMIT` 超过 1,000，且结果达到 1,000 行上限时为 `true`，表示可能还有更多数据。返回了 `search_after_ctx` 时可用它继续读取，否则请缩小查询范围。其他情况不返回。",
+            "type": "boolean"
           }
         },
         "required": [
@@ -24811,7 +24817,7 @@
         "description": "分段的预签名下载地址，仅当 `url_mode` 为 `true` 时返回。",
         "properties": {
           "items": {
-            "description": "各分段对象的预签名下载地址，1 小时内有效。对象内容为 zlib 压缩数据，解压后即为分段 JSON。",
+            "description": "各分段对象的预签名下载地址，1 小时内有效。对象内容为 zlib 压缩数据，解压后即为分段 JSON。下载时需将控制台地址作为 `Referer` 请求头（`Referer: https://console.flashduty.com/`），否则存储服务返回 403。",
             "items": {
               "type": "string"
             },
@@ -30769,7 +30775,8 @@
           },
           "config": {
             "$ref": "#/components/schemas/RemoteConfig",
-            "description": "要发布的完整配置。"
+            "description": "要发布的完整配置。",
+            "x-flashduty-raw-json": true
           },
           "reason": {
             "description": "可选的自由文本备注（非枚举），说明发布该版本的原因，最多 255 个字符；按原样保存，并在 `POST /rum/application/remote-config/history/list` 的 `reason` 中返回。",
@@ -37774,11 +37781,11 @@
             "type": "string"
           },
           "field": {
-            "description": "聚合读取的字段 key。`agg` 为 `count` 时可省略。",
+            "description": "聚合读取的字段 key，必须是 `scope` 下的字段（见 `POST /rum/field/list`）。`agg` 为 `count` 时可省略。",
             "type": "string"
           },
           "group_by": {
-            "description": "分组字段，1 到 255 个字符。不能是 `session_id`、`view_id` 等事件 ID。对高基数字段分组时，`agg` 只能是 `count` 或 `sum`。",
+            "description": "分组字段，1 到 255 个字符，必须是 `scope` 下的字段。不能是 `session_id`、`view_id` 等事件 ID。对高基数字段分组时，`agg` 只能是 `count` 或 `sum`。",
             "maxLength": 255,
             "type": "string"
           },
@@ -97341,7 +97348,7 @@
           "RUM/应用管理"
         ],
         "x-mint": {
-          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **300 次/分钟**；**20 次/秒** |\n| 权限要求 | **应用管理**（`rum`） |\n\n## 使用说明\n\n- 需提交完整配置而非增量补丁：规则顺序即优先级，部分更新没有明确含义。\n- 每次调用都会发布一个新版本，即使内容未变或 `enabled` 为 `false`；仅保留最近 50 个版本。\n- 发布前可先调用 `POST /rum/application/remote-config/preview` 检查客户端会拿到的值。\n- 调用者须对该应用有编辑权：账户所有者、账户管理员、应用创建者或所属团队成员，否则返回 `AccessDenied`。\n- 每次调用都会记录到账户审计日志，请不要把敏感信息放在请求字段中。",
+          "content": "## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **300 次/分钟**；**20 次/秒** |\n| 权限要求 | **应用管理**（`rum`） |\n\n## 使用说明\n\n- 需提交完整配置而非增量补丁：规则顺序即优先级，部分更新没有明确含义。\n- `enabled` 必传；包含配置中不存在的字段时返回 `InvalidParameter`，不会发布。\n- 每次调用都会发布一个新版本，即使内容未变或 `enabled` 为 `false`；仅保留最近 50 个版本。\n- 发布前可先调用 `POST /rum/application/remote-config/preview` 检查客户端会拿到的值。\n- 调用者须对该应用有编辑权：账户所有者、账户管理员、应用创建者或所属团队成员，否则返回 `AccessDenied`。\n- 每次调用都会记录到账户审计日志，请不要把敏感信息放在请求字段中。",
           "href": "/zh/api-reference/rum/applications/rum-application-remote-config-write-update",
           "metadata": {
             "sidebarTitle": "更新远程配置"
@@ -101016,7 +101023,7 @@
           "RUM/RUM 数据查询"
         ],
         "x-mint": {
-          "content": "## 时间范围对齐与缓存\n\n为便于重复查询复用缓存结果，聚合查询的时间范围会被对齐到网格：\n\n- `format=time_series`：起始时间向下、结束时间向上取整到 `interval`。时间桶的数量和位置不变，首尾两个桶覆盖完整区间，而不是部分区间。\n- 聚合（非时序）查询：起始时间向下、结束时间向上取整到 `max(1 分钟, 时间范围 ÷ 1226 向上取到下一个标准间隔档)`，例如 24 小时对齐到 2 分钟，7 天对齐到 10 分钟，30 天对齐到 1 小时。时间范围短于 100 个网格步长时不对齐、不缓存。起始端最多多出一个网格步长的数据；结束端取整到未来，该部分没有数据。\n- 明细/列表查询（无聚合、分页），以及 SQL 中含有 `now()` 等随执行时间变化的函数的查询，不做对齐也不缓存。\n\n最近时间的数据结果最多可能滞后 60 秒。\n\n## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **1,000 次/分钟**；**50 次/秒** |\n| 权限要求 | 无 —— 持有有效的 `app_key` 即可调用 |\n\n## 使用说明\n\n- 单次请求可提交 1 到 10 个查询；每个查询的 `id` 会成为响应对象中的 key。\n- `start_time`、`end_time` 为 Unix 毫秒时间戳，跨度不超过 31 天。服务端会自动追加时间范围与账户过滤条件，`sql` 中无需再写。\n- `FROM` 填写 RUM 数据表名：`sessions`、`views`、`actions`、`errors`、`resources`、`long_tasks`、`vitals`、`issues` 或 `sourcemaps`（也接受单数形式）。列名即 `POST /rum/field/list` 返回的 `field_key`。\n- 若查询在顶层 `AND` 条件中用 `=` 或 `IN` 限定了 `application_id`，调用者必须能读取这些应用：所属团队不包含调用者的私有应用会让整个请求返回 `AccessDenied`，不存在的应用返回 `ResourceNotFound`，单次请求最多涉及 50 个不同应用。未限定应用的查询会自动跳过调用者无权读取的私有应用。\n- SQL 语法错误、`time_zone` 无效或时间范围不合法时，整个请求返回 `InvalidParameter`。之后阶段才失败的查询（表或列不存在、`search_after_ctx` 无效、数据库报错）只在该查询自己的结果中返回 `error`，错误码为 `InternalError`，其他查询仍正常返回 `data`；`dql` 解析失败同样只影响该查询，错误码为 `InvalidParameter`，报错信息带上该查询原文。\n- `values` 按列组织：`values[i]` 是列 `fields[i]` 在所有行上的取值。\n- `table` 查询最多返回 1,000 行；未写 `LIMIT` 或超过 1,000 时按 1,000 处理。不含聚合、带 `ORDER BY` 且没有 `OFFSET` 的查询在本页取满时会返回 `search_after_ctx`，用相同的 `sql` 带上它即可取下一页。\n- `time_series` 查询会在最前面插入 `ts` 列（时间桶起点，Unix 毫秒），并按它分组、排序。桶宽以毫秒在 `interval` 中返回，取值为固定档位（1、2、5、10、20、50、100、200、500 毫秒；1、2、5、10、15、30 秒；1、2、5、10、15、30 分钟；1、2、3、6、12 小时；1、2、3、7 天；30、60、90、180 天）中同时不小于 `interval` 和「时间跨度 ÷ `max_points`」的最小一档。\n- 时间跨度较大时，聚合查询可能基于抽样数据执行；此时响应带有 `sampling`，且 `COUNT`、`SUM`、`COUNT(DISTINCT)` 列已乘以 `scale_factor`。设置 `disable_sampling: true` 可始终查询全量数据。",
+          "content": "## 时间范围对齐与缓存\n\n为便于重复查询复用缓存结果，聚合查询的时间范围会被对齐到网格：\n\n- `format=time_series`：起始时间向下、结束时间向上取整到 `interval`。时间桶的数量和位置不变，首尾两个桶覆盖完整区间，而不是部分区间。\n- 聚合（非时序）查询：起始时间向下、结束时间向上取整到 `max(1 分钟, 时间范围 ÷ 1226 向上取到下一个标准间隔档)`，例如 24 小时对齐到 2 分钟，7 天对齐到 10 分钟，30 天对齐到 1 小时。时间范围短于 100 个网格步长时不对齐、不缓存。起始端最多多出一个网格步长的数据；结束端取整到未来，该部分没有数据。\n- 明细/列表查询（无聚合、分页），以及 SQL 中含有 `now()` 等随执行时间变化的函数的查询，不做对齐也不缓存。\n\n最近时间的数据结果最多可能滞后 60 秒。\n\n## 限制说明\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 速率限制 | 每个账户 **1,000 次/分钟**；**50 次/秒** |\n| 权限要求 | 无 —— 持有有效的 `app_key` 即可调用 |\n\n## 使用说明\n\n- 单次请求可提交 1 到 10 个查询；每个查询的 `id` 会成为响应对象中的 key。\n- `start_time`、`end_time` 为 Unix 毫秒时间戳，跨度不超过 31 天。服务端会自动追加时间范围与账户过滤条件，`sql` 中无需再写。\n- `FROM` 填写 RUM 数据表名：`sessions`、`views`、`actions`、`errors`、`resources`、`long_tasks`、`vitals`、`issues` 或 `sourcemaps`（也接受单数形式）。列名即 `POST /rum/field/list` 返回的 `field_key`。\n- 若查询在顶层 `AND` 条件中用 `=` 或 `IN` 限定了 `application_id`，调用者必须能读取这些应用：所属团队不包含调用者的私有应用会让整个请求返回 `AccessDenied`，不存在的应用返回 `ResourceNotFound`，单次请求最多涉及 50 个不同应用。未限定应用的查询会自动跳过调用者无权读取的私有应用。\n- SQL 语法错误、`time_zone` 无效或时间范围不合法时，整个请求返回 `InvalidParameter`。之后阶段才失败的查询（`search_after_ctx` 无效、数据库报错）只在该查询自己的结果中返回 `error`，错误码为 `InternalError`，其他查询仍正常返回 `data`；表或列不存在、`dql` 解析失败同样只影响该查询，错误码为 `InvalidParameter`，报错信息会指明原因。\n- `values` 按列组织：`values[i]` 是列 `fields[i]` 在所有行上的取值。\n- `table` 查询最多返回 1,000 行；未写 `LIMIT` 或超过 1,000 时按 1,000 处理，结果达到该上限时 `truncated` 为 `true`。不含聚合、带 `ORDER BY` 且没有 `OFFSET` 的查询在本页取满时会返回 `search_after_ctx`，用相同的 `sql` 带上它即可取下一页。\n- `time_series` 查询会在最前面插入 `ts` 列（时间桶起点，Unix 毫秒），并按它分组、排序。桶宽以毫秒在 `interval` 中返回，取值为固定档位（1、2、5、10、20、50、100、200、500 毫秒；1、2、5、10、15、30 秒；1、2、5、10、15、30 分钟；1、2、3、6、12 小时；1、2、3、7 天；30、60、90、180 天）中同时不小于 `interval` 和「时间跨度 ÷ `max_points`」的最小一档。\n- 时间跨度较大时，聚合查询可能基于抽样数据执行；此时响应带有 `sampling`，且 `COUNT`、`SUM`、`COUNT(DISTINCT)` 列已乘以 `scale_factor`。设置 `disable_sampling: true` 可始终查询全量数据。",
           "href": "/zh/api-reference/rum/data-query/rum-read-data-query",
           "metadata": {
             "sidebarTitle": "查询 RUM 数据"
