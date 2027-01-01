@@ -25667,7 +25667,7 @@ type RUMSessionReplaySegmentsRequest struct {
 
 // RUMSessionReplaySegmentsResult is generated from the Flashduty OpenAPI schema.
 type RUMSessionReplaySegmentsResult struct {
-	// Presigned URLs (valid 1 hour) for downloading each segment object. The object body is zlib-compressed; decompress it to get the segment JSON.
+	// Presigned URLs (valid 1 hour) for downloading each segment object. The object body is zlib-compressed; decompress it to get the segment JSON. Send the console's address as `Referer` when downloading (`Referer: https://console.flashduty.com/`); without it the storage answers 403.
 	Items []string `json:"items" toon:"items"`
 	// Cursor to pass as `search_after_ctx` on the next call. Set whenever this page returned `limit` segments (the next page may then be empty); empty string when fewer were returned.
 	SearchAfterCtx string `json:"search_after_ctx" toon:"search_after_ctx"`

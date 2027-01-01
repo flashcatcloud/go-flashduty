@@ -24817,7 +24817,7 @@
         "description": "分段的预签名下载地址，仅当 `url_mode` 为 `true` 时返回。",
         "properties": {
           "items": {
-            "description": "各分段对象的预签名下载地址，1 小时内有效。对象内容为 zlib 压缩数据，解压后即为分段 JSON。",
+            "description": "各分段对象的预签名下载地址，1 小时内有效。对象内容为 zlib 压缩数据，解压后即为分段 JSON。下载时需将控制台地址作为 `Referer` 请求头（`Referer: https://console.flashduty.com/`），否则存储服务返回 403。",
             "items": {
               "type": "string"
             },

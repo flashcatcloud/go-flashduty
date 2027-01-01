@@ -24817,7 +24817,7 @@
         "description": "Presigned segment URLs, returned only when `url_mode` is `true`.",
         "properties": {
           "items": {
-            "description": "Presigned URLs (valid 1 hour) for downloading each segment object. The object body is zlib-compressed; decompress it to get the segment JSON.",
+            "description": "Presigned URLs (valid 1 hour) for downloading each segment object. The object body is zlib-compressed; decompress it to get the segment JSON. Send the console's address as `Referer` when downloading (`Referer: https://console.flashduty.com/`); without it the storage answers 403.",
             "items": {
               "type": "string"
             },
