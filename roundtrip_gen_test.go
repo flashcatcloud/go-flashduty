@@ -250,6 +250,7 @@ var exampleDataDecoders = map[string]func(json.RawMessage) error{
 	"POST /o11y/folder/list":                   func(d json.RawMessage) error { var v O11yFolderListResponse; return json.Unmarshal(d, &v) },
 	"POST /o11y/folder/move":                   func(d json.RawMessage) error { var v O11yFolderWriteView; return json.Unmarshal(d, &v) },
 	"POST /o11y/folder/save":                   func(d json.RawMessage) error { var v O11yFolderSaveResponse; return json.Unmarshal(d, &v) },
+	"POST /o11y/folder/transfer":               func(d json.RawMessage) error { var v O11yFolderTransferResponse; return json.Unmarshal(d, &v) },
 	"POST /o11y/folder/update":                 func(d json.RawMessage) error { var v O11yFolderWriteView; return json.Unmarshal(d, &v) },
 	"POST /o11y/infra/type/list":               func(d json.RawMessage) error { var v O11yInfraTypeListResponse; return json.Unmarshal(d, &v) },
 	"POST /o11y/ingest/diagnostic/list":        func(d json.RawMessage) error { var v O11yIngestDiagnosticListResponse; return json.Unmarshal(d, &v) },

@@ -339,6 +339,7 @@
   "o11y-folder-write-delete": "WriteDelete",
   "o11y-folder-write-move": "WriteMove",
   "o11y-folder-write-save": "WriteSave",
+  "o11y-folder-write-transfer": "WriteTransfer",
   "o11y-folder-write-update": "WriteUpdate",
   "o11y-infra-type-read-list": "InfraTypeReadList",
   "o11y-ingest-diagnostic-object-read-list": "IngestDiagnosticObjectReadList",
