@@ -45772,6 +45772,24 @@
           "started_at": {
             "type": "integer",
             "description": "Lifecycle start time. Unix timestamp in milliseconds."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Instance labels for object alerts. Service alert lists omit this field."
+          },
+          "related_only_reasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "namespace",
+                "environment"
+              ]
+            },
+            "description": "Service queries only. namespace means the namespace label is missing and the service cannot be uniquely identified. environment means an environment filter is set but the alert lacks an environment label. Both may apply. Omitted for attributable alerts."
           }
         },
         "additionalProperties": false,
@@ -49479,11 +49497,22 @@
           },
           "firing_count": {
             "type": "integer",
-            "description": "Number of firing alert instances."
+            "description": "Number of firing alerts attributable to this service within the selected environment scope. Excludes related-only alerts."
           },
           "highest_severity": {
             "type": "string",
-            "description": "Highest firing severity (empty if none)."
+            "description": "Highest severity among attributable alerts, or an empty string if none."
+          },
+          "related_only_count": {
+            "type": "integer",
+            "description": "Total firing alerts shown for context only. They do not affect service health. Omitted when zero."
+          },
+          "ambiguous_jobs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Job values matching multiple services. Alerts matched solely by these jobs are excluded from results and counts."
           }
         },
         "additionalProperties": false,
@@ -49647,11 +49676,11 @@
             "items": {
               "$ref": "#/components/schemas/O11yAlertFiringBrief"
             },
-            "description": "Firing alert instances sorted by severity and start time (up to 100)."
+            "description": "Attributable alerts first, then related-only alerts. Each group is sorted by descending severity, then earliest start time. Returns up to 100 alerts."
           },
           "total": {
             "type": "integer",
-            "description": "Total matching firing alert instances."
+            "description": "Total matching firing alerts before truncation, including related-only alerts."
           },
           "warnings": {
             "type": "array",
@@ -49659,6 +49688,17 @@
               "$ref": "#/components/schemas/O11yAlertWarning"
             },
             "description": "Optional warnings."
+          },
+          "related_only_count": {
+            "type": "integer",
+            "description": "Total firing alerts shown for context only. They do not affect service health. Omitted when zero."
+          },
+          "ambiguous_jobs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Job values matching multiple services. Alerts matched solely by these jobs are excluded from results and counts."
           }
         },
         "additionalProperties": false,
@@ -70940,11 +70980,11 @@
           },
           "firing_count": {
             "type": "integer",
-            "description": "Number of firing alerts for the service."
+            "description": "Number of firing alerts attributable to this service within the selected environment scope. Excludes related-only alerts."
           },
           "highest_severity": {
             "type": "string",
-            "description": "Highest firing alert severity (Critical, Warning, Info, or empty)."
+            "description": "Highest severity among attributable alerts, or an empty string if none."
           },
           "reason": {
             "type": "string",
@@ -70953,6 +70993,17 @@
           "message": {
             "type": "string",
             "description": "Failure message when status is error."
+          },
+          "related_only_count": {
+            "type": "integer",
+            "description": "Total firing alerts shown for context only. They do not affect service health. Omitted when zero."
+          },
+          "ambiguous_jobs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Job values matching multiple services. Alerts matched solely by these jobs are excluded from results and counts."
           }
         }
       },
@@ -71293,7 +71344,18 @@
             "additionalProperties": {
               "type": "string"
             },
-            "description": "Alert instance label key-value pairs."
+            "description": "Service overviews omit this field. See the alert instance details for labels."
+          },
+          "related_only_reasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "namespace",
+                "environment"
+              ]
+            },
+            "description": "Service queries only. namespace means the namespace label is missing and the service cannot be uniquely identified. environment means an environment filter is set but the alert lacks an environment label. Both may apply. Omitted for attributable alerts."
           }
         }
       },
@@ -71444,18 +71506,29 @@
           },
           "firing_count": {
             "type": "integer",
-            "description": "Total firing alert count."
+            "description": "Number of firing alerts attributable to this service within the selected environment scope. Excludes related-only alerts."
           },
           "highest_severity": {
             "type": "string",
-            "description": "Highest severity among firing alerts."
+            "description": "Highest severity among attributable alerts, or an empty string if none."
           },
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/O11yServiceFiringAlertBrief"
             },
-            "description": "Firing alert briefs ordered by severity and duration."
+            "description": "Attributable alerts first, then related-only alerts. Each group is sorted by descending severity, then earliest start time."
+          },
+          "related_only_count": {
+            "type": "integer",
+            "description": "Total firing alerts shown for context only. They do not affect service health. Omitted when zero."
+          },
+          "ambiguous_jobs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Job values matching multiple services. Alerts matched solely by these jobs are excluded from results and counts."
           }
         }
       },
@@ -71731,7 +71804,8 @@
           },
           "service_namespace": {
             "type": "string",
-            "description": "Service namespace (required when mode is overview; empty string for none)."
+            "description": "Service namespace. Pass an empty string for a service without a namespace. Omit to resolve by service name. Required in overview mode.",
+            "x-flashduty-preserve-absence": true
           },
           "env": {
             "type": [
@@ -128517,7 +128591,7 @@
       "post": {
         "operationId": "o11y-alert-service-read-list-instances",
         "summary": "List Service Alert Instances",
-        "description": "List up to 100 currently firing alert instances matching a service identity and optional environment filter.",
+        "description": "List firing alerts for a service, prioritizing attributable alerts. Related-only alerts include reasons and do not affect service health.",
         "tags": [
           "Observability/Alerts"
         ],
@@ -128610,7 +128684,7 @@
       "post": {
         "operationId": "o11y-alert-service-read-summary",
         "summary": "Summarize Firing Alerts by Service",
-        "description": "Batch count firing alert instances and highest severity for up to 1000 services with an optional environment filter.",
+        "description": "Summarize firing alerts for up to 1,000 services. Only attributable alerts affect the firing count and highest severity. An environment label is not required when querying all environments.",
         "tags": [
           "Observability/Alerts"
         ],

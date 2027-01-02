@@ -429,7 +429,7 @@ func (s *O11yAlertsService) RuleWriteUpdate(ctx context.Context, req *O11yAlertR
 
 // List Service Alert Instances.
 //
-// List up to 100 currently firing alert instances matching a service identity and optional environment filter.
+// List firing alerts for a service, prioritizing attributable alerts. Related-only alerts include reasons and do not affect service health.
 //
 // API: POST /o11y/alert/service/instance/list (o11y-alert-service-read-list-instances).
 func (s *O11yAlertsService) ServiceReadListInstances(ctx context.Context, req *O11yAlertServiceInstancesRequest) (*O11yAlertServiceInstancesResponse, *Response, error) {
@@ -443,7 +443,7 @@ func (s *O11yAlertsService) ServiceReadListInstances(ctx context.Context, req *O
 
 // Summarize Firing Alerts by Service.
 //
-// Batch count firing alert instances and highest severity for up to 1000 services with an optional environment filter.
+// Summarize firing alerts for up to 1,000 services. Only attributable alerts affect the firing count and highest severity. An environment label is not required when querying all environments.
 //
 // API: POST /o11y/alert/service/summary (o11y-alert-service-read-summary).
 func (s *O11yAlertsService) ServiceReadSummary(ctx context.Context, req *O11yAlertServiceSummaryRequest) (*O11yAlertServiceSummaryResponse, *Response, error) {

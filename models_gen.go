@@ -9424,6 +9424,10 @@ type O11yAlertFieldDiff struct {
 type O11yAlertFiringBrief struct {
 	// Alert instance identifier.
 	AlertKey string `json:"alert_key" toon:"alert_key"`
+	// Instance labels for object alerts. Service alert lists omit this field.
+	Labels map[string]string `json:"labels" toon:"labels"`
+	// Service queries only. namespace means the namespace label is missing and the service cannot be uniquely identified. environment means an environment filter is set but the alert lacks an environment label. Both may apply. Omitted for attributable alerts.
+	RelatedOnlyReasons []string `json:"related_only_reasons" toon:"related_only_reasons"`
 	// Alert rule UUID.
 	RuleID string `json:"rule_id" toon:"rule_id"`
 	// Alert rule name (empty if deleted).
@@ -10764,10 +10768,14 @@ type O11yAlertSeriesLine struct {
 
 // O11yAlertServiceAlertCount is generated from the Flashduty OpenAPI schema.
 type O11yAlertServiceAlertCount struct {
-	// Number of firing alert instances.
+	// Job values matching multiple services. Alerts matched solely by these jobs are excluded from results and counts.
+	AmbiguousJobs []string `json:"ambiguous_jobs" toon:"ambiguous_jobs"`
+	// Number of firing alerts attributable to this service within the selected environment scope. Excludes related-only alerts.
 	FiringCount int64 `json:"firing_count" toon:"firing_count"`
-	// Highest firing severity (empty if none).
+	// Highest severity among attributable alerts, or an empty string if none.
 	HighestSeverity string `json:"highest_severity" toon:"highest_severity"`
+	// Total firing alerts shown for context only. They do not affect service health. Omitted when zero.
+	RelatedOnlyCount int64 `json:"related_only_count" toon:"related_only_count"`
 	// Service name.
 	ServiceName string `json:"service_name" toon:"service_name"`
 	// Service namespace.
@@ -10818,9 +10826,13 @@ type O11yAlertServiceInstancesRequest struct {
 
 // O11yAlertServiceInstancesResponse is generated from the Flashduty OpenAPI schema.
 type O11yAlertServiceInstancesResponse struct {
-	// Firing alert instances sorted by severity and start time (up to 100).
+	// Job values matching multiple services. Alerts matched solely by these jobs are excluded from results and counts.
+	AmbiguousJobs []string `json:"ambiguous_jobs" toon:"ambiguous_jobs"`
+	// Attributable alerts first, then related-only alerts. Each group is sorted by descending severity, then earliest start time. Returns up to 100 alerts.
 	Items []O11yAlertFiringBrief `json:"items" toon:"items"`
-	// Total matching firing alert instances.
+	// Total firing alerts shown for context only. They do not affect service health. Omitted when zero.
+	RelatedOnlyCount int64 `json:"related_only_count" toon:"related_only_count"`
+	// Total matching firing alerts before truncation, including related-only alerts.
 	Total int64 `json:"total" toon:"total"`
 	// Optional warnings.
 	Warnings []O11yAlertWarning `json:"warnings" toon:"warnings"`
@@ -18883,14 +18895,18 @@ type O11ySemanticsSource struct {
 
 // O11yServiceAlerts is generated from the Flashduty OpenAPI schema.
 type O11yServiceAlerts struct {
-	// Number of firing alerts for the service.
+	// Job values matching multiple services. Alerts matched solely by these jobs are excluded from results and counts.
+	AmbiguousJobs []string `json:"ambiguous_jobs" toon:"ambiguous_jobs"`
+	// Number of firing alerts attributable to this service within the selected environment scope. Excludes related-only alerts.
 	FiringCount int64 `json:"firing_count" toon:"firing_count"`
-	// Highest firing alert severity (Critical, Warning, Info, or empty).
+	// Highest severity among attributable alerts, or an empty string if none.
 	HighestSeverity string `json:"highest_severity" toon:"highest_severity"`
 	// Failure message when status is error.
 	Message string `json:"message" toon:"message"`
 	// Failure reason code when status is error.
 	Reason string `json:"reason" toon:"reason"`
+	// Total firing alerts shown for context only. They do not affect service health. Omitted when zero.
+	RelatedOnlyCount int64 `json:"related_only_count" toon:"related_only_count"`
 	// Alert section status: ok or error.
 	Status string `json:"status" toon:"status"`
 }
@@ -19035,8 +19051,10 @@ type O11yServiceExternalRollup struct {
 type O11yServiceFiringAlertBrief struct {
 	// Unique firing alert instance key.
 	AlertKey string `json:"alert_key" toon:"alert_key"`
-	// Alert instance label key-value pairs.
+	// Service overviews omit this field. See the alert instance details for labels.
 	Labels map[string]string `json:"labels" toon:"labels"`
+	// Service queries only. namespace means the namespace label is missing and the service cannot be uniquely identified. environment means an environment filter is set but the alert lacks an environment label. Both may apply. Omitted for attributable alerts.
+	RelatedOnlyReasons []string `json:"related_only_reasons" toon:"related_only_reasons"`
 	// Alert rule ID.
 	RuleID string `json:"rule_id" toon:"rule_id"`
 	// Alert rule name (empty if rule was deleted).
@@ -19105,16 +19123,20 @@ type O11yServiceHost struct {
 
 // O11yServiceInfoAlerts is generated from the Flashduty OpenAPI schema.
 type O11yServiceInfoAlerts struct {
-	// Total firing alert count.
+	// Job values matching multiple services. Alerts matched solely by these jobs are excluded from results and counts.
+	AmbiguousJobs []string `json:"ambiguous_jobs" toon:"ambiguous_jobs"`
+	// Number of firing alerts attributable to this service within the selected environment scope. Excludes related-only alerts.
 	FiringCount int64 `json:"firing_count" toon:"firing_count"`
-	// Highest severity among firing alerts.
+	// Highest severity among attributable alerts, or an empty string if none.
 	HighestSeverity string `json:"highest_severity" toon:"highest_severity"`
-	// Firing alert briefs ordered by severity and duration.
+	// Attributable alerts first, then related-only alerts. Each group is sorted by descending severity, then earliest start time.
 	Items []O11yServiceFiringAlertBrief `json:"items" toon:"items"`
 	// Failure message when status is error.
 	Message string `json:"message" toon:"message"`
 	// Failure reason code when status is error.
 	Reason string `json:"reason" toon:"reason"`
+	// Total firing alerts shown for context only. They do not affect service health. Omitted when zero.
+	RelatedOnlyCount int64 `json:"related_only_count" toon:"related_only_count"`
 	// Section status: ok or error.
 	Status string `json:"status" toon:"status"`
 }
@@ -19233,8 +19255,8 @@ type O11yServiceInfoRequest struct {
 	Mode string `json:"mode,omitempty" toon:"mode,omitempty"`
 	// Service name (service.name).
 	ServiceName string `json:"service_name" toon:"service_name"`
-	// Service namespace (required when mode is overview; empty string for none).
-	ServiceNamespace string `json:"service_namespace,omitempty" toon:"service_namespace,omitempty"`
+	// Service namespace. Pass an empty string for a service without a namespace. Omit to resolve by service name. Required in overview mode.
+	ServiceNamespace *string `json:"service_namespace,omitempty" toon:"service_namespace,omitempty"`
 	// Range start (Unix timestamp in milliseconds or relative expression such as -1h).
 	Start *int64 `json:"start,omitempty" toon:"start,omitempty"`
 	// IANA timezone name used for calendar alignment (default UTC).

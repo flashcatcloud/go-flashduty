@@ -45772,6 +45772,24 @@
           "started_at": {
             "type": "integer",
             "description": "生命周期开始时间。 Unix 时间戳（毫秒）。"
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "对象告警详情中的实例标签。服务告警列表不返回此字段。"
+          },
+          "related_only_reasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "namespace",
+                "environment"
+              ]
+            },
+            "description": "仅服务查询返回。namespace 表示缺少命名空间标签且无法唯一确定服务，environment 表示已筛选环境但告警缺少环境标签。可同时出现。明确归属的告警省略此字段。"
           }
         },
         "additionalProperties": false,
@@ -49479,11 +49497,22 @@
           },
           "firing_count": {
             "type": "integer",
-            "description": "触发中的告警实例数。"
+            "description": "能明确归属到当前服务和所选环境范围的触发中告警实例数，不含仅相关的实例。"
           },
           "highest_severity": {
             "type": "string",
-            "description": "最高触发严重度（无则为空）。"
+            "description": "明确归属的告警中最高的严重度。没有此类告警时为空字符串。"
+          },
+          "related_only_count": {
+            "type": "integer",
+            "description": "仅相关的触发中告警总数，不影响服务健康。未返回时为 0。"
+          },
+          "ambiguous_jobs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "匹配多个服务的 job 值。仅凭这些 job 关联的告警不列入结果，也不参与计数。"
           }
         },
         "additionalProperties": false,
@@ -49647,11 +49676,11 @@
             "items": {
               "$ref": "#/components/schemas/O11yAlertFiringBrief"
             },
-            "description": "按严重度与开始时间排序的触发中告警实例（最多 100 条）。"
+            "description": "先列明确归属的告警，再列仅相关的告警。每组按严重度从高到低、触发时间从早到晚排列。最多返回 100 条。"
           },
           "total": {
             "type": "integer",
-            "description": "匹配的触发中告警总数。"
+            "description": "匹配的触发中告警总数，包含仅相关的告警，不受返回条数限制。"
           },
           "warnings": {
             "type": "array",
@@ -49659,6 +49688,17 @@
               "$ref": "#/components/schemas/O11yAlertWarning"
             },
             "description": "可选提示信息。"
+          },
+          "related_only_count": {
+            "type": "integer",
+            "description": "仅相关的触发中告警总数，不影响服务健康。未返回时为 0。"
+          },
+          "ambiguous_jobs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "匹配多个服务的 job 值。仅凭这些 job 关联的告警不列入结果，也不参与计数。"
           }
         },
         "additionalProperties": false,
@@ -70940,11 +70980,11 @@
           },
           "firing_count": {
             "type": "integer",
-            "description": "服务当前触发中的告警数量。"
+            "description": "能明确归属到当前服务和所选环境范围的触发中告警实例数，不含仅相关的实例。"
           },
           "highest_severity": {
             "type": "string",
-            "description": "最高触发中告警严重程度（Critical、Warning、Info 或空）。"
+            "description": "明确归属的告警中最高的严重度。没有此类告警时为空字符串。"
           },
           "reason": {
             "type": "string",
@@ -70953,6 +70993,17 @@
           "message": {
             "type": "string",
             "description": "status 为 error 时的错误信息。"
+          },
+          "related_only_count": {
+            "type": "integer",
+            "description": "仅相关的触发中告警总数，不影响服务健康。未返回时为 0。"
+          },
+          "ambiguous_jobs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "匹配多个服务的 job 值。仅凭这些 job 关联的告警不列入结果，也不参与计数。"
           }
         }
       },
@@ -71293,7 +71344,18 @@
             "additionalProperties": {
               "type": "string"
             },
-            "description": "告警实例标签键值对。"
+            "description": "服务概览省略此字段。请在告警实例详情中查看标签。"
+          },
+          "related_only_reasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "namespace",
+                "environment"
+              ]
+            },
+            "description": "仅服务查询返回。namespace 表示缺少命名空间标签且无法唯一确定服务，environment 表示已筛选环境但告警缺少环境标签。可同时出现。明确归属的告警省略此字段。"
           }
         }
       },
@@ -71444,18 +71506,29 @@
           },
           "firing_count": {
             "type": "integer",
-            "description": "触发中告警总数。"
+            "description": "能明确归属到当前服务和所选环境范围的触发中告警实例数，不含仅相关的实例。"
           },
           "highest_severity": {
             "type": "string",
-            "description": "触发中告警的最高严重程度。"
+            "description": "明确归属的告警中最高的严重度。没有此类告警时为空字符串。"
           },
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/O11yServiceFiringAlertBrief"
             },
-            "description": "按严重度和持续时间排序的触发中告警列表。"
+            "description": "先列明确归属的告警，再列仅相关的告警。每组按严重度从高到低、触发时间从早到晚排列。"
+          },
+          "related_only_count": {
+            "type": "integer",
+            "description": "仅相关的触发中告警总数，不影响服务健康。未返回时为 0。"
+          },
+          "ambiguous_jobs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "匹配多个服务的 job 值。仅凭这些 job 关联的告警不列入结果，也不参与计数。"
           }
         }
       },
@@ -71731,7 +71804,8 @@
           },
           "service_namespace": {
             "type": "string",
-            "description": "服务命名空间（mode 为 overview 时必填，无命名空间传空字符串）。"
+            "description": "服务命名空间。空字符串指定无命名空间的服务。省略时按服务名查找。mode 为 overview 时必须显式传入。",
+            "x-flashduty-preserve-absence": true
           },
           "env": {
             "type": [
@@ -128517,7 +128591,7 @@
       "post": {
         "operationId": "o11y-alert-service-read-list-instances",
         "summary": "查询服务触发中告警实例",
-        "description": "列出匹配指定服务身份及可选环境过滤的触发中告警实例（最多 100 条）。",
+        "description": "列出服务当前触发中的告警，优先返回明确归属的实例。仅相关的告警附带原因，不影响服务健康。",
         "tags": [
           "Observability/告警"
         ],
@@ -128610,7 +128684,7 @@
       "post": {
         "operationId": "o11y-alert-service-read-summary",
         "summary": "按服务汇总触发中告警",
-        "description": "批量统计最多 1000 个服务的触发中告警数量与最高严重度，支持可选环境过滤。",
+        "description": "批量查询最多 1000 个服务的触发中告警。仅明确归属的告警计入触发数和最高严重度。未指定环境时，告警无需带环境标签。",
         "tags": [
           "Observability/告警"
         ],
