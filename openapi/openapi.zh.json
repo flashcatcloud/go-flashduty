@@ -49575,13 +49575,14 @@
             "type": "string",
             "enum": [
               "request_rate",
+              "server_fault_rate",
               "error_rate",
               "p50",
               "p90",
               "p95",
               "p99"
             ],
-            "description": "RED 度量指标：request_rate、error_rate、p50、p90、p95 或 p99。"
+            "description": "监测服务可靠性用 server_fault_rate，监测入口 Span 标记 ERROR 的比例用 error_rate。两者均为百分数（0 至 100），分母为匹配的全部请求，含 HTTP 4xx。request_rate 按秒计，p50、p90、p95、p99 用毫秒。"
           },
           "group_by": {
             "type": "array",
@@ -49599,7 +49600,9 @@
           },
           "min_requests": {
             "type": "integer",
-            "description": "窗口内最小加权请求数守卫（0 表示禁用；仅用于错误率和时延）。"
+            "description": "窗口内服务端故障率、原始错误率和时延的最小加权请求数。省略时评估所有有请求的分组。",
+            "minimum": 1,
+            "maximum": 1000000000
           },
           "formula": {
             "type": "string",
@@ -60770,7 +60773,7 @@
           },
           "sort_by": {
             "type": "string",
-            "description": "排序字段（name 或可排序的黄金指标/RED 指标名）。"
+            "description": "按 name 或可排序的黄金指标排序。服务支持 request_rate、server_fault_rate、error_rate 和 p95。"
           },
           "sort_order": {
             "type": "string",
@@ -62063,25 +62066,28 @@
               "number",
               "null"
             ],
-            "description": "错误请求比例。"
+            "description": "入口 Span 标记 ERROR 的比例（0 至 1），可能与服务端故障率不同。"
           },
           "server_fault_rate": {
             "type": [
               "number",
               "null"
             ],
-            "description": "服务端故障请求比例。"
+            "description": "服务端故障数除以全部请求数（0 至 1），分母包含 HTTP 4xx。无请求或分类不完整时不返回。",
+            "x-flashduty-preserve-absence": true
           },
           "client_error_rate": {
             "type": [
               "number",
               "null"
             ],
-            "description": "客户端错误请求比例。"
+            "description": "客户端错误请求比例。",
+            "x-flashduty-preserve-absence": true
           },
           "fault_classification": {
             "type": "string",
-            "description": "故障分类覆盖度：complete、partial 或 unavailable。"
+            "description": "故障分类覆盖度：complete、partial 或 unavailable。",
+            "x-flashduty-preserve-absence": true
           },
           "p95_ms": {
             "type": [
@@ -69257,7 +69263,7 @@
               "availability",
               "latency"
             ],
-            "description": "SLI 目标类型：availability 或 latency。"
+            "description": "availability 统计未发生服务端故障的请求，latency 还要求耗时低于阈值。分母均为匹配的全部请求，含 HTTP 4xx。HTTP 5xx 算故障，4xx 不算，其他请求和消息消费按 Span ERROR 判断。"
           },
           "latency_threshold": {
             "type": "string",
@@ -69447,7 +69453,7 @@
           },
           "partial": {
             "type": "boolean",
-            "description": "可用数据不足完整周期时为 true。"
+            "description": "可用数据未覆盖完整周期时为 true，例如部分历史服务数据缺少故障分类。"
           }
         },
         "required": [
@@ -71413,7 +71419,7 @@
           },
           "reason": {
             "type": "string",
-            "description": "status 为 unknown 时的原因：red_unavailable、no_requests 或 alerts_unavailable。"
+            "description": "状态为 unknown 时的原因，可为 red_unavailable、no_requests、alerts_unavailable 或 fault_classification_unavailable。"
           },
           "comparison_skipped": {
             "type": "string",
@@ -71431,7 +71437,8 @@
               "integer",
               "null"
             ],
-            "description": "健康评估窗口内的失败数。"
+            "description": "健康评估窗口内的服务端故障数。无法判断时不返回。",
+            "x-flashduty-preserve-absence": true
           },
           "historical": {
             "type": "boolean",
@@ -71983,7 +71990,7 @@
           },
           "measure": {
             "type": "string",
-            "description": "比较的度量名（如 server_fault_rate、error_rate、p95_ms）。"
+            "description": "参与比较的度量，例如 server_fault_rate（0 至 1）或 p95_ms。"
           },
           "current": {
             "type": [
@@ -72169,10 +72176,11 @@
               "attention",
               "name",
               "request_rate",
+              "server_fault_rate",
               "error_rate",
               "p95"
             ],
-            "description": "排序字段：attention（默认）、name、request_rate、error_rate 或 p95。"
+            "description": "默认按 attention 排序，也可选 name、request_rate、p95。按服务端故障率排序用 server_fault_rate，按原始 Span 错误率排序用 error_rate。"
           },
           "sort_order": {
             "type": "string",
@@ -72967,9 +72975,21 @@
               "type": [
                 "number",
                 "null"
-              ]
+              ],
+              "x-flashduty-preserve-absence": true
             },
-            "description": "每桶错误率；无请求时为 null。"
+            "description": "每桶入口 Span 标记 ERROR 的比例（0 至 1）。无请求时为 null。"
+          },
+          "server_fault_rate": {
+            "type": "array",
+            "items": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "x-flashduty-preserve-absence": true
+            },
+            "description": "每个时间桶的服务端故障率（0 至 1）。无请求或分类不完整时为 null。"
           }
         }
       },
@@ -72989,35 +73009,39 @@
               "number",
               "null"
             ],
-            "description": "错误率（errors / calls）；calls 为 0 时为 null。"
+            "description": "入口 Span 标记 ERROR 的比例（0 至 1），可能与服务端故障率不同。"
           },
           "server_faults": {
             "type": [
               "number",
               "null"
             ],
-            "description": "故障分类完整时的服务端故障数。"
+            "description": "故障分类完整时的服务端故障数。",
+            "x-flashduty-preserve-absence": true
           },
           "server_fault_rate": {
             "type": [
               "number",
               "null"
             ],
-            "description": "服务端故障率（server_faults / calls）。"
+            "description": "服务端故障数除以全部请求数（0 至 1），分母包含 HTTP 4xx。无请求或分类不完整时不返回。",
+            "x-flashduty-preserve-absence": true
           },
           "client_errors": {
             "type": [
               "number",
               "null"
             ],
-            "description": "故障分类完整时的客户端错误数。"
+            "description": "故障分类完整时的客户端错误数。",
+            "x-flashduty-preserve-absence": true
           },
           "client_error_rate": {
             "type": [
               "number",
               "null"
             ],
-            "description": "客户端错误率（client_errors / calls）。"
+            "description": "客户端错误率（client_errors / calls）。",
+            "x-flashduty-preserve-absence": true
           },
           "fault_classification": {
             "type": "string",
@@ -73026,7 +73050,8 @@
               "partial",
               "unavailable"
             ],
-            "description": "故障分类覆盖状态：complete、partial 或 unavailable。"
+            "description": "故障分类覆盖状态：complete、partial 或 unavailable。",
+            "x-flashduty-preserve-absence": true
           },
           "rate": {
             "type": "number",
@@ -73092,21 +73117,23 @@
               "number",
               "null"
             ],
-            "description": "错误率（0 至 1）。"
+            "description": "入口 Span 标记 ERROR 的比例（0 至 1），可能与服务端故障率不同。"
           },
           "server_fault_rate": {
             "type": [
               "number",
               "null"
             ],
-            "description": "服务端故障率（0 至 1）。"
+            "description": "服务端故障数除以全部请求数（0 至 1），分母包含 HTTP 4xx。无请求或分类不完整时不返回。",
+            "x-flashduty-preserve-absence": true
           },
           "client_error_rate": {
             "type": [
               "number",
               "null"
             ],
-            "description": "客户端错误率（0 至 1）。"
+            "description": "客户端错误率（0 至 1）。",
+            "x-flashduty-preserve-absence": true
           },
           "fault_classification": {
             "type": "string",
@@ -73115,7 +73142,8 @@
               "partial",
               "unavailable"
             ],
-            "description": "故障分类覆盖状态：complete、partial 或 unavailable。"
+            "description": "故障分类覆盖状态：complete、partial 或 unavailable。",
+            "x-flashduty-preserve-absence": true
           },
           "p95_ms": {
             "type": [
@@ -74461,7 +74489,7 @@
               "number",
               "null"
             ],
-            "description": "错误率（errors / calls）。"
+            "description": "入口 Span 标记 ERROR 的比例（0 至 1），可能与服务端故障率不同。"
           },
           "rate": {
             "type": "number",
@@ -74501,6 +74529,48 @@
               "null"
             ],
             "description": "P99 耗时（毫秒）。"
+          },
+          "server_faults": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "服务端故障数。",
+            "x-flashduty-preserve-absence": true
+          },
+          "server_fault_rate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "服务端故障数除以全部请求数（0 至 1），分母包含 HTTP 4xx。无请求或分类不完整时不返回。",
+            "x-flashduty-preserve-absence": true
+          },
+          "client_errors": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "客户端错误数。",
+            "x-flashduty-preserve-absence": true
+          },
+          "client_error_rate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "客户端错误率。",
+            "x-flashduty-preserve-absence": true
+          },
+          "fault_classification": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "partial",
+              "unavailable"
+            ],
+            "description": "故障分类覆盖状态：complete、partial 或 unavailable。",
+            "x-flashduty-preserve-absence": true
           }
         }
       },
@@ -74545,35 +74615,39 @@
               "number",
               "null"
             ],
-            "description": "错误率（errors / calls）。"
+            "description": "入口 Span 标记 ERROR 的比例（0 至 1），可能与服务端故障率不同。"
           },
           "server_faults": {
             "type": [
               "number",
               "null"
             ],
-            "description": "服务端故障数。"
+            "description": "服务端故障数。",
+            "x-flashduty-preserve-absence": true
           },
           "server_fault_rate": {
             "type": [
               "number",
               "null"
             ],
-            "description": "服务端故障率。"
+            "description": "服务端故障数除以全部请求数（0 至 1），分母包含 HTTP 4xx。无请求或分类不完整时不返回。",
+            "x-flashduty-preserve-absence": true
           },
           "client_errors": {
             "type": [
               "number",
               "null"
             ],
-            "description": "客户端错误数。"
+            "description": "客户端错误数。",
+            "x-flashduty-preserve-absence": true
           },
           "client_error_rate": {
             "type": [
               "number",
               "null"
             ],
-            "description": "客户端错误率。"
+            "description": "客户端错误率。",
+            "x-flashduty-preserve-absence": true
           },
           "fault_classification": {
             "type": "string",
@@ -74582,7 +74656,8 @@
               "partial",
               "unavailable"
             ],
-            "description": "故障分类覆盖状态：complete、partial 或 unavailable。"
+            "description": "故障分类覆盖状态：complete、partial 或 unavailable。",
+            "x-flashduty-preserve-absence": true
           },
           "rate": {
             "type": "number",
@@ -141828,7 +141903,7 @@
           }
         ],
         "x-mint": {
-          "content": "## 使用限制\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 限流 | 单账户每分钟 **3000 次**，每秒 **50 次** |\n| 权限 | 账户任意已认证成员 |\n\n## 使用说明\n\n- 排查单个服务异常时优先调用此接口。\n- 判断版本退化时，查看 `health.diagnostics` 中的 `deploy_regression`。例如 1.1 灰度后停止接收请求，1.2 的前一版本仍是 1.1，比较基线却可能是承担主要流量的 1.0。\n- 诊断只检查查询范围内最新的发版点。系统从该分钟起最多检查 30 分钟，只用已结束的分钟。若基线缺失或任一方的请求量少于 100 次，系统跳过诊断。上游采样并提供采样阈值时，请求量为加权估算值。此时无法判断新版本是否正常。\n",
+          "content": "## 使用限制\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 限流 | 单账户每分钟 **3000 次**，每秒 **50 次** |\n| 权限 | 账户任意已认证成员 |\n\n## 使用说明\n\n- 排查单个服务异常时优先调用此接口。\n- 判断版本退化时，查看 `health.diagnostics` 中的 `deploy_regression`。例如 1.1 灰度后停止接收请求，1.2 的前一版本仍是 1.1，比较基线却可能是承担主要流量的 1.0。\n- 诊断只检查查询范围内最新的发版点。系统从该分钟起最多检查 30 分钟，只用已结束的分钟。若基线缺失或任一方的请求量少于 100 次，系统跳过诊断。上游采样并提供采样阈值时，请求量为加权估算值。此时无法判断新版本是否正常。\n- 判断服务可靠性用 `server_fault_rate`。HTTP 服务端请求中，5xx 计为故障，4xx 不计。其他请求及消息消费按 Span ERROR 判断。排查原始 Span 错误用 `error_rate`。\n",
           "href": "/zh/api-reference/observability/services/o11y-service-read-info",
           "metadata": {
             "sidebarTitle": "获取服务概况"
@@ -142004,7 +142079,7 @@
           }
         ],
         "x-mint": {
-          "content": "## 使用限制\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 限流 | 单账户每分钟 **3000 次**，每秒 **50 次** |\n| 权限 | 账户任意已认证成员 |\n\n## 使用说明\n\n- 大环境全量翻页时请传 sort_by=name 并使用 cursor。\n",
+          "content": "## 使用限制\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 限流 | 单账户每分钟 **3000 次**，每秒 **50 次** |\n| 权限 | 账户任意已认证成员 |\n\n## 使用说明\n\n- 大环境全量翻页时请传 sort_by=name 并使用 cursor。\n- 判断服务可靠性用 `server_fault_rate`。HTTP 服务端请求中，5xx 计为故障，4xx 不计。其他请求及消息消费按 Span ERROR 判断。排查原始 Span 错误用 `error_rate`。\n",
           "href": "/zh/api-reference/observability/services/o11y-service-read-list",
           "metadata": {
             "sidebarTitle": "获取服务列表"
@@ -142095,6 +142170,10 @@
                           "error_rate": [
                             0.0,
                             0.004
+                          ],
+                          "server_fault_rate": [
+                            0.0,
+                            0.002
                           ]
                         }
                       }
@@ -144602,7 +144681,7 @@
           }
         ],
         "x-mint": {
-          "content": "## 使用限制\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 限流 | 单账户每分钟 **3000 次**，每秒 **50 次** |\n| 权限 | 账户任意已认证成员 |\n\n## 使用说明\n\n- step 必须为 60 秒的整数倍（或 0 表示自动）。\n",
+          "content": "## 使用限制\n\n| 项目 | 说明 |\n| ---- | ---- |\n| 限流 | 单账户每分钟 **3000 次**，每秒 **50 次** |\n| 权限 | 账户任意已认证成员 |\n\n## 使用说明\n\n- step 必须为 60 秒的整数倍（或 0 表示自动）。\n- 判断服务可靠性用 `server_fault_rate`。HTTP 服务端请求中，5xx 计为故障，4xx 不计。其他请求及消息消费按 Span ERROR 判断。排查原始 Span 错误用 `error_rate`。\n",
           "href": "/zh/api-reference/observability/traces/o11y-trace-service-read-red",
           "metadata": {
             "sidebarTitle": "获取服务 RED 指标"

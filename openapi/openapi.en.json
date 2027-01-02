@@ -49575,13 +49575,14 @@
             "type": "string",
             "enum": [
               "request_rate",
+              "server_fault_rate",
               "error_rate",
               "p50",
               "p90",
               "p95",
               "p99"
             ],
-            "description": "RED measure: request_rate, error_rate, p50, p90, p95, or p99."
+            "description": "Use server_fault_rate for service reliability or error_rate for entry spans marked ERROR. Both use percentages (0–100). The denominator includes all matching requests, including HTTP 4xx. request_rate is per second. p50, p90, p95 and p99 are in milliseconds."
           },
           "group_by": {
             "type": "array",
@@ -49599,7 +49600,9 @@
           },
           "min_requests": {
             "type": "integer",
-            "description": "Minimum weighted request count in the window (0 disables; used for error_rate and latency)."
+            "description": "Minimum weighted requests per window for fault rate, error rate and latency. Omit to evaluate every group with calls.",
+            "minimum": 1,
+            "maximum": 1000000000
           },
           "formula": {
             "type": "string",
@@ -60770,7 +60773,7 @@
           },
           "sort_by": {
             "type": "string",
-            "description": "Sort key (name, or a sortable golden metric / RED metric name)."
+            "description": "Sort by name or a sortable golden metric. Services support request_rate, server_fault_rate, error_rate and p95."
           },
           "sort_order": {
             "type": "string",
@@ -62063,25 +62066,28 @@
               "number",
               "null"
             ],
-            "description": "Ratio of errored requests."
+            "description": "Fraction of entry spans marked ERROR (0–1). May differ from server_fault_rate."
           },
           "server_fault_rate": {
             "type": [
               "number",
               "null"
             ],
-            "description": "Ratio of server-fault requests."
+            "description": "Server faults divided by all requests (0–1), including HTTP 4xx in the denominator. Omitted when there is no traffic or classification is incomplete.",
+            "x-flashduty-preserve-absence": true
           },
           "client_error_rate": {
             "type": [
               "number",
               "null"
             ],
-            "description": "Ratio of client-error requests."
+            "description": "Ratio of client-error requests.",
+            "x-flashduty-preserve-absence": true
           },
           "fault_classification": {
             "type": "string",
-            "description": "Fault classification coverage: complete, partial, or unavailable."
+            "description": "Fault classification coverage: complete, partial, or unavailable.",
+            "x-flashduty-preserve-absence": true
           },
           "p95_ms": {
             "type": [
@@ -69257,7 +69263,7 @@
               "availability",
               "latency"
             ],
-            "description": "SLI objective: availability or latency."
+            "description": "The availability objective counts requests without server faults. The latency objective also requires a duration below the threshold. Both use all matching requests, including HTTP 4xx, as the denominator. HTTP 5xx always count as faults. HTTP 4xx do not. Other requests and message processing use span ERROR."
           },
           "latency_threshold": {
             "type": "string",
@@ -69447,7 +69453,7 @@
           },
           "partial": {
             "type": "boolean",
-            "description": "True when available data covers less than the configured window."
+            "description": "True when the evaluation window has incomplete coverage, for example when historical service data lacks fault classification."
           }
         },
         "required": [
@@ -71413,7 +71419,7 @@
           },
           "reason": {
             "type": "string",
-            "description": "Reason when status is unknown: red_unavailable, no_requests, or alerts_unavailable."
+            "description": "When status is unknown, the reason is red_unavailable, no_requests, alerts_unavailable or fault_classification_unavailable."
           },
           "comparison_skipped": {
             "type": "string",
@@ -71431,7 +71437,8 @@
               "integer",
               "null"
             ],
-            "description": "Failure count in the health evaluation window."
+            "description": "Server faults in the evaluation window. Omitted if the count cannot be determined.",
+            "x-flashduty-preserve-absence": true
           },
           "historical": {
             "type": "boolean",
@@ -71983,7 +71990,7 @@
           },
           "measure": {
             "type": "string",
-            "description": "Compared metric name (e.g., server_fault_rate, error_rate, p95_ms)."
+            "description": "Metric used for comparison, such as server_fault_rate (0–1) or p95_ms."
           },
           "current": {
             "type": [
@@ -72169,10 +72176,11 @@
               "attention",
               "name",
               "request_rate",
+              "server_fault_rate",
               "error_rate",
               "p95"
             ],
-            "description": "Sort field: attention (default), name, request_rate, error_rate, or p95."
+            "description": "Defaults to attention. Other options include name, request_rate and p95. Use server_fault_rate to rank by service faults, or error_rate for raw span errors."
           },
           "sort_order": {
             "type": "string",
@@ -72967,9 +72975,21 @@
               "type": [
                 "number",
                 "null"
-              ]
+              ],
+              "x-flashduty-preserve-absence": true
             },
-            "description": "Error rate per bucket; null when no requests."
+            "description": "Fraction of entry spans marked ERROR (0–1) per bucket. Null for no traffic."
+          },
+          "server_fault_rate": {
+            "type": "array",
+            "items": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "x-flashduty-preserve-absence": true
+            },
+            "description": "Server fault rate (0–1) per bucket. Null for no traffic or incomplete classification."
           }
         }
       },
@@ -72989,35 +73009,39 @@
               "number",
               "null"
             ],
-            "description": "Error ratio (errors / calls); null when calls is 0."
+            "description": "Fraction of entry spans marked ERROR (0–1). May differ from server_fault_rate."
           },
           "server_faults": {
             "type": [
               "number",
               "null"
             ],
-            "description": "Server-side fault count when fault classification is complete."
+            "description": "Server-side fault count when fault classification is complete.",
+            "x-flashduty-preserve-absence": true
           },
           "server_fault_rate": {
             "type": [
               "number",
               "null"
             ],
-            "description": "Server-side fault ratio (server_faults / calls)."
+            "description": "Server faults divided by all requests (0–1), including HTTP 4xx in the denominator. Omitted when there is no traffic or classification is incomplete.",
+            "x-flashduty-preserve-absence": true
           },
           "client_errors": {
             "type": [
               "number",
               "null"
             ],
-            "description": "Client-side error count when fault classification is complete."
+            "description": "Client-side error count when fault classification is complete.",
+            "x-flashduty-preserve-absence": true
           },
           "client_error_rate": {
             "type": [
               "number",
               "null"
             ],
-            "description": "Client-side error ratio (client_errors / calls)."
+            "description": "Client-side error ratio (client_errors / calls).",
+            "x-flashduty-preserve-absence": true
           },
           "fault_classification": {
             "type": "string",
@@ -73026,7 +73050,8 @@
               "partial",
               "unavailable"
             ],
-            "description": "Fault classification coverage: complete, partial, or unavailable."
+            "description": "Fault classification coverage: complete, partial, or unavailable.",
+            "x-flashduty-preserve-absence": true
           },
           "rate": {
             "type": "number",
@@ -73092,21 +73117,23 @@
               "number",
               "null"
             ],
-            "description": "Error ratio (0 to 1)."
+            "description": "Fraction of entry spans marked ERROR (0–1). May differ from server_fault_rate."
           },
           "server_fault_rate": {
             "type": [
               "number",
               "null"
             ],
-            "description": "Server fault ratio (0 to 1)."
+            "description": "Server faults divided by all requests (0–1), including HTTP 4xx in the denominator. Omitted when there is no traffic or classification is incomplete.",
+            "x-flashduty-preserve-absence": true
           },
           "client_error_rate": {
             "type": [
               "number",
               "null"
             ],
-            "description": "Client error ratio (0 to 1)."
+            "description": "Client error ratio (0 to 1).",
+            "x-flashduty-preserve-absence": true
           },
           "fault_classification": {
             "type": "string",
@@ -73115,7 +73142,8 @@
               "partial",
               "unavailable"
             ],
-            "description": "Fault classification coverage: complete, partial, or unavailable."
+            "description": "Fault classification coverage: complete, partial, or unavailable.",
+            "x-flashduty-preserve-absence": true
           },
           "p95_ms": {
             "type": [
@@ -74461,7 +74489,7 @@
               "number",
               "null"
             ],
-            "description": "Error ratio (errors / calls)."
+            "description": "Fraction of entry spans marked ERROR (0–1). May differ from server_fault_rate."
           },
           "rate": {
             "type": "number",
@@ -74501,6 +74529,48 @@
               "null"
             ],
             "description": "P99 latency in milliseconds."
+          },
+          "server_faults": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Server-side fault count.",
+            "x-flashduty-preserve-absence": true
+          },
+          "server_fault_rate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Server faults divided by all requests (0–1), including HTTP 4xx in the denominator. Omitted when there is no traffic or classification is incomplete.",
+            "x-flashduty-preserve-absence": true
+          },
+          "client_errors": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Client-side error count.",
+            "x-flashduty-preserve-absence": true
+          },
+          "client_error_rate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Client-side error ratio.",
+            "x-flashduty-preserve-absence": true
+          },
+          "fault_classification": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "partial",
+              "unavailable"
+            ],
+            "description": "Fault classification coverage: complete, partial, or unavailable.",
+            "x-flashduty-preserve-absence": true
           }
         }
       },
@@ -74545,35 +74615,39 @@
               "number",
               "null"
             ],
-            "description": "Error ratio (errors / calls)."
+            "description": "Fraction of entry spans marked ERROR (0–1). May differ from server_fault_rate."
           },
           "server_faults": {
             "type": [
               "number",
               "null"
             ],
-            "description": "Server-side fault count."
+            "description": "Server-side fault count.",
+            "x-flashduty-preserve-absence": true
           },
           "server_fault_rate": {
             "type": [
               "number",
               "null"
             ],
-            "description": "Server-side fault ratio."
+            "description": "Server faults divided by all requests (0–1), including HTTP 4xx in the denominator. Omitted when there is no traffic or classification is incomplete.",
+            "x-flashduty-preserve-absence": true
           },
           "client_errors": {
             "type": [
               "number",
               "null"
             ],
-            "description": "Client-side error count."
+            "description": "Client-side error count.",
+            "x-flashduty-preserve-absence": true
           },
           "client_error_rate": {
             "type": [
               "number",
               "null"
             ],
-            "description": "Client-side error ratio."
+            "description": "Client-side error ratio.",
+            "x-flashduty-preserve-absence": true
           },
           "fault_classification": {
             "type": "string",
@@ -74582,7 +74656,8 @@
               "partial",
               "unavailable"
             ],
-            "description": "Fault classification coverage: complete, partial, or unavailable."
+            "description": "Fault classification coverage: complete, partial, or unavailable.",
+            "x-flashduty-preserve-absence": true
           },
           "rate": {
             "type": "number",
@@ -141828,7 +141903,7 @@
           }
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **3000 requests/minute**; **50 requests/second** per account |\n| Permissions | Any authenticated account member |\n\n## Usage\n\n- Use as the first call when investigating a service anomaly.\n- To investigate a regression, look for `deploy_regression` in `health.diagnostics`. For example, after a canary of 1.1 stops receiving traffic, 1.2 may still list 1.1 as its predecessor while using 1.0, which handled most requests, as its baseline.\n- Only the latest deployment observed in the query range is checked. The comparison uses up to 30 complete minutes starting with the minute the version first appeared. If the baseline is missing or either side has fewer than 100 requests to compare, the service skips the check. Skipping the check leaves the new version's health unknown. If upstream sampling supplies a sampling threshold, request counts are weighted estimates.\n",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **3000 requests/minute**; **50 requests/second** per account |\n| Permissions | Any authenticated account member |\n\n## Usage\n\n- Use as the first call when investigating a service anomaly.\n- To investigate a regression, look for `deploy_regression` in `health.diagnostics`. For example, after a canary of 1.1 stops receiving traffic, 1.2 may still list 1.1 as its predecessor while using 1.0, which handled most requests, as its baseline.\n- Only the latest deployment observed in the query range is checked. The comparison uses up to 30 complete minutes starting with the minute the version first appeared. If the baseline is missing or either side has fewer than 100 requests to compare, the service skips the check. Skipping the check leaves the new version's health unknown. If upstream sampling supplies a sampling threshold, request counts are weighted estimates.\n- Use `server_fault_rate` for reliability. HTTP server spans with 5xx count as faults and 4xx do not. Other requests and message processing follow span ERROR. Use `error_rate` to investigate raw span errors.\n",
           "href": "/en/api-reference/observability/services/o11y-service-read-info",
           "metadata": {
             "sidebarTitle": "Get service overview"
@@ -142004,7 +142079,7 @@
           }
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **3000 requests/minute**; **50 requests/second** per account |\n| Permissions | Any authenticated account member |\n\n## Usage\n\n- Use sort_by=name with cursor for full pagination across large environments.\n",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **3000 requests/minute**; **50 requests/second** per account |\n| Permissions | Any authenticated account member |\n\n## Usage\n\n- Use sort_by=name with cursor for full pagination across large environments.\n- Use `server_fault_rate` for reliability. HTTP server spans with 5xx count as faults and 4xx do not. Other requests and message processing follow span ERROR. Use `error_rate` to investigate raw span errors.\n",
           "href": "/en/api-reference/observability/services/o11y-service-read-list",
           "metadata": {
             "sidebarTitle": "List services"
@@ -142095,6 +142170,10 @@
                           "error_rate": [
                             0.0,
                             0.004
+                          ],
+                          "server_fault_rate": [
+                            0.0,
+                            0.002
                           ]
                         }
                       }
@@ -144602,7 +144681,7 @@
           }
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **3000 requests/minute**; **50 requests/second** per account |\n| Permissions | Any authenticated account member |\n\n## Usage\n\n- step must be a multiple of 60 seconds (or 0 for automatic).\n",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **3000 requests/minute**; **50 requests/second** per account |\n| Permissions | Any authenticated account member |\n\n## Usage\n\n- step must be a multiple of 60 seconds (or 0 for automatic).\n- Use `server_fault_rate` for reliability. HTTP server spans with 5xx count as faults and 4xx do not. Other requests and message processing follow span ERROR. Use `error_rate` to investigate raw span errors.\n",
           "href": "/en/api-reference/observability/traces/o11y-trace-service-read-red",
           "metadata": {
             "sidebarTitle": "Get service RED metrics"
