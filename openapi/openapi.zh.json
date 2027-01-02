@@ -49529,6 +49529,19 @@
             ],
             "description": "可选的接口过滤（null 表示全部，空字符串表示未设置）。"
           },
+          "operation_kind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "server",
+              "consumer",
+              "",
+              null
+            ],
+            "description": "入口类型。server 为服务端请求，consumer 为消息消费。省略、null 或空字符串表示全部类型。可单独使用，也可与 operation 同时匹配。"
+          },
           "measure": {
             "type": "string",
             "enum": [
@@ -69184,6 +69197,19 @@
               "null"
             ],
             "description": "操作名过滤。"
+          },
+          "operation_kind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "server",
+              "consumer",
+              "",
+              null
+            ],
+            "description": "入口类型。server 为服务端请求，consumer 为消息消费。省略、null 或空字符串表示全部类型。可单独使用，也可与 operation 同时匹配。"
           },
           "objective": {
             "type": "string",
