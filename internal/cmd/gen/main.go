@@ -987,7 +987,13 @@ func (g *Gen) goTypeOf(s map[string]any, hint string) string {
 	}
 	switch typeStr(s) {
 	case "array":
-		return "[]" + g.goTypeOf(asMap(s["items"]), hint+"Item")
+		items := asMap(s["items"])
+		elem := g.goTypeOf(items, hint+"Item")
+		// 数值序列中缺失的点不能解码为零。只处理显式要求保留空值的可空标量元素。
+		if keep, _ := items["x-flashduty-preserve-absence"].(bool); keep && isNullable(items) && pointerizableScalar(elem) {
+			elem = "*" + elem
+		}
+		return "[]" + elem
 	case "string":
 		return "string"
 	case "integer":

@@ -10792,9 +10792,9 @@ type O11yAlertServiceConfig struct {
 	GroupBy []string `json:"group_by,omitempty" toon:"group_by,omitempty"`
 	// Severity threshold levels.
 	Levels []O11yAlertLevelSpec `json:"levels" toon:"levels"`
-	// RED measure: request_rate, error_rate, p50, p90, p95, or p99.
+	// Use server_fault_rate for service reliability or error_rate for entry spans marked ERROR. Both use percentages (0–100). The denominator includes all matching requests, including HTTP 4xx. request_rate is per second. p50, p90, p95 and p99 are in milliseconds.
 	Measure string `json:"measure" toon:"measure"`
-	// Minimum weighted request count in the window (0 disables; used for error_rate and latency).
+	// Minimum weighted requests per window for fault rate, error rate and latency. Omit to evaluate every group with calls.
 	MinRequests int64 `json:"min_requests,omitempty" toon:"min_requests,omitempty"`
 	// Comparison operator: `>`, `>=`, `<`, `<=`, `==`, or `!=`.
 	Op string `json:"op" toon:"op"`
@@ -15054,7 +15054,7 @@ type O11yObjectListRequest struct {
 	Limit int64 `json:"limit,omitempty" toon:"limit,omitempty"`
 	// Object type identifier (e.g. host, k8s_pod, service).
 	ObjectType *string `json:"object_type,omitempty" toon:"object_type,omitempty"`
-	// Sort key (name, or a sortable golden metric / RED metric name).
+	// Sort by name or a sortable golden metric. Services support request_rate, server_fault_rate, error_rate and p95.
 	SortBy string `json:"sort_by,omitempty" toon:"sort_by,omitempty"`
 	// Sort direction: asc or desc.
 	SortOrder string `json:"sort_order,omitempty" toon:"sort_order,omitempty"`
@@ -15507,11 +15507,11 @@ type O11yObjectProcessSeriesResponse struct {
 // O11yObjectREDSummary is generated from the Flashduty OpenAPI schema.
 type O11yObjectREDSummary struct {
 	// Ratio of client-error requests.
-	ClientErrorRate float64 `json:"client_error_rate" toon:"client_error_rate"`
-	// Ratio of errored requests.
+	ClientErrorRate *float64 `json:"client_error_rate,omitempty" toon:"client_error_rate,omitempty"`
+	// Fraction of entry spans marked ERROR (0–1). May differ from server_fault_rate.
 	ErrorRate float64 `json:"error_rate" toon:"error_rate"`
 	// Fault classification coverage: complete, partial, or unavailable.
-	FaultClassification string `json:"fault_classification" toon:"fault_classification"`
+	FaultClassification *string `json:"fault_classification,omitempty" toon:"fault_classification,omitempty"`
 	// Human-readable error message.
 	Message string `json:"message" toon:"message"`
 	// P95 request latency in milliseconds.
@@ -15520,8 +15520,8 @@ type O11yObjectREDSummary struct {
 	Reason string `json:"reason" toon:"reason"`
 	// Requests per second.
 	RequestRate float64 `json:"request_rate" toon:"request_rate"`
-	// Ratio of server-fault requests.
-	ServerFaultRate float64 `json:"server_fault_rate" toon:"server_fault_rate"`
+	// Server faults divided by all requests (0–1), including HTTP 4xx in the denominator. Omitted when there is no traffic or classification is incomplete.
+	ServerFaultRate *float64 `json:"server_fault_rate,omitempty" toon:"server_fault_rate,omitempty"`
 	// Section status: ok, no_data, or error.
 	Status string `json:"status" toon:"status"`
 }
@@ -18237,7 +18237,7 @@ type O11ySLOServiceSource struct {
 	Env *string `json:"env,omitempty" toon:"env,omitempty"`
 	// Latency threshold duration (e.g. "300ms", "1.5s"), required when objective is latency.
 	LatencyThreshold string `json:"latency_threshold,omitempty" toon:"latency_threshold,omitempty"`
-	// SLI objective: availability or latency.
+	// The availability objective counts requests without server faults. The latency objective also requires a duration below the threshold. Both use all matching requests, including HTTP 4xx, as the denominator. HTTP 5xx always count as faults. HTTP 4xx do not. Other requests and message processing use span ERROR.
 	Objective string `json:"objective,omitempty" toon:"objective,omitempty"`
 	// Operation name filter.
 	Operation *string `json:"operation,omitempty" toon:"operation,omitempty"`
@@ -18309,7 +18309,7 @@ type O11ySLOStatusRequest struct {
 type O11ySLOStatusWindow struct {
 	// Window end Unix timestamp in milliseconds.
 	End TimestampMilli `json:"end" toon:"end"`
-	// True when available data covers less than the configured window.
+	// True when the evaluation window has incomplete coverage, for example when historical service data lacks fault classification.
 	Partial bool `json:"partial" toon:"partial"`
 	// Window start Unix timestamp in milliseconds.
 	Start TimestampMilli `json:"start" toon:"start"`
@@ -19091,13 +19091,13 @@ type O11yServiceHealth struct {
 	ComparisonSkipped string `json:"comparison_skipped" toon:"comparison_skipped"`
 	// Additional diagnostic insights (e.g. deploy regressions) not altering main status.
 	Diagnostics []O11yServiceInsight `json:"diagnostics" toon:"diagnostics"`
-	// Failure count in the health evaluation window.
-	Failures int64 `json:"failures" toon:"failures"`
+	// Server faults in the evaluation window. Omitted if the count cannot be determined.
+	Failures *int64 `json:"failures,omitempty" toon:"failures,omitempty"`
 	// True when the window ends more than 5 minutes ago.
 	Historical bool `json:"historical" toon:"historical"`
 	// Structured evidence behind the health status.
 	Insights []O11yServiceInsight `json:"insights" toon:"insights"`
-	// Reason when status is unknown: red_unavailable, no_requests, or alerts_unavailable.
+	// When status is unknown, the reason is red_unavailable, no_requests, alerts_unavailable or fault_classification_unavailable.
 	Reason string `json:"reason" toon:"reason"`
 	// True when a >24h window was evaluated using only the latest hour.
 	RecentHour bool `json:"recent_hour" toon:"recent_hour"`
@@ -19343,7 +19343,7 @@ type O11yServiceInsight struct {
 	HighestSeverity string `json:"highest_severity" toon:"highest_severity"`
 	// Insight kind: alerts_firing, deploy_regression, error_rate_high, error_rate_up, latency_up, or operation_hotspot.
 	Kind string `json:"kind" toon:"kind"`
-	// Compared metric name (e.g., server_fault_rate, error_rate, p95_ms).
+	// Metric used for comparison, such as server_fault_rate (0–1) or p95_ms.
 	Measure string `json:"measure" toon:"measure"`
 	// Human-readable explanation of the insight.
 	Message string `json:"message" toon:"message"`
@@ -19409,7 +19409,7 @@ type O11yServiceListRequest struct {
 	ServiceNamespace *string `json:"service_namespace,omitempty" toon:"service_namespace,omitempty"`
 	// Restrict results to these 1–100 specific services.
 	Services []O11yServiceRef `json:"services,omitempty" toon:"services,omitempty"`
-	// Sort field: attention (default), name, request_rate, error_rate, or p95.
+	// Defaults to attention. Other options include name, request_rate and p95. Use server_fault_rate to rank by service faults, or error_rate for raw span errors.
 	SortBy string `json:"sort_by,omitempty" toon:"sort_by,omitempty"`
 	// Sort direction: asc or desc (not applicable to attention).
 	SortOrder string `json:"sort_order,omitempty" toon:"sort_order,omitempty"`
@@ -19725,10 +19725,12 @@ type O11yServicePodSeries struct {
 
 // O11yServiceREDSeries is generated from the Flashduty OpenAPI schema.
 type O11yServiceREDSeries struct {
-	// Error rate per bucket; null when no requests.
-	ErrorRate []float64 `json:"error_rate" toon:"error_rate"`
+	// Fraction of entry spans marked ERROR (0–1) per bucket. Null for no traffic.
+	ErrorRate []*float64 `json:"error_rate" toon:"error_rate"`
 	// Request rate per bucket (calls/s).
 	RequestRate []float64 `json:"request_rate" toon:"request_rate"`
+	// Server fault rate (0–1) per bucket. Null for no traffic or incomplete classification.
+	ServerFaultRate []*float64 `json:"server_fault_rate" toon:"server_fault_rate"`
 	// Bucket step width in milliseconds.
 	StepMs int64 `json:"step_ms" toon:"step_ms"`
 }
@@ -19740,15 +19742,15 @@ type O11yServiceREDStats struct {
 	// Total call count in the window.
 	Calls float64 `json:"calls" toon:"calls"`
 	// Client-side error ratio (client_errors / calls).
-	ClientErrorRate float64 `json:"client_error_rate" toon:"client_error_rate"`
+	ClientErrorRate *float64 `json:"client_error_rate,omitempty" toon:"client_error_rate,omitempty"`
 	// Client-side error count when fault classification is complete.
-	ClientErrors float64 `json:"client_errors" toon:"client_errors"`
-	// Error ratio (errors / calls); null when calls is 0.
+	ClientErrors *float64 `json:"client_errors,omitempty" toon:"client_errors,omitempty"`
+	// Fraction of entry spans marked ERROR (0–1). May differ from server_fault_rate.
 	ErrorRate float64 `json:"error_rate" toon:"error_rate"`
 	// Total error call count in the window.
 	Errors float64 `json:"errors" toon:"errors"`
 	// Fault classification coverage: complete, partial, or unavailable.
-	FaultClassification string `json:"fault_classification" toon:"fault_classification"`
+	FaultClassification *string `json:"fault_classification,omitempty" toon:"fault_classification,omitempty"`
 	// P50 latency in milliseconds.
 	P50Ms float64 `json:"p50_ms" toon:"p50_ms"`
 	// P90 latency in milliseconds.
@@ -19759,20 +19761,20 @@ type O11yServiceREDStats struct {
 	P99Ms float64 `json:"p99_ms" toon:"p99_ms"`
 	// Call rate in calls per second.
 	Rate float64 `json:"rate" toon:"rate"`
-	// Server-side fault ratio (server_faults / calls).
-	ServerFaultRate float64 `json:"server_fault_rate" toon:"server_fault_rate"`
+	// Server faults divided by all requests (0–1), including HTTP 4xx in the denominator. Omitted when there is no traffic or classification is incomplete.
+	ServerFaultRate *float64 `json:"server_fault_rate,omitempty" toon:"server_fault_rate,omitempty"`
 	// Server-side fault count when fault classification is complete.
-	ServerFaults float64 `json:"server_faults" toon:"server_faults"`
+	ServerFaults *float64 `json:"server_faults,omitempty" toon:"server_faults,omitempty"`
 }
 
 // O11yServiceREDSummary is generated from the Flashduty OpenAPI schema.
 type O11yServiceREDSummary struct {
 	// Client error ratio (0 to 1).
-	ClientErrorRate float64 `json:"client_error_rate" toon:"client_error_rate"`
-	// Error ratio (0 to 1).
+	ClientErrorRate *float64 `json:"client_error_rate,omitempty" toon:"client_error_rate,omitempty"`
+	// Fraction of entry spans marked ERROR (0–1). May differ from server_fault_rate.
 	ErrorRate float64 `json:"error_rate" toon:"error_rate"`
 	// Fault classification coverage: complete, partial, or unavailable.
-	FaultClassification string `json:"fault_classification" toon:"fault_classification"`
+	FaultClassification *string `json:"fault_classification,omitempty" toon:"fault_classification,omitempty"`
 	// Failure message when status is error.
 	Message string `json:"message" toon:"message"`
 	// P95 latency in milliseconds.
@@ -19781,8 +19783,8 @@ type O11yServiceREDSummary struct {
 	Reason string `json:"reason" toon:"reason"`
 	// Request rate in requests per second.
 	RequestRate float64 `json:"request_rate" toon:"request_rate"`
-	// Server fault ratio (0 to 1).
-	ServerFaultRate float64 `json:"server_fault_rate" toon:"server_fault_rate"`
+	// Server faults divided by all requests (0–1), including HTTP 4xx in the denominator. Omitted when there is no traffic or classification is incomplete.
+	ServerFaultRate *float64 `json:"server_fault_rate,omitempty" toon:"server_fault_rate,omitempty"`
 	// Section status: ok or error.
 	Status string `json:"status" toon:"status"`
 }
@@ -20329,10 +20331,16 @@ type O11yTraceREDGroup struct {
 	AvgMs float64 `json:"avg_ms" toon:"avg_ms"`
 	// Total call count.
 	Calls float64 `json:"calls" toon:"calls"`
-	// Error ratio (errors / calls).
+	// Client-side error ratio.
+	ClientErrorRate *float64 `json:"client_error_rate,omitempty" toon:"client_error_rate,omitempty"`
+	// Client-side error count.
+	ClientErrors *float64 `json:"client_errors,omitempty" toon:"client_errors,omitempty"`
+	// Fraction of entry spans marked ERROR (0–1). May differ from server_fault_rate.
 	ErrorRate float64 `json:"error_rate" toon:"error_rate"`
 	// Total error count.
 	Errors float64 `json:"errors" toon:"errors"`
+	// Fault classification coverage: complete, partial, or unavailable.
+	FaultClassification *string `json:"fault_classification,omitempty" toon:"fault_classification,omitempty"`
 	// Operation span kind (server or consumer).
 	Kind string `json:"kind" toon:"kind"`
 	// Operation span name when split by name.
@@ -20349,6 +20357,10 @@ type O11yTraceREDGroup struct {
 	Points []O11yTraceREDPoint `json:"points" toon:"points"`
 	// Call rate in calls per second.
 	Rate float64 `json:"rate" toon:"rate"`
+	// Server faults divided by all requests (0–1), including HTTP 4xx in the denominator. Omitted when there is no traffic or classification is incomplete.
+	ServerFaultRate *float64 `json:"server_fault_rate,omitempty" toon:"server_fault_rate,omitempty"`
+	// Server-side fault count.
+	ServerFaults *float64 `json:"server_faults,omitempty" toon:"server_faults,omitempty"`
 	// Service version when split by service_version.
 	ServiceVersion string `json:"service_version" toon:"service_version"`
 }
@@ -20372,15 +20384,15 @@ type O11yTraceREDPoint struct {
 	// Total call count in the bucket.
 	Calls float64 `json:"calls" toon:"calls"`
 	// Client-side error ratio.
-	ClientErrorRate float64 `json:"client_error_rate" toon:"client_error_rate"`
+	ClientErrorRate *float64 `json:"client_error_rate,omitempty" toon:"client_error_rate,omitempty"`
 	// Client-side error count.
-	ClientErrors float64 `json:"client_errors" toon:"client_errors"`
-	// Error ratio (errors / calls).
+	ClientErrors *float64 `json:"client_errors,omitempty" toon:"client_errors,omitempty"`
+	// Fraction of entry spans marked ERROR (0–1). May differ from server_fault_rate.
 	ErrorRate float64 `json:"error_rate" toon:"error_rate"`
 	// Total error call count in the bucket.
 	Errors float64 `json:"errors" toon:"errors"`
 	// Fault classification coverage: complete, partial, or unavailable.
-	FaultClassification string `json:"fault_classification" toon:"fault_classification"`
+	FaultClassification *string `json:"fault_classification,omitempty" toon:"fault_classification,omitempty"`
 	// P50 latency in milliseconds.
 	P50Ms float64 `json:"p50_ms" toon:"p50_ms"`
 	// P90 latency in milliseconds.
@@ -20391,10 +20403,10 @@ type O11yTraceREDPoint struct {
 	P99Ms float64 `json:"p99_ms" toon:"p99_ms"`
 	// Call rate in calls per second.
 	Rate float64 `json:"rate" toon:"rate"`
-	// Server-side fault ratio.
-	ServerFaultRate float64 `json:"server_fault_rate" toon:"server_fault_rate"`
+	// Server faults divided by all requests (0–1), including HTTP 4xx in the denominator. Omitted when there is no traffic or classification is incomplete.
+	ServerFaultRate *float64 `json:"server_fault_rate,omitempty" toon:"server_fault_rate,omitempty"`
 	// Server-side fault count.
-	ServerFaults float64 `json:"server_faults" toon:"server_faults"`
+	ServerFaults *float64 `json:"server_faults,omitempty" toon:"server_faults,omitempty"`
 	// Bucket start (Unix timestamp in milliseconds).
 	Timestamp TimestampMilli `json:"timestamp" toon:"timestamp"`
 }
