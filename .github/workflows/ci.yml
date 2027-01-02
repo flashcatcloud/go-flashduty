@@ -58,7 +58,7 @@ jobs:
       # golangci-lint v2 subsumes gofmt, gci, staticcheck, govet and the rest;
       # config in .golangci.yml. Generated files are auto-excluded by header.
       - name: golangci-lint
-        uses: golangci/golangci-lint-action@v9
+        uses: golangci/golangci-lint-action@v10
         with:
           version: v2.13
 
