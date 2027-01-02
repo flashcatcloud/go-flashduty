@@ -15552,11 +15552,11 @@ type O11yObjectSectionBase struct {
 type O11yObjectServiceDeploy struct {
 	// Deployment environment.
 	Env string `json:"env" toon:"env"`
-	// Previous version before deployment, or null.
+	// Preceding version in the same environment by first observation time. When there is none, the API returns null and the Go SDK and CLI use an empty string. The regression baseline can differ.
 	PreviousVersion string `json:"previous_version" toon:"previous_version"`
 	// Deployed service version.
 	ServiceVersion string `json:"service_version" toon:"service_version"`
-	// Unix timestamp in milliseconds when the deployment occurred.
+	// Time the version was first observed (Unix timestamp in milliseconds).
 	Timestamp TimestampMilli `json:"timestamp" toon:"timestamp"`
 }
 
@@ -18973,11 +18973,11 @@ type O11yServiceDBInstance struct {
 type O11yServiceDeploy struct {
 	// Deployment environment name.
 	Env string `json:"env" toon:"env"`
-	// Previously observed version in the same environment, or null.
+	// Preceding version in the same environment by first observation time. When there is none, the API returns null and the Go SDK and CLI use an empty string. The regression baseline can differ.
 	PreviousVersion string `json:"previous_version" toon:"previous_version"`
 	// Deployed service version.
 	ServiceVersion string `json:"service_version" toon:"service_version"`
-	// First observed deploy time (Unix timestamp in milliseconds).
+	// Time the version was first observed (Unix timestamp in milliseconds).
 	Timestamp TimestampMilli `json:"timestamp" toon:"timestamp"`
 }
 
@@ -19325,10 +19325,18 @@ type O11yServiceInfoVersions struct {
 
 // O11yServiceInsight is generated from the Flashduty OpenAPI schema.
 type O11yServiceInsight struct {
+	// Baseline share of requests in the preceding 30 minutes (0 to 1). The total includes requests without a version.
+	BaselineShare *float64 `json:"baseline_share,omitempty" toon:"baseline_share,omitempty"`
+	// Regression baseline. This version handled at least 100 requests and over 70% of traffic for the same service and environment in the 30 minutes preceding the first minute of the new version.
+	BaselineVersion *string `json:"baseline_version,omitempty" toon:"baseline_version,omitempty"`
+	// overlap compares only minutes with requests for both versions. With no common minutes, before_after compares the baseline before deployment with the new version after deployment.
+	ComparisonMode *string `json:"comparison_mode,omitempty" toon:"comparison_mode,omitempty"`
 	// Current metric value.
 	Current float64 `json:"current" toon:"current"`
-	// Deployment time (Unix timestamp in milliseconds).
+	// Time the new version was first observed (Unix timestamp in milliseconds).
 	DeployedAt TimestampMilli `json:"deployed_at" toon:"deployed_at"`
+	// Environment for the regression diagnostic. An empty string means the environment was unset.
+	Env *string `json:"env,omitempty" toon:"env,omitempty"`
 	// Firing alert count for alerts_firing insights.
 	FiringCount int64 `json:"firing_count" toon:"firing_count"`
 	// Highest firing alert severity.
@@ -19345,8 +19353,6 @@ type O11yServiceInsight struct {
 	OperationKind string `json:"operation_kind" toon:"operation_kind"`
 	// Baseline or previous metric value.
 	Previous float64 `json:"previous" toon:"previous"`
-	// Previous service version for deploy_regression.
-	PreviousVersion string `json:"previous_version" toon:"previous_version"`
 	// New service version for deploy_regression.
 	ServiceVersion string `json:"service_version" toon:"service_version"`
 	// Insight severity: warning or critical.
@@ -20089,7 +20095,7 @@ type O11yTraceCompareResponse struct {
 type O11yTraceDeployChange struct {
 	// Last seen time for this version (Unix timestamp in milliseconds).
 	LastSeenAt TimestampMilli `json:"last_seen_at" toon:"last_seen_at"`
-	// Previously observed version in the same environment, or null.
+	// Preceding version in the same environment by first observation time. When there is none, the API returns null and the Go SDK and CLI use an empty string. The regression baseline can differ.
 	PreviousVersion string `json:"previous_version" toon:"previous_version"`
 	// Newly observed service version.
 	ServiceVersion string `json:"service_version" toon:"service_version"`

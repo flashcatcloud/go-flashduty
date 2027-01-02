@@ -62176,7 +62176,7 @@
               "string",
               "null"
             ],
-            "description": "Previous version before deployment, or null."
+            "description": "Preceding version in the same environment by first observation time. When there is none, the API returns null and the Go SDK and CLI use an empty string. The regression baseline can differ."
           },
           "env": {
             "type": "string",
@@ -62184,7 +62184,7 @@
           },
           "timestamp": {
             "type": "integer",
-            "description": "Unix timestamp in milliseconds when the deployment occurred."
+            "description": "Time the version was first observed (Unix timestamp in milliseconds)."
           }
         },
         "required": [
@@ -71159,7 +71159,7 @@
               "string",
               "null"
             ],
-            "description": "Previously observed version in the same environment, or null."
+            "description": "Preceding version in the same environment by first observation time. When there is none, the API returns null and the Go SDK and CLI use an empty string. The regression baseline can differ."
           },
           "env": {
             "type": "string",
@@ -71167,7 +71167,7 @@
           },
           "timestamp": {
             "type": "integer",
-            "description": "First observed deploy time (Unix timestamp in milliseconds)."
+            "description": "Time the version was first observed (Unix timestamp in milliseconds)."
           }
         }
       },
@@ -72011,13 +72011,35 @@
             "type": "string",
             "description": "New service version for deploy_regression."
           },
-          "previous_version": {
+          "baseline_version": {
             "type": "string",
-            "description": "Previous service version for deploy_regression."
+            "description": "Regression baseline. This version handled at least 100 requests and over 70% of traffic for the same service and environment in the 30 minutes preceding the first minute of the new version.",
+            "x-flashduty-preserve-absence": true
+          },
+          "baseline_share": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Baseline share of requests in the preceding 30 minutes (0 to 1). The total includes requests without a version.",
+            "x-flashduty-preserve-absence": true
+          },
+          "comparison_mode": {
+            "type": "string",
+            "enum": [
+              "overlap",
+              "before_after"
+            ],
+            "description": "overlap compares only minutes with requests for both versions. With no common minutes, before_after compares the baseline before deployment with the new version after deployment.",
+            "x-flashduty-preserve-absence": true
+          },
+          "env": {
+            "type": "string",
+            "description": "Environment for the regression diagnostic. An empty string means the environment was unset.",
+            "x-flashduty-preserve-absence": true
           },
           "deployed_at": {
             "type": "integer",
-            "description": "Deployment time (Unix timestamp in milliseconds)."
+            "description": "Time the new version was first observed (Unix timestamp in milliseconds)."
           },
           "operation": {
             "type": "string",
@@ -73855,7 +73877,7 @@
               "string",
               "null"
             ],
-            "description": "Previously observed version in the same environment, or null."
+            "description": "Preceding version in the same environment by first observation time. When there is none, the API returns null and the Go SDK and CLI use an empty string. The regression baseline can differ."
           },
           "last_seen_at": {
             "type": "integer",
@@ -141806,7 +141828,7 @@
           }
         ],
         "x-mint": {
-          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **3000 requests/minute**; **50 requests/second** per account |\n| Permissions | Any authenticated account member |\n\n## Usage\n\n- Use as the first call when investigating a service anomaly.\n",
+          "content": "## Restrictions\n\n| Aspect | Value |\n| ------ | ----- |\n| Rate limits | **3000 requests/minute**; **50 requests/second** per account |\n| Permissions | Any authenticated account member |\n\n## Usage\n\n- Use as the first call when investigating a service anomaly.\n- To investigate a regression, look for `deploy_regression` in `health.diagnostics`. For example, after a canary of 1.1 stops receiving traffic, 1.2 may still list 1.1 as its predecessor while using 1.0, which handled most requests, as its baseline.\n- Only the latest deployment observed in the query range is checked. The comparison uses up to 30 complete minutes starting with the minute the version first appeared. If the baseline is missing or either side has fewer than 100 requests to compare, the service skips the check. Skipping the check leaves the new version's health unknown. If upstream sampling supplies a sampling threshold, request counts are weighted estimates.\n",
           "href": "/en/api-reference/observability/services/o11y-service-read-info",
           "metadata": {
             "sidebarTitle": "Get service overview"
