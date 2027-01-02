@@ -10792,6 +10792,8 @@ type O11yAlertServiceConfig struct {
 	Op string `json:"op" toon:"op"`
 	// Optional operation filter (null means all, empty string means unset).
 	Operation *string `json:"operation,omitempty" toon:"operation,omitempty"`
+	// Entry kind. Use server for incoming requests or consumer for message consumption. Omit, pass null or use an empty string for both. Can be used alone or together with operation.
+	OperationKind *string `json:"operation_kind,omitempty" toon:"operation_kind,omitempty"`
 	// Optional recovery threshold.
 	RecoveryThreshold *float64 `json:"recovery_threshold,omitempty" toon:"recovery_threshold,omitempty"`
 	// Service name filter; empty when watching all services with `service` in `group_by`.
@@ -18227,6 +18229,8 @@ type O11ySLOServiceSource struct {
 	Objective string `json:"objective,omitempty" toon:"objective,omitempty"`
 	// Operation name filter.
 	Operation *string `json:"operation,omitempty" toon:"operation,omitempty"`
+	// Entry kind. Use server for incoming requests or consumer for message consumption. Omit, pass null or use an empty string for both. Can be used alone or together with operation.
+	OperationKind *string `json:"operation_kind,omitempty" toon:"operation_kind,omitempty"`
 	// Service name.
 	ServiceName string `json:"service_name" toon:"service_name"`
 	// Service namespace filter (null means all namespaces, empty string means unset).

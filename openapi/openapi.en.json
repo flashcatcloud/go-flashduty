@@ -49529,6 +49529,19 @@
             ],
             "description": "Optional operation filter (null means all, empty string means unset)."
           },
+          "operation_kind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "server",
+              "consumer",
+              "",
+              null
+            ],
+            "description": "Entry kind. Use server for incoming requests or consumer for message consumption. Omit, pass null or use an empty string for both. Can be used alone or together with operation."
+          },
           "measure": {
             "type": "string",
             "enum": [
@@ -69184,6 +69197,19 @@
               "null"
             ],
             "description": "Operation name filter."
+          },
+          "operation_kind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "server",
+              "consumer",
+              "",
+              null
+            ],
+            "description": "Entry kind. Use server for incoming requests or consumer for message consumption. Omit, pass null or use an empty string for both. Can be used alone or together with operation."
           },
           "objective": {
             "type": "string",
